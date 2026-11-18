@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+      "line_end": 245,
+      "line_start": 227,
+      "path": "nexa_compute/core/registry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def promote(self, name: str, version: str, tag: str) -> None:\n        \"\"\"Promote an existing version to a new tag.\"\"\"\n\n        tag = tag.strip()\n        if not tag:\n            raise RegistryError(\"tag must not be empty\")\n\n        with _connect(self.db_path) as conn, conn:\n            if not _version_exists(conn, name, version):\n                raise RegistryError(f\"model {name} version {version} is not registered\")\n\n            conn.execute(\n                \"\"\"\n                INSERT INTO model_tags (name, tag, version, updated_at)\n                VALUES (?, ?, ?, ?)\n                ON CONFLICT(name, tag) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at\n                \"\"\",\n                (name, tag, version, _utcnow()),\n            )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

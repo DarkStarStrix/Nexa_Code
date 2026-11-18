@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+      "line_end": 1532,
+      "line_start": 1466,
+      "path": "nexa_data/msms/utils.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def build_dataset_manifest(\n    dataset_name: str,\n    output_root: Path,\n    cfg,\n    run_id: Optional[str] = None,\n    mode: str = \"local\",\n    profile: Optional[str] = None,\n    execution_metadata: Optional[Dict] = None,\n) -> Path:\n    shard_manifests = []\n    for split in [\"train\", \"val\", \"test\"]:\n        split_dir = output_root / split\n        if not split_dir.exists():\n            continue\n        pattern = str(split_dir / \"*.manifest.json\")\n        for mf_path in sorted(glob.glob(pattern)):\n            with open(mf_path) as f:\n                manifest = json.load(f)\n                if run_id is None or manifest.get(\"run_id\") == run_id:\n                    shard_manifests.append(manifest)\n\n    dataset_hash = compute_dataset_hash(shard_manifests) if shard_manifests else \"\"\n    config_hash = compute_config_hash(cfg.config_path)\n    hdf5_hashes = compute_hdf5_hashes(cfg.canonical_hdf5)\n    hardware_info = get_hardware_info()\n\n    pipeline_version = \"1.0.0\"\n    metadata_version = f\"{cfg.schema_version}.{pipeline_version}\"\n\n    dataset_manifest = {\n        \"dataset\": dataset_name,\n        \"schema_version\": cfg.schema_version,\n        \"metadata_version\": metadata_version,\n        \"pipeline_version\": pipeline_version,\n        \"created_at\": datetime.utcnow().isoformat(),\n        \"config_file\": str(cfg.config_path) if cfg.config_path else None,\n        \"config_hash\": f\"sha256:{config_hash}\" if config_hash else None,\n        \"run_id\": run_id,\n        \"mode\": mode,\n        \"profile\": profile,\n        \"hardware\": hardware_info,\n        \"hdf5_hashes\": hdf5_hashes,\n        \"shards\": shard_manifests,\n        \"dataset_hash\": f\"sha256:{dataset_hash}\",\n        \"num_shards\": len(shard_manifests),\n        \"status\": \"complete\",\n        \"versioning\": {\n            \"schema_version\": cfg.schema_version,\n            \"metadata_version\": metadata_version,\n            \"pipeline_version\": pipeline_version,\n            \"compatibility\": {\n                \"min_schema_version\": cfg.schema_version,\n                \"max_schema_version\": cfg.schema_version,\n            },\n        },\n    }\n\n    if execution_metadata:\n        dataset_manifest.update(execution_metadata)\n\n    out = output_root / \"dataset_manifest.json\"\n    with open(out, \"w\") as f:\n        json.dump(dataset_manifest, f, indent=2, default=str)\n\n    print(f\"[OK] wrote dataset manifest to {out}\")\n    print(f\"[OK] dataset hash: sha256:{dataset_hash[:16]}...\")\n    return out"
+    },
+    {
+      "git_blob": "f743effb7be69cbd7e21151cf0bf1baa3db6f381",
+      "line_end": 63,
+      "line_start": 56,
+      "path": "nexa_infra/experiments/huggingface.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    if not _REVISION.fullmatch(revision):\n        raise ValueError(\"dataset revision must be an immutable commit\")\n    token = resolve_hf_token()\n    from huggingface_hub import HfApi\n\n    root.resolve().relative_to(run_root)\n    cache.resolve().relative_to(run_root)\n    root.mkdir(parents=True, exist_ok=True)"
+    },
+    {
+      "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+      "line_end": 18,
+      "line_start": 11,
+      "path": "nexa_data/core/datasets/sampling.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def dataset_identity(dataset):\n    identity = getattr(dataset, \"checkpoint_identity\", None)\n    if isinstance(dataset, IterableDataset) or not callable(identity):\n        raise ValueError(\"exact recovery requires a deterministic map-style dataset with checkpoint_identity\")\n    value = identity()\n    if not isinstance(value, dict) or not value:\n        raise ValueError(\"dataset identity must be a nonempty mapping\")\n    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))"
+    },
+    {
+      "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+      "line_end": 161,
+      "line_start": 145,
+      "path": "nexa_compute/data/versioning.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _load_version_meta(self, name: str, version_hash: str) -> DatasetVersion:\n        meta_path = self.meta_store / name / f\"{version_hash}.json\"\n        if not meta_path.exists():\n            raise ValueError(f\"Version {version_hash} for dataset {name} not found\")\n\n        with meta_path.open(\"r\") as f:\n            data = json.load(f)\n\n        return DatasetVersion(\n            name=data[\"name\"],\n            version=data[\"version\"],\n            files=data[\"files\"],\n            metadata=data[\"metadata\"],\n            created_at=data[\"created_at\"],\n            created_by=data[\"created_by\"],\n            parent_version=data.get(\"parent_version\"),\n        )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

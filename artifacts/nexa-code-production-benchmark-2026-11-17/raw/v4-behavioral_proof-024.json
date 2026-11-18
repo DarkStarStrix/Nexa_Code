@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_protocol_core.py\":22-29 (anchor 22, blob d3d81a5a5526be4a5660d8888b9e0d8597e74153)\ndef test_evidence_rejects_duplicate_observations_and_nonfinite_measurements() -> None:\n    observation = ObservationRecord(\"o\", \"t\", 0, \"complete\")\n    with pytest.raises(ValueError):\n        EvidenceBundle(\"p\", (observation, observation)).validate()\n    with pytest.raises(ValueError):\n        MeasurementRecord(\"o\", \"m\", float(\"nan\")).validate()\n    with pytest.raises(ValueError, match=\"unknown observation\"):\n        EvidenceBundle(\"p\", (observation,), (MeasurementRecord(\"missing\", \"m\", 1.0),)).validate()\ntest \"tests/materials/test_nexamat_v4_progressive_campaign.py\":207-227 (anchor 207, blob 52e755e4e15a33ec317cfb901ad1c40427d87643)\ndef test_lineage_rejects_unknown_parent_and_duplicate_completion() -> None:\n    events = [\n        {\n            \"event_type\": \"stage_completed\",\n            \"stage_id\": \"tier_150000\",\n            \"parent_stage_id\": \"tier_50000\",\n            \"optimizer_reset\": True,\n        },\n        {\n            \"event_type\": \"stage_completed\",\n            \"stage_id\": \"tier_150000\",\n            \"parent_stage_id\": \"tier_50000\",\n            \"optimizer_reset\": True,\n        },\n    ]\n\n    report = validate_cumulative_lineage(events)\n\n    assert report[\"passed\"] is False\n    assert any(\"unknown parent\" in error for error in report[\"errors\"])\n    assert any(\"more than once\" in error for error in report[\"errors\"])\ntest \"tests/nexa_sci/test_setup.py\":339-343 (anchor 339, blob f239684f97745f8dcbfa9fa63ffc04d9de6dfd9b)\ndef test_uint32_roundtrip_and_invalid_ids():\n    assert data.decode_ids(data.encode_ids([0, 50256, 0xFFFFFFFF])) == [0, 50256, 0xFFFFFFFF]\n    for values in ([-1], [2**32], [True], [1.5]):\n        with pytest.raises(ValueError):\n            data.encode_ids(values)\ntest \"tests/materials/test_materials_training_adapter.py\":889-914 (anchor 889, blob 296360056d5bef94cd16d3797f754afdd9b640ab)\ndef test_force_source_ids_are_attached_without_reweighting(tmp_path: Path) -> None:\n    import torch\n\n    _write_split(tmp_path, \"train\")\n    rows = []\n    for row in MaterialShardDataset(tmp_path, split=\"train\", batch_read_size=3):\n        rows.append(row)\n        if len(rows) == 2:\n            break\n    batch = collate_material_records(rows)\n    batch.metadata[\"source_name\"] = [\"omat24\", \"omat24\"]\n    batch.metadata[\"source_shard\"] = [\n        \"/dataset/train/aimd-from-PBE-3000-npt/omat24-00000.parquet\",\n        \"/dataset/train/rattled-500/omat24-00000.parquet\",\n    ]\n\n    metrics = _attach_force_source_balance_weights(\n        batch,\n        args=SimpleNamespace(materials_force_source_balance=False, materials_force_source_balance_cap=4.0),\n        torch=torch,\n    )\n\n    assert metrics[\"force_source_balance_enabled\"] == 0.0\n    assert hasattr(batch, \"force_source_ids\")\n    assert sorted(batch.force_source_ids[:, 0].tolist()) == [0, 1]\n    assert not hasattr(batch, \"force_source_site_weights\")"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/evals/test_protocol_core.py",
+        "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "start_line": 22,
+        "end_line": 29,
+        "text": "def test_evidence_rejects_duplicate_observations_and_nonfinite_measurements() -> None:\n    observation = ObservationRecord(\"o\", \"t\", 0, \"complete\")\n    with pytest.raises(ValueError):\n        EvidenceBundle(\"p\", (observation, observation)).validate()\n    with pytest.raises(ValueError):\n        MeasurementRecord(\"o\", \"m\", float(\"nan\")).validate()\n    with pytest.raises(ValueError, match=\"unknown observation\"):\n        EvidenceBundle(\"p\", (observation,), (MeasurementRecord(\"missing\", \"m\", 1.0),)).validate()",
+        "anchor_line": 22,
+        "encoding": "utf-8",
+        "symbol": "test_evidence_rejects_duplicate_observations_and_nonfinite_measurements",
+        "match_terms": [
+          "duplicate",
+          "measurement",
+          "observation",
+          "unknown"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_v4_progressive_campaign.py",
+        "blob": "52e755e4e15a33ec317cfb901ad1c40427d87643",
+        "start_line": 207,
+        "end_line": 227,
+        "text": "def test_lineage_rejects_unknown_parent_and_duplicate_completion() -> None:\n    events = [\n        {\n            \"event_type\": \"stage_completed\",\n            \"stage_id\": \"tier_150000\",\n            \"parent_stage_id\": \"tier_50000\",\n            \"optimizer_reset\": True,\n        },\n        {\n            \"event_type\": \"stage_completed\",\n            \"stage_id\": \"tier_150000\",\n            \"parent_stage_id\": \"tier_50000\",\n            \"optimizer_reset\": True,\n        },\n    ]\n\n    report = validate_cumulative_lineage(events)\n\n    assert report[\"passed\"] is False\n    assert any(\"unknown parent\" in error for error in report[\"errors\"])\n    assert any(\"more than once\" in error for error in report[\"errors\"])",
+        "anchor_line": 207,
+        "encoding": "utf-8",
+        "symbol": "test_lineage_rejects_unknown_parent_and_duplicate_completion",
+        "match_terms": [
+          "duplicate",
+          "unknown"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/nexa_sci/test_setup.py",
+        "blob": "f239684f97745f8dcbfa9fa63ffc04d9de6dfd9b",
+        "start_line": 339,
+        "end_line": 343,
+        "text": "def test_uint32_roundtrip_and_invalid_ids():\n    assert data.decode_ids(data.encode_ids([0, 50256, 0xFFFFFFFF])) == [0, 50256, 0xFFFFFFFF]\n    for values in ([-1], [2**32], [True], [1.5]):\n        with pytest.raises(ValueError):\n            data.encode_ids(values)",
+        "anchor_line": 339,
+        "encoding": "utf-8",
+        "symbol": "test_uint32_roundtrip_and_invalid_ids",
+        "match_terms": [
+          "ids"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "blob": "296360056d5bef94cd16d3797f754afdd9b640ab",
+        "start_line": 889,
+        "end_line": 914,
+        "text": "def test_force_source_ids_are_attached_without_reweighting(tmp_path: Path) -> None:\n    import torch\n\n    _write_split(tmp_path, \"train\")\n    rows = []\n    for row in MaterialShardDataset(tmp_path, split=\"train\", batch_read_size=3):\n        rows.append(row)\n        if len(rows) == 2:\n            break\n    batch = collate_material_records(rows)\n    batch.metadata[\"source_name\"] = [\"omat24\", \"omat24\"]\n    batch.metadata[\"source_shard\"] = [\n        \"/dataset/train/aimd-from-PBE-3000-npt/omat24-00000.parquet\",\n        \"/dataset/train/rattled-500/omat24-00000.parquet\",\n    ]\n\n    metrics = _attach_force_source_balance_weights(\n        batch,\n        args=SimpleNamespace(materials_force_source_balance=False, materials_force_source_balance_cap=4.0),\n        torch=torch,\n    )\n\n    assert metrics[\"force_source_balance_enabled\"] == 0.0\n    assert hasattr(batch, \"force_source_ids\")\n    assert sorted(batch.force_source_ids[:, 0].tolist()) == [0, 1]\n    assert not hasattr(batch, \"force_source_site_weights\")",
+        "anchor_line": 889,
+        "encoding": "utf-8",
+        "symbol": "test_force_source_ids_are_attached_without_reweighting",
+        "match_terms": [
+          "ids"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

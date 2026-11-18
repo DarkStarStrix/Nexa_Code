@@ -1,0 +1,100 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/security/test_priority_security_controls.py\":106-109 (anchor 106, blob ea6625ad0678107d9f989615a949f6efaea49c4c)\ndef test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False\ntest \"tests/security/test_priority_security_controls.py\":112-116 (anchor 112, blob ea6625ad0678107d9f989615a949f6efaea49c4c)\ndef test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")\n\n    assert should_trust_remote_code(\"trusted/model\") is True\n    assert should_trust_remote_code(\"trusted/model-extra\") is False\nimplementation \"nexa_infra/experiments/models.py\":280-283 (anchor 280, blob 5901ef57bee0c21aac0a55515c6f49e5a72eb09b)\n    def require_remote_prefix(cls, value: str) -> str:\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"wasabi_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")\nimplementation \"nexa_compute/security/hf_remote_code.py\":8-17 (anchor 8, blob 421e2d804e205bbeef9339dc5cffdbf0d6c9113c)\ndef should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 106,
+        "blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 109,
+        "match_terms": [
+          "model",
+          "remote",
+          "trust"
+        ],
+        "operations": [],
+        "path": "tests/security/test_priority_security_controls.py",
+        "role": "test",
+        "start_line": 106,
+        "symbol": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "text": "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False"
+      },
+      {
+        "anchor_line": 112,
+        "blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 116,
+        "match_terms": [
+          "model",
+          "remote",
+          "trust"
+        ],
+        "operations": [],
+        "path": "tests/security/test_priority_security_controls.py",
+        "role": "test",
+        "start_line": 112,
+        "symbol": "test_hf_remote_code_helper_requires_exact_allowlist_match",
+        "text": "def test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")\n\n    assert should_trust_remote_code(\"trusted/model\") is True\n    assert should_trust_remote_code(\"trusted/model-extra\") is False"
+      },
+      {
+        "anchor_line": 280,
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 283,
+        "match_terms": [
+          "model",
+          "prefix",
+          "remote"
+        ],
+        "operations": [],
+        "path": "nexa_infra/experiments/models.py",
+        "role": "implementation",
+        "start_line": 280,
+        "symbol": "SyncSpec.require_remote_prefix",
+        "text": "    def require_remote_prefix(cls, value: str) -> str:\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"wasabi_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")"
+      },
+      {
+        "anchor_line": 8,
+        "blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 17,
+        "match_terms": [
+          "model",
+          "remote",
+          "trust"
+        ],
+        "operations": [],
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "role": "implementation",
+        "start_line": 8,
+        "symbol": "should_trust_remote_code",
+        "text": "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source_and_tests",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-036",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "literal_anchors": [
+              "if reference is not None:",
+              "return ModelCapabilities(model_name=reference, task=\"generation\", backend=\"vllm\")",
+              "raise ValueError(\"Provide checkpoint_path, config_path, or reference\")"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "79f4c27b440b2a42188404f7bec9154b8cbf6c2310d12930b8d11356b54bd849",
+            "symbols": [
+              {
+                "line_end": 89,
+                "line_start": 43,
+                "symbol": "load_capabilities"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Required-file model checkpoint loading does not implement reference-only serving capabilities. Covered: No reference-only capability branch Missing: Reference-only generation task and vllm backend",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Reference creates generation task and vllm backend; no arguments raises ValueError."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "dc19e984faef6cc234321ee5bd610ef69c4446d1644246d42f98deb0634ba553",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "51a87549de6dc19ed6075ca9577723b910fe053b51977bfc6d2a6ac306b0280d",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+            "line_end": 81,
+            "line_start": 7,
+            "path": "nexa_models/core/checkpoints.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+            "line_end": 81,
+            "line_start": 7,
+            "path": "nexa_models/core/checkpoints.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "5e82947272163d0a1dc2918876d3b64aa17156c22b732cf057854729926e2e99",
+        "state": "pass"
+      },
+      "passage_sha256": "a6bc85d25b9213bd30ccab0fcac5ff1608e59fec3ab63822eba9ae3324570761",
+      "relevance": {
+        "reason": "Required-file model checkpoint loading does not implement reference-only serving capabilities.",
+        "source_refs": [
+          {
+            "git_blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+            "line_end": 81,
+            "line_start": 7,
+            "path": "nexa_models/core/checkpoints.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 446,
+            "line_start": 429,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 446,
+            "line_start": 429,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "509260044481e340fcd213a0ce78fc26dde23c0b41599c6d3d5f9cf5a59a2a46",
+        "state": "pass"
+      },
+      "passage_sha256": "5994d1e6920c2422e936a673a30f80f7b8e538ecc321fce87b4b8d739589b17c",
+      "relevance": {
+        "reason": "Diffusion encoder checkpoint setup does not choose reference-only task/backend.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 446,
+            "line_start": 429,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2138,
+            "line_start": 2100,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2138,
+            "line_start": 2100,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0a92b962a83b02ffee653207a49f1cdfd4765d528414815a469c403eb96ada58",
+        "state": "pass"
+      },
+      "passage_sha256": "53972e44bbd2b0350566e8e1db144922a6d1ee3b125b9b27e43084d0ea758383",
+      "relevance": {
+        "reason": "MSMS state restoration requires a checkpoint path and does not implement capability loading.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2138,
+            "line_start": 2100,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Required-file model checkpoint loading does not implement reference-only serving capabilities.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "7cbbefa0982b56255a1706570512773fb47441439e58b6fd7dc391daf4a1ba3b",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

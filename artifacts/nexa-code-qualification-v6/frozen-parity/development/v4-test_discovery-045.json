@@ -1,0 +1,114 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":68-72 (anchor 68, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_run_ids_are_unique_inside_same_second(self) -> None:\n        run_ids = {_make_run_id(\"unit_project\", \"eval\") for _ in range(25)}\n\n        assert len(run_ids) == 25\n        assert all(run_id.startswith(\"unit_project_eval_\") for run_id in run_ids)\ntest \"tests/core/test_core_units.py\":396-398 (anchor 396, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_default_prefix(self):\n        rid = generate_run_id()\n        assert rid.startswith(\"run_\")\ntest \"tests/coverage/test_coverage_boost_a.py\":492-497 (anchor 492, blob aa46c915bcb021462afa6d3ca2d05b073dccbc75)\n    def test_quality_uniqueness_fail(self):\n        v = self._validator()\n        df = pd.DataFrame({\"id\": [1, 1, 2]})\n        with patch(\"nexa_compute.data.quality.send_alert\"):\n            result = v.validate_quality(df, {\"unique_cols\": [\"id\"]})\n        assert result.checks.get(\"unique_id\") is False\ntest \"tests/orchestration/test_orchestration_monitoring_vllm.py\":60-65 (anchor 60, blob 0fabac447c7fd11cebe83bd37f1339b231fec434)\n    def test_unique_on_successive_calls(self):\n        \"\"\"Attempts created within the same second must have distinct IDs.\"\"\"\n        from nexa_compute.core.storage import generate_run_id\n\n        ids = [generate_run_id(\"run\") for _ in range(5)]\n        assert len(set(ids)) == len(ids)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/evals/test_evals_core.py",
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "start_line": 68,
+        "end_line": 72,
+        "text": "    def test_run_ids_are_unique_inside_same_second(self) -> None:\n        run_ids = {_make_run_id(\"unit_project\", \"eval\") for _ in range(25)}\n\n        assert len(run_ids) == 25\n        assert all(run_id.startswith(\"unit_project_eval_\") for run_id in run_ids)",
+        "anchor_line": 68,
+        "encoding": "utf-8",
+        "symbol": "TestRunEval.test_run_ids_are_unique_inside_same_second",
+        "match_terms": [
+          "id",
+          "run",
+          "second",
+          "unique"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 396,
+        "end_line": 398,
+        "text": "    def test_default_prefix(self):\n        rid = generate_run_id()\n        assert rid.startswith(\"run_\")",
+        "anchor_line": 396,
+        "encoding": "utf-8",
+        "symbol": "TestGenerateRunId.test_default_prefix",
+        "match_terms": [
+          "id",
+          "run"
+        ],
+        "operations": [
+          "compute",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/coverage/test_coverage_boost_a.py",
+        "blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+        "start_line": 492,
+        "end_line": 497,
+        "text": "    def test_quality_uniqueness_fail(self):\n        v = self._validator()\n        df = pd.DataFrame({\"id\": [1, 1, 2]})\n        with patch(\"nexa_compute.data.quality.send_alert\"):\n            result = v.validate_quality(df, {\"unique_cols\": [\"id\"]})\n        assert result.checks.get(\"unique_id\") is False",
+        "anchor_line": 492,
+        "encoding": "utf-8",
+        "symbol": "TestDataValidator.test_quality_uniqueness_fail",
+        "match_terms": [
+          "id",
+          "unique",
+          "uniqueness"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "blob": "0fabac447c7fd11cebe83bd37f1339b231fec434",
+        "start_line": 60,
+        "end_line": 65,
+        "text": "    def test_unique_on_successive_calls(self):\n        \"\"\"Attempts created within the same second must have distinct IDs.\"\"\"\n        from nexa_compute.core.storage import generate_run_id\n\n        ids = [generate_run_id(\"run\") for _ in range(5)]\n        assert len(set(ids)) == len(ids)",
+        "anchor_line": 60,
+        "encoding": "utf-8",
+        "symbol": "TestGenerateRunId.test_unique_on_successive_calls",
+        "match_terms": [
+          "id",
+          "run",
+          "second",
+          "unique",
+          "within"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

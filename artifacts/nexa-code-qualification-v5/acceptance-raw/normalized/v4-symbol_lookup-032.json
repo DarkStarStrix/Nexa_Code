@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "84f6b39947bdda9aefdd1a12d11c33c7c57ae757",
+      "line_end": 628,
+      "line_start": 561,
+      "path": "nexa_train/backends/multimodal.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    ready_marker = preprocess_root / \"preprocess.ready\"\n    train_format_cache_path = preprocess_root / \"train_formatted.arrow\"\n    eval_format_cache_path = preprocess_root / \"eval_formatted.arrow\"\n    train_token_cache_path = preprocess_root / \"train_tokenized.arrow\"\n    eval_token_cache_path = preprocess_root / \"eval_tokenized.arrow\"\n    cache_files = [train_format_cache_path, eval_format_cache_path, train_token_cache_path, eval_token_cache_path]\n    cache_ready = _processed_cache_ready(ready_marker, cache_files)\n    rank_loads_cache_only = world_size > 1 and not is_main\n\n    if rank_loads_cache_only and not cache_ready:\n        _wait_for_preprocess_marker(ready_marker, label=preprocess_slug)\n        cache_ready = _processed_cache_ready(ready_marker, cache_files)\n        if not cache_ready:\n            raise RuntimeError(f\"Preprocess marker exists but cache files are incomplete: {preprocess_root}\")\n\n    try:\n        train_format_cache = str(train_format_cache_path)\n        eval_format_cache = str(eval_format_cache_path)\n        train_token_cache = str(train_token_cache_path)\n        eval_token_cache = str(eval_token_cache_path)\n        train_dataset = train_dataset.map(\n            lambda row: _format_record(row, tokenizer, tokenizer.eos_token, alignment_mode=args.mm_alignment_mode),\n            remove_columns=train_dataset.column_names,\n            desc=None if cache_ready or rank_loads_cache_only else \"format train controller text\",\n            cache_file_name=train_format_cache,\n            load_from_cache_file=cache_ready or rank_loads_cache_only,\n        )\n        eval_dataset = eval_dataset.map(\n            lambda row: _format_record(row, tokenizer, tokenizer.eos_token, alignment_mode=args.mm_alignment_mode),\n            remove_columns=eval_dataset.column_names,\n            desc=None if cache_ready or rank_loads_cache_only else \"format eval controller text\",\n            cache_file_name=eval_format_cache,\n            load_from_cache_file=cache_ready or rank_loads_cache_only,\n        )\n        train_dataset = train_dataset.map(\n            tokenize,\n            batched=True,\n            remove_columns=[\"text\"],\n            desc=None if cache_ready or rank_loads_cache_only else \"tokenize train controller text\",\n            cache_file_name=train_token_cache,\n            load_from_cache_file=cache_ready or rank_loads_cache_only,\n        )\n        eval_dataset = eval_dataset.map(\n            tokenize,\n            batched=True,\n            remove_columns=[\"text\"],\n            desc=None if cache_ready or rank_loads_cache_only else \"tokenize eval controller text\",\n            cache_file_name=eval_token_cache,\n            load_from_cache_file=cache_ready or rank_loads_cache_only,\n        )\n        if is_main:\n            ready_marker.write_text(\n                json.dumps(\n                    {\n                        \"dataset_repo\": args.mm_dataset_repo,\n                        \"dataset_config\": args.mm_dataset_config,\n                        \"max_seq_length\": args.mm_max_seq_length,\n                        \"train_records\": len(train_dataset),\n                        \"eval_records\": len(eval_dataset),\n                    },\n                    sort_keys=True,\n                )\n                + \"\\n\"\n            )\n    except Exception as exc:\n        if is_main:\n            _mark_preprocess_error(ready_marker, exc)\n        raise"
+    },
+    {
+      "git_blob": "a907b375add12019ac02328cb81c71ef6e133a8c",
+      "line_end": 2937,
+      "line_start": 2937,
+      "path": "scripts/msms/render_nexamass_intelligence_platform.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    output_html.write_text(doc, encoding=\"utf-8\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

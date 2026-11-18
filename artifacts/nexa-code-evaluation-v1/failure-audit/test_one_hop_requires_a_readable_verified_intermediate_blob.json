@@ -1,0 +1,30 @@
+{
+  "test": "test_one_hop_requires_a_readable_verified_intermediate_blob",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where is an exhausted quota rejected and tested?",
+      "status": "unlinked_candidates",
+      "reason": "No unique static test-to-implementation link established for these candidates.",
+      "excerpts": [
+        {
+          "path": "pp/rules.py",
+          "blob": "29e13f77b35977802aec0de158fa7bc3c0219cb2",
+          "role": "candidate",
+          "anchor_line": 5,
+          "start_line": 1,
+          "end_line": 6,
+          "text": "def validate(record, limit):\n    if record == 'closed':\n        raise ValueError('closed ledger')\n    if limit < 1:\n        raise ValueError('quota exhausted')\n    return record\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_one_hop_requires_a_readable_verified_intermediate_blob (test_nexa_code.SnapshotTests.test_one_hop_requires_a_readable_verified_intermediate_blob)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 842, in test_one_hop_requires_a_readable_verified_intermediate_blob\n    with self.assertRaisesRegex(ValueError, \"Invalid Git source blob\"):\n         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 1 test in 0.170s\n\nFAILED (failures=1)\n",
+  "category": "Integrity fault-injection coverage gap",
+  "audit_evidence": "The unsupported relationship is not published, so the corrupted intermediate reader is never exercised. Failure to raise here does not demonstrate acceptance of a corrupted published blob.",
+  "smallest_defensible_followup": "Retarget fault injection to a supported publishing path; retain this legacy forwarding gap separately.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

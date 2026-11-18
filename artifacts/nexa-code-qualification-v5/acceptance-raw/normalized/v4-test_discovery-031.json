@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+      "line_end": 306,
+      "line_start": 279,
+      "path": "tests/materials/test_materials_production.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_collapse_supervised_dataset_keeps_only_valid_labels(tmp_path: Path) -> None:\n    valid = normalize_structure_state(_raw_record(source_id=\"valid-1\")).record\n    structure_only = normalize_structure_state(\n        _raw_record(source_id=\"unknown-label\", compatibility_class=\"unknown\")\n    ).record\n    assert valid is not None\n    assert structure_only is not None\n\n    MaterialShardWriter(tmp_path, dataset_version=\"v0\", split=\"train\", source=\"omat24\").write_shard(\n        shard_name=\"omat24-train-00000\",\n        records=[valid, structure_only],\n        quarantine=[],\n        work_order_id=\"wo-collapse\",\n    )\n\n    manifest = collapse_supervised_dataset(\n        source_dataset_root=tmp_path,\n        output_root=tmp_path / \"nexa_mat_v1\",\n        split_weights={\"train\": 1.0, \"val\": 0.0, \"test\": 0.0},\n        max_rows_per_shard=10,\n    )\n\n    assert manifest[\"supervised_rows\"] == 1\n    assert manifest[\"rows_by_split\"] == {\"train\": 1}\n    output_table = pq.read_table(tmp_path / \"nexa_mat_v1\" / \"train\" / \"nexa_mat_v1-train-00000.parquet\")\n    assert output_table.num_rows == 1\n    assert output_table[\"valid_label\"].to_pylist() == [True]\n    assert not any(name.startswith(\"__\") for name in output_table.schema.names)"
+    },
+    {
+      "git_blob": "ce855438f2898780fe1e05dc49eefa8c69387bdc",
+      "line_end": 262,
+      "line_start": 241,
+      "path": "tests/materials/test_nexamat_v35_routed_periodic.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_v26_router_distribution_rejects_majority_degenerate_labels() -> None:\n    family_names = tuple(f\"source_cluster_{index}\" for index in range(4))\n    train = [{\"trajectory_routing_family\": family_names[0]} for _ in range(97)] + [\n        {\"trajectory_routing_family\": family} for family in family_names[1:]\n    ]\n    validation = [{\"trajectory_routing_family\": family_names[0]} for _ in range(37)] + [\n        {\"trajectory_routing_family\": family} for family in family_names[1:]\n    ]\n\n    contract = _router_family_distribution_contract(\n        train,\n        validation,\n        family_names=family_names,\n        label_key=\"trajectory_routing_family\",\n        minimum_train_rows=1,\n        minimum_validation_rows=1,\n        maximum_family_fraction=0.70,\n    )\n\n    assert contract[\"passed\"] is False\n    assert contract[\"checks\"][\"train_not_majority_degenerate\"] is False\n    assert contract[\"checks\"][\"validation_not_majority_degenerate\"] is False"
+    },
+    {
+      "git_blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+      "line_end": 182,
+      "line_start": 158,
+      "path": "tests/materials/test_nexamat_relaxability_selection.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_stability_prior_penalizes_out_of_profile_elements(tmp_path: Path) -> None:\n    in_profile = Structure(\n        Lattice.cubic(5.64),\n        [\"Na\", \"Cl\"],\n        [[0, 0, 0], [0.5, 0.5, 0.5]],\n    )\n    out_of_profile = Structure(\n        Lattice.cubic(5.64),\n        [\"Na\", \"Br\"],\n        [[0, 0, 0], [0.5, 0.5, 0.5]],\n    )\n\n    rows = _score_stability_prior(\n        entries=[_entry(tmp_path / \"out.cif\", out_of_profile), _entry(tmp_path / \"in.cif\", in_profile)],\n        allowed_numbers={11, 17},\n        lemat_radius_margin=0.75,\n        target_volume_per_atom=20.0,\n        np=np,\n    )\n\n    ranked = sorted(rows, key=_stability_prior_sort_key)\n\n    assert ranked[0][\"cif_path\"].endswith(\"in.cif\")\n    assert rows[0][\"allowed_elements\"] is False\n    assert rows[0][\"stability_prior_score\"] >= rows[1][\"stability_prior_score\"] + 50.0"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

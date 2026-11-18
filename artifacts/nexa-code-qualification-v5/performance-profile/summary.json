@@ -1,0 +1,629 @@
+{
+  "purpose": "causal hot-path diagnosis only; profiling overhead and direct API transport do not establish an MCP latency SLO",
+  "cases": [
+    {
+      "case_id": "v4-multi_context-031",
+      "observed_mcp_ms": 703.3738329992048,
+      "profiled_api_ms": 1392.6912089991674,
+      "output_equal_to_frozen_mcp": true,
+      "top": [
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/service.py",
+          "line": 15,
+          "function": "retrieve",
+          "calls": 1,
+          "self_ms": 0.126375,
+          "cumulative_ms": 1392.6348340000002
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 381,
+          "function": "source_search",
+          "calls": 1,
+          "self_ms": 7.952096000000001,
+          "cumulative_ms": 1303.0420420000003
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/pairing.py",
+          "line": 55,
+          "function": "_walk_local",
+          "calls": 130666,
+          "self_ms": 98.08955700000001,
+          "cumulative_ms": 271.36127000000005
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<method 'execute' of 'sqlite3.Connection' objects>",
+          "calls": 20,
+          "self_ms": 270.09479200000004,
+          "cumulative_ms": 270.117875
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+          "calls": 1,
+          "self_ms": 208.260959,
+          "cumulative_ms": 208.260959
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/navigation.py",
+          "line": 68,
+          "function": "_load",
+          "calls": 44,
+          "self_ms": 50.361209,
+          "cumulative_ms": 181.09133100000003
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 280,
+          "function": "iter_child_nodes",
+          "calls": 269436,
+          "self_ms": 72.72350300000001,
+          "cumulative_ms": 147.78901299999998
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 617,
+          "function": "unparse",
+          "calls": 58,
+          "self_ms": 0.18912,
+          "cumulative_ms": 139.140377
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 189,
+          "function": "visit",
+          "calls": 356,
+          "self_ms": 0.188587,
+          "cumulative_ms": 137.68150400000002
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 179,
+          "function": "traverse",
+          "calls": 45144,
+          "self_ms": 15.335222,
+          "cumulative_ms": 136.733379
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 502,
+          "function": "visit",
+          "calls": 43958,
+          "self_ms": 16.763512000000002,
+          "cumulative_ms": 136.58459
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 417,
+          "function": "visit_FunctionDef",
+          "calls": 156,
+          "self_ms": 0.07420800000000001,
+          "cumulative_ms": 136.41683400000002
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 423,
+          "function": "_function_helper",
+          "calls": 156,
+          "self_ms": 0.7648790000000001,
+          "cumulative_ms": 136.36991700000002
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 196,
+          "function": "_write_docstring_and_traverse_body",
+          "calls": 159,
+          "self_ms": 0.11249500000000001,
+          "cumulative_ms": 131.79154100000002
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/navigation.py",
+          "line": 25,
+          "function": "__init__",
+          "calls": 44,
+          "self_ms": 0.5390820000000001,
+          "cumulative_ms": 130.730122
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 26,
+          "function": "parse",
+          "calls": 44,
+          "self_ms": 0.087955,
+          "cumulative_ms": 125.57508200000001
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<built-in method builtins.compile>",
+          "calls": 44,
+          "self_ms": 125.487127,
+          "cumulative_ms": 125.487127
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 303,
+          "function": "code_text",
+          "calls": 66,
+          "self_ms": 13.492822000000002,
+          "cumulative_ms": 124.43075
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/query_intent.py",
+          "line": 147,
+          "function": "referenced_imports",
+          "calls": 66,
+          "self_ms": 9.708928,
+          "cumulative_ms": 107.79204
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 202,
+          "function": "words",
+          "calls": 2606,
+          "self_ms": 37.45744,
+          "cumulative_ms": 96.22167300000001
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/retrieval.py",
+          "line": 245,
+          "function": "ranked_candidates",
+          "calls": 1,
+          "self_ms": 0.423043,
+          "cumulative_ms": 91.44304100000001
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<built-in method builtins.next>",
+          "calls": 21098,
+          "self_ms": 3.681615,
+          "cumulative_ms": 86.722779
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py",
+          "line": 136,
+          "function": "__enter__",
+          "calls": 9835,
+          "self_ms": 2.104973,
+          "cumulative_ms": 82.078419
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/retrieval.py",
+          "line": 86,
+          "function": "revision_snapshot",
+          "calls": 4,
+          "self_ms": 0.072165,
+          "cumulative_ms": 73.880792
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 929,
+          "function": "visit_Call",
+          "calls": 5281,
+          "self_ms": 7.0710630000000005,
+          "cumulative_ms": 69.911302
+        }
+      ]
+    },
+    {
+      "case_id": "v4-behavior-024",
+      "observed_mcp_ms": 636.2517500019749,
+      "profiled_api_ms": 1243.220290998579,
+      "output_equal_to_frozen_mcp": true,
+      "top": [
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/service.py",
+          "line": 15,
+          "function": "retrieve",
+          "calls": 1,
+          "self_ms": 0.092834,
+          "cumulative_ms": 1243.1790420000002
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 381,
+          "function": "source_search",
+          "calls": 1,
+          "self_ms": 7.436253000000001,
+          "cumulative_ms": 1225.132291
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 319,
+          "function": "window",
+          "calls": 3,
+          "self_ms": 11.404239,
+          "cumulative_ms": 305.8619580000001
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/navigation.py",
+          "line": 68,
+          "function": "_load",
+          "calls": 46,
+          "self_ms": 95.982416,
+          "cumulative_ms": 279.191792
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/pairing.py",
+          "line": 55,
+          "function": "_walk_local",
+          "calls": 111059,
+          "self_ms": 91.847336,
+          "cumulative_ms": 251.63853899999998
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 327,
+          "function": "size",
+          "calls": 23860,
+          "self_ms": 14.103357,
+          "cumulative_ms": 226.99939400000002
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/navigation.py",
+          "line": 25,
+          "function": "__init__",
+          "calls": 46,
+          "self_ms": 0.6657490000000001,
+          "cumulative_ms": 183.20937600000002
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 26,
+          "function": "parse",
+          "calls": 46,
+          "self_ms": 0.094664,
+          "cumulative_ms": 176.42516500000002
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<built-in method builtins.compile>",
+          "calls": 46,
+          "self_ms": 176.330501,
+          "cumulative_ms": 176.330501
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py",
+          "line": 185,
+          "function": "dumps",
+          "calls": 23872,
+          "self_ms": 13.078707,
+          "cumulative_ms": 175.221549
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/encoder.py",
+          "line": 185,
+          "function": "encode",
+          "calls": 23872,
+          "self_ms": 4.482423,
+          "cumulative_ms": 160.467466
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 280,
+          "function": "iter_child_nodes",
+          "calls": 269440,
+          "self_ms": 77.250737,
+          "cumulative_ms": 159.289431
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<built-in method _json.encode_basestring>",
+          "calls": 23860,
+          "self_ms": 154.623576,
+          "cumulative_ms": 154.623576
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 617,
+          "function": "unparse",
+          "calls": 555,
+          "self_ms": 0.47014800000000007,
+          "cumulative_ms": 109.218119
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 189,
+          "function": "visit",
+          "calls": 623,
+          "self_ms": 0.30881500000000006,
+          "cumulative_ms": 108.63397100000002
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 179,
+          "function": "traverse",
+          "calls": 32193,
+          "self_ms": 12.61485,
+          "cumulative_ms": 107.74601200000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 502,
+          "function": "visit",
+          "calls": 31694,
+          "self_ms": 13.853994000000002,
+          "cumulative_ms": 107.277134
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/query_intent.py",
+          "line": 147,
+          "function": "referenced_imports",
+          "calls": 71,
+          "self_ms": 9.784241000000002,
+          "cumulative_ms": 105.796503
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 303,
+          "function": "code_text",
+          "calls": 71,
+          "self_ms": 11.130793,
+          "cumulative_ms": 100.699282
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 423,
+          "function": "_function_helper",
+          "calls": 75,
+          "self_ms": 0.561691,
+          "cumulative_ms": 85.649252
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 417,
+          "function": "visit_FunctionDef",
+          "calls": 74,
+          "self_ms": 0.048831,
+          "cumulative_ms": 85.32020700000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 196,
+          "function": "_write_docstring_and_traverse_body",
+          "calls": 75,
+          "self_ms": 0.11362000000000001,
+          "cumulative_ms": 79.86849600000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 253,
+          "function": "visit_Assign",
+          "calls": 2346,
+          "self_ms": 3.0347010000000005,
+          "cumulative_ms": 74.673264
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 202,
+          "function": "words",
+          "calls": 1819,
+          "self_ms": 27.830463,
+          "cumulative_ms": 70.246454
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 268,
+          "function": "iter_fields",
+          "calls": 350843,
+          "self_ms": 42.935657,
+          "cumulative_ms": 59.601669
+        }
+      ]
+    },
+    {
+      "case_id": "v4-abstention-050",
+      "observed_mcp_ms": 623.4490839997306,
+      "profiled_api_ms": 1012.9039169987664,
+      "output_equal_to_frozen_mcp": true,
+      "top": [
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/service.py",
+          "line": 15,
+          "function": "retrieve",
+          "calls": 1,
+          "self_ms": 0.114,
+          "cumulative_ms": 1012.8517910000002
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 381,
+          "function": "source_search",
+          "calls": 1,
+          "self_ms": 5.781906000000001,
+          "cumulative_ms": 989.972292
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/pairing.py",
+          "line": 55,
+          "function": "_walk_local",
+          "calls": 166987,
+          "self_ms": 116.96507900000002,
+          "cumulative_ms": 339.063034
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/source_search.py",
+          "line": 878,
+          "function": "<genexpr>",
+          "calls": 610,
+          "self_ms": 0.667409,
+          "cumulative_ms": 260.33992500000005
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/receivers.py",
+          "line": 170,
+          "function": "replaced_method",
+          "calls": 564,
+          "self_ms": 29.113470000000003,
+          "cumulative_ms": 259.629965
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<method 'execute' of 'sqlite3.Connection' objects>",
+          "calls": 49,
+          "self_ms": 207.006415,
+          "cumulative_ms": 207.03254
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 280,
+          "function": "iter_child_nodes",
+          "calls": 333101,
+          "self_ms": 96.23096100000001,
+          "cumulative_ms": 193.56374200000002
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/retrieval.py",
+          "line": 245,
+          "function": "ranked_candidates",
+          "calls": 4,
+          "self_ms": 0.283455,
+          "cumulative_ms": 137.999583
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/retrieval.py",
+          "line": 140,
+          "function": "find_symbol",
+          "calls": 3,
+          "self_ms": 0.09778900000000001,
+          "cumulative_ms": 109.39691800000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 617,
+          "function": "unparse",
+          "calls": 71,
+          "self_ms": 0.147214,
+          "cumulative_ms": 95.848294
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 189,
+          "function": "visit",
+          "calls": 308,
+          "self_ms": 0.149292,
+          "cumulative_ms": 95.67854100000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 179,
+          "function": "traverse",
+          "calls": 30050,
+          "self_ms": 10.419909000000002,
+          "cumulative_ms": 95.03346
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 502,
+          "function": "visit",
+          "calls": 29156,
+          "self_ms": 11.367716,
+          "cumulative_ms": 94.91458600000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 423,
+          "function": "_function_helper",
+          "calls": 166,
+          "self_ms": 0.767338,
+          "cumulative_ms": 94.67837800000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 417,
+          "function": "visit_FunctionDef",
+          "calls": 162,
+          "self_ms": 0.07142100000000001,
+          "cumulative_ms": 91.97854000000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_ast_unparse.py",
+          "line": 196,
+          "function": "_write_docstring_and_traverse_body",
+          "calls": 169,
+          "self_ms": 0.133611,
+          "cumulative_ms": 90.819335
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/repository.py",
+          "line": 61,
+          "function": "git",
+          "calls": 5,
+          "self_ms": 0.035626,
+          "cumulative_ms": 77.06800000000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py",
+          "line": 423,
+          "function": "check_output",
+          "calls": 5,
+          "self_ms": 0.185457,
+          "cumulative_ms": 77.032374
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py",
+          "line": 512,
+          "function": "run",
+          "calls": 5,
+          "self_ms": 0.414795,
+          "cumulative_ms": 76.841876
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<built-in method builtins.isinstance>",
+          "calls": 1153651,
+          "self_ms": 71.63261700000001,
+          "cumulative_ms": 71.653366
+        },
+        {
+          "file": "~",
+          "line": 0,
+          "function": "<built-in method builtins.next>",
+          "calls": 14748,
+          "self_ms": 2.657238,
+          "cumulative_ms": 67.94543
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/navigation.py",
+          "line": 68,
+          "function": "_load",
+          "calls": 35,
+          "self_ms": 0.13229300000000002,
+          "cumulative_ms": 66.48391600000001
+        },
+        {
+          "file": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/dev-source/nexa_code/navigation.py",
+          "line": 25,
+          "function": "__init__",
+          "calls": 35,
+          "self_ms": 0.35861400000000004,
+          "cumulative_ms": 66.351623
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 268,
+          "function": "iter_fields",
+          "calls": 471863,
+          "self_ms": 47.45953300000001,
+          "cumulative_ms": 66.18465800000001
+        },
+        {
+          "file": "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ast.py",
+          "line": 26,
+          "function": "parse",
+          "calls": 35,
+          "self_ms": 0.043914,
+          "cumulative_ms": 63.280626000000005
+        }
+      ]
+    }
+  ]
+}

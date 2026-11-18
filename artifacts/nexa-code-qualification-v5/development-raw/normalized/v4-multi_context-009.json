@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+      "line_end": 37,
+      "line_start": 23,
+      "path": "nexa_compute/data/qa/dedup.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def minhash_deduplicate(\n    records: Iterable[Mapping[str, object]],\n    *,\n    key_fn: Callable[[Mapping[str, object]], str],\n    threshold: float = 0.9,\n) -> DeduplicationReport:\n    \"\"\"Placeholder implementation that flags no duplicates.\n\n    The MinHash implementation will be provided in a future revision. For now\n    the stub returns a report showing zero duplicates removed so that pipeline\n    steps can depend on a stable interface.\n    \"\"\"\n\n    total = sum(1 for _ in records)\n    return DeduplicationReport(total_records=total, duplicates_removed=0, duplicates=())"
+    },
+    {
+      "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+      "line_end": 46,
+      "line_start": 25,
+      "path": "nexa_compute/data/qa/drift.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )"
+    },
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 5181,
+      "line_start": 5144,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _candidate_payload_rate_report(\n    candidates: list[dict[str, Any]],\n    *,\n    allowed_numbers: set[int],\n    margin: float,\n    strict_min_distance: float,\n) -> dict[str, float]:\n    strict_flags = []\n    allowed_flags = []\n    charge_flags = []\n    lemat_flags = []\n    benchmark_flags = []\n    formulas = []\n    for candidate in candidates:\n        geometry = _candidate_geometry_metrics(candidate)\n        lemat = _candidate_lemat_radius_metrics(candidate, margin=margin)\n        strict = bool(\n            float(geometry[\"min_distance_angstrom\"]) >= float(strict_min_distance)\n            and float(geometry[\"min_distance_violation_rate\"]) <= 0.0\n        )\n        allowed = _allowed_elements(candidate[\"atomic_numbers\"], allowed_numbers)\n        charge = _charge_neutral(candidate[\"atomic_numbers\"])\n        lemat_valid = bool(lemat[\"lemat_distance_valid\"])\n        strict_flags.append(strict)\n        allowed_flags.append(allowed)\n        charge_flags.append(charge)\n        lemat_flags.append(lemat_valid)\n        benchmark_flags.append(bool(strict and allowed and charge and lemat_valid))\n        formulas.append(_formula(candidate))\n    return {\n        \"count\": float(len(candidates)),\n        \"strict_valid\": _rate(strict_flags),\n        \"allowed_elements\": _rate(allowed_flags),\n        \"charge_neutral\": _rate(charge_flags),\n        \"lemat_distance_valid\": _rate(lemat_flags),\n        \"benchmark_valid\": _rate(benchmark_flags),\n        \"formula_uniqueness\": len(set(formulas)) / max(len(formulas), 1),\n    }"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

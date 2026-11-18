@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 3374,
+      "line_start": 3369,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _atomic_number_count_key(atomic_numbers: Iterable[int]) -> tuple[tuple[int, int], ...]:\n    counts: dict[int, int] = {}\n    for value in atomic_numbers:\n        atomic_number = int(value)\n        counts[atomic_number] = counts.get(atomic_number, 0) + 1\n    return tuple(sorted(counts.items()))"
+    },
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 4386,
+      "line_start": 4382,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _count_key_distance(left: Iterable[int], right: Iterable[int]) -> int:\n    left_counts = Counter(int(value) for value in left)\n    right_counts = Counter(int(value) for value in right)\n    keys = set(left_counts) | set(right_counts)\n    return sum(abs(int(left_counts.get(key, 0)) - int(right_counts.get(key, 0))) for key in keys)"
+    },
+    {
+      "git_blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+      "line_end": 1312,
+      "line_start": 1307,
+      "path": "nexa_data/adapters/materials/batches.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _record_source_key(source_name: Any, source_shard: Any) -> str:\n    name = str(source_name or \"unknown\").strip() or \"unknown\"\n    shard_group = _source_group_from_shard(source_shard)\n    if shard_group and shard_group not in {name, \"unknown\"}:\n        return f\"{name}:{shard_group}\"\n    return name"
+    },
+    {
+      "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+      "line_end": 4470,
+      "line_start": 4465,
+      "path": "nexa_train/materials/backend.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _record_source_key(source_name: Any, source_shard: Any) -> str:\n    name = str(source_name or \"unknown\").strip() or \"unknown\"\n    shard_group = _source_group_from_shard(source_shard)\n    if shard_group and shard_group not in {name, \"unknown\"}:\n        return f\"{name}:{shard_group}\"\n    return name"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

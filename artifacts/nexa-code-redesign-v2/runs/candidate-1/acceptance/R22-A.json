@@ -1,0 +1,103 @@
+{
+  "id": "R22",
+  "approach": "A",
+  "question": "Show retry _should_retry exclusions and the optional retryability callback.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 458.9216669992311,
+  "warm_ms": [
+    445.8570420028991,
+    467.27683400240494
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 91,
+        "end_line": 100,
+        "text": "def _extract_retry_after(exc: BaseException) -> Optional[float]:\n    retry_after = getattr(exc, \"retry_after\", None)\n    if retry_after is None:\n        return None\n    if isinstance(retry_after, (int, float, str)):\n        try:\n            return float(retry_after)\n        except (ValueError, TypeError):\n            return None\n    return None",
+        "anchor_line": 91,
+        "encoding": "utf-8",
+        "symbol": "_extract_retry_after",
+        "match_terms": [
+          "optional",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 77,
+        "end_line": 88,
+        "text": "def _should_retry(\n    exc: BaseException, policy: RetryPolicy, is_retryable: Optional[Callable[[BaseException], bool]]\n) -> bool:\n    if isinstance(exc, policy.give_up_exceptions):\n        return False\n    if isinstance(exc, policy.non_retry_exceptions):\n        return False\n    if not isinstance(exc, policy.retry_exceptions):\n        return False\n    if is_retryable is not None and not is_retryable(exc):\n        return False\n    return True",
+        "anchor_line": 77,
+        "encoding": "utf-8",
+        "symbol": "_should_retry",
+        "match_terms": [
+          "optional",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/callbacks.py",
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "start_line": 59,
+        "end_line": 68,
+        "text": "    def dispatch(\n        self, hook: str, state: TrainerState, model: nn.Module, metrics: Optional[Dict[str, float]] = None\n    ) -> None:\n        for callback in self.callbacks:\n            handler = getattr(callback, hook, None)\n            if callable(handler):\n                if metrics is not None:\n                    handler(state, model, metrics)\n                else:\n                    handler(state, model)",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "CallbackRegistry.dispatch",
+        "match_terms": [
+          "callback",
+          "optional"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/callbacks.py",
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "start_line": 74,
+        "end_line": 77,
+        "text": "    def set_optimizer(self, optimizer: optim.Optimizer, scheduler: Optional[object] = None) -> None:\n        for callback in self.callbacks:\n            if isinstance(callback, CheckpointSaver):\n                callback.set_optimizer(optimizer, scheduler)",
+        "anchor_line": 74,
+        "encoding": "utf-8",
+        "symbol": "CallbackRegistry.set_optimizer",
+        "match_terms": [
+          "callback",
+          "optional"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

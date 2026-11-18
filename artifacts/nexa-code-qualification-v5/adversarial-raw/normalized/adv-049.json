@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+      "line_end": 57,
+      "line_start": 38,
+      "path": "nexa_compute/core/storage.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _check_disk_space(src: Path, dst_parent: Path) -> None:\n    \"\"\"Raise if destination lacks 10% headroom over the source size.\n\n    Source size is computed as the sum of all contained file sizes (using\n    ``Path.rglob``) so that nested checkpoints with many shards are handled\n    correctly.  The check is skipped gracefully when sizes cannot be\n    determined (e.g. permission errors on exotic filesystems).\n    \"\"\"\n    try:\n        required = sum(f.stat().st_size for f in src.rglob(\"*\") if f.is_file()) if src.is_dir() else src.stat().st_size\n        free = shutil.disk_usage(dst_parent).free\n    except (OSError, PermissionError):\n        return  # non-fatal: cannot stat, skip check\n    if free < required * 1.1:\n        raise StorageError(\n            f\"Insufficient disk space at {dst_parent}: \"\n            f\"{free // (1024**2)} MB free, need at least \"\n            f\"{int(required * 1.1) // (1024**2)} MB \"\n            f\"(source {required // (1024**2)} MB + 10% headroom)\"\n        )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

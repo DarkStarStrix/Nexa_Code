@@ -1,0 +1,79 @@
+{
+  "id": "F04",
+  "approach": "B_new",
+  "question": "Find both BatchPlan.__post_init__ validation and BatchPlan.accumulation_steps arithmetic.",
+  "passed": true,
+  "groups": [
+    true,
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 108.89837500144495,
+  "warm_ms": [
+    103.56591600066167,
+    101.6412080025475
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 57,
+        "end_line": 61,
+        "text": "    def __post_init__(self):\n        if any(type(v) is not int or v < 1 for v in asdict(self).values()):\n            raise ValueError(\"batch sizes and rank count must be positive integers\")\n        if self.global_batch_size % (self.microbatch_size * self.world_size):\n            raise ValueError(\"global batch must be divisible by microbatch times world size\")",
+        "anchor_line": 57,
+        "encoding": "utf-8",
+        "symbol": "BatchPlan.__post_init__",
+        "match_terms": [
+          "batch",
+          "init",
+          "plan",
+          "post"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 64,
+        "end_line": 65,
+        "text": "    def accumulation_steps(self):\n        return self.global_batch_size // (self.microbatch_size * self.world_size)",
+        "anchor_line": 64,
+        "encoding": "utf-8",
+        "symbol": "BatchPlan.accumulation_steps",
+        "match_terms": [
+          "accumulation",
+          "batch",
+          "plan",
+          "step"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.2",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

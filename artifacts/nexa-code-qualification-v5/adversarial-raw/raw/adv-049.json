@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":38-57 (anchor 38, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\ndef _check_disk_space(src: Path, dst_parent: Path) -> None:\n    \"\"\"Raise if destination lacks 10% headroom over the source size.\n\n    Source size is computed as the sum of all contained file sizes (using\n    ``Path.rglob``) so that nested checkpoints with many shards are handled\n    correctly.  The check is skipped gracefully when sizes cannot be\n    determined (e.g. permission errors on exotic filesystems).\n    \"\"\"\n    try:\n        required = sum(f.stat().st_size for f in src.rglob(\"*\") if f.is_file()) if src.is_dir() else src.stat().st_size\n        free = shutil.disk_usage(dst_parent).free\n    except (OSError, PermissionError):\n        return  # non-fatal: cannot stat, skip check\n    if free < required * 1.1:\n        raise StorageError(\n            f\"Insufficient disk space at {dst_parent}: \"\n            f\"{free // (1024**2)} MB free, need at least \"\n            f\"{int(required * 1.1) // (1024**2)} MB \"\n            f\"(source {required // (1024**2)} MB + 10% headroom)\"\n        )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 38,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 57,
+        "match_terms": [
+          "core",
+          "disk",
+          "nexa",
+          "oserror",
+          "py",
+          "space",
+          "stat",
+          "storage",
+          "usage"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 38,
+        "symbol": "_check_disk_space",
+        "text": "def _check_disk_space(src: Path, dst_parent: Path) -> None:\n    \"\"\"Raise if destination lacks 10% headroom over the source size.\n\n    Source size is computed as the sum of all contained file sizes (using\n    ``Path.rglob``) so that nested checkpoints with many shards are handled\n    correctly.  The check is skipped gracefully when sizes cannot be\n    determined (e.g. permission errors on exotic filesystems).\n    \"\"\"\n    try:\n        required = sum(f.stat().st_size for f in src.rglob(\"*\") if f.is_file()) if src.is_dir() else src.stat().st_size\n        free = shutil.disk_usage(dst_parent).free\n    except (OSError, PermissionError):\n        return  # non-fatal: cannot stat, skip check\n    if free < required * 1.1:\n        raise StorageError(\n            f\"Insufficient disk space at {dst_parent}: \"\n            f\"{free // (1024**2)} MB free, need at least \"\n            f\"{int(required * 1.1) // (1024**2)} MB \"\n            f\"(source {required // (1024**2)} MB + 10% headroom)\"\n        )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

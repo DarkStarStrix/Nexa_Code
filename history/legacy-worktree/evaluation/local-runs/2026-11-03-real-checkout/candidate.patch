@@ -1,0 +1,21 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -76,6 +76,18 @@
+                     if (isinstance(child, ast.FunctionDef) and child.name in calls & stable
+                             and not child.decorator_list):
+                         body.extend(local_nodes(child))
++                if msg and diagnostic_requested and isinstance(call.func, ast.Attribute):
++                    owners = [cls for cls in data[2].body if isinstance(cls, ast.ClassDef) and fn in cls.body
++                              and not cls.bases and not cls.keywords and not cls.decorator_list]
++                    if len(owners) == 1 and fn.args.args and fn.args.args[0].arg == "self":
++                        cls = owners[0]
++                        for child in cls.body:
++                            if (isinstance(child, ast.FunctionDef) and not child.decorator_list
++                                    and child.name in bindings(cls, ip)[1]
++                                    and "self." + child.name in calls
++                                    and not replaced_method(fn, child.name, fn.end_lineno + 1, "self")
++                                    and not replaced_method(test, child.name, call.lineno, dotted(call.func.value))):
++                                body.extend(local_nodes(child))
+                 conditions = {id(stmt): ast.unparse(node.test) for node in body if isinstance(node, ast.If)
+                               for stmt in node.body if isinstance(stmt, ast.Raise)}
+                 for guard in body:

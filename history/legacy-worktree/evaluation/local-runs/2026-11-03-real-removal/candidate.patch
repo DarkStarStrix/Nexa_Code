@@ -1,0 +1,64 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -329,6 +329,52 @@
+                    next(iter(helpers.values())))
+ 
+ 
++def removed_path_candidates(sources, path, src, test, topic):
++    """Link an absent-path assertion to a preceding imported removal candidate."""
++    if not topic & {"cleanup", "remove", "removed", "removal", "recursively", "delete", "deletion"}:
++        return
++    stable = bindings(test, path)[1]
++    derived = {}
++    for stmt in test.body:
++        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
++            value = stmt.value
++            if isinstance(value, ast.BinOp) and isinstance(value.op, ast.Div) and isinstance(value.left, ast.Name):
++                if stmt.targets[0].id in stable:
++                    derived[stmt.targets[0].id] = (value.left.id, stmt.lineno)
++        if not (isinstance(stmt, ast.Assert) and isinstance(stmt.test, ast.UnaryOp)
++                and isinstance(stmt.test.op, ast.Not) and isinstance(stmt.test.operand, ast.Call)):
++            continue
++        check = stmt.test.operand
++        if check.args or check.keywords or not isinstance(check.func, ast.Attribute) or check.func.attr != "exists":
++            continue
++        if not isinstance(check.func.value, ast.Name) or check.func.value.id not in derived:
++            continue
++        root, start = derived[check.func.value.id]
++        candidates = []
++        for prior in test.body:
++            if not start < prior.lineno < stmt.lineno or not isinstance(prior, ast.Expr) or not isinstance(prior.value, ast.Call):
++                continue
++            call = prior.value
++            name = dotted(call.func)
++            if name not in src[3] or name in bindings(test, path)[2]:
++                continue
++            if not any(isinstance(a, ast.Name) and a.id == root for a in call.args):
++                continue
++            target = sources.resolve(src[3][name])
++            if not target:
++                continue
++            ip, oid, lines, fn = target
++            data = sources.load(ip)
++            deletes = [n for n in local_nodes(fn) if isinstance(n, ast.Call)
++                       and (data[3].get(dotted(n.func).split(".")[0], "") + ("." + dotted(n.func).split(".", 1)[1] if "." in dotted(n.func) else "")) in {"shutil.rmtree", "os.unlink", "os.remove"}]
++            if len(deletes) == 1:
++                n = deletes[0].lineno
++                candidates.append((os.fsencode(ip), oid, "text", fn.name, n, n, lines[n-1]))
++        if len(candidates) == 1:
++            yield ((os.fsencode(path), src[0], "text", test.name, stmt.lineno, stmt.lineno, src[1][stmt.lineno-1]), candidates[0])
++            return
++
++
+ def observation_candidates(sources, rows, topic, lookup):
+     found = {}
+     # Search test scopes in the leading file. Admit a candidate only when the
+@@ -347,6 +393,8 @@
+             shared = topic & tokens(str(p) + " " + test.name)
+             if len(shared) < 2:
+                 continue
++            for pair in removed_path_candidates(sources, p, src, test, topic):
++                found[pair] = (len(shared), None)
+             for pair in asserted_numeric_helper(sources, p, src, test, topic):
+                 found[pair] = (len(shared), None)
+             for pair in registered_callback_guards(sources, p, src, test, topic):

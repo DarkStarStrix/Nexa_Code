@@ -1,0 +1,175 @@
+--- a/nexa_code/assertions.py
++++ b/nexa_code/assertions.py
+@@ -365,3 +365,79 @@
+                         (os.fsencode(tp), test_oid, "text", test.name, call.lineno, call.lineno, lines[call.lineno-1]),
+                         (*row[:4], n, n, src[1][n-1]), trace)
+     return next(iter(matches.values())) if len(matches) == 1 else None
++
++
++def refine_unlinked(sources, rows, question):
++    """Refine candidate excerpts within the lexical shortlist, without asserting dispatch."""
++    if len(rows) < 2:
++        return rows
++    test_row = rows[0]
++    path = PurePosixPath(os.fsdecode(test_row[0]))
++    if not path.name.startswith("test_") or not test_row[3].startswith("test_"):
++        return rows
++    source = sources.load(path)
++    if not source:
++        return rows
++    _, lines, tree, imports, _, _ = source
++    test = next((f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == test_row[3]
++                 and f.lineno <= test_row[4] <= f.end_lineno), None)
++    if not test:
++        return rows
++
++    if rows[1][0] == test_row[0] and imports.get("pytest") == "pytest":
++        local = bindings(test, path)[2]
++        for call, exc, msg in asserted_messages(test, lines=lines):
++            name = dotted(call.func)
++            if not (test_row[4] <= call.lineno <= test_row[5] and name in imports
++                    and not {name, "pytest", exc} & local and tokens(msg) & question):
++                continue
++            guard = shortlisted_raise(sources, rows[:12], imports[name], exc, msg)
++            if guard:
++                return [test_row, guard, *rows[1:]]
++
++    if question & {"compare", "comparison", "equal", "parity"} and rows[1][0] != test_row[0]:
++        # A setup chunk can rank above the assertion in the same test. Select
++        # only a comparison already present in another shortlisted passage.
++        for node in local_nodes(test):
++            if not isinstance(node, ast.Call) or dotted(node.func).split(".")[-1] not in {
++                "assert_close", "assert_equal", "assert_allclose", "assert_array_equal"
++            }:
++                continue
++            n = node.lineno
++            if any(r[0] == test_row[0] and r[3] == test.name and r[4] <= n <= r[5] for r in rows[:12]):
++                anchor = (*test_row[:4], n, n, lines[n-1])
++                return [anchor, *rows[1:]]
++    return rows
++
++def shortlisted_raise(sources, rows, target, exception, message):
++    module, _, symbol = target.rpartition(".")
++    stem = module.replace(".", "/")
++    paths = {os.fsencode(stem + ".py"), os.fsencode(stem + "/__init__.py")}
++    matches = set()
++    for row in rows:
++        if row[2] != "text" or row[0] not in paths or message not in row[6]:
++            continue
++        if row[3].split(".")[0] != symbol:
++            continue
++        path = PurePosixPath(os.fsdecode(row[0]))
++        source = sources.load(path)
++        if not source:
++            continue
++        funcs = [f for f in source[2].body if isinstance(f, ast.FunctionDef) and f.name == symbol]
++        if len(funcs) != 1:
++            continue
++        nodes = list(local_nodes(funcs[0]))
++        invoked = {dotted(n.func) for n in nodes if isinstance(n, ast.Call)}
++        for helper in funcs[0].body:
++            if isinstance(helper, ast.FunctionDef) and helper.name in invoked:
++                nodes.extend(local_nodes(helper))
++        for node in nodes:
++            if not isinstance(node, ast.Raise) or not row[4] <= node.lineno <= row[5]:
++                continue
++            if not isinstance(node.exc, ast.Call) or dotted(node.exc.func) != exception:
++                continue
++            if any(isinstance(lit, ast.Constant) and isinstance(lit.value, str) and message in lit.value
++                   for arg in node.exc.args for lit in ast.walk(arg)):
++                n = node.lineno
++                matches.add((*row[:4], n, n, source[1][n-1]))
++    return next(iter(matches)) if len(matches) == 1 else None
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -42,6 +42,14 @@
+ 
+ 
+ def local_nodes(tree):
++    if hasattr(tree, "_indexed_nodes"):
++        if tree._indexed_nodes is None:
++            tree._indexed_nodes = tuple(_walk_local(tree))
++        return iter(tree._indexed_nodes)
++    return _walk_local(tree)
++
++
++def _walk_local(tree):
+     pending = list(reversed(tree.body))
+     while pending:
+         node = pending.pop()
+@@ -101,6 +109,11 @@
+ 
+ def parse_source(path, body):
+     tree = ast.parse(body)
++    # These index-derived trees are read-only. Cache walks of scopes only,
++    # so repeated checks on the same test share work and subtrees do not overlap.
++    for node in (tree, *tree.body):
++        if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)):
++            node._indexed_nodes = None
+     return body.split("\n"), tree, *bindings(tree, path)
+ 
+ 
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -11,7 +11,7 @@
+ import re
+ import sqlite3
+ 
+-from .assertions import constructor_diagnostic, select_assertion
++from .assertions import constructor_diagnostic, refine_unlinked, select_assertion
+ from .receivers import FAILURE_QUERY, branch_result, key_assertion, named_method_pair, receiver_assertion
+ from .fixture_calls import fixture_pair
+ from .guards import best_evidence_pair
+@@ -491,6 +491,8 @@
+                 )
+                 pair = (test, impl, edge)
+                 rows = list(dict.fromkeys([test, impl, *rows]))
++        if evidence_only and not (pair or assertion or units or explicit or scope) and limit >= 2:
++            rows = refine_unlinked(sources, rows, tokens(query))
+         if evidence_only and scope and not (pair or assertion or units or explicit):
+             if not supports_scoped_question(rows, terms, query, hints):
+                 rows = []
+--- a/tests/test_candidate_selection.py
++++ b/tests/test_candidate_selection.py
+@@ -0,0 +1,41 @@
++import ast
++from pathlib import PurePosixPath
++import unittest
++from nexa_code.assertions import refine_unlinked
++from nexa_code.pairing import bindings,tokens
++
++
++class SourceFiles:
++    def __init__(self, files):
++        self.sources = {}
++        for path, text in files.items():
++            tree = ast.parse(text)
++            path = PurePosixPath(path)
++            self.sources[path] = (str(path), text.splitlines(), tree, *bindings(tree, path))
++
++    def load(self, path):
++        return self.sources.get(path)
++
++
++class CandidateSelectionTests(unittest.TestCase):
++    def select_guard(self, invoked):
++        test = 'import pytest\nfrom formats import dial\ndef test_mode():\n    with pytest.raises(ValueError, match="conflict"):\n        dial()'
++        impl = 'def dial():\n    def check():\n        raise ValueError("mode conflict")\n    ' + ('check()' if invoked else 'return None')
++        files = SourceFiles({'test_modes.py': test, 'formats.py': impl})
++        testrow = (b'test_modes.py', 'test_modes.py','text','test_mode',4,5,test)
++        other = (*testrow[:4],3,3,'def test_mode():')
++        guard = (b'formats.py','formats.py','text','dial.check',2,3,impl)
++        return refine_unlinked(files,[testrow,other,guard],tokens('Which guard rejects the mode conflict?'))
++
++    def test_matching_guard_in_called_helper_precedes_duplicate_test_context(self):
++        self.assertEqual(self.select_guard(True)[1][0:1], (b'formats.py',))
++        self.assertEqual(self.select_guard(False)[1][0:1], (b'test_modes.py',))
++
++    def test_comparison_must_be_inside_the_selected_test(self):
++        body='def test_first():\n    prepare()\n\ndef test_second():\n    torch.testing.assert_close(out, ref)'
++        files=SourceFiles({'test_work.py':body})
++        setup=(b'test_work.py','a','text','test_first',1,2,'prepare()')
++        source=(b'worker.py','b','text','run',1,2,'run()')
++        comparison=(b'test_work.py','a','text','test_second',5,5,'torch.testing.assert_close(out, ref)')
++        rows=[setup,source,comparison]
++        self.assertEqual(refine_unlinked(files,rows,tokens('compare the outputs')),rows)

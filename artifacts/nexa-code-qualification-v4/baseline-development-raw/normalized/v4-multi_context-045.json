@@ -1,0 +1,32 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 122,
+      "line_start": 109,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "def track_lineage(\n    source_id: str,\n    source_type: str,\n    target_id: str,\n    target_type: str,\n    relation: str,\n    source_name: str = \"\",\n    target_name: str = \"\",\n) -> None:\n    \"\"\"Record a lineage relationship.\"\"\"\n    _LINEAGE_GRAPH.add_node(source_id, source_type, source_name or source_id)\n    _LINEAGE_GRAPH.add_node(target_id, target_type, target_name or target_id)\n    _LINEAGE_GRAPH.add_edge(source_id, target_id, relation)\n    LOGGER.info(f\"lineage_tracked: {source_id} -> {target_id} ({relation})\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

@@ -1,0 +1,190 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-026",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "literal_anchors": [
+              "def compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:",
+              "reasons: list[str] = []",
+              "if len(results) < 2:"
+            ],
+            "path": "nexa_evals/core/compare.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f8fe735700fa54438cd2905aac6154fd257f0f7749ad65491ae35c2937ce0009",
+            "symbols": [
+              {
+                "line_end": 53,
+                "line_start": 29,
+                "symbol": "compare"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "CLI compare_results always constructs a two-result list and prints delegated status. It cannot establish the core comparison result for a single input.",
+        "source_refs": [
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Immediate insufficient_evidence with at least-two-results reason, before other compatibility checks."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "36870814f9e339d40d4a38041ae0dd6c205eec9fead02fd8dcbc4ce05f550a80",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "77ad5998de7721de252b46dc518849b175b9971d1b92d5013b64369b96cb2dfc",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 177,
+            "line_start": 165,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 177,
+            "line_start": 165,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "83e37d2e7238532e7107c86b7fd366ee2c9fc9d0eef9edb0019f935b8708aefd",
+        "state": "pass"
+      },
+      "passage_sha256": "79cdf45db1f118c5aa2a2b7bad7e8289c2823c73ed3395792b353739fc6436cc",
+      "relevance": {
+        "reason": "CLI compare_results always constructs a two-result list and prints delegated status. It cannot establish the core comparison result for a single input. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 177,
+            "line_start": 165,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "CLI compare_results always constructs a two-result list and prints delegated status. It cannot establish the core comparison result for a single input.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "d841f588bba9ba7b7d5669e9af77028f36fb636363cf1b79a353e02b1c85f324",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

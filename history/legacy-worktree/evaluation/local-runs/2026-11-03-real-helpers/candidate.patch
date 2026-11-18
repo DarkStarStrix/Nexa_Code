@@ -1,0 +1,79 @@
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -244,6 +244,15 @@
+         if symbol in imports:
+             return self.resolve(imports[symbol], (*seen, target), method)
+         if symbol not in stable:
++            if method:
++                from .receivers import imported_class
++                found = imported_class(self, target)
++                if found:
++                    owner_path, cls = found
++                    owner_module = ".".join(owner_path.with_suffix("").parts)
++                    canonical = owner_module + "." + cls.name
++                    if canonical != target:
++                        return self.resolve(canonical, (*seen, target), method)
+             return None
+         container = tree
+         if method:
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -490,6 +490,49 @@
+                 yield ((os.fsencode(path), src[0], "text", test.name, check.lineno, check.lineno, src[1][check.lineno-1]), matches[0])
+ 
+ 
++def called_method_helpers(sources, path, src, test, topic):
++    """Candidate one-hop helpers from an asserted result of a resolved class method."""
++    from .block_candidates import called_definition
++    from .pairing import implementation_anchor
++    local = bindings(test, path)[2]
++    for stmt in test.body:
++        if not (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name)
++                and isinstance(stmt.value, ast.Call) and isinstance(stmt.value.func, ast.Attribute)):
++            continue
++        result_name = stmt.targets[0].id
++        if result_name not in bindings(test, path)[1]:
++            continue
++        checks = [n for n in test.body if isinstance(n, ast.Assert) and n.lineno > stmt.end_lineno
++                  and any(isinstance(v, ast.Name) and v.id == result_name for v in ast.walk(n.test))]
++        if not checks:
++            continue
++        target = called_definition(sources, src, path, test, local, stmt.value)
++        if not target:
++            continue
++        ip, data, method = target
++        classes = [n for n in data[2].body if isinstance(n, ast.ClassDef) and method in n.body
++                   and not n.decorator_list and not n.bases and not n.keywords]
++        if len(classes) != 1:
++            continue
++        cls = classes[0]
++        names = {dotted(n.func).split(".")[1] for n in local_nodes(method) if isinstance(n, ast.Call)
++                 and dotted(n.func).startswith("self.") and dotted(n.func).count(".") == 1}
++        candidates = []
++        for helper in cls.body:
++            if not isinstance(helper, ast.FunctionDef) or helper.name not in names or helper.decorator_list:
++                continue
++            shared = tokens(" ".join(data[1][helper.lineno-1:helper.end_lineno])) & topic
++            if len(shared) < 3:
++                continue
++            scored = implementation_anchor((ip,data[0],data[1],helper),topic,tokens(ast.unparse(checks[-1])),(set(),set()))
++            if scored:
++                candidates.append((len(shared), scored[1], scored[0]))
++        candidates.sort(key=lambda x:x[:2],reverse=True)
++        if candidates and (len(candidates)==1 or candidates[0][:2]>candidates[1][:2]):
++            check = checks[-1]
++            yield ((os.fsencode(path),src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),candidates[0][2])
++
++
+ def observation_candidates(sources, rows, topic, lookup):
+     found = {}
+     # Search test scopes in the leading file. Admit a candidate only when the
+@@ -508,6 +551,8 @@
+             shared = topic & tokens(str(p) + " " + test.name)
+             if len(shared) < 2:
+                 continue
++            for pair in called_method_helpers(sources, p, src, test, topic):
++                found[pair] = (len(shared), None)
+             for pair in endpoint_fields(sources, p, src, test, topic):
+                 found[pair] = (len(shared), None)
+             for pair in roundtrip_candidates(sources, p, src, test, topic):

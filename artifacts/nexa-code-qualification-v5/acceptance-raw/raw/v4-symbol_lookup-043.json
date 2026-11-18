@@ -1,0 +1,90 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/manifests.py\":13-30 (anchor 13, blob fd008c91cb0be381f83fc5180d46038dc305fd21)\nclass RunManifest(BaseModel):\n    \"\"\"V4-compliant run manifest schema.\"\"\"\n\n    run_id: str\n    timestamps: Dict[str, Optional[str]] = Field(\n        default_factory=lambda: {\"start\": datetime.now(timezone.utc).isoformat(), \"end\": None}\n    )\n    monorepo_commit: str = \"unknown\"\n    config_snapshot: Dict[str, Any] = Field(default_factory=dict)\n    dataset_version: Optional[str] = None\n    hardware_specs: Dict[str, Any] = Field(default_factory=dict)\n    shard_list: List[str] = Field(default_factory=list)\n    tokens_processed: int = 0\n    metrics: Dict[str, float] = Field(default_factory=dict)\n    wandb_run_id: Optional[str] = None\n    wandb_url: Optional[str] = None\n    exit_status: str = \"running\"  # running, completed, failed, cancelled\n    resume_info: Optional[Dict[str, Any]] = None\nimplementation \"nexa_infra/experiments/models.py\":484-511 (anchor 484, blob 5901ef57bee0c21aac0a55515c6f49e5a72eb09b)\nclass RunManifest(BaseModel):\n    schema_version: Literal[\"nexa.run_manifest.v1\"] = \"nexa.run_manifest.v1\"\n    project: str\n    experiment: str\n    run_id: str\n    parent_run_id: str | None = None\n    retry_attempt: int\n    hypothesis: str\n    expected_result: str\n    ssh_alias: str\n    persistent_root: str\n    state: RuntimeState = RuntimeState.PLANNED\n    created_at_utc: str = Field(default_factory=utc_now)\n    updated_at_utc: str = Field(default_factory=utc_now)\n    spec_sha256: str\n    code_slice_sha256: str | None = None\n    image_ref: str | None = None\n    execution_mode: str = \"docker\"\n    environment_sha256: str | None = None\n    code_git_revision: str\n    gpu: GpuSpec\n    input_artifacts: list[ArtifactRef]\n    config_paths: list[str] = Field(default_factory=list)\n    seeds: list[int] = Field(default_factory=list)\n    scientific_metadata: dict[str, Any] = Field(default_factory=dict)\n    wandb_runs: list[dict[str, str]] = Field(default_factory=list)\n    receipts: dict[str, str] = Field(default_factory=dict)\n    conclusions: dict[str, str] = Field(default_factory=dict)\nimplementation \"nexa_train/backends/msms.py\":2521-2588 (anchor 2521, blob dbc2cff8cee098d904f445b3f7a17fc69018b1b4)\n    shard_counts = _validate_dataset_root(train_root)\n    effective_shard_counts = {\n        \"train\": len(explicit_selected_shards.get(args.msms_train_split, []))\n        or shard_counts.get(args.msms_train_split, 0),\n        \"val\": len(explicit_selected_shards.get(args.msms_val_split, [])) or shard_counts.get(args.msms_val_split, 0),\n        \"test\": len(explicit_selected_shards.get(\"test\", [])) or shard_counts.get(\"test\", 0),\n    }\n    print(f\"[nexa-train][msms] dataset_root={train_root}\")\n    print(f\"[nexa-train][msms] shard_counts={shard_counts}\")\n    if selected_shards_manifest_path is not None:\n        print(f\"[nexa-train][msms] selected_shards_manifest={selected_shards_manifest_path}\")\n        print(f\"[nexa-train][msms] effective_shard_counts={effective_shard_counts}\")\n    print(f\"[nexa-train][msms] output_dir={output_dir}\")\n\n    train_dataset = GeMSShardDataset(\n        train_root,\n        args.msms_train_split,\n        args.msms_max_peaks,\n        args.msms_mz_max,\n        args.msms_collision_max,\n        args.msms_train_shard_fraction,\n        explicit_shard_paths=explicit_selected_shards.get(args.msms_train_split),\n        explicit_manifest_split=args.msms_train_split if selected_shards_manifest_path is not None else None,\n        refresh_selected_shards=bool(getattr(args, \"msms_refresh_selected_shards_on_iterator_reset\", False)),\n        partition_across_ranks=distributed_enabled,\n    )\n    val_dataset = GeMSShardDataset(\n        train_root,\n        args.msms_val_split,\n        args.msms_max_peaks,\n        args.msms_mz_max,\n        args.msms_collision_max,\n        args.msms_val_shard_fraction,\n        explicit_shard_paths=explicit_selected_shards.get(args.msms_val_split),\n        explicit_manifest_split=args.msms_val_split if selected_shards_manifest_path is not None else None,\n        refresh_selected_shards=bool(getattr(args, \"msms_refresh_selected_shards_on_iterator_reset\", False)),\n    )\n    test_dataset = GeMSShardDataset(\n        train_root,\n        \"test\",\n        args.msms_max_peaks,\n        args.msms_mz_max,\n        args.msms_collision_max,\n        1.0,\n        explicit_shard_paths=explicit_selected_shards.get(\"test\"),\n        explicit_manifest_split=\"test\" if selected_shards_manifest_path is not None else None,\n        refresh_selected_shards=bool(getattr(args, \"msms_refresh_selected_shards_on_iterator_reset\", False)),\n    )\n    retrieval_bank_root = (\n        Path(args.msms_retrieval_bank_root).expanduser().resolve() if args.msms_retrieval_bank_root else train_root\n    )\n    precomputed_retrieval_bank_path = (\n        Path(args.msms_precomputed_retrieval_bank_path).expanduser().resolve()\n        if args.msms_precomputed_retrieval_bank_path\n        else None\n    )\n    bank_dataset = (\n        GeMSShardDataset(\n            retrieval_bank_root,\n            args.msms_train_split,\n            args.msms_max_peaks,\n            args.msms_mz_max,\n            args.msms_collision_max,\n            1.0,\n        )\n        if precomputed_retrieval_bank_path is None\n        else None\n    )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 13,
+        "blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 30,
+        "match_terms": [
+          "dataset",
+          "field",
+          "list",
+          "manifest",
+          "run",
+          "shard"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/manifests.py",
+        "role": "implementation",
+        "start_line": 13,
+        "symbol": "RunManifest",
+        "text": "class RunManifest(BaseModel):\n    \"\"\"V4-compliant run manifest schema.\"\"\"\n\n    run_id: str\n    timestamps: Dict[str, Optional[str]] = Field(\n        default_factory=lambda: {\"start\": datetime.now(timezone.utc).isoformat(), \"end\": None}\n    )\n    monorepo_commit: str = \"unknown\"\n    config_snapshot: Dict[str, Any] = Field(default_factory=dict)\n    dataset_version: Optional[str] = None\n    hardware_specs: Dict[str, Any] = Field(default_factory=dict)\n    shard_list: List[str] = Field(default_factory=list)\n    tokens_processed: int = 0\n    metrics: Dict[str, float] = Field(default_factory=dict)\n    wandb_run_id: Optional[str] = None\n    wandb_url: Optional[str] = None\n    exit_status: str = \"running\"  # running, completed, failed, cancelled\n    resume_info: Optional[Dict[str, Any]] = None"
+      },
+      {
+        "anchor_line": 484,
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 511,
+        "match_terms": [
+          "field",
+          "list",
+          "manifest",
+          "revision",
+          "run"
+        ],
+        "operations": [],
+        "path": "nexa_infra/experiments/models.py",
+        "role": "implementation",
+        "start_line": 484,
+        "symbol": "RunManifest",
+        "text": "class RunManifest(BaseModel):\n    schema_version: Literal[\"nexa.run_manifest.v1\"] = \"nexa.run_manifest.v1\"\n    project: str\n    experiment: str\n    run_id: str\n    parent_run_id: str | None = None\n    retry_attempt: int\n    hypothesis: str\n    expected_result: str\n    ssh_alias: str\n    persistent_root: str\n    state: RuntimeState = RuntimeState.PLANNED\n    created_at_utc: str = Field(default_factory=utc_now)\n    updated_at_utc: str = Field(default_factory=utc_now)\n    spec_sha256: str\n    code_slice_sha256: str | None = None\n    image_ref: str | None = None\n    execution_mode: str = \"docker\"\n    environment_sha256: str | None = None\n    code_git_revision: str\n    gpu: GpuSpec\n    input_artifacts: list[ArtifactRef]\n    config_paths: list[str] = Field(default_factory=list)\n    seeds: list[int] = Field(default_factory=list)\n    scientific_metadata: dict[str, Any] = Field(default_factory=dict)\n    wandb_runs: list[dict[str, str]] = Field(default_factory=list)\n    receipts: dict[str, str] = Field(default_factory=dict)\n    conclusions: dict[str, str] = Field(default_factory=dict)"
+      },
+      {
+        "anchor_line": 2521,
+        "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 2588,
+        "match_terms": [
+          "dataset",
+          "identity",
+          "list",
+          "manifest",
+          "run",
+          "shard"
+        ],
+        "operations": [],
+        "path": "nexa_train/backends/msms.py",
+        "role": "implementation",
+        "start_line": 2521,
+        "symbol": "run_msms_backend",
+        "text": "    shard_counts = _validate_dataset_root(train_root)\n    effective_shard_counts = {\n        \"train\": len(explicit_selected_shards.get(args.msms_train_split, []))\n        or shard_counts.get(args.msms_train_split, 0),\n        \"val\": len(explicit_selected_shards.get(args.msms_val_split, [])) or shard_counts.get(args.msms_val_split, 0),\n        \"test\": len(explicit_selected_shards.get(\"test\", [])) or shard_counts.get(\"test\", 0),\n    }\n    print(f\"[nexa-train][msms] dataset_root={train_root}\")\n    print(f\"[nexa-train][msms] shard_counts={shard_counts}\")\n    if selected_shards_manifest_path is not None:\n        print(f\"[nexa-train][msms] selected_shards_manifest={selected_shards_manifest_path}\")\n        print(f\"[nexa-train][msms] effective_shard_counts={effective_shard_counts}\")\n    print(f\"[nexa-train][msms] output_dir={output_dir}\")\n\n    train_dataset = GeMSShardDataset(\n        train_root,\n        args.msms_train_split,\n        args.msms_max_peaks,\n        args.msms_mz_max,\n        args.msms_collision_max,\n        args.msms_train_shard_fraction,\n        explicit_shard_paths=explicit_selected_shards.get(args.msms_train_split),\n        explicit_manifest_split=args.msms_train_split if selected_shards_manifest_path is not None else None,\n        refresh_selected_shards=bool(getattr(args, \"msms_refresh_selected_shards_on_iterator_reset\", False)),\n        partition_across_ranks=distributed_enabled,\n    )\n    val_dataset = GeMSShardDataset(\n        train_root,\n        args.msms_val_split,\n        args.msms_max_peaks,\n        args.msms_mz_max,\n        args.msms_collision_max,\n        args.msms_val_shard_fraction,\n        explicit_shard_paths=explicit_selected_shards.get(args.msms_val_split),\n        explicit_manifest_split=args.msms_val_split if selected_shards_manifest_path is not None else None,\n        refresh_selected_shards=bool(getattr(args, \"msms_refresh_selected_shards_on_iterator_reset\", False)),\n    )\n    test_dataset = GeMSShardDataset(\n        train_root,\n        \"test\",\n        args.msms_max_peaks,\n        args.msms_mz_max,\n        args.msms_collision_max,\n        1.0,\n        explicit_shard_paths=explicit_selected_shards.get(\"test\"),\n        explicit_manifest_split=\"test\" if selected_shards_manifest_path is not None else None,\n        refresh_selected_shards=bool(getattr(args, \"msms_refresh_selected_shards_on_iterator_reset\", False)),\n    )\n    retrieval_bank_root = (\n        Path(args.msms_retrieval_bank_root).expanduser().resolve() if args.msms_retrieval_bank_root else train_root\n    )\n    precomputed_retrieval_bank_path = (\n        Path(args.msms_precomputed_retrieval_bank_path).expanduser().resolve()\n        if args.msms_precomputed_retrieval_bank_path\n        else None\n    )\n    bank_dataset = (\n        GeMSShardDataset(\n            retrieval_bank_root,\n            args.msms_train_split,\n            args.msms_max_peaks,\n            args.msms_mz_max,\n            args.msms_collision_max,\n            1.0,\n        )\n        if precomputed_retrieval_bank_path is None\n        else None\n    )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

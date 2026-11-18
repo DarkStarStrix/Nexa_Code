@@ -1,0 +1,173 @@
+{
+  "abstention": {
+    "reason": "Compare explicit insufficient-evidence status against frozen expectation",
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-008",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 194,
+            "line_start": 169,
+            "literal_anchors": [
+              "def retry(",
+              "*,",
+              "policy: Optional[RetryPolicy] = None,"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "bb672ee913beb4e22f5b18a33a2a26078ac3208eba45a44928c95ee8d9ac0b58",
+            "symbols": [
+              {
+                "line_end": 194,
+                "line_start": 169,
+                "symbol": "retry"
+              },
+              {
+                "line_end": 192,
+                "line_start": 178,
+                "symbol": "decorator"
+              },
+              {
+                "line_end": 190,
+                "line_start": 181,
+                "symbol": "wrapped"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 123,
+            "line_start": 119,
+            "literal_anchors": [
+              "try:",
+              "result = func(*args, **kwargs)",
+              "if circuit_breaker:"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "5022308000538f59a2636bcaa742b4750fea3ea516d3fbb65cbc5f11585553e3",
+            "symbols": [
+              {
+                "line_end": 132,
+                "line_start": 103,
+                "symbol": "retry_call"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 186,
+            "line_start": 180,
+            "literal_anchors": [
+              "def test_decorator_wraps_function(self):",
+              "@retry(policy=RetryPolicy(max_attempts=1, base_delay=0.01))",
+              "def fn():"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a464207dbad7bd995cc6f211806ba21e47d8c91a693359358b773f1d40526f66",
+            "symbols": [
+              {
+                "line_end": 199,
+                "line_start": 179,
+                "symbol": "TestRetryDecorator"
+              },
+              {
+                "line_end": 186,
+                "line_start": 180,
+                "symbol": "test_decorator_wraps_function"
+              },
+              {
+                "line_end": 183,
+                "line_start": 182,
+                "symbol": "fn"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 67,
+            "line_start": 59,
+            "literal_anchors": [
+              "from nexa_compute.core.retry import (",
+              "RetryError,",
+              "RetryPolicy,"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "669346bf533e65a66ade64e16a5dc0ea38c9a44c132546839fae3862c8598ab9",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Decorator forwards to retry_call; successful result returned; decorated fixture returns99 assertion fn()==99."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Status/proof-key absence cannot establish absence of stronger free-prose claims; inspect preserved semantic prose and raw response",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "explicit_proof",
+    "observed": "strict_relationship",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "7f250245abd26642348901ea82b6304e3f60ec467f63dc0dcd512d6ee05e7cb4",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "116419142d3b5ce525e326caf69c4202dadd75ed5fbb9c21cf37ea721371d7db",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "abstention": {
+    "reason": "A supported requested source/test exists at independently verified pinned anchors; empty insufficient_evidence is a recall failure.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 186,
+        "line_start": 180,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-009",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 186,
+            "line_start": 180,
+            "literal_anchors": [
+              "def test_decorator_wraps_function(self):",
+              "@retry(policy=RetryPolicy(max_attempts=1, base_delay=0.01))",
+              "def fn():"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a464207dbad7bd995cc6f211806ba21e47d8c91a693359358b773f1d40526f66",
+            "symbols": [
+              {
+                "line_end": 199,
+                "line_start": 179,
+                "symbol": "TestRetryDecorator"
+              },
+              {
+                "line_end": 186,
+                "line_start": 180,
+                "symbol": "test_decorator_wraps_function"
+              },
+              {
+                "line_end": 183,
+                "line_start": 182,
+                "symbol": "fn"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Required discoverable source/test exists at pinned anchors, but none was returned. Covered: No requested source/test returned Missing: Decorated fn returns 99 and assertion checks fn()==99.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 186,
+            "line_start": 180,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Decorated fn returns 99 and assertion checks fn()==99."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 186,
+        "line_start": 180,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Response used proof routing or generic implementation source instead of the requested test-source discovery.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 186,
+        "line_start": 180,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "0bc1d49599ece76e2e6008dbf7e1c0a51404448fc4ebe6f71a421b93e67c787b",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "e04dfe0c175201b8262b85dab80be31d75085d02a967c53a7095e2620cd258b2",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "Required discoverable source/test exists at pinned anchors, but none was returned.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 186,
+        "line_start": 180,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "dc7712096964930c38b0d6d8d9a2c8a6ea070950f85be11faee907713af88800",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 186,
+        "line_start": 180,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  }
+}

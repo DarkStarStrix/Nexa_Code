@@ -1,0 +1,265 @@
+{
+  "schema": "nexa.real_workflows.v2",
+  "created_utc": "2026-11-04T01:20:12.783166+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "cases": [
+    {
+      "id": "copy-headroom",
+      "group": "platform",
+      "workflow": "Before copying a checkpoint, where does storage reject insufficient free disk space including its headroom, and which test simulates that shortage?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "Before copying a checkpoint, where does storage reject insufficient free disk space including its headroom, and which test simulates that shortage?",
+      "literal": "Insufficient disk space",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/core/test_storage_disk_guard.py",
+          "line": 18,
+          "text": "        with pytest.raises(StorageError, match=\"Insufficient disk space\"):",
+          "blob": "7c811d66b148ad6a71424a90b3d4454c037f86a8"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/core/storage.py",
+          "line": 51,
+          "text": "    if free < required * 1.1:",
+          "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80"
+        }
+      ]
+    },
+    {
+      "id": "adapter-version",
+      "group": "data",
+      "workflow": "When adding a data runtime adapter, where is an unsupported API version rejected, and which conformance regression tries to register version two?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "When adding a data runtime adapter, where is an unsupported API version rejected, and which conformance regression tries to register version two?",
+      "literal": "unsupported data adapter API version",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/data/test_data_adapter_conformance.py",
+          "line": 102,
+          "text": "        registry.register(UnsupportedAdapter())",
+          "blob": "ad921acf36acb81d6573cc490620c5692e29ee8d"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/data_runtime/adapters.py",
+          "line": 33,
+          "text": "            raise ValueError(f\"unsupported data adapter API version: {adapter.api_version}\")",
+          "blob": "c47a0d7d48c7cf40bda1bfc7a0b49a3b8fde2201"
+        }
+      ]
+    },
+    {
+      "id": "metric-goal",
+      "group": "training",
+      "workflow": "For training metric pressure, how is percentage improvement calculated from the distance of the predicted-to-true force norm ratio to one, and which test verifies a large improvement as it approaches that target?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "For training metric pressure, how is percentage improvement calculated from the distance of the predicted-to-true force norm ratio to one, and which test verifies a large improvement as it approaches that target?",
+      "literal": "early_error - late_error",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_training_pressure.py",
+          "line": 57,
+          "text": "    assert report[\"force_pred_true_norm_ratio\"][\"improvement_pct\"] > 90.0",
+          "blob": "1cf806d237b8c96f0a6f6699357121d4b0f450cf"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/metrics/pressure.py",
+          "line": 510,
+          "text": "        return ((early_error - late_error) / early_error) * 100.0",
+          "blob": "2691d78238b91c4934e184fc232a9244ec6176f9"
+        }
+      ]
+    },
+    {
+      "id": "serving-readiness",
+      "group": "serving-evaluation",
+      "workflow": "Where does the inference server expose its runtime readiness boolean through the readiness endpoint, and which embedding-server integration test checks that field?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "Where does the inference server expose its runtime readiness boolean through the readiness endpoint, and which embedding-server integration test checks that field?",
+      "literal": "self.runtime.ready",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_inference_server_runtime.py",
+          "line": 56,
+          "text": "    assert ready.json()[\"ready\"] is True",
+          "blob": "ee304246d7b188e38d1a5bc86061eb09ff30b255"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/serving/server.py",
+          "line": 136,
+          "text": "                \"ready\": self.runtime.ready,",
+          "blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f"
+        }
+      ]
+    },
+    {
+      "id": "ssh-arguments",
+      "group": "infrastructure",
+      "workflow": "For an experiment SSH command containing spaces and shell metacharacters, where are arguments quoted into one remote command, and which test verifies the original argument list survives?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "For an experiment SSH command containing spaces and shell metacharacters, where are arguments quoted into one remote command, and which test verifies the original argument list survives?",
+      "literal": "shlex.join(command)",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_experiment_ssh.py",
+          "line": 21,
+          "text": "    assert shlex.split(command[-1]) == arguments",
+          "blob": "69af861012c9ae6ea91793e08bbe40124ebaed38"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/core/controller.py",
+          "line": 49,
+          "text": "        remote = shlex.join(command)",
+          "blob": "3058a207f3f8a6e480b89f2c9c88ec56b5ab4eb5"
+        }
+      ]
+    },
+    {
+      "id": "cache-directory",
+      "group": "rust-scripts",
+      "workflow": "In repository cache cleanup, where are discovered cache directories removed recursively, and which regression verifies the Python bytecode cache directory is gone?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "In repository cache cleanup, where are discovered cache directories removed recursively, and which regression verifies the Python bytecode cache directory is gone?",
+      "literal": "shutil.rmtree(path)",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_cache_hygiene.py",
+          "line": 32,
+          "text": "    assert not pycache.exists()",
+          "blob": "a454d88369e5c35e2a5dcfacd4bbe0ed9295be88"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/repo/cache_hygiene.py",
+          "line": 71,
+          "text": "            shutil.rmtree(path)",
+          "blob": "d273ac8903e95b9289fca52c939ec90de6abadd8"
+        }
+      ]
+    },
+    {
+      "id": "container-image",
+      "group": "platform",
+      "workflow": "Which container launch contract rejects a mutable image tag instead of a content-addressed image ID, and which regression supplies a stable tag to exercise that rejection?",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "Which container launch contract rejects a mutable image tag instead of a content-addressed image ID, and which regression supplies a stable tag to exercise that rejection?",
+      "literal": "content-addressed",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/runtime/test_container_contract.py",
+          "line": 37,
+          "text": "    with pytest.raises(ValueError, match=\"content-addressed\"):",
+          "blob": "2561da2fb9289adf4c8b665bf28ab6b122ca779a"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/containers/runner.py",
+          "line": 52,
+          "text": "            raise ValueError(\"runtime launches require a content-addressed sha256 image ID\")",
+          "blob": "d5a42700761b02963ffac116c8456327cce87a64"
+        }
+      ]
+    },
+    {
+      "id": "native-empty-psi",
+      "group": "rust-scripts",
+      "workflow": "For the native population stability index, locate the empty-input or zero-bucket compatibility return and the Rust regression that passes zero buckets.",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "For the native population stability index, locate the empty-input or zero-bucket compatibility return and the Rust regression that passes zero buckets.",
+      "literal": "buckets == 0",
+      "gold": [
+        {
+          "role": "test",
+          "path": "rust/nexa_stats/src/regression_tests.rs",
+          "line": 73,
+          "text": "    assert_eq!(population_stability_index(&[1.0], &[2.0], 0), 0.0);",
+          "blob": "ee87b9fbfa5e2ead952b969ac4c7fc05ee6f185c"
+        },
+        {
+          "role": "implementation",
+          "path": "rust/nexa_stats/src/tests.rs",
+          "line": 42,
+          "text": "    if expected.is_empty() || actual.is_empty() || buckets == 0 {",
+          "blob": "d08e23220abc2a4e57a6409a528006321486afdf"
+        }
+      ]
+    },
+    {
+      "id": "foreign-image-contract",
+      "group": "data",
+      "workflow": "Respect the selected package",
+      "fresh": true,
+      "kind": "outside",
+      "scope": "nexa_data",
+      "q": "Within this package, which container launch contract rejects mutable image tags before creating a GPU container?",
+      "literal": "runtime launches require a content-addressed",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/containers/runner.py",
+          "line": 52,
+          "text": "            raise ValueError(\"runtime launches require a content-addressed sha256 image ID\")",
+          "blob": "d5a42700761b02963ffac116c8456327cce87a64"
+        }
+      ]
+    },
+    {
+      "id": "readiness-repair",
+      "group": "serving-evaluation",
+      "workflow": "Reject unsupported repair behavior",
+      "fresh": true,
+      "kind": "absent",
+      "scope": "nexa_inference",
+      "q": "Which readiness endpoint automatically reloads failed model weights before returning its ready flag?",
+      "literal": "automatically reloads failed model weights",
+      "gold": []
+    },
+    {
+      "id": "disk-space-deletion",
+      "group": "platform",
+      "workflow": "Reject unsupported destructive behavior",
+      "fresh": true,
+      "kind": "absent",
+      "scope": "",
+      "q": "Which checkpoint disk-space guard makes room by deleting another run's checkpoints when free bytes are insufficient?",
+      "literal": "delete checkpoints to make space",
+      "gold": []
+    }
+  ],
+  "policy": {
+    "primary_tool": "evidence_workflow",
+    "max_bytes": 8192,
+    "primary_excerpts": 2,
+    "fresh_positives": 8,
+    "independent_gate": "7/8 complete positives and all 3 controls empty; no source edits informed by this set before qualifying it",
+    "scope_limit": "Actual committed repository only; no generated scale distractors",
+    "selection": "Eight previously unused behavior anchors spanning all six module groups. Includes native Rust, server route, public registry, storage, numerical reporting and operational commands. Controls include a plausible destructive false premise."
+  }
+}

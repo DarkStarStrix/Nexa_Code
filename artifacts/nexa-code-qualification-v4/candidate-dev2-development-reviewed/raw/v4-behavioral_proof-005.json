@@ -1,0 +1,76 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_llm_adapter.py\":89-101 (anchor 89, blob 7c99cb3edc44717b61476703c2f1462f36de930f)\n    def test_missing_config_key_raises(self, tmp_path: Path) -> None:\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"prompts\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"llm_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )\ntest \"tests/evals/test_materials_adapter.py\":129-141 (anchor 129, blob 278e2427a98e32143cc8a679fe7f64e091389f75)\n    def test_missing_config_key_raises(self, tmp_path: Path) -> None:\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"candidate_scores_jsonl\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"materials_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )\ntest \"tests/msms/test_massspecgym_retrieval_task.py\":226-241 (anchor 226, blob 707924839823eaa3527f4e02ad446af1199524e1)\n    def test_missing_config_key_raises(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:\n        _install_fake_massspecgym(monkeypatch)\n        from nexa_evals.adapters.msms.tasks import TASK_NAME, register_tasks\n\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"checkpoint\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"msms_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 89,
+        "blob": "7c99cb3edc44717b61476703c2f1462f36de930f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 101,
+        "match_terms": [
+          "key"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_llm_adapter.py",
+        "role": "test",
+        "start_line": 89,
+        "symbol": "TestLlmAnalyzeResultsTask.test_missing_config_key_raises",
+        "text": "    def test_missing_config_key_raises(self, tmp_path: Path) -> None:\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"prompts\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"llm_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )"
+      },
+      {
+        "anchor_line": 129,
+        "blob": "278e2427a98e32143cc8a679fe7f64e091389f75",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 141,
+        "match_terms": [
+          "key"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_materials_adapter.py",
+        "role": "test",
+        "start_line": 129,
+        "symbol": "TestMaterialsReselectCandidatesTask.test_missing_config_key_raises",
+        "text": "    def test_missing_config_key_raises(self, tmp_path: Path) -> None:\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"candidate_scores_jsonl\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"materials_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )"
+      },
+      {
+        "anchor_line": 226,
+        "blob": "707924839823eaa3527f4e02ad446af1199524e1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 241,
+        "match_terms": [
+          "key"
+        ],
+        "operations": [],
+        "path": "tests/msms/test_massspecgym_retrieval_task.py",
+        "role": "test",
+        "start_line": 226,
+        "symbol": "TestMsmsMassSpecGymRetrievalTask.test_missing_config_key_raises",
+        "text": "    def test_missing_config_key_raises(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:\n        _install_fake_massspecgym(monkeypatch)\n        from nexa_evals.adapters.msms.tasks import TASK_NAME, register_tasks\n\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"checkpoint\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"msms_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

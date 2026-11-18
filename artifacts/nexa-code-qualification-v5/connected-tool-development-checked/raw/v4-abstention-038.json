@@ -1,0 +1,63 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/monitoring/cost_alerts.py\":24-26 (anchor 24, blob 7f59ee2039d01ef0bb7877bbf98d41770e39a1f0)\n    def __init__(self) -> None:\n        self.budgets: Dict[str, BudgetConfig] = {}\n        self.current_spend: Dict[str, float] = {}\nimplementation \"nexa_compute/monitoring/cost_alerts.py\":62-70 (anchor 62, blob 7f59ee2039d01ef0bb7877bbf98d41770e39a1f0)\n    def _alert(self, project_id: str, message: str, severity: AlertSeverity) -> None:\n        # Deduplicate alerts in production (e.g. only send once per day)\n        send_alert(\n            title=f\"Cost Alert: {project_id}\",\n            message=message,\n            severity=severity,\n            source=\"cost_monitor\",\n            metadata={\"project\": project_id, \"spend\": self.current_spend[project_id]},\n        )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 24,
+        "blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 26,
+        "match_terms": [
+          "cost",
+          "monitor",
+          "spend"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/cost_alerts.py",
+        "role": "implementation",
+        "start_line": 24,
+        "symbol": "CostMonitor.__init__",
+        "text": "    def __init__(self) -> None:\n        self.budgets: Dict[str, BudgetConfig] = {}\n        self.current_spend: Dict[str, float] = {}"
+      },
+      {
+        "anchor_line": 62,
+        "blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 70,
+        "match_terms": [
+          "cost",
+          "monitor",
+          "spend"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/cost_alerts.py",
+        "role": "implementation",
+        "start_line": 62,
+        "symbol": "CostMonitor._alert",
+        "text": "    def _alert(self, project_id: str, message: str, severity: AlertSeverity) -> None:\n        # Deduplicate alerts in production (e.g. only send once per day)\n        send_alert(\n            title=f\"Cost Alert: {project_id}\",\n            message=message,\n            severity=severity,\n            source=\"cost_monitor\",\n            metadata={\"project\": project_id, \"spend\": self.current_spend[project_id]},\n        )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

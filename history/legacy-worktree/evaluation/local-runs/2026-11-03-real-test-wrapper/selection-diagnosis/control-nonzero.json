@@ -1,0 +1,167 @@
+{
+  "id": "control-nonzero",
+  "query": "Where does NexaSci telemetry numerical-control verification reject a nonzero deterministic gradient difference even when the artifact says passed, and which regression injects that difference?",
+  "events": [
+    {
+      "function": "lexical_pool",
+      "output": [
+        [
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed.alter",
+            104,
+            104
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed.alter",
+            103,
+            104
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed.alter",
+            103,
+            103
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed",
+            102,
+            107
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed",
+            102,
+            102
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed",
+            105,
+            107
+          ]
+        ],
+        114724,
+        []
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "best_evidence_pair",
+      "output": null
+    },
+    {
+      "function": "select_assertion",
+      "output": null
+    },
+    {
+      "function": "fixture_pair",
+      "output": null
+    },
+    {
+      "function": "named_method_pair",
+      "output": null
+    },
+    {
+      "function": "refine_unlinked",
+      "output": [
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed.alter",
+          104,
+          104
+        ],
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed.alter",
+          103,
+          103
+        ],
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed",
+          102,
+          102
+        ],
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed",
+          105,
+          107
+        ],
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed.alter",
+          103,
+          104
+        ],
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed",
+          102,
+          107
+        ]
+      ]
+    }
+  ],
+  "response": {
+    "repo": "nexa",
+    "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "tests/nexa_sci/test_telemetry_control.py",
+        "blob": "63288f36c83e5344ba0f416aa8c34a53bb595642",
+        "role": "candidate",
+        "anchor_line": 104,
+        "start_line": 101,
+        "end_line": 112,
+        "text": "\ndef test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed(tmp_path):\n    def alter(value):\n        value[\"rows\"][1][\"comparisons\"][\"reference_batched\"][\"gradients\"][\"max_absolute_difference\"] = 1e-9\n\n    with pytest.raises(ValueError, match=\"exactly equal\"):\n        verify(*fixture(tmp_path, alter))\n\n\ndef test_tampering_and_cache_escape_are_rejected(tmp_path):\n    root, path = fixture(tmp_path)\n    path.resolve().write_bytes(b\"tampered\")\n",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "tests/nexa_sci/test_telemetry_control.py",
+        "blob": "63288f36c83e5344ba0f416aa8c34a53bb595642",
+        "role": "candidate",
+        "anchor_line": 103,
+        "start_line": 100,
+        "end_line": 111,
+        "text": "\n\ndef test_nonzero_deterministic_difference_is_rejected_even_when_marked_passed(tmp_path):\n    def alter(value):\n        value[\"rows\"][1][\"comparisons\"][\"reference_batched\"][\"gradients\"][\"max_absolute_difference\"] = 1e-9\n\n    with pytest.raises(ValueError, match=\"exactly equal\"):\n        verify(*fixture(tmp_path, alter))\n\n\ndef test_tampering_and_cache_escape_are_rejected(tmp_path):\n    root, path = fixture(tmp_path)\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "F16",
+  "approach": "B_new",
+  "question": "Show test source for a failed checkpoint write and peer cleanup.",
+  "passed": false,
+  "groups": [
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 71.39174999974784,
+  "warm_ms": [
+    114.72508299993933,
+    65.39087499913876
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "tests/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "start_line": 14,
+        "end_line": 23,
+        "text": "def test_failed_replacement_preserves_readable_checkpoint(tmp_path):\n    path = save_checkpoint({\"weight\": torch.tensor(42)}, tmp_path)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43",
+        "anchor_line": 14,
+        "encoding": "utf-8",
+        "symbol": "test_failed_replacement_preserves_readable_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "failed"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "start_line": 52,
+        "end_line": 72,
+        "text": "def test_validation_retry_publishes_failed_checkpoint(tmp_path, monkeypatch, filename):\n    from nexa_compute.config.schema import CheckpointConfig\n    from nexa_train.core.training import callbacks\n\n    saver = callbacks.CheckpointSaver(CheckpointConfig(dir=str(tmp_path)))\n    model = torch.nn.Linear(1, 1)\n    state = callbacks.TrainerState()\n    real_save = callbacks.save_checkpoint\n\n    def fail_selected(payload, directory, *, filename):\n        if filename == target.name:\n            raise OSError(\"disk full\")\n        return real_save(payload, directory, filename=filename)\n\n    target = tmp_path / filename\n    with monkeypatch.context() as patch:\n        patch.setattr(callbacks, \"save_checkpoint\", fail_selected)\n        with pytest.raises(OSError, match=\"disk full\"):\n            saver.on_validation_end(state, model, {\"val_loss\": 1.0})\n    saver.on_validation_end(state, model, {\"val_loss\": 1.0})\n    assert torch.equal(load_checkpoint(target)[\"model_state\"][\"weight\"], model.weight)",
+        "anchor_line": 52,
+        "encoding": "utf-8",
+        "symbol": "test_validation_retry_publishes_failed_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "failed"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_preservation.py",
+        "blob": "0abe5ed21b46d04ba3bd4b92fb34ecfe2c9e31d8",
+        "start_line": 10,
+        "end_line": 58,
+        "text": "def test_hf_training_keeps_other_runs_old_large_durable_checkpoint(tmp_path, monkeypatch):\n    monkeypatch.setattr(os, \"environ\", os.environ.copy())\n    storage = StoragePaths(\n        scratch_root=tmp_path / \"scratch\", durable_root=tmp_path / \"durable\", shared_root=tmp_path / \"shared\"\n    )\n    foreign = storage.run_dir_durable(\"older-other-run\") / \"checkpoint.pt\"\n    foreign.parent.mkdir(parents=True, exist_ok=True)\n    with foreign.open(\"wb\") as handle:\n        handle.write(b\"foreign checkpoint\")\n        handle.truncate(2 * 1024**3 + 1)\n    old = time.time() - 6 * 86400\n    os.utime(foreign, (old, old))\n    before = (foreign.stat().st_size, foreign.stat().st_mtime_ns)\n    monkeypatch.setattr(hf_runner, \"get_storage\", lambda: storage)\n    monkeypatch.setattr(hf_runner, \"generate_run_id\", lambda _: \"current-run\")\n    monkeypatch.setattr(hf_runner, \"_prepare_dataset\", lambda *args: ([{}], None, 2))\n    monkeypatch.setattr(hf_runner, \"_snapshot_gpu_utilisation\", lambda: [])\n    monkeypatch.setattr(hf_runner, \"_format_gpu_info\", lambda: [])\n    monkeypatch.setattr(hf_runner, \"_collect_system_fingerprint\", lambda _: {})\n    monkeypatch.setattr(hf_runner, \"set_seed\", lambda _: None)\n    monkeypatch.setattr(hf_runner.torch.cuda, \"is_available\", lambda: False)\n    model = SimpleNamespace(to=lambda _: SimpleNamespace())\n    monkeypatch.setattr(hf_runner, \"AutoTokenizer\", SimpleNamespace(from_pretrained=lambda _: object()))\n    monkeypatch.setattr(\n        hf_runner, \"AutoModelForSequenceClassification\", SimpleNamespace(from_pretrained=lambda *args, **kwargs: model)\n    )\n    monkeypatch.setattr(hf_runner, \"TrainingArguments\", lambda **kwargs: kwargs)\n    monkeypatch.setattr(hf_runner, \"DataCollatorWithPadding\", lambda **kwargs: object())\n\n    class Trainer:\n        def __init__(self, **kwargs):\n            pass\n\n        def train(self):\n            return SimpleNamespace(metrics={\"train_loss\": 1.0})\n\n        def save_model(self, destination):\n            path = Path(destination)\n            path.mkdir(parents=True)\n            (path / \"model.bin\").write_bytes(b\"new checkpoint\")\n\n    monkeypatch.setattr(hf_runner, \"Trainer\", Trainer)\n    result = hf_runner.run_training(hf_runner.HFTrainingConfig(model=\"fixture\", dataset=\"fixture\", no_wandb=True))\n    assert foreign.exists(), \"training must never implicitly prune other durable runs\"\n    assert (foreign.stat().st_size, foreign.stat().st_mtime_ns) == before\n    with foreign.open(\"rb\") as handle:\n        assert handle.read(18) == b\"foreign checkpoint\"\n    assert storage.run_dir_durable(\"current-run\").joinpath(\"final/model.bin\").read_bytes() == b\"new checkpoint\"\n    assert result[\"manifest_path\"].is_file()",
+        "anchor_line": 10,
+        "encoding": "utf-8",
+        "symbol": "test_hf_training_keeps_other_runs_old_large_durable_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_training_units.py",
+        "blob": "488b433c16963de969da0ea249839686946550b0",
+        "start_line": 294,
+        "end_line": 298,
+        "text": "def test_save_checkpoint_creates_file(tmp_path: Path):\n    state = {\"epoch\": 5, \"loss\": 0.1}\n    result = save_checkpoint(state, tmp_path, filename=\"model.pt\")\n    assert result == tmp_path / \"model.pt\"\n    assert load_checkpoint(result) == state",
+        "anchor_line": 294,
+        "encoding": "utf-8",
+        "symbol": "test_save_checkpoint_creates_file",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

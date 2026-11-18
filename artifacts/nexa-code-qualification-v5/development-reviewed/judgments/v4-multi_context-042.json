@@ -1,0 +1,205 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 28,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-042",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 28,
+            "literal_anchors": [
+              "def set_budget(self, config: BudgetConfig) -> None:",
+              "self.budgets[config.project_id] = config",
+              "if config.project_id not in self.current_spend:"
+            ],
+            "path": "nexa_compute/monitoring/cost_alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "afd6783a316a0540b54581a5e526c0033dac6baf88f4fadb6e9ffadd7d23c35b",
+            "symbols": [
+              {
+                "line_end": 70,
+                "line_start": 21,
+                "symbol": "CostMonitor"
+              },
+              {
+                "line_end": 31,
+                "line_start": 28,
+                "symbol": "set_budget"
+              },
+              {
+                "line_end": 39,
+                "line_start": 33,
+                "symbol": "track_cost"
+              },
+              {
+                "line_end": 60,
+                "line_start": 41,
+                "symbol": "_check_budget"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "_check_budget shows severity selection, but budget registration and spending accumulation are absent.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 28,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need preserve spend on set_budget, track_cost addition, _check_budget missing budget return/percent>=100 and warning elif."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 28,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 28,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "931ee623151d635ac98b7753fdf3b51573cc49f198ad48853c38518bf590bcb0",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "90b75585c9702d04c22b736aa17cc4ee24511ae2de481da9b288cd65fd209975",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 28,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 28,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "57356dac65a134ca7c20f35df3f23ec11148376b2624a612c17b2aea71d20cec",
+        "state": "pass"
+      },
+      "passage_sha256": "70b0b1b064e5286d378277419f5f3392ae710aaa81dd5a780cb3e1dcb8a09c72",
+      "relevance": {
+        "reason": "_check_budget shows severity selection, but budget registration and spending accumulation are absent. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 28,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "_check_budget shows severity selection, but budget registration and spending accumulation are absent.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 28,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "d41d7298c864bd90e3fe460e16327d9be54140dbf603f2387217e061b6997913",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

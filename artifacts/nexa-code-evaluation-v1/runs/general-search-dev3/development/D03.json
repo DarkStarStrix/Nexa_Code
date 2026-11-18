@@ -1,0 +1,106 @@
+{
+  "id": "D03",
+  "question": "Where are checkpoint files saved atomically?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "save_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 652.074,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "start_line": 15,
+        "end_line": 29,
+        "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+        "anchor_line": 15,
+        "encoding": "utf-8",
+        "symbol": "save_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/backend.py",
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "start_line": 4086,
+        "end_line": 4106,
+        "text": "def _save_checkpoint(\n    path: Path, *, model: Any, optimizer: Any, step: int, torch: Any, metadata: dict[str, Any], rank: int = 0\n) -> None:\n    if rank != 0:\n        return\n    tmp_path = None\n    try:\n        with tempfile.NamedTemporaryFile(\n            dir=path.parent, prefix=f\".{path.name}.\", suffix=\".tmp\", delete=False\n        ) as handle:\n            tmp_path = Path(handle.name)\n            torch.save(\n                {\"step\": step, \"model\": model.state_dict(), \"optimizer\": optimizer.state_dict(), \"metadata\": metadata},\n                handle,\n            )\n            handle.flush()\n            os.fsync(handle.fileno())\n        tmp_path.replace(path)\n    finally:\n        if tmp_path is not None:\n            tmp_path.unlink(missing_ok=True)",
+        "anchor_line": 4086,
+        "encoding": "utf-8",
+        "symbol": "_save_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 1379,
+        "end_line": 1397,
+        "text": "    def save(\n        self,\n        processed_samples: int,\n        last_sample_id: str,\n        shard_index: int,\n        processed_sample_ids: Set[str],\n        metrics: Dict,\n    ) -> None:\n        checkpoint = {\n            \"run_id\": self.run_id,\n            \"timestamp\": datetime.utcnow().isoformat(),\n            \"processed_samples\": processed_samples,\n            \"last_sample_id\": last_sample_id,\n            \"shard_index\": shard_index,\n            \"processed_sample_ids\": list(processed_sample_ids),\n            \"metrics\": metrics,\n        }\n        with open(self.checkpoint_file, \"w\") as f:\n            json.dump(checkpoint, f, indent=2)",
+        "anchor_line": 1379,
+        "encoding": "utf-8",
+        "symbol": "CheckpointManager.save",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 338,
+        "end_line": 353,
+        "text": "    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {",
+        "anchor_line": 338,
+        "encoding": "utf-8",
+        "symbol": "save_training_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

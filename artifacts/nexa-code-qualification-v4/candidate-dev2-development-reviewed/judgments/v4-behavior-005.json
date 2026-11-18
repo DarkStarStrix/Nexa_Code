@@ -1,0 +1,205 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-005",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "literal_anchors": [
+              "def __post_init__(self) -> None:",
+              "if self.max_attempts < 1:",
+              "raise ValueError(\"max_attempts must be >= 1\")"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "bf12818ffae88529ad455c989b0a442347e2e35c18fab2750275d58bdd8b599a",
+            "symbols": [
+              {
+                "line_end": 54,
+                "line_start": 33,
+                "symbol": "RetryPolicy"
+              },
+              {
+                "line_end": 54,
+                "line_start": 46,
+                "symbol": "__post_init__"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "__post_init__ explicitly changes max_delay to base_delay when lower, alongside the validation guards. Covered: Normalization rather than rejection, with surrounding validation Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "max_delay is raised to base_delay; invalid attempts/base delay/jitter raise ValueError."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "528b0f7f52fffa3ceed298e558500d953caa17d7dff906b27cb8611146c09bb6",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "9df85da443a5cee364196ed875811015d920211df60928baae6715ecc1ccb787",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "bf12818ffae88529ad455c989b0a442347e2e35c18fab2750275d58bdd8b599a",
+        "state": "pass"
+      },
+      "passage_sha256": "017998d5d74ec3d904a69f4d144654b207f4c17b42141be70d2bbcb0c215d450",
+      "relevance": {
+        "reason": "__post_init__ explicitly changes max_delay to base_delay when lower, alongside the validation guards.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "__post_init__ explicitly changes max_delay to base_delay when lower, alongside the validation guards.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "2da22979902833cc0feb3304be0aee1bd595680b381c3adc8dcaa1610ae63475",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

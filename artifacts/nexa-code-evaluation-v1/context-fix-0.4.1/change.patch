@@ -1,0 +1,306 @@
+--- /Users/allanmurimiwandia/nexa-code/verification/context-fix-0.4.1/before/nexa_code/source_search.py	2026-11-17 14:30:42
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/source_search.py	2026-11-17 15:02:07
+@@ -6,10 +6,12 @@
+ """
+ 
+ import ast
++import json
+ from collections import Counter
+ import os
+ import re
+ 
++from .evidence import result_size
+ from .navigation import Query
+ from .pairing import dotted, local_nodes
+ from .retrieval import MEMBERS, SCOPE, find_symbol, ranked_candidates, revision_snapshot
+@@ -224,38 +226,66 @@
+     return " ".join(names)
+ 
+ 
+-def window(src, node, topics, operations):
+-    if node.end_lineno - node.lineno < 40:
++def window(src, node, topics, operations, max_bytes):
++    """Prefer complete functions; otherwise retain whole sibling statements.
++
++    Reserve room for citation/result metadata. The final serialized-result check
++    remains authoritative. Short functions are indivisible, including a single
++    oversized statement: budget failure is safer than cutting its syntax.
++    """
++
++    def size(lo, hi):
++        text = src.cite(lo, "implementation", hi)["text"]
++        return len(json.dumps(text, ensure_ascii=False).encode("utf-8"))
++
++    allowance = max_bytes - 1600
++    if (
++        node.end_lineno - node.lineno < 40
++        or size(node.lineno, node.end_lineno) <= allowance
++    ):
+         return node.lineno, node.end_lineno
+-    scored = []
+-    for item in local_nodes(node):
+-        if not isinstance(item, ast.stmt):
+-            continue
+-        text = ast.unparse(item)
+-        # Score calls/assignments rather than large parent blocks or docstrings.
+-        if isinstance(item, (ast.If, ast.For, ast.While, ast.Try, ast.With)):
+-            text = (
+-                ast.unparse(item.test) if isinstance(item, (ast.If, ast.While)) else ""
+-            )
+-        score = 2 * len(set(words(text)) & topics) + 4 * len(
+-            operation_words(text) & operations
++
++    statements = [
++        stmt
++        for stmt in node.body
++        if not (
++            isinstance(stmt, ast.Expr)
++            and isinstance(stmt.value, ast.Constant)
++            and isinstance(stmt.value.value, str)
+         )
+-        if score:
+-            scored.append((score, -item.lineno, item))
+-    focus = max(scored, key=lambda value: value[:2])[2] if scored else node
+-    lo = max(node.lineno, focus.lineno - 3)
+-    hi = min(node.end_lineno, max(focus.end_lineno, lo + 17))
+-    # Retain the innermost controlling condition when it fits the bounded window.
+-    parents = [
+-        p
+-        for p in ast.walk(node)
+-        if isinstance(p, (ast.If, ast.With, ast.Try))
+-        and p.lineno <= focus.lineno <= p.end_lineno
+-        and focus.end_lineno - p.lineno < 24
+     ]
+-    if parents:
+-        lo = max(lo, min(p.lineno for p in parents))
+-    return lo, min(hi, lo + 31)
++    scores = []
++    for stmt in statements:
++        # Count executable calls individually: a restoration sequence should
++        # outrank a lone early read. Never split a controlling block or literal.
++        calls = [
++            n
++            for n in local_nodes(ast.Module(body=[stmt], type_ignores=[]))
++            if isinstance(n, ast.Call)
++        ]
++        score = sum(
++            4 * len(operation_words(dotted(call.func)) & operations) for call in calls
++        )
++        score += 2 * len(set(words(ast.unparse(stmt))) & topics)
++        scores.append(score)
++    best = None
++    for start, first in enumerate(statements):
++        score = 0
++        for end in range(start, len(statements)):
++            last = statements[end]
++            # Include the declaration when the selected run starts at the first
++            # statement, keeping multiline signatures intact as well.
++            lo = node.lineno if start == 0 else first.lineno
++            hi = last.end_lineno
++            if size(lo, hi) > allowance:
++                break
++            score += scores[end]
++            key = (score, -(hi - lo), -lo)
++            if score and (best is None or key > best[0]):
++                best = (key, lo, hi)
++    if best is None:
++        return node.lineno, node.end_lineno
++    return best[1], best[2]
+ 
+ 
+ def source_search(revision, question, scope, max_bytes):
+@@ -270,7 +300,7 @@
+     )
+     fields = {
+         "link": None,
+-        "server_version": "0.4.0",
++        "server_version": "0.4.1",
+         "retrieval_route": "source_search_v1",
+         "source_mode": "committed_snapshot",
+         "runtime_verified": False,
+@@ -599,6 +629,17 @@
+             "No eligible source function matches the requested subject and operation.",
+             **fields,
+         )
++
++    def finish_source():
++        return q.finish(
++            "source_evidence",
++            "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
++            requested_operations=sorted(operations),
++            excluded_operations=sorted(excluded),
++            unmatched_terms=unknown,
++            **fields,
++        )
++
+     counts = Counter()
+     selected = []
+     for (path, name), (score, src, node, subject, observed_ops) in ranked:
+@@ -606,7 +647,10 @@
+             break
+         if score < ranked[0][1][0] * 0.55 or counts[path] >= 2:
+             continue
+-        lo, hi = window(src, node, topics, operations)
++        # Allocate against already retained passages rather than expanding every
++        # function independently and then discarding all lower-ranked context.
++        remaining = max_bytes - result_size(q.excerpts)
++        lo, hi = window(src, node, topics, operations, remaining)
+         q.add(src, lo, "implementation", hi)
+         hit = q.excerpts[-1]
+         raw = b"\n".join(src.lines[lo - 1 : hi])
+@@ -625,20 +669,11 @@
+         )
+         if (path, name) in relationships:
+             hit["relationship_hint"] = relationships[(path, name)]
++        if finish_source()["status"] == "budget_exceeded":
++            if not selected:
++                return finish_source()
++            q.excerpts.pop()
++            continue
+         counts[path] += 1
+         selected.append(name)
+-    while q.excerpts:
+-        result = q.finish(
+-            "source_evidence",
+-            "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+-            requested_operations=sorted(operations),
+-            excluded_operations=sorted(excluded),
+-            unmatched_terms=unknown,
+-            **fields,
+-        )
+-        if result["status"] != "budget_exceeded" or len(q.excerpts) == 1:
+-            return result
+-        q.excerpts.pop()
+-    return q.finish(
+-        "budget_exceeded", "Source context does not fit the byte budget.", **fields
+-    )
++    return finish_source()
+
+--- /Users/allanmurimiwandia/nexa-code/verification/context-fix-0.4.1/before/nexa_code/service.py	2026-11-17 14:30:42
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/service.py	2026-11-17 15:02:07
+@@ -72,7 +72,7 @@
+                 reason="Source candidates do not establish the requested test/implementation proof.",
+             )
+         result.update(
+-            server_version="0.4.0",
++            server_version="0.4.1",
+             retrieval_route="strict_relationship",
+             source_mode="committed_snapshot",
+         )
+@@ -84,7 +84,7 @@
+                 status="budget_exceeded",
+                 excerpts=[],
+                 link=None,
+-                server_version="0.4.0",
++                server_version="0.4.1",
+                 retrieval_route="strict_relationship",
+                 source_mode="committed_snapshot",
+                 reason="Required evidence and metadata do not fit max_bytes.",
+
+--- /Users/allanmurimiwandia/nexa-code/verification/context-fix-0.4.1/before/nexa_code/mcp_server.py	2026-11-17 14:30:42
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/mcp_server.py	2026-11-17 15:02:07
+@@ -53,7 +53,7 @@
+             return self.result(request_id, {
+                 "protocolVersion": requested if isinstance(requested, str) and requested in SUPPORTED_PROTOCOLS else "2025-06-18",
+                 "capabilities": {"tools": {"listChanged": False}},
+-                "serverInfo": {"name": "Nexa_Code", "version": "0.4.0"},
++                "serverInfo": {"name": "Nexa_Code", "version": "0.4.1"},
+                 "instructions": "Use read_evidence for code questions. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior.",
+             })
+         if method == "ping":
+
+--- /dev/null	2026-11-17 15:02:44
++++ /Users/allanmurimiwandia/nexa-code/tests/test_source_context.py	2026-11-17 15:02:07
+@@ -0,0 +1,72 @@
++"""Operation context must include executable work and retain whole statements."""
++
++import ast
++import json
++import textwrap
++import unittest
++import test_source_search
++
++
++def context_body(padding=45):
++    return (
++        "def recover_archive(target, reader, engine, *, exact=True):\n"
++        "    document = reader.read_archive()\n"
++        "    if document is None:\n"
++        '        raise ValueError("missing archive")\n'
++        + "".join(
++            f'    field_{i} = document.get("field_{i}")\n' for i in range(padding)
++        )
++        + "    if exact:\n"
++        "        engine.restore(target, document)\n"
++        "        target.load_state_dict(document)\n"
++        "    else:\n"
++        '        raise ValueError("incompatible archive")\n'
++        '    return dict(mode="exact", position=document["position"])\n'
++    )
++
++
++class SourceContextTests(unittest.TestCase):
++    setUp = test_source_search.SourceSearchTests.setUp
++    git = test_source_search.SourceSearchTests.git
++    snapshot = test_source_search.SourceSearchTests.snapshot
++    query = test_source_search.SourceSearchTests.query
++
++    def test_complete_operation_function_within_budget(self):
++        body = context_body()
++        self.snapshot({"archive.py": body})
++        r = self.query("How does archive recovery work?")
++        h = r["excerpts"][0]
++        self.assertEqual(h["text"], body.rstrip("\n"))
++        self.assertFalse(h["context_truncated"])
++        self.assertEqual(h["start_line"], 1)
++        self.assertIn("engine.restore(target, document)", h["text"])
++        self.assertFalse(r["test_relationship_verified"])
++
++    def test_oversized_operation_keeps_whole_control_block(self):
++        body = context_body(500)
++        self.snapshot({"archive.py": body})
++        r = self.query("How does archive recovery work?", max_bytes=4096)
++        self.assertEqual(r["status"], "source_evidence")
++        h = r["excerpts"][0]
++        self.assertTrue(h["context_truncated"])
++        self.assertIn("engine.restore(target, document)", h["text"])
++        self.assertIn("if exact:", h["text"])
++        self.assertIn('raise ValueError("incompatible archive")', h["text"])
++        ast.parse(textwrap.dedent(h["text"]))
++        self.assertEqual(
++            h["text"], "\n".join(body.splitlines()[h["start_line"] - 1 : h["end_line"]])
++        )
++        self.assertLessEqual(len(json.dumps(r, separators=(",", ":")).encode()), 4096)
++
++    def test_remaining_budget_preserves_second_relevant_function(self):
++        self.snapshot(
++            {"a_archive.py": context_body(45), "z_archive.py": context_body(110)}
++        )
++        r = self.query("How does archive recovery work?")
++        self.assertEqual(r["status"], "source_evidence")
++        hits = {h["path"]: h for h in r["excerpts"]}
++        self.assertEqual(set(hits), {"a_archive.py", "z_archive.py"})
++        self.assertFalse(hits["a_archive.py"]["context_truncated"])
++        self.assertTrue(hits["z_archive.py"]["context_truncated"])
++        self.assertIn("engine.restore(target, document)", hits["z_archive.py"]["text"])
++        self.assertLessEqual(len(json.dumps(r, separators=(",", ":")).encode()), 8192)
+
+--- /Users/allanmurimiwandia/nexa-code/verification/context-fix-0.4.1/before/pyproject.toml	2026-11-17 14:30:42
++++ /Users/allanmurimiwandia/nexa-code/pyproject.toml	2026-11-17 15:02:07
+@@ -1,6 +1,6 @@
+ [project]
+ name = "nexa-code"
+-version = "0.4.0"
++version = "0.4.1"
+ description = "Standalone local code evidence MCP with one retrieval tool"
+ readme = "README.md"
+ requires-python = ">=3.11"
+
+--- /Users/allanmurimiwandia/nexa-code/verification/context-fix-0.4.1/before/README.md	2026-11-17 14:30:42
++++ /Users/allanmurimiwandia/nexa-code/README.md	2026-11-17 15:02:07
+@@ -84,3 +84,5 @@
+ The repository-backed frozen evaluation and per-case receipts live in the
+ Nexa_Local project's `artifacts/nexa-code-evaluation-v1` directory. Original
+ migration evidence remains in `verification/`.
++
++Source excerpts retain complete functions when they fit the requested byte budget. For larger functions, context selection uses whole contiguous Python statements, including complete controlling blocks, and marks the result as truncated. Lower-ranked passages may be omitted to preserve the primary function. The final serialized byte limit remains enforced; an indivisible passage that cannot fit returns `budget_exceeded`.

@@ -1,0 +1,30 @@
+{
+  "test": "test_one_hop_pairs_specific_guard_and_assertion_at_the_requested_sha",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Which ledger check raises the closed ledger error?",
+      "status": "unlinked_candidates",
+      "reason": "No unique static test-to-implementation link established for these candidates.",
+      "excerpts": [
+        {
+          "path": "pp/rules.py",
+          "blob": "29e13f77b35977802aec0de158fa7bc3c0219cb2",
+          "role": "candidate",
+          "anchor_line": 3,
+          "start_line": 1,
+          "end_line": 6,
+          "text": "def validate(record, limit):\n    if record == 'closed':\n        raise ValueError('closed ledger')\n    if limit < 1:\n        raise ValueError('quota exhausted')\n    return record\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "E\n======================================================================\nERROR: test_one_hop_pairs_specific_guard_and_assertion_at_the_requested_sha (test_nexa_code.SnapshotTests.test_one_hop_pairs_specific_guard_and_assertion_at_the_requested_sha)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 813, in test_one_hop_pairs_specific_guard_and_assertion_at_the_requested_sha\n    self.assertEqual(link[\"call_line\"], test_line)\n                     ~~~~^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.179s\n\nFAILED (errors=1)\n",
+  "category": "Mixed stale publication expectation and recall gap",
+  "audit_evidence": "The first question requests an implementation and expects a test pair anyway; the second asks for tested rejection but no typed proof is returned. The forwarding API is not comprehensively qualified.",
+  "smallest_defensible_followup": "Separate source search from proof assertions; qualify bounded argument forwarding independently.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

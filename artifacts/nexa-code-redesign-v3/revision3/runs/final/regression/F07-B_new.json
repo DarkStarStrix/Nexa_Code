@@ -1,0 +1,80 @@
+{
+  "id": "F07",
+  "approach": "B_new",
+  "question": "Find code for NativeOptimizerState.validate parameter group validation and NativeOptimizerState.restore state loading.",
+  "passed": true,
+  "groups": [
+    true,
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 111.12116699951002,
+  "warm_ms": [
+    106.38387500148383,
+    109.97070799930952
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 57,
+        "end_line": 88,
+        "text": "    def validate(self, optimizer, state):\n        if not isinstance(state, dict) or not isinstance(state.get(\"state\"), dict):\n            raise ValueError(\"invalid optimizer state\")\n        groups = state.get(\"param_groups\")\n        if not isinstance(groups, list) or len(groups) != len(optimizer.param_groups):\n            raise ValueError(\"optimizer parameter groups differ\")\n        parameters = {}\n        for saved, current in zip(groups, optimizer.param_groups, strict=True):\n            ids = saved.get(\"params\") if isinstance(saved, dict) else None\n            if not isinstance(ids, list) or len(ids) != len(current[\"params\"]):\n                raise ValueError(\"optimizer parameter layout differs\")\n            for key, parameter in zip(ids, current[\"params\"], strict=True):\n                if type(key) is not int or key in parameters:\n                    raise ValueError(\"invalid optimizer parameter identity\")\n                parameters[key] = parameter\n        if not set(state[\"state\"]).issubset(parameters):\n            raise ValueError(\"optimizer state references unknown parameters\")\n        for key, slots in state[\"state\"].items():\n            if not isinstance(slots, dict):\n                raise ValueError(\"invalid optimizer parameter state\")\n            for name, value in slots.items():\n                if name == \"step\":\n                    if not isinstance(value, (int, float, torch.Tensor)) or (\n                        isinstance(value, torch.Tensor) and value.numel() != 1\n                    ):\n                        raise ValueError(\"invalid optimizer step counter\")\n                elif (\n                    not isinstance(value, torch.Tensor)\n                    or value.shape != parameters[key].shape\n                    or value.dtype != torch.float32\n                ):\n                    raise ValueError(\"optimizer tensor layout or precision differs\")",
+        "anchor_line": 57,
+        "encoding": "utf-8",
+        "symbol": "NativeOptimizerState.validate",
+        "match_terms": [
+          "group",
+          "native",
+          "optimizer",
+          "parameter"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 95,
+        "end_line": 96,
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)",
+        "anchor_line": 95,
+        "encoding": "utf-8",
+        "symbol": "NativeOptimizerState.restore",
+        "match_terms": [
+          "native",
+          "optimizer"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

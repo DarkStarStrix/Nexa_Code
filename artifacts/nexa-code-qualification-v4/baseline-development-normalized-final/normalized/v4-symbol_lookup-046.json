@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+      "line_end": 38,
+      "line_start": 37,
+      "path": "nexa_compute/research/services/exa_client.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _collapse_whitespace(text: str) -> str:\n    return _WHITESPACE_RE.sub(\" \", text).strip()"
+    },
+    {
+      "git_blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+      "line_end": 166,
+      "line_start": 136,
+      "path": "nexa_data/materials/supervised_collapse.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def collapse_supervised_dataset(\n    *,\n    source_dataset_root: Path,\n    output_root: Path,\n    dataset_version: str = \"v0\",\n    supervised_only: bool = True,\n    include_splits: tuple[str, ...] = (\n        \"train\",\n        \"val_id\",\n        \"test_id\",\n        \"test_ood_composition\",\n        \"test_ood_element\",\n        \"test_wbm_holdout\",\n    ),\n    split_weights: dict[str, float] | None = None,\n    max_rows_per_shard: int = 10_000_000,\n    read_batch_size: int = 131_072,\n    progress: bool = False,\n) -> dict[str, Any]:\n    \"\"\"Write a clean Nexa_Mat v1 train/val/test view.\"\"\"\n    return collapse_supervised_datasets(\n        source_dataset_roots=[source_dataset_root],\n        output_root=output_root,\n        dataset_version=dataset_version,\n        supervised_only=supervised_only,\n        include_splits=include_splits,\n        split_weights=split_weights,\n        max_rows_per_shard=max_rows_per_shard,\n        read_batch_size=read_batch_size,\n        progress=progress,\n    )"
+    },
+    {
+      "git_blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+      "line_end": 64,
+      "line_start": 49,
+      "path": "nexa_data/distill/to_sft.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def build_input_text(\n    row: pd.Series,\n    *,\n    prompt_column: str,\n    context_column: str,\n    task_type_column: str,\n) -> str:\n    \"\"\"Compose the input text for SFT.\"\"\"\n\n    prompt = normalize_whitespace(str(row.get(prompt_column, \"\")))\n    if prompt:\n        return prompt\n\n    context = normalize_whitespace(str(row.get(context_column, \"\")))\n    task_type = row.get(task_type_column, \"\").upper()\n    return f\"[TASK: {task_type}]\\n{context}\" if context else context"
+    },
+    {
+      "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+      "line_end": 74,
+      "line_start": 41,
+      "path": "nexa_data/distill/utils/texttools.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def chunk_text(\n    text: str,\n    *,\n    max_tokens: int,\n    overlap_tokens: int = 0,\n    model: str = DEFAULT_MODEL,\n) -> List[str]:\n    \"\"\"Split ``text`` into approximate token chunks for teacher prompts.\"\"\"\n\n    if max_tokens <= 0:\n        raise ValueError(\"max_tokens must be positive\")\n    if overlap_tokens < 0:\n        raise ValueError(\"overlap_tokens must be non-negative\")\n\n    normalized = normalize_whitespace(text)\n    if not normalized:\n        return []\n\n    if tiktoken is None:\n        approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR\n        stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)\n        return [normalized[i : i + approx_chunk_chars] for i in range(0, len(normalized), stride)]\n\n    encoding = tiktoken.get_encoding(\"cl100k_base\")\n    tokens = encoding.encode(normalized)\n    chunks: List[str] = []\n    start = 0\n    stride = max(1, max_tokens - overlap_tokens)\n    while start < len(tokens):\n        end = min(len(tokens), start + max_tokens)\n        chunk = encoding.decode(tokens[start:end])\n        chunks.append(chunk)\n        start += stride\n    return chunks"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

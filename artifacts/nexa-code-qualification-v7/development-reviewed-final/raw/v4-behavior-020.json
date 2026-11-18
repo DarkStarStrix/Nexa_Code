@@ -1,0 +1,88 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/msms/utils.py\":195-206 (anchor 195, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    def _load_existing_ids(self) -> None:\n        if not self.bloom_filter:\n            return\n        try:\n            cursor = self.conn.execute(\"SELECT sample_id FROM seen_ids\")\n            count = 0\n            for (sample_id,) in cursor:\n                self.bloom_filter.add(sample_id)\n                count += 1\n            logger.info(f\"Loaded {count} existing IDs into Bloom filter\")\n        except Exception as e:\n            logger.warning(f\"Failed to load existing IDs: {e}\")\nimplementation \"nexa_data/core/datasets/dataset.py\":54-81 (anchor 54, blob 7c27829c11e457e0ba2ac08fb69589831e1fc0b1)\n    def __init__(self, source_dir: Path, *, split: str) -> None:\n        split_map = {\"train\": \"train.npz\", \"validation\": \"validation.npz\", \"test\": \"test.npz\"}\n        filename = split_map.get(split)\n        if filename is None:\n            raise ValueError(f\"Unknown split '{split}' (expected train/validation/test)\")\n        path = (source_dir / filename).resolve()\n        if not path.exists():\n            raise FileNotFoundError(f\"Dataset split not found: {path}\")\n        with np.load(path) as payload:\n            x = payload[\"x\"]\n            y = payload[\"y\"]\n        if x.ndim != 2:\n            raise ValueError(f\"Expected x to be 2D [N, D] in {path}, got shape {x.shape}\")\n        if y.ndim != 1:\n            raise ValueError(f\"Expected y to be 1D [N] in {path}, got shape {y.shape}\")\n        if x.shape[0] != y.shape[0]:\n            raise ValueError(f\"x and y have mismatched sample counts in {path}: {x.shape[0]} vs {y.shape[0]}\")\n        if not np.isfinite(x).all():\n            raise ValueError(f\"NaN or Inf values found in features array from {path}\")\n        if (\n            y.dtype.kind not in \"biuf\"\n            or (y.dtype.kind == \"f\" and (not np.isfinite(y).all() or np.any(y != np.trunc(y))))\n            or np.any(y < 0)\n            or (y.dtype.kind in \"uf\" and np.any(y >= 2**63))\n        ):\n            raise ValueError(f\"Expected non-negative class labels representable as int64 in {path}\")\n        self.features = torch.from_numpy(x).to(torch.float32)\n        self.labels = torch.from_numpy(y.astype(np.int64, copy=False))\nimplementation \"nexa_data/msms/cli.py\":312-347 (anchor 312, blob d6e1417bec52e81c036c8172a76941d5c9431350)\n    console.print(f\"[bold]Building shards for {cfg.dataset_name}[/bold]\")\n    console.print(f\"Input: {cfg.canonical_hdf5}\")\n    console.print(f\"Output: {cfg.output_root}\")\n    console.print(f\"Run ID: {run_id}\")\n    console.print(f\"Workers: {num_workers}, Batch size: {batch_size}\")\n    if getattr(args, \"use_dask\", True):\n        console.print(f\"Memory limit: {memory_limit} per worker\")\n    console.print(f\"Display mode: {display_mode.value}\")\n    if observability_level:\n        console.print(f\"Observability level: {observability_level.value}\")\n\n    dashboard_url = obs_manager.get_dashboard_url()\n    if dashboard_url:\n        console.print(f\"[cyan]Dashboard available at: {dashboard_url}[/cyan]\")\n\n    # Initialize checkpoint manager\n    checkpoint_dir = cfg.output_root / \"checkpoints\"\n    checkpoint_manager = (\n        CheckpointManager(checkpoint_dir, run_id) if not getattr(args, \"no_checkpoint\", False) else None\n    )\n\n    # Try to resume from checkpoint\n    checkpoint = None\n    processed_sample_ids = set()\n    start_shard_index = 0\n    start_processed = 0\n\n    if checkpoint_manager and getattr(args, \"resume\", False):\n        checkpoint = checkpoint_manager.load()\n        if checkpoint:\n            processed_sample_ids = set(checkpoint[\"processed_sample_ids\"])\n            start_shard_index = checkpoint[\"shard_index\"]\n            start_processed = checkpoint[\"processed_samples\"]\n            console.print(\n                f\"[yellow]Resuming from checkpoint: {checkpoint['processed_samples']} samples processed[/yellow]\"\n            )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 195,
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 206,
+        "match_terms": [
+          "exist",
+          "existing"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_data/msms/utils.py",
+        "role": "implementation",
+        "start_line": 195,
+        "symbol": "DiskBackedDuplicateWatchdog._load_existing_ids",
+        "text": "    def _load_existing_ids(self) -> None:\n        if not self.bloom_filter:\n            return\n        try:\n            cursor = self.conn.execute(\"SELECT sample_id FROM seen_ids\")\n            count = 0\n            for (sample_id,) in cursor:\n                self.bloom_filter.add(sample_id)\n                count += 1\n            logger.info(f\"Loaded {count} existing IDs into Bloom filter\")\n        except Exception as e:\n            logger.warning(f\"Failed to load existing IDs: {e}\")"
+      },
+      {
+        "anchor_line": 54,
+        "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 81,
+        "match_terms": [
+          "dataset",
+          "exist"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_data/core/datasets/dataset.py",
+        "role": "implementation",
+        "start_line": 54,
+        "symbol": "NpzClassificationDataset.__init__",
+        "text": "    def __init__(self, source_dir: Path, *, split: str) -> None:\n        split_map = {\"train\": \"train.npz\", \"validation\": \"validation.npz\", \"test\": \"test.npz\"}\n        filename = split_map.get(split)\n        if filename is None:\n            raise ValueError(f\"Unknown split '{split}' (expected train/validation/test)\")\n        path = (source_dir / filename).resolve()\n        if not path.exists():\n            raise FileNotFoundError(f\"Dataset split not found: {path}\")\n        with np.load(path) as payload:\n            x = payload[\"x\"]\n            y = payload[\"y\"]\n        if x.ndim != 2:\n            raise ValueError(f\"Expected x to be 2D [N, D] in {path}, got shape {x.shape}\")\n        if y.ndim != 1:\n            raise ValueError(f\"Expected y to be 1D [N] in {path}, got shape {y.shape}\")\n        if x.shape[0] != y.shape[0]:\n            raise ValueError(f\"x and y have mismatched sample counts in {path}: {x.shape[0]} vs {y.shape[0]}\")\n        if not np.isfinite(x).all():\n            raise ValueError(f\"NaN or Inf values found in features array from {path}\")\n        if (\n            y.dtype.kind not in \"biuf\"\n            or (y.dtype.kind == \"f\" and (not np.isfinite(y).all() or np.any(y != np.trunc(y))))\n            or np.any(y < 0)\n            or (y.dtype.kind in \"uf\" and np.any(y >= 2**63))\n        ):\n            raise ValueError(f\"Expected non-negative class labels representable as int64 in {path}\")\n        self.features = torch.from_numpy(x).to(torch.float32)\n        self.labels = torch.from_numpy(y.astype(np.int64, copy=False))"
+      },
+      {
+        "anchor_line": 312,
+        "blob": "d6e1417bec52e81c036c8172a76941d5c9431350",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 347,
+        "match_terms": [
+          "dataset",
+          "exist",
+          "target"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_data/msms/cli.py",
+        "role": "implementation",
+        "start_line": 312,
+        "symbol": "cmd_build_shards",
+        "text": "    console.print(f\"[bold]Building shards for {cfg.dataset_name}[/bold]\")\n    console.print(f\"Input: {cfg.canonical_hdf5}\")\n    console.print(f\"Output: {cfg.output_root}\")\n    console.print(f\"Run ID: {run_id}\")\n    console.print(f\"Workers: {num_workers}, Batch size: {batch_size}\")\n    if getattr(args, \"use_dask\", True):\n        console.print(f\"Memory limit: {memory_limit} per worker\")\n    console.print(f\"Display mode: {display_mode.value}\")\n    if observability_level:\n        console.print(f\"Observability level: {observability_level.value}\")\n\n    dashboard_url = obs_manager.get_dashboard_url()\n    if dashboard_url:\n        console.print(f\"[cyan]Dashboard available at: {dashboard_url}[/cyan]\")\n\n    # Initialize checkpoint manager\n    checkpoint_dir = cfg.output_root / \"checkpoints\"\n    checkpoint_manager = (\n        CheckpointManager(checkpoint_dir, run_id) if not getattr(args, \"no_checkpoint\", False) else None\n    )\n\n    # Try to resume from checkpoint\n    checkpoint = None\n    processed_sample_ids = set()\n    start_shard_index = 0\n    start_processed = 0\n\n    if checkpoint_manager and getattr(args, \"resume\", False):\n        checkpoint = checkpoint_manager.load()\n        if checkpoint:\n            processed_sample_ids = set(checkpoint[\"processed_sample_ids\"])\n            start_shard_index = checkpoint[\"shard_index\"]\n            start_processed = checkpoint[\"processed_samples\"]\n            console.print(\n                f\"[yellow]Resuming from checkpoint: {checkpoint['processed_samples']} samples processed[/yellow]\"\n            )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "mutate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

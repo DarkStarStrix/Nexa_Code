@@ -1,0 +1,403 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 41,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-045",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "literal_anchors": [
+              "def _check_budget(self, project_id: str) -> None:",
+              "if project_id not in self.budgets:",
+              "return"
+            ],
+            "path": "nexa_compute/monitoring/cost_alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "57356dac65a134ca7c20f35df3f23ec11148376b2624a612c17b2aea71d20cec",
+            "symbols": [
+              {
+                "line_end": 70,
+                "line_start": 21,
+                "symbol": "CostMonitor"
+              },
+              {
+                "line_end": 60,
+                "line_start": 41,
+                "symbol": "_check_budget"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "At percent>=100, _check_budget explicitly selects CRITICAL before the warning elif. Covered: Exactly100 selects CRITICAL and the returned helper path preserves severity Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "percent >=100 selects CRITICAL; threshold warning is elif."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 41,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 41,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "1087c7fc40e9f9c5572daaecba21a9725e00bbf514d140e3eafc820a9fbe5fb6",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "e292bbe2a120f769e46b27ea14807cdb1105401c495601dbe0edd6c5c1154b37",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "57356dac65a134ca7c20f35df3f23ec11148376b2624a612c17b2aea71d20cec",
+        "state": "pass"
+      },
+      "passage_sha256": "70b0b1b064e5286d378277419f5f3392ae710aaa81dd5a780cb3e1dcb8a09c72",
+      "relevance": {
+        "reason": "At percent>=100, _check_budget explicitly selects CRITICAL before the warning elif.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 70,
+            "line_start": 62,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 70,
+            "line_start": 62,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4f9d88b296f0bd2107a4a62192363764efb9b1138d85d25300120964213b9b24",
+        "state": "pass"
+      },
+      "passage_sha256": "951bfe6717801ae10f0d51edc5b2f42ee55be9e3c0963e6513ed89833b0f86c8",
+      "relevance": {
+        "reason": "CostMonitor._alert forwards that same severity to send_alert, resolving severity argument identity.",
+        "source_refs": [
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 70,
+            "line_start": 62,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a184c23606922e05713f1c3c8f0aed994895d7c71dcc560139f75f5edbdd47a1",
+        "state": "pass"
+      },
+      "passage_sha256": "adee5b938a8d97c2f33a3f0f1415504a5a1fa81a0c33a72a7a1d6faa08332179",
+      "relevance": {
+        "reason": "AlertManager.alert places the incoming severity on Alert and dispatches it, resolving the downstream severity representation.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 161,
+            "line_start": 153,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 161,
+            "line_start": 153,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "149101d721a4033bf4f09bc8de8b1ccd3bf840503aa1a58e26b9cbefda2d4922",
+        "state": "pass"
+      },
+      "passage_sha256": "6f7ccbc6492e1315da87895e294b3377c5bf13b85fafdda71a6b443a213e1730",
+      "relevance": {
+        "reason": "send_alert forwards the same severity to the global manager; it is a concrete causal route for the selected alert severity.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 161,
+            "line_start": 153,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+            "line_end": 60,
+            "line_start": 41,
+            "path": "nexa_compute/monitoring/cost_alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "At percent>=100, _check_budget explicitly selects CRITICAL before the warning elif.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 41,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "29b0562a92135795cb21f06fbfef01e5a3a627c8ec3145a705bf24f1c5f133b1",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "line_end": 60,
+        "line_start": 41,
+        "path": "nexa_compute/monitoring/cost_alerts.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

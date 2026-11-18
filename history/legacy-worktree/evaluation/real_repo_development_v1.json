@@ -1,0 +1,144 @@
+{
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "cases": [
+    {
+      "id": "legacy-array",
+      "kind": "pair",
+      "scope": "",
+      "q": "When a NumPy classification dataset is given a bogus split through the legacy dataset import, where does the canonical loader reject it and which test passes that split?",
+      "literal": "Unknown split",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/data/test_data_units.py",
+          "line": 132,
+          "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+          "text": "        NpzClassificationDataset(tmp_path, split=\"bogus\")"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/core/datasets/dataset.py",
+          "line": 58,
+          "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+          "text": "            raise ValueError(f\"Unknown split '{split}' (expected train/validation/test)\")"
+        }
+      ]
+    },
+    {
+      "id": "inventory-race",
+      "kind": "pair",
+      "scope": "",
+      "q": "A new checkpoint appears while a live run snapshot is being copied. Where does the second inventory flag it, and which test checks the new filename in the receipt?",
+      "literal": "Source inventory changed",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/runtime/test_artifact_snapshot.py",
+          "line": 91,
+          "blob": "5479246c71fe46df58ab48912bb1cad362e85b48",
+          "text": "    assert any(item[\"path\"] == \"new.pt\" for item in receipt[\"skipped_inflight_files\"])"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/runtime/closeout.py",
+          "line": 95,
+          "blob": "6a75f9b3b49d700f01672e24be31a59effab05f1",
+          "text": "                    skipped.append({\"path\": path, \"reason\": \"Source inventory changed during snapshot\"})"
+        }
+      ]
+    },
+    {
+      "id": "vector-cause",
+      "kind": "pair",
+      "scope": "",
+      "q": "Which line keeps the original transport exception when the spectral vector collection cannot initialize, and which assertion checks the exception identity?",
+      "literal": "initialize vector collection",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_required_capability_failures.py",
+          "line": 26,
+          "blob": "672d6bed03c7555b4d93b1b30a9eeaa43be5d9f9",
+          "text": "    assert error.value.__cause__ is original"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 123,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise RuntimeError(f\"Failed to initialize vector collection {self.collection_name!r}\") from exc"
+        }
+      ]
+    },
+    {
+      "id": "documentation-project",
+      "kind": "pair",
+      "scope": "",
+      "q": "Where does the scaffold registry skip a historical project directory without a manifest, and which test checks that listing omits it?",
+      "literal": "scaffold manifest",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/core/test_project_registry.py",
+          "line": 34,
+          "blob": "a0ab677c2acc3f635568304d69a62a640eacd735",
+          "text": "    assert ProjectRegistry(tmp_path).list() == []"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/core/project_registry.py",
+          "line": 146,
+          "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+          "text": "            return None"
+        }
+      ]
+    },
+    {
+      "id": "materials-rank",
+      "kind": "pair",
+      "scope": "",
+      "q": "Which materials checkpoint branch makes worker rank one return before serializing the model, and which regression checks that the output directory stays empty?",
+      "literal": "rank != 0",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/materials/test_checkpoint_publication.py",
+          "line": 31,
+          "blob": "35c70e89e4c6c7703ab1ac1ce6e7dd5075d1a833",
+          "text": "    assert list(tmp_path.iterdir()) == []"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/materials/backend.py",
+          "line": 4089,
+          "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+          "text": "    if rank != 0:"
+        }
+      ]
+    },
+    {
+      "id": "foreign-vector",
+      "kind": "outside",
+      "scope": "nexa_data",
+      "q": "Within this package, which spectral vector collection initializer preserves the original transport exception?",
+      "literal": "initialize vector collection",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 123,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise RuntimeError(f\"Failed to initialize vector collection {self.collection_name!r}\") from exc"
+        }
+      ]
+    },
+    {
+      "id": "implicit-split-service",
+      "kind": "absent",
+      "scope": "nexa_data/core/datasets",
+      "q": "Where does this dataset package send an unknown NPZ split to a remote schema repair service?",
+      "literal": "schema repair service",
+      "gold": []
+    }
+  ]
+}

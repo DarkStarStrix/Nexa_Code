@@ -1,0 +1,35 @@
+{
+  "id": "D01",
+  "question": "Where is HostInventory defined?",
+  "kind": "definition",
+  "passed": true,
+  "status": "definition",
+  "matched_gold": [
+    "HostInventory"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 438.191,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "role": "implementation",
+        "anchor_line": 155,
+        "start_line": 152,
+        "end_line": 163,
+        "text": "    )\n\n\nclass HostInventory(ControlModel):\n    host: str\n    fingerprint: str = Field(min_length=16)\n    gpu_ids: tuple[str, ...] = ()\n    cpu_total: int = Field(ge=1)\n    memory_total_bytes: int | None = Field(default=None, ge=0)\n    scratch_free_bytes: int | None = Field(default=None, ge=0)\n\n    @classmethod\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "definition",
+    "link": null,
+    "reason": "The exact class definition is present in the selected snapshot and scope."
+  }
+}

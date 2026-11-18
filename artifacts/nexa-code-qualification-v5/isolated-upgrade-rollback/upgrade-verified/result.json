@@ -1,0 +1,36 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | definition\nExact definition in the selected committed snapshot; context may be truncated.\nimplementation \"nexa_compute/core/retry.py\":33-54 (anchor 33, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\nclass RetryPolicy:\n    \"\"\"Configuration for retry attempts.\"\"\"\n\n    max_attempts: int = 3\n    base_delay: float = 1.0\n    max_delay: float = 30.0\n    jitter: float = 0.2\n    retry_exceptions: Tuple[Type[BaseException], ...] = (Exception,)\n    non_retry_exceptions: Tuple[Type[BaseException], ...] = ()\n    respect_retry_after: bool = True\n    timeout: Optional[float] = None\n    give_up_exceptions: Tuple[Type[BaseException], ...] = field(default_factory=tuple)\n\n    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "definition",
+    "reason": "Exact definition in the selected committed snapshot; context may be truncated.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 33,
+        "end_line": 54,
+        "text": "class RetryPolicy:\n    \"\"\"Configuration for retry attempts.\"\"\"\n\n    max_attempts: int = 3\n    base_delay: float = 1.0\n    max_delay: float = 30.0\n    jitter: float = 0.2\n    retry_exceptions: Tuple[Type[BaseException], ...] = (Exception,)\n    non_retry_exceptions: Tuple[Type[BaseException], ...] = ()\n    respect_retry_after: bool = True\n    timeout: Optional[float] = None\n    give_up_exceptions: Tuple[Type[BaseException], ...] = field(default_factory=tuple)\n\n    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")",
+        "anchor_line": 33,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.core.retry.RetryPolicy"
+      }
+    ],
+    "link": null,
+    "server_version": "0.5.5.dev3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

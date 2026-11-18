@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+      "line_end": 164,
+      "line_start": 156,
+      "path": "nexa_compute/core/artifacts.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _finalise(tmp_dir: Path, final_dir: Path) -> None:\n    _fsync_path(tmp_dir)\n    if final_dir.exists():\n        raise ArtifactError(f\"artifact already exists: {final_dir}\")\n    tmp_dir.rename(final_dir)\n    complete_marker = final_dir / COMPLETE_MARKER\n    complete_marker.touch()\n    _fsync_path(complete_marker)\n    _fsync_path(final_dir)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,30 @@
+{
+  "test": "test_named_owner_import_route_cites_mock_check_and_guard",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where does a bad Mica option fail before launching the workload?",
+      "status": "unlinked_candidates",
+      "reason": "A test of the named package calls an entry point that imports the candidate guard. Runtime dispatch is unverified.",
+      "excerpts": [
+        {
+          "path": "p/mica_opts.py",
+          "blob": "92cec1f2667ca81a93765b0d7cff71b5110b7930",
+          "role": "candidate",
+          "anchor_line": 2,
+          "start_line": 1,
+          "end_line": 2,
+          "text": "def validate():\n    raise ValueError(\"Mica option badkey\")\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_named_owner_import_route_cites_mock_check_and_guard (test_nexa_code.SnapshotTests.test_named_owner_import_route_cites_mock_check_and_guard)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 153, in test_named_owner_import_route_cites_mock_check_and_guard\n    self.assertEqual([h[\"path\"] for h in result[\"excerpts\"]], [\"tests/test_mica.py\", \"p/mica_opts.py\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['p/mica_opts.py'] != ['tests/test_mica.py', 'p/mica_opts.py']\n\nFirst differing element 0:\n'p/mica_opts.py'\n'tests/test_mica.py'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'p/mica_opts.py'\n\n- ['p/mica_opts.py']\n+ ['tests/test_mica.py', 'p/mica_opts.py']\n\n----------------------------------------------------------------------\nRan 1 test in 0.143s\n\nFAILED (failures=1)\n",
+  "category": "Fixture/claim mismatch",
+  "audit_evidence": "The fixture imports p.mica and patches its launch, but creates no p/mica.py. entry.run only imports validate and never references that launch. The no-launch claim is not established by a runnable fixture.",
+  "smallest_defensible_followup": "Make the fixture runnable and bind the guarded launch path before testing a causal relationship.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

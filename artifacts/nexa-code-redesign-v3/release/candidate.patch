@@ -1,0 +1,1194 @@
+--- /dev/null	2026-11-17 16:01:38
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/query_intent.py	2026-11-17 16:00:12
+@@ -0,0 +1,126 @@
++"""Separate source-navigation intent from claims requiring behavioral proof."""
++
++import ast
++import re
++
++IDENTIFIER = re.compile(
++    r"`([^`]+)`|\b[A-Za-z_]\w*(?:\.\w+)+\b|\b(?:[A-Za-z]\w*_\w+|_[A-Za-z]\w*)\b|\b[A-Z][a-z]+[A-Z]\w*\b"
++)
++
++
++def identifiers(text):
++    return [m.group(1) or m.group(0) for m in IDENTIFIER.finditer(text)]
++
++
++def operation_prose(text):
++    # Names and field values are subjects, not verbs in the user's request.
++    return IDENTIFIER.sub(" ", text)
++
++
++def strong_identifier(name, question):
++    return "_" in name or "." in name or "`" + name + "`" in question
++
++
++def intent(question):
++    if re.search(
++        r"\b(?:proof|prov(?:e[sd]?|ing)|guarantee\w*|certif\w*|demonstrat\w*|tested)\b",
++        question,
++        re.I,
++    ):
++        return "proof"
++    test = re.search(r"\b(?:tests?|regressions?|assertions?)\b", question, re.I)
++    if not test:
++        return "source"
++    # Ambiguous test/behavior relationships retain the conservative proof route.
++    if re.search(r"\b(?:checks?|verif\w*|ensur\w*|establish\w*)\b", question, re.I):
++        return "proof"
++    discovery = re.search(r"\b(?:find|locate|list|show)\b", question, re.I)
++    if discovery and re.search(r"\btests?\b", question, re.I):
++        if re.search(r"\b(?:implementation|production)\b", question, re.I):
++            return "source_and_tests"
++        return "test_source"
++    return "proof"
++
++
++def structural_operations(node, local_nodes, dotted):
++    """Recognize executable computation and saved-state restoration idioms."""
++    ops = set()
++    if any(isinstance(n, ast.BinOp) for n in local_nodes(node)):
++        ops.add("compute")
++    saved = set()
++    for stmt in node.body:
++        if (
++            isinstance(stmt, (ast.Assign, ast.AnnAssign))
++            and stmt.value is not None
++            and any(
++                isinstance(value, (ast.Call, ast.Attribute, ast.Subscript))
++                for value in ast.walk(stmt.value)
++            )
++        ):
++            targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
++            saved.update(
++                n.id
++                for target in targets
++                for n in ast.walk(target)
++                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
++            )
++        if not isinstance(stmt, ast.Try) or not stmt.finalbody:
++            continue
++        for final in stmt.finalbody:
++            for n in ast.walk(final):
++                if isinstance(n, ast.Call):
++                    action = dotted(n.func).rsplit(".", 1)[-1]
++                    if action.startswith(
++                        ("set_", "reset_", "use_", "restore_")
++                    ) and any(
++                        isinstance(arg, ast.Name) and arg.id in saved
++                        for value in [*n.args, *(kw.value for kw in n.keywords)]
++                        for arg in ast.walk(value)
++                    ):
++                        ops.add("load")
++                if (
++                    isinstance(n, (ast.Assign, ast.AnnAssign))
++                    and n.value is not None
++                    and any(
++                        isinstance(value, ast.Name) and value.id in saved
++                        for value in ast.walk(n.value)
++                    )
++                ):
++                    ops.add("load")
++    return ops
++
++
++def referenced_imports(tree, node, local_nodes):
++    aliases = {}
++    for stmt in tree.body:
++        if isinstance(stmt, ast.Import):
++            aliases.update(
++                (a.asname or a.name.split(".")[0], a.name) for a in stmt.names
++            )
++        elif isinstance(stmt, ast.ImportFrom) and stmt.module:
++            aliases.update(
++                (a.asname or a.name, stmt.module + "." + a.name)
++                for a in stmt.names
++                if a.name != "*"
++            )
++    loaded = {
++        n.id
++        for n in local_nodes(node)
++        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)
++    }
++    return " ".join(aliases[name] for name in loaded & aliases.keys())
++
++
++def symbol_clause(question, symbol):
++    """Bind operation words to the named subject's conjunct, not every subject."""
++    if len(set(identifiers(question))) <= 1:
++        return question
++    if ":" in question and len(identifiers(question.split(":", 1)[0])) > 1:
++        return question
++    clauses = re.split(
++        r"\b(?:and|also|plus|alongside|as well as|together with)\b|;",
++        question,
++        flags=re.I,
++    )
++    matches = [part for part in clauses if symbol in identifiers(part)]
++    return " ".join(matches) if matches else question
+
+--- /dev/null	2026-11-17 16:01:38
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/prepared_source.py	2026-11-17 16:00:12
+@@ -0,0 +1,25 @@
++"""Request-local batch verification; persistent index remains the source inventory.
++
++No cross-request parsed state is trusted. Every query resolves its revision and
++policy; every loaded Git blob is verified before parsing or publication.
++"""
++
++from .evidence import verified_blob
++from .navigation import Query
++
++
++class PreparedQuery(Query):
++    def prepare(self, paths):
++        eligible = sorted(
++            {p for p in paths if not self.scope or p.startswith(self.scope + "/")}
++        )
++        if len(eligible) < 3:
++            return  # Small queries retain the direct reader and its error contract.
++        self.locate(*eligible)
++        entries = [self.entries[p] for p in eligible if self.entries.get(p)]
++        if not entries:
++            return
++        with self.rev.reader() as read:
++            for entry in entries:
++                data = verified_blob(read, entry)
++                self.verified[entry.path] = (entry, data)
+
+--- /Users/allanmurimiwandia/nexa-code/verification/B-query-0.5.4/before/nexa_code/source_search.py	2026-11-17 15:02:07
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/source_search.py	2026-11-17 16:00:12
+@@ -12,10 +12,20 @@
+ import re
+ 
+ from .evidence import result_size
+-from .navigation import Query
++from .extract import module_name
++from .prepared_source import PreparedQuery as Query
+ from .pairing import dotted, local_nodes
+ from .retrieval import MEMBERS, SCOPE, find_symbol, ranked_candidates, revision_snapshot
+ from .receivers import replaced_method
++from .query_intent import (
++    identifiers as query_identifiers,
++    operation_prose,
++    strong_identifier,
++    intent,
++    structural_operations,
++    referenced_imports,
++    symbol_clause,
++)
+ 
+ # General programming operations. Synonyms guide discovery; they do not imply
+ # equivalent runtime semantics. The returned code retains its original names.
+@@ -121,10 +131,11 @@
+         "unlink",
+     },
+     "clip": {"clip", "clips", "clipped", "clipping"},
++    "expire": {"expire", "expires", "expired", "expiring", "expiration"},
+ }
+ ALIASES = {word: operation for operation, words in OPERATIONS.items() for word in words}
+ STOP = set(
+-    "a an the and or of to in on at by for from with without as is are was were be been being do does did how what where which why when if then than rather instead it its this that these those me you your our their can could would should will into through during before after code codebase repository repo function functions method methods class classes defined definition definitions located find show tell explain describe work works happens get gets set sets used uses use using requested required".split()
++    "alongside together source including locate test tests assertion assertions both a an the and or of to in on at by for from with without as is are was were be been being do does did how what where which why when if then than rather instead it its this that these those me you your our their can could would should will into through during before after code codebase repository repo function functions method methods class classes defined definition definitions located find show tell explain describe work works happens get gets set sets used uses use using requested required".split()
+ )
+ # Descriptive syntax is retained in source, but not treated as a topic identifier.
+ DESCRIPTORS = {
+@@ -168,10 +179,21 @@
+ 
+ def words(text):
+     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+-    return [
++    tokens = [
+         w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+         for w in re.findall(r"[A-Za-z0-9]+", text.lower())
+     ]
++    variants = []
++    for token in tokens:
++        variants.append(token)
++        if len(token) >= 8 and token.endswith("ing"):
++            stem = token[:-3]
++            variants.append(stem)
++            if len(stem) > 2 and stem[-1] == stem[-2]:
++                variants.append(stem[:-1])
++        if len(token) >= 8 and token.endswith("ness"):
++            variants.append(token[:-4])
++    return list(dict.fromkeys(variants))
+ 
+ 
+ def operation_words(text):
+@@ -182,21 +204,24 @@
+ 
+ def request(question):
+     positive, *negative = re.split(
+-        r"\b(?:rather than|instead of|but not|not)\b", question, flags=re.I, maxsplit=1
++        r"\b(?:rather than|instead of|but not|not|without)\b",
++        question,
++        flags=re.I,
++        maxsplit=1,
+     )
+-    operations = operation_words(positive)
+-    excluded = operation_words(negative[0]) if negative else set()
++    operations = operation_words(operation_prose(positive))
++    excluded = operation_words(operation_prose(negative[0])) if negative else set()
+     topics = set(words(positive)) - STOP - DESCRIPTORS - set(ALIASES) - set(OPERATIONS)
+     # Canonicalize operation inflections after tokenization as well.
+     topics = {w for w in topics if not operation_words(w)}
+-    identifiers = re.findall(
+-        r"\b[A-Za-z_]\w*(?:\.\w+)+\b|\b[A-Za-z]+_\w+\b|\b[A-Z][a-z]+[A-Z]\w*\b",
+-        positive,
+-    )
++    identifiers = query_identifiers(positive)
+     return operations - excluded, excluded, topics, identifiers
+ 
+ 
+ def definitions(tree):
++    cached = getattr(tree, "_source_definitions", None)
++    if cached is not None:
++        return cached
+     result = {}
+ 
+     def visit(nodes, prefix=""):
+@@ -207,13 +232,14 @@
+                 visit(node.body, name + ".")
+ 
+     visit(tree.body)
++    tree._source_definitions = result
+     return result
+ 
+ 
+-def code_text(src, node):
++def code_text(src, node, *, include_nested=False):
+     # Docstrings/comments must not manufacture an executable operation match.
+     names = []
+-    for item in local_nodes(node):
++    for item in ast.walk(node) if include_nested else local_nodes(node):
+         if isinstance(item, ast.Call):
+             names.append(dotted(item.func))
+         elif isinstance(item, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+@@ -290,6 +316,9 @@
+ 
+ def source_search(revision, question, scope, max_bytes):
+     operations, excluded, topics, identifiers = request(question)
++    search_intent = intent(question)
++    test_search = search_intent in ("test_source", "source_and_tests")
++    only_tests = search_intent == "test_source"
+     q = Query(
+         revision.config,
+         revision.repo,
+@@ -300,8 +329,9 @@
+     )
+     fields = {
+         "link": None,
+-        "server_version": "0.4.1",
+-        "retrieval_route": "source_search_v1",
++        "server_version": "0.5.4",
++        "retrieval_route": "source_search_v3",
++        "search_intent": search_intent,
+         "source_mode": "committed_snapshot",
+         "runtime_verified": False,
+         "test_relationship_verified": False,
+@@ -373,18 +403,65 @@
+         return q.finish(
+             "insufficient_evidence", "No searchable subject was specified.", **fields
+         )
++    resolved = {
++        identifier: find_symbol(
++            revision.config,
++            revision.repo,
++            revision.sha,
++            identifier,
++            scope=scope,
++            limit=20,
++        )
++        for identifier in identifiers
++    }
++    resolved_names = {
++        h["qualified_name"].removeprefix(module_name(h["path"]) + ".")
++        for result in resolved.values()
++        for h in result["matches"]
++    }
+     match = " OR ".join('"' + term + '"' for term in sorted(expanded))
+     with revision_snapshot(revision, scope, 1) as (db, params, _):
+         # A bounded lexical pool is independent of assertion/test routing.
+         # Normalize symbol metadata before opening source files. FTS tokenization
+         # does not split CamelCase; title discovery must still find class methods.
+-        names = sorted(topics | set(identifiers))
+-        predicates = " OR ".join("s.name LIKE ?" for _ in names)
++        weak_discovery_terms = (
++            set().union(
++                *(
++                    set(words(identifier))
++                    for identifier in identifiers
++                    if not strong_identifier(identifier, question)
++                    and not resolved[identifier]["matches"]
++                )
++            )
++            if identifiers
++            else set()
++        )
++        names = sorted((topics - weak_discovery_terms) | set(identifiers))
++        if resolved_names and not test_search:
++            names = sorted(resolved_names)
++            predicates = " OR ".join("(s.name=? OR s.name LIKE ?)" for _ in names)
++            name_params = tuple(
++                value for name in names for value in (name, name + ".%")
++            )
++        else:
++            predicates = " OR ".join("s.name LIKE ?" for _ in names)
++            name_params = tuple("%" + name + "%" for name in names)
+         title_rows = db.execute(
+             f"SELECT v.path,v.oid,s.kind,s.name,s.start,s.end,s.body FROM variants v {MEMBERS} JOIN spans s ON s.key=v.key WHERE {SCOPE} AND s.kind='definition' AND ({predicates})",
+-            (*params, *("%" + name + "%" for name in names)),
++            (*params, *name_params),
+         ).fetchall()
+ 
++        if only_tests:
++            title_rows = [
++                row
++                for row in title_rows
++                if (
++                    "/tests/" in "/" + os.fsdecode(row[0])
++                    or os.fsdecode(row[0]).rsplit("/", 1)[-1].startswith("test_")
++                )
++                and row[3].rsplit(".", 1)[-1].startswith("test_")
++            ]
++
+         def title_score(row):
+             title = set(words(row[3]))
+             path = set(words(os.fsdecode(row[0])))
+@@ -406,7 +483,18 @@
+         rows = sorted(title_rows, key=lambda row: (-title_score(row), row[0], row[4]))[
+             :64
+         ]
+-        rows += ranked_candidates(db, params, match, 48)
++        if not resolved_names or test_search:
++            rows += ranked_candidates(db, params, match, 48)
++        literal_identifier_terms = set()
++        for identifier in identifiers:
++            if (
++                strong_identifier(identifier, question)
++                and db.execute(
++                    "SELECT 1 FROM ranked WHERE ranked MATCH ? LIMIT 1",
++                    ('"' + identifier.replace('"', '""') + '"',),
++                ).fetchone()
++            ):
++                literal_identifier_terms.update(words(identifier))
+         unknown = []
+         for term in sorted(topics):
+             exists = db.execute(
+@@ -414,7 +502,26 @@
+             ).fetchone()
+             if exists is None:
+                 unknown.append(term)
+-    if len(unknown) >= 2:
++    weak_terms = (
++        set().union(
++            *(
++                set(words(name))
++                for name in identifiers
++                if not strong_identifier(name, question)
++            )
++        )
++        if identifiers
++        else set()
++    )
++    unknown_roots = set(unknown) - weak_terms - literal_identifier_terms
++    unknown_roots = {
++        term
++        for term in unknown_roots
++        if not any(
++            term != original and term in words(original) for original in unknown_roots
++        )
++    }
++    if len(unknown_roots) >= 2:
+         return q.finish(
+             "insufficient_evidence",
+             "Multiple requested subject terms are absent from the source index: "
+@@ -423,14 +530,7 @@
+         )
+     known_identifiers = []
+     for identifier in identifiers:
+-        exact = find_symbol(
+-            revision.config,
+-            revision.repo,
+-            revision.sha,
+-            identifier,
+-            scope=scope,
+-            limit=20,
+-        )
++        exact = resolved[identifier]
+         if exact["matches"]:
+             known_identifiers.append(identifier)
+             rows = [
+@@ -445,23 +545,75 @@
+                 )
+                 for h in exact["matches"]
+             ] + rows
++    unresolved_subjects = [
++        identifier
++        for identifier in identifiers
++        if strong_identifier(identifier, question)
++        and not resolved[identifier]["matches"]
++    ]
++    if unresolved_subjects:
++        with revision_snapshot(revision, scope, 1) as (db, params, _):
++            literal_rows = []
++            for identifier in unresolved_subjects[:8]:
++                literal_rows += ranked_candidates(
++                    db, params, '"' + identifier.replace('"', '""') + '"', 24
++                )
++        rows = literal_rows + rows
++    if test_search and known_identifiers:
++        references = sorted(
++            {identifier.rsplit(".", 1)[-1] for identifier in known_identifiers}
++        )
++        predicates = " OR ".join("imports.body LIKE ?" for _ in references)
++        with revision_snapshot(revision, scope, 1) as (db, params, _):
++            import_rows = db.execute(
++                f"SELECT DISTINCT v.path,v.oid,s.kind,s.name,s.start,s.end,s.body FROM variants v {MEMBERS} JOIN spans imports ON imports.key=v.key AND imports.kind='import' JOIN spans s ON s.key=v.key WHERE {SCOPE} AND s.kind='definition' AND ({predicates}) ORDER BY v.path,s.start LIMIT 64",
++                (*params, *("%" + name + "%" for name in references)),
++            ).fetchall()
++        rows = [
++            row
++            for row in import_rows
++            if "/tests/" in "/" + os.fsdecode(row[0])
++            or os.fsdecode(row[0]).rsplit("/", 1)[-1].startswith("test_")
++        ] + rows
+     candidates = {}
+     expanded_rows = []
+     for row in rows:
+         if row[3] and (row[0], row[3]) not in {(r[0], r[3]) for r in expanded_rows}:
+             expanded_rows.append(row)
+     # Verification is bounded; metadata rank cannot force unbounded AST parsing.
++    if known_identifiers and not test_search:
++        expanded_rows = [
++            row
++            for row in expanded_rows
++            if any(
++                set(words(identifier)) <= set(words(row[3]))
++                for identifier in known_identifiers
++            )
++        ]
+     expanded_rows = expanded_rows[:80]
++    q.prepare(
++        [
++            os.fsdecode(row[0])
++            for row in expanded_rows
++            if row[3]
++            and os.fsdecode(row[0]).endswith(".py")
++            and (
++                test_search
++                or (
++                    "/tests/" not in "/" + os.fsdecode(row[0])
++                    and not os.fsdecode(row[0]).rsplit("/", 1)[-1].startswith("test_")
++                )
++            )
++        ]
++    )
+     for row in expanded_rows:
+         path = os.fsdecode(row[0])
+         name = row[3]
+-        if (
+-            not name
+-            or not path.endswith(".py")
+-            or "/tests/" in "/" + path
+-            or path.rsplit("/", 1)[-1].startswith("test_")
+-        ):
++        is_test = "/tests/" in "/" + path or path.rsplit("/", 1)[-1].startswith("test_")
++        if (only_tests and not is_test) or (is_test and not test_search):
+             continue
++        if not name or not path.endswith(".py"):
++            continue
+         key = (path, name)
+         if key in candidates:
+             continue
+@@ -478,6 +630,9 @@
+             node, (ast.FunctionDef, ast.AsyncFunctionDef)
+         ):
+             continue
++        key = (path, name)
++        if key in candidates:
++            continue
+         owner_name = name.split(".")[0] if "." in name else None
+         owner = defs.get(owner_name) if owner_name else None
+         if isinstance(owner, ast.ClassDef) and any(
+@@ -486,20 +641,83 @@
+             if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))
+         ):
+             continue
+-        executable = code_text(src, node)
++        if is_test and not node.name.startswith("test_"):
++            continue
++        if is_test and re.search(
++            r"\b(?:reject\w*|refus\w*|invalid|malformed|damaged|corrupt\w*)\b",
++            operation_prose(question),
++            re.I,
++        ):
++            rejection_assertion = any(
++                (
++                    isinstance(item, ast.Call)
++                    and (
++                        dotted(item.func).rsplit(".", 1)[-1] == "raises"
++                        or dotted(item.func)
++                        .rsplit(".", 1)[-1]
++                        .startswith("assertRaises")
++                    )
++                )
++                or (
++                    isinstance(item, ast.Assert)
++                    and (
++                        isinstance(item.test, ast.UnaryOp)
++                        and isinstance(item.test.op, ast.Not)
++                        or isinstance(item.test, ast.Compare)
++                        and any(
++                            isinstance(value, ast.Constant) and value.value is False
++                            for value in item.test.comparators
++                        )
++                    )
++                )
++                for item in ast.walk(node)
++            )
++            if not rejection_assertion:
++                continue
++        executable = (
++            code_text(src, node, include_nested=is_test)
++            + " "
++            + referenced_imports(src.tree, node, local_nodes)
++        )
+         declared_ops = (
+             operation_words(words(node.name)[0]) if words(node.name) else set()
+         )
+-        observed_ops = declared_ops | operation_words(executable)
++        observed_ops = (
++            declared_ops
++            | operation_words(executable)
++            | structural_operations(node, local_nodes, dotted)
++        )
+         if any(
+             isinstance(n, ast.If)
+             and any(isinstance(child, ast.Raise) for child in ast.walk(n))
+             for n in ast.walk(node)
+         ):
+             observed_ops.add("validate")
++        if is_test and (
++            any(isinstance(n, ast.Assert) for n in ast.walk(node))
++            or "raises" in executable
++        ):
++            observed_ops.add("validate")
+         # A function whose declared purpose is the opposite requested operation
+         # cannot be admitted on incidental loads/saves in its body.
+-        if operations and not (operations & observed_ops):
++        exact_subjects = [
++            identifier
++            for identifier in known_identifiers
++            if name == identifier or name.endswith("." + identifier)
++        ]
++        local_operations = (
++            set().union(
++                *(
++                    operation_words(
++                        operation_prose(symbol_clause(question, identifier))
++                    )
++                    for identifier in exact_subjects
++                )
++            )
++            if exact_subjects
++            else operations
++        )
++        if local_operations and not (local_operations & observed_ops):
+             continue
+         if (
+             "load" in operations
+@@ -517,32 +735,63 @@
+             continue
+         symbol_terms = set(words(name))
+         path_terms = set(words(path))
+-        body_terms = set(words(ast.unparse(node)))
++        body_terms = set(words(ast.unparse(node))) | set(words(executable))
+         subject = topics & (symbol_terms | path_terms | body_terms)
+         if not subject:
+             continue
++        identifier_terms = symbol_terms | (set(words(executable)) if is_test else set())
+         if known_identifiers and not any(
+-            set(words(identifier)) <= symbol_terms for identifier in known_identifiers
++            set(words(identifier)) <= identifier_terms
++            for identifier in known_identifiers
+         ):
+             continue
+         if (
+             identifiers
+             and not known_identifiers
+             and not all(
+-                set(words(identifier)) <= body_terms for identifier in identifiers
++                set(words(identifier)) <= body_terms
++                for identifier in identifiers
++                if strong_identifier(identifier, question)
+             )
+         ):
+             continue
+-        if not (topics & (symbol_terms | path_terms)) and len(subject) < 2:
++        if (
++            not (topics & (symbol_terms | path_terms))
++            and len(subject) < 2
++            and not (
++                is_test
++                and known_identifiers
++                and any(
++                    set(words(identifier)) <= set(words(executable))
++                    for identifier in known_identifiers
++                )
++            )
++        ):
+             continue
+         score = (
+             6 * len(topics & symbol_terms)
+             + 2 * len(topics & path_terms)
+             + len(subject)
++            + 2 * len(topics & set(words(executable)))
+             + 5 * len(operations & declared_ops)
+             + 2 * len(operations & observed_ops)
+         )
+ 
++        if is_test:
++            assertion_terms = set()
++            for item in ast.walk(node):
++                if isinstance(item, ast.Assert):
++                    assertion_terms.update(words(ast.unparse(item.test)))
++                elif isinstance(item, ast.Call) and dotted(item.func).rsplit(".", 1)[
++                    -1
++                ].lstrip("_").startswith("assert"):
++                    assertion_terms.update(words(ast.unparse(item)))
++            score += 8 * len(topics & assertion_terms)
++        score += 10 * sum(
++            name == identifier or name.endswith("." + identifier)
++            for identifier in known_identifiers
++        )
++
+         # Preserve distinctions within a synonym family in the ranking. Reading
+         # bytes is related to restoration, but a restore/resume entrypoint is
+         # the better context for a restoration request.
+@@ -570,7 +819,7 @@
+             isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef))
+             and parent is not node
+             and parent.lineno < node.lineno <= parent.end_lineno
+-            for parent in ast.walk(src.tree)
++            for parent in defs.values()
+         ):
+             score -= 4
+         candidates[key] = (score, src, node, subject, observed_ops)
+@@ -640,18 +889,77 @@
+             **fields,
+         )
+ 
++    role_scores = {}
++    for (candidate_path, _), (base, *_) in ranked:
++        role = (
++            "test"
++            if "/tests/" in "/" + candidate_path
++            or candidate_path.rsplit("/", 1)[-1].startswith("test_")
++            else "implementation"
++        )
++        role_scores[role] = max(role_scores.get(role, 0), base)
+     counts = Counter()
+     selected = []
+-    for (path, name), (score, src, node, subject, observed_ops) in ranked:
+-        if len(selected) == 4:
+-            break
+-        if score < ranked[0][1][0] * 0.55 or counts[path] >= 2:
++    covered_subjects, covered_ops, covered_identifiers, covered_roles = (
++        set(),
++        set(),
++        set(),
++        set(),
++    )
++    remaining_candidates = list(ranked)
++    while remaining_candidates and len(selected) < 4:
++
++        def utility(item):
++            (
++                (candidate_path, candidate_name),
++                (base, _, _, subject_terms, candidate_ops),
++            ) = item
++            ids = {
++                identifier
++                for identifier in known_identifiers
++                if candidate_name == identifier
++                or candidate_name.endswith("." + identifier)
++            }
++            role = (
++                "test"
++                if "/tests/" in "/" + candidate_path
++                or candidate_path.rsplit("/", 1)[-1].startswith("test_")
++                else "implementation"
++            )
++            diversity = 12 * len(ids - covered_identifiers) + 4 * len(
++                (candidate_ops & operations) - covered_ops
++            )
++            if re.search(r"\b(?:and|also|both)\b", question, re.I):
++                diversity += 3 * len(subject_terms - covered_subjects)
++            if search_intent == "source_and_tests" and role not in covered_roles:
++                diversity += 16
++            return base + diversity
++
++        item = max(remaining_candidates, key=utility)
++        remaining_candidates.remove(item)
++        (path, name), (score, src, node, subject, observed_ops) = item
++        role = (
++            "test"
++            if "/tests/" in "/" + path or path.rsplit("/", 1)[-1].startswith("test_")
++            else "implementation"
++        )
++        reference_score = (
++            role_scores[role]
++            if search_intent == "source_and_tests"
++            else ranked[0][1][0]
++        )
++        if score < reference_score * 0.55 or counts[path] >= 2:
+             continue
+         # Allocate against already retained passages rather than expanding every
+         # function independently and then discarding all lower-ranked context.
+         remaining = max_bytes - result_size(q.excerpts)
+         lo, hi = window(src, node, topics, operations, remaining)
+-        q.add(src, lo, "implementation", hi)
++        role = (
++            "test"
++            if "/tests/" in "/" + path or path.rsplit("/", 1)[-1].startswith("test_")
++            else "implementation"
++        )
++        q.add(src, lo, role, hi)
+         hit = q.excerpts[-1]
+         raw = b"\n".join(src.lines[lo - 1 : hi])
+         try:
+@@ -676,4 +984,12 @@
+             continue
+         counts[path] += 1
+         selected.append(name)
++        covered_subjects.update(subject)
++        covered_ops.update(observed_ops & operations)
++        covered_identifiers.update(
++            identifier
++            for identifier in known_identifiers
++            if name == identifier or name.endswith("." + identifier)
++        )
++        covered_roles.add(role)
+     return finish_source()
+
+--- /Users/allanmurimiwandia/nexa-code/verification/B-query-0.5.4/before/nexa_code/service.py	2026-11-17 15:02:07
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/service.py	2026-11-17 16:00:12
+@@ -1,12 +1,12 @@
+ """One-call retrieval with explicit snapshot identity and conservative evidence gates."""
+ 
+ import os
+-import re
+ import subprocess
+ 
+ from .config import find_source
+ from .evidence import read_revision_evidence, result_size
+ from .index import build_index
++from .query_intent import intent
+ from .repository import Revision, valid_scope
+ from .retrieval import revision_snapshot
+ from .source_search import source_search
+@@ -54,12 +54,8 @@
+         if not str(exc).startswith("No index for this snapshot and policy. Run:"):
+             raise
+         build_index(config, repo, revision.sha)
+-    # Requests for tests/proofs retain the conservative relationship publisher.
+-    # Ordinary source discovery never manufactures an implementation/test claim.
+-    proof_request = re.search(
+-        r"\b(?:tests?|tested|regressions?|assertions?|proof|proves?)\b", question, re.I
+-    )
+-    if proof_request:
++    # Test-source navigation never grants a behavioral relationship claim.
++    if intent(question) == "proof":
+         result = read_revision_evidence(revision, question, scope, max_bytes)
+         if result.get("excerpts") and result.get("status") != "supported_relationship":
+             result = dict(
+@@ -72,7 +68,7 @@
+                 reason="Source candidates do not establish the requested test/implementation proof.",
+             )
+         result.update(
+-            server_version="0.4.1",
++            server_version="0.5.4",
+             retrieval_route="strict_relationship",
+             source_mode="committed_snapshot",
+         )
+@@ -84,7 +80,7 @@
+                 status="budget_exceeded",
+                 excerpts=[],
+                 link=None,
+-                server_version="0.4.1",
++                server_version="0.5.4",
+                 retrieval_route="strict_relationship",
+                 source_mode="committed_snapshot",
+                 reason="Required evidence and metadata do not fit max_bytes.",
+
+--- /Users/allanmurimiwandia/nexa-code/verification/B-query-0.5.4/before/nexa_code/mcp_server.py	2026-11-17 15:02:07
++++ /Users/allanmurimiwandia/nexa-code/nexa_code/mcp_server.py	2026-11-17 16:00:12
+@@ -53,7 +53,7 @@
+             return self.result(request_id, {
+                 "protocolVersion": requested if isinstance(requested, str) and requested in SUPPORTED_PROTOCOLS else "2025-06-18",
+                 "capabilities": {"tools": {"listChanged": False}},
+-                "serverInfo": {"name": "Nexa_Code", "version": "0.4.1"},
++                "serverInfo": {"name": "Nexa_Code", "version": "0.5.4"},
+                 "instructions": "Use read_evidence for code questions. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior.",
+             })
+         if method == "ping":
+
+--- /dev/null	2026-11-17 16:01:38
++++ /Users/allanmurimiwandia/nexa-code/tests/test_query_contract.py	2026-11-17 16:00:12
+@@ -0,0 +1,212 @@
++"""Query intent and coverage across independent source domains."""
++
++import unittest
++from unittest.mock import patch
++import test_source_search
++from nexa_code.query_intent import intent
++from nexa_code.source_search import request
++
++
++class QueryContractTests(unittest.TestCase):
++    setUp = test_source_search.SourceSearchTests.setUp
++    git = test_source_search.SourceSearchTests.git
++    snapshot = test_source_search.SourceSearchTests.snapshot
++    query = test_source_search.SourceSearchTests.query
++
++    def test_identifier_tokens_are_not_requested_operations(self):
++        operations, _, _, names = request(
++            "Show Gate.check_timeout handling recovery_timeout and save_interval."
++        )
++        self.assertEqual(operations, set())
++        self.assertIn("recovery_timeout", names)
++
++    def test_library_camelcase_names_are_not_mandatory_definitions(self):
++        self.snapshot(
++            {
++                "engine.py": """import numpy as matrix
++import torch as tensor
++import random as entropy
++def restore_generator(book):
++    matrix.random.set_state(book["array"])
++    tensor.set_rng_state(book["tensor"])
++    entropy.setstate(book["python"])
++"""
++            }
++        )
++        r = self.query("Show restoration of NumPy, PyTorch and Python generator state.")
++        self.assertEqual(r["status"], "source_evidence")
++        self.assertIn("restore_generator", [h["symbol"] for h in r["excerpts"]])
++
++    def test_save_inverse_still_rejected_when_named_explicitly(self):
++        self.snapshot(
++            {
++                "engine.py": "def save_archive(target, document):\n    target.write_document(document)\n"
++            }
++        )
++        self.assertEqual(
++            self.query("Show save_archive restoration rather than saving.")["excerpts"],
++            [],
++        )
++
++    def test_test_discovery_returns_source_without_proof(self):
++        self.snapshot(
++            {
++                "engine.py": "def restore_archive(x):\n    return x\n",
++                "tests/test_engine.py": """from engine import restore_archive as apply_record
++def test_record_roundtrip():
++    assert apply_record(4) == 4
++""",
++            }
++        )
++        r = self.query("Find test source for restore_archive and show its assertion.")
++        self.assertEqual(r["status"], "source_evidence")
++        self.assertEqual(r["search_intent"], "test_source")
++        self.assertEqual(r["excerpts"][0]["symbol"], "test_record_roundtrip")
++        self.assertEqual(r["excerpts"][0]["role"], "test")
++        self.assertFalse(r["test_relationship_verified"])
++        self.assertFalse(r["runtime_verified"])
++
++    def test_proof_and_ambiguous_relationships_keep_strict_route(self):
++        for q in [
++            "Which test proves restoration succeeds?",
++            "Which test verifies restoration?",
++            "Where is invalid state rejected and tested?",
++            "Find tests and prove they guarantee recovery.",
++        ]:
++            self.assertEqual(intent(q), "proof")
++        self.snapshot({"engine.py": "def restore_archive(x):\n    return x\n"})
++        with patch(
++            "nexa_code.service.source_search",
++            side_effect=AssertionError("proof fallback"),
++        ):
++            r = self.query("Which test proves all archive restoration always succeeds?")
++        self.assertEqual(r["status"], "insufficient_evidence")
++        self.assertEqual(r["excerpts"], [])
++
++    def test_multiple_methods_cover_validation_and_computation(self):
++        self.snapshot(
++            {
++                "engine.py": """class WorkPlan:
++    def validate(self, total):
++        if total < 1:
++            raise ValueError("invalid total")
++    def cycles(self, total, width):
++        return total // width
++"""
++            }
++        )
++        r = self.query(
++            "Show WorkPlan.validate and WorkPlan.cycles: validation and calculation."
++        )
++        self.assertEqual(
++            {h["symbol"] for h in r["excerpts"]},
++            {"WorkPlan.validate", "WorkPlan.cycles"},
++        )
++
++    def test_finally_restoring_saved_settings_is_executable_context(self):
++        self.snapshot(
++            {
++                "engine.py": """from contextlib import contextmanager
++@contextmanager
++def settings_scope(backend):
++    previous = backend.read_setting()
++    try:
++        backend.set_setting(True)
++        yield
++    finally:
++        backend.set_setting(previous)
++"""
++            }
++        )
++        r = self.query("Show settings_scope restoring the previous settings.")
++        self.assertEqual(r["status"], "source_evidence")
++        self.assertIn("backend.set_setting(previous)", r["excerpts"][0]["text"])
++
++    def test_private_symbols_and_negated_actions_are_generic(self):
++        operations, excluded, _, names = request("Find _build_manifest without saving.")
++        self.assertIn("_build_manifest", names)
++        self.assertEqual(operations, set())
++        self.assertEqual(excluded, {"save"})
++        self.snapshot(
++            {
++                "engine.py": "def expire_tokens(cache):\n    cache.expire()\ndef release_tokens(cache):\n    cache.release()\n"
++            }
++        )
++        r = self.query("Find code that expires tokens without explicit release.")
++        self.assertEqual([h["symbol"] for h in r["excerpts"]], ["expire_tokens"])
++
++    def test_question_about_test_behavior_is_not_source_discovery(self):
++        self.assertEqual(intent("Which test rejects a malformed record?"), "proof")
++        self.assertEqual(intent("Does this test catch a malformed record?"), "proof")
++        self.assertEqual(
++            intent("Locate test source for malformed records."), "test_source"
++        )
++
++    def test_constant_setting_in_finally_is_not_saved_state_restoration(self):
++        self.snapshot(
++            {
++                "engine.py": "def settings_scope(backend):\n    replacement = 42\n    try:\n        yield\n    finally:\n        backend.set_setting(replacement)\n"
++            }
++        )
++        self.assertEqual(
++            self.query("Show settings_scope restoring the previous setting.")[
++                "excerpts"
++            ],
++            [],
++        )
++
++    def test_each_named_subject_has_its_own_operation_constraint(self):
++        self.snapshot(
++            {
++                "engine.py": 'class Panel:\n    def validate(self, size):\n        if size < 1:\n            raise ValueError("invalid size")\n    def pages(self, size, width):\n        return size // width\n'
++            }
++        )
++        r = self.query(
++            "Find Panel.pages arithmetic alongside validation in Panel.validate."
++        )
++        self.assertEqual(
++            {h["symbol"] for h in r["excerpts"]}, {"Panel.validate", "Panel.pages"}
++        )
++
++    def test_generic_inflections_preserve_exact_words_and_stems(self):
++        from nexa_code.source_search import words
++
++        for text, stem in [
++            ("partitioning", "partition"),
++            ("clipping", "clip"),
++            ("randomness", "random"),
++        ]:
++            self.assertIn(stem, words(text))
++            self.assertIn(text, words(text))
++
++    def test_mixed_source_and_test_roles_have_independent_rank_floors(self):
++        self.snapshot(
++            {
++                "engine.py": "def restore_archive(target, payload):\n    target.load_state_dict(payload)\n",
++                "tests/test_engine.py": "from engine import restore_archive as apply_record\ndef test_invalid_record():\n    import pytest\n    with pytest.raises(ValueError):\n        apply_record(None, {})\n",
++            }
++        )
++        r = self.query(
++            "Find restore_archive implementation and test source for invalid records."
++        )
++        self.assertEqual({h["role"] for h in r["excerpts"]}, {"implementation", "test"})
++        self.assertFalse(r["test_relationship_verified"])
++
++    def test_literal_field_references_seed_test_discovery(self):
++        self.snapshot(
++            {
++                "tests/test_engine.py": "def test_release_cleanup():\n    event = get_event()\n    assert event.cleanup_complete\n"
++            }
++        )
++        r = self.query("Find test source containing cleanup_complete.")
++        self.assertEqual(r["status"], "source_evidence")
++        self.assertEqual(r["excerpts"][0]["symbol"], "test_release_cleanup")
++
++    def test_class_query_expands_module_relative_methods(self):
++        self.snapshot(
++            {
++                "package/ledger.py": "class WorkLedger:\n    def allocate(self, request):\n        return request\n    def release(self, request):\n        return request\n"
++            }
++        )
++        r = self.query("Where does WorkLedger allocate resources?")
++        self.assertEqual([h["symbol"] for h in r["excerpts"]], ["WorkLedger.allocate"])
+
+--- /dev/null	2026-11-17 16:01:38
++++ /Users/allanmurimiwandia/nexa-code/tests/test_prepared_source.py	2026-11-17 16:00:12
+@@ -0,0 +1,100 @@
++"""Batch verification must preserve source identity and policy boundaries."""
++
++from contextlib import contextmanager
++from dataclasses import replace
++from unittest.mock import patch
++import unittest
++import test_source_search
++from nexa_code.repository import Revision
++from nexa_code.prepared_source import PreparedQuery
++from nexa_code.source_search import definitions
++
++
++class PreparedSourceTests(unittest.TestCase):
++    setUp = test_source_search.SourceSearchTests.setUp
++    git = test_source_search.SourceSearchTests.git
++    snapshot = test_source_search.SourceSearchTests.snapshot
++
++    def fixture(self):
++        return self.snapshot(
++            {
++                f"pkg/part_{i}.py": f"def restore_archive_{i}(target, payload):\n    target.load_state_dict(payload)\n"
++                for i in range(4)
++            }
++        )
++
++    def test_batch_reads_once_and_request_local_parse_reused(self):
++        sha = self.fixture()
++        rev = Revision(self.config, "demo", sha)
++        q = PreparedQuery(self.config, "demo", sha, "pkg", 8192, revision=rev)
++        calls = []
++        original = rev.git
++
++        def trace(*args):
++            calls.append(args)
++            return original(*args)
++
++        with (
++            patch.object(rev, "git", trace),
++            patch.object(rev, "reader", wraps=rev.reader) as reader,
++        ):
++            q.prepare([f"pkg/part_{i}.py" for i in range(4)])
++            for i in range(4):
++                src = q.load(f"pkg/part_{i}.py")
++                self.assertIs(src, q.load(f"pkg/part_{i}.py"))
++                self.assertIs(definitions(src.tree), definitions(src.tree))
++            self.assertEqual(reader.call_count, 1)
++        self.assertEqual(sum("ls-tree" in args for args in calls), 1)
++        self.assertFalse(any("cat-file" in args for args in calls))
++        another = PreparedQuery(self.config, "demo", sha, "pkg", 8192, revision=rev)
++        self.assertIsNot(
++            q.load("pkg/part_0.py").tree, another.load("pkg/part_0.py").tree
++        )
++
++    def test_corrupt_batch_blob_fails_explicitly(self):
++        sha = self.fixture()
++        rev = Revision(self.config, "demo", sha)
++        q = PreparedQuery(self.config, "demo", sha, "", 8192, revision=rev)
++
++        @contextmanager
++        def corrupt():
++            yield lambda entry: b"corrupt bytes"
++
++        with (
++            patch.object(rev, "reader", corrupt),
++            self.assertRaisesRegex(ValueError, "Invalid Git source blob"),
++        ):
++            q.prepare([f"pkg/part_{i}.py" for i in range(4)])
++        self.assertEqual(q.excerpts, [])
++
++    def test_prepare_keeps_scope_and_exclusions(self):
++        sha = self.fixture()
++        self.snapshot(
++            {"other/secret.py": "secret = 1\n", "pkg/private.py": "secret = 2\n"}
++        )
++        sha = self.git("rev-parse", "HEAD")
++        config = replace(
++            self.config, ignore_names=self.config.ignore_names | {"private.py"}
++        )
++        q = PreparedQuery(config, "demo", sha, "pkg", 8192)
++        q.prepare(
++            [
++                "other/secret.py",
++                "pkg/private.py",
++                *[f"pkg/part_{i}.py" for i in range(4)],
++            ]
++        )
++        self.assertIsNone(q.load("other/secret.py"))
++        self.assertIsNone(q.load("pkg/private.py"))
++        self.assertNotIn("other/secret.py", q.verified)
++        self.assertNotIn("pkg/private.py", q.verified)
++
++    def test_prepare_uses_pinned_git_bytes_despite_worktree_edit(self):
++        sha = self.fixture()
++        (self.repo / "pkg/part_0.py").write_text('raise RuntimeError("changed")\n')
++        q = PreparedQuery(self.config, "demo", sha, "", 8192)
++        q.prepare([f"pkg/part_{i}.py" for i in range(4)])
++        self.assertIn(
++            "target.load_state_dict",
++            q.load("pkg/part_0.py").cite(1, "implementation", 2)["text"],
++        )
+
+--- /Users/allanmurimiwandia/nexa-code/verification/B-query-0.5.4/before/README.md	2026-11-17 15:02:07
++++ /Users/allanmurimiwandia/nexa-code/README.md	2026-11-17 16:00:12
+@@ -41,9 +41,13 @@
+ false. Multiple APIs can have different policies. Excerpts include context limits.
+ 
+ Exact symbol-location requests can return `definition`; absent or ambiguous
+-symbols abstain. Requests for tests, assertions or proof use the retained strict
+-relationship publisher. Those return linked evidence only when a supported
+-behavior proof is established; source proximity never grants a proof. Unsupported
++symbols abstain. Explicit test-source searches return cited test code with role `test` and
++`test_relationship_verified: false`. A source request can ask for implementation
++and tests together. These navigation results never become a behavioral proof.
++Explicit proof requests and ambiguous questions asking which test verifies a
++behavior use the retained strict relationship publisher. Those return linked
++evidence only when a supported behavior proof is established; source proximity
++never grants a proof. There is no source-search fallback when proof fails. Unsupported
+ requests return `insufficient_evidence` with no excerpts. A byte budget that cannot
+ fit the primary context returns `budget_exceeded` with no split lines. Lower-ranked
+ source contexts can be omitted to fit the source-search budget.
+@@ -86,3 +90,5 @@
+ migration evidence remains in `verification/`.
+ 
+ Source excerpts retain complete functions when they fit the requested byte budget. For larger functions, context selection uses whole contiguous Python statements, including complete controlling blocks, and marks the result as truncated. Lower-ranked passages may be omitted to preserve the primary function. The final serialized byte limit remains enforced; an indivisible passage that cannot fit returns `budget_exceeded`.
++
++Query interpretation keeps identifiers separate from verbs, supports private symbols and negated actions, and treats unresolvable CamelCase library names as search terms rather than mandatory definitions. Context selection favors distinct requested symbols and operations. These are source-navigation rules, not runtime or completeness guarantees. All operation exclusions, verified Git bytes, scope and sensitive-file policies remain enforced. Structural analysis is reused only within a request; Git reads are batched. No embedding model or provider is required.
+
+--- /Users/allanmurimiwandia/nexa-code/verification/B-query-0.5.4/before/pyproject.toml	2026-11-17 15:02:07
++++ /Users/allanmurimiwandia/nexa-code/pyproject.toml	2026-11-17 16:00:12
+@@ -1,6 +1,6 @@
+ [project]
+ name = "nexa-code"
+-version = "0.4.1"
++version = "0.5.4"
+ description = "Standalone local code evidence MCP with one retrieval tool"
+ readme = "README.md"
+ requires-python = ">=3.11"

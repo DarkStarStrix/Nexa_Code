@@ -1,0 +1,271 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 358,
+        "line_start": 352,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-015",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "literal_anchors": [
+              "def test_failure_in_half_open_reopens(self):",
+              "cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)",
+              "cb.on_failure(Exception())"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f11c344606786b091245ec00de69d8dd9ec60c93275b737eaf88f27cbeb4e59b",
+            "symbols": [
+              {
+                "line_end": 379,
+                "line_start": 311,
+                "symbol": "TestCircuitBreaker"
+              },
+              {
+                "line_end": 358,
+                "line_start": 352,
+                "symbol": "test_failure_in_half_open_reopens"
+              }
+            ]
+          },
+          "covering_passages": [
+            1
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Successful recovery into half_open does not exercise a failing half-open trial or reopening. Covered: Failed half-open trial reopens Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Zero recovery timeout allows trial, on_failure then state open."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 358,
+        "line_start": 352,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 358,
+        "line_start": 352,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "0a40d9d68c6b698beb9b28429b6180ec9550079640b1ff82c82c2982e84e7a27",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "28381a63b2d1339e50b35ae187bf88edce3eb3537b1f79f927e6706869d52437",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "The normal successful transition to half_open is a different polarity from the requested failed-trial reopening test.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 342,
+            "line_start": 336,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 342,
+            "line_start": 336,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b2983dc59674450aff98e7d4878cffd3e91c46c5bb6abe33296ec5fa046f603c",
+        "state": "pass"
+      },
+      "passage_sha256": "d3d527166b98ac36383f16a80ae6da0a92fe24494f4a94674cb1c37267aa0d35",
+      "relevance": {
+        "reason": "Successful recovery into half_open does not exercise a failing half-open trial or reopening.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 342,
+            "line_start": 336,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "f11c344606786b091245ec00de69d8dd9ec60c93275b737eaf88f27cbeb4e59b",
+        "state": "pass"
+      },
+      "passage_sha256": "c8395f12d7f0de3250fa2583021391c9eb534bc80cee52a14446f556abbdb85c",
+      "relevance": {
+        "reason": "The second test admits half_open, reports failure and asserts state=open, satisfying the requested regression.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 358,
+            "line_start": 352,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Successful recovery into half_open does not exercise a failing half-open trial or reopening.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 358,
+        "line_start": 352,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "35801574c0b9f3b420e0de4d8d2d61f5fbd9093d887c36961c4f7bac0e66c3fc",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 358,
+        "line_start": 352,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,614 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-020",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "literal_anchors": [
+              "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:",
+              "\"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.",
+              "The environment variable is a comma-separated list of exact model IDs. The wildcard"
+            ],
+            "path": "nexa_compute/security/hf_remote_code.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b062675ddc68b44eeb961f44adaa488b552b4e1cb1c14432584d860e2b6d9ff6",
+            "symbols": [
+              {
+                "line_end": 17,
+                "line_start": 8,
+                "symbol": "should_trust_remote_code"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "literal_anchors": [
+              "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:",
+              "monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)",
+              "assert should_trust_remote_code(\"owner/model\") is False"
+            ],
+            "path": "tests/security/test_priority_security_controls.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b41b75760bf48d93722769d45404e53efeba0f02a8b5df7f6dd4555b207ca5d9",
+            "symbols": [
+              {
+                "line_end": 109,
+                "line_start": 106,
+                "symbol": "test_hf_remote_code_helper_defaults_to_untrusted"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "literal_anchors": [
+              "from nexa_compute.security.hf_remote_code import should_trust_remote_code"
+            ],
+            "path": "tests/security/test_priority_security_controls.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "ed58ac12dc6438f25e0552828b9cf969402f3677ddabce7b2b9257d7c2566a1e",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Unset env produces empty set; exact membership false; monkeypatch deletes env and asserts False."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 12,
+        "line_start": 12,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 12,
+        "line_start": 12,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "8ff24a6711b89c80ddd2e7b7ff2aaaec4a8efeadb8172e4ef2b0c07ac7b322c1",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "58a1e69a51cc5d4b35dda9d47040491d3b924cbf05c4380e395ae37147fa8415",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "fde34655fd0d99650a0c6fac0507a93a7ec2fb9799828d039fc13c0af9432adf",
+        "state": "pass"
+      },
+      "passage_sha256": "68b91d41c6372c40e80d9616c73a07563cdcbddb6f105fdd9b707a9ea16fa60e",
+      "relevance": {
+        "reason": "Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated. Passage 0 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "69af861012c9ae6ea91793e08bbe40124ebaed38",
+            "line_end": 24,
+            "line_start": 10,
+            "path": "tests/infra/test_experiment_ssh.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "69af861012c9ae6ea91793e08bbe40124ebaed38",
+            "line_end": 24,
+            "line_start": 10,
+            "path": "tests/infra/test_experiment_ssh.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "69af861012c9ae6ea91793e08bbe40124ebaed38",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "63d8d72fc372be78c61da8555d66c0e1106b3e548e6012abea34e5eeb5e724b5",
+        "state": "pass"
+      },
+      "passage_sha256": "e60234b4ac5c481dc16f22d4eabde4c2165a3768164ce19229880c8635e23699",
+      "relevance": {
+        "reason": "Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "69af861012c9ae6ea91793e08bbe40124ebaed38",
+            "line_end": 24,
+            "line_start": 10,
+            "path": "tests/infra/test_experiment_ssh.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "054b489f80f64ffd62013802d80ccfc185c91a6e",
+            "line_end": 89,
+            "line_start": 46,
+            "path": "tests/infra/test_launch_runpod_experiment_managed.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "054b489f80f64ffd62013802d80ccfc185c91a6e",
+            "line_end": 89,
+            "line_start": 46,
+            "path": "tests/infra/test_launch_runpod_experiment_managed.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "054b489f80f64ffd62013802d80ccfc185c91a6e",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "22718920f59b6d28cd31dc44c76c726603f80c43f97d00d9661f0fcd5e5f572b",
+        "state": "pass"
+      },
+      "passage_sha256": "d442d23af8b8dc882a916d6ac2313efaedcc6178d61f29c3fdd29b12d19b29eb",
+      "relevance": {
+        "reason": "Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "054b489f80f64ffd62013802d80ccfc185c91a6e",
+            "line_end": 89,
+            "line_start": 46,
+            "path": "tests/infra/test_launch_runpod_experiment_managed.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "9c63843c10722909cf74216a894c2f1946289749",
+            "line_end": 14,
+            "line_start": 12,
+            "path": "tests/repo/test_materials_data_ownership.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "9c63843c10722909cf74216a894c2f1946289749",
+            "line_end": 14,
+            "line_start": 12,
+            "path": "tests/repo/test_materials_data_ownership.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9c63843c10722909cf74216a894c2f1946289749",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ef2396c900498e72f0c260cf3b557e2db1af3273d16514a0d40682f0ffa17b8d",
+        "state": "pass"
+      },
+      "passage_sha256": "106dd1405862b4b34c264c32573fc085264d08125fad014f130028962af44e2a",
+      "relevance": {
+        "reason": "Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "9c63843c10722909cf74216a894c2f1946289749",
+            "line_end": 14,
+            "line_start": 12,
+            "path": "tests/repo/test_materials_data_ownership.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 12,
+            "line_start": 12,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Configured exact-allowlist test is a different fixture from unconfigured denial; SSH, managed-owner and materials namespace tests are unrelated.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 12,
+        "line_start": 12,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "e596db3fd0fc8523c3c830dc01cb83aa055d9be6c909c2e64382f8dac6d94f80",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

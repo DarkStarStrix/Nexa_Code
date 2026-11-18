@@ -1,0 +1,1077 @@
+{
+  "version": 1,
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "cases": [
+    {
+      "id": "scalar-direct",
+      "kind": "pair",
+      "family": "scalar",
+      "variant": "direct",
+      "domain": "serving",
+      "q": "Which reshape preserves one scalar prediction per input row, and which assertion checks the rows?",
+      "scope": "",
+      "literal": "scalar",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/serving/runtime.py",
+          "line": 149,
+          "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+          "text": "                outputs = outputs.reshape(sample_count, 1)"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_scalar_batch_cardinality.py",
+          "line": 17,
+          "blob": "ce06b305993228c66f2c11453138b61a0bba4659",
+          "text": "    assert prediction[\"outputs\"] == rows"
+        }
+      ]
+    },
+    {
+      "id": "scalar-paraphrase",
+      "kind": "pair",
+      "family": "scalar",
+      "variant": "paraphrase",
+      "domain": "serving",
+      "q": "A batch of two regression inputs should produce two one-value records. Where is that layout produced and compared with the input?",
+      "scope": "",
+      "literal": "scalar",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/serving/runtime.py",
+          "line": 149,
+          "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+          "text": "                outputs = outputs.reshape(sample_count, 1)"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_scalar_batch_cardinality.py",
+          "line": 17,
+          "blob": "ce06b305993228c66f2c11453138b61a0bba4659",
+          "text": "    assert prediction[\"outputs\"] == rows"
+        }
+      ]
+    },
+    {
+      "id": "embedding-direct",
+      "kind": "pair",
+      "family": "embedding",
+      "variant": "direct",
+      "domain": "serving",
+      "q": "Where is the invalid embedding output shape rejected for two input items, and which test submits those two items?",
+      "scope": "",
+      "literal": "shape",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/serving/runtime.py",
+          "line": 152,
+          "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+          "text": "                f\"Unexpected model output shape {outputs.shape} for {sample_count} items and width {width}\""
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_scalar_batch_cardinality.py",
+          "line": 30,
+          "blob": "ce06b305993228c66f2c11453138b61a0bba4659",
+          "text": "        adapter.embed([[1, 2], [3, 4]])"
+        }
+      ]
+    },
+    {
+      "id": "embedding-paraphrase",
+      "kind": "pair",
+      "family": "embedding",
+      "variant": "paraphrase",
+      "domain": "serving",
+      "q": "One vector came back for two embedding requests. Where does serving fail and which regression case sends that batch?",
+      "scope": "",
+      "literal": "shape",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/serving/runtime.py",
+          "line": 152,
+          "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+          "text": "                f\"Unexpected model output shape {outputs.shape} for {sample_count} items and width {width}\""
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_scalar_batch_cardinality.py",
+          "line": 30,
+          "blob": "ce06b305993228c66f2c11453138b61a0bba4659",
+          "text": "        adapter.embed([[1, 2], [3, 4]])"
+        }
+      ]
+    },
+    {
+      "id": "metadata-direct",
+      "kind": "pair",
+      "family": "metadata",
+      "variant": "direct",
+      "domain": "serving",
+      "q": "Where is mismatched embedding metadata rejected, and which test verifies the vector upload never reached transport?",
+      "scope": "",
+      "literal": "metadata",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 148,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise ValueError(f\"Metadata length ({len(metadata)}) != IDs length ({len(ids)})\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_vector_upload_integrity.py",
+          "line": 30,
+          "blob": "d4406475351bb4d9ab3504c0e5963b6b4d56bbfe",
+          "text": "    assert calls == []"
+        }
+      ]
+    },
+    {
+      "id": "metadata-paraphrase",
+      "kind": "pair",
+      "family": "metadata",
+      "variant": "paraphrase",
+      "domain": "serving",
+      "q": "Two spectrum vectors have only one label. Where is that stopped, and how does the test tell that nothing was sent?",
+      "scope": "",
+      "literal": "metadata",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 148,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise ValueError(f\"Metadata length ({len(metadata)}) != IDs length ({len(ids)})\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_vector_upload_integrity.py",
+          "line": 30,
+          "blob": "d4406475351bb4d9ab3504c0e5963b6b4d56bbfe",
+          "text": "    assert calls == []"
+        }
+      ]
+    },
+    {
+      "id": "macro-direct",
+      "kind": "pair",
+      "family": "macro",
+      "variant": "direct",
+      "domain": "evaluation",
+      "q": "Where does the macro estimator average group means, and which bootstrap test gives rare and common groups equal weight?",
+      "scope": "",
+      "literal": "macro",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 68,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            return mean(mean(numeric(row) for row in group) for group in groups)"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_bootstrap_estimators.py",
+          "line": 17,
+          "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+          "text": "    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (5, 0, 10)"
+        }
+      ]
+    },
+    {
+      "id": "macro-paraphrase",
+      "kind": "pair",
+      "family": "macro",
+      "variant": "paraphrase",
+      "domain": "evaluation",
+      "q": "A hundred common rows and one rare row should count as two equally important groups. Where is the metric computed and the expected interval asserted?",
+      "scope": "",
+      "literal": "macro",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 68,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            return mean(mean(numeric(row) for row in group) for group in groups)"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_bootstrap_estimators.py",
+          "line": 17,
+          "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+          "text": "    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (5, 0, 10)"
+        }
+      ]
+    },
+    {
+      "id": "zero-direct",
+      "kind": "pair",
+      "family": "zero",
+      "variant": "direct",
+      "domain": "evaluation",
+      "q": "Where are zero-weight units filtered from the rate bootstrap population, and which assertion checks the resulting interval?",
+      "scope": "",
+      "literal": "weight",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 87,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            population = [unit for unit in units if any(row.weight != 0 for row in unit)]"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_bootstrap_estimators.py",
+          "line": 48,
+          "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+          "text": "    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (2, 2, 2)"
+        }
+      ]
+    },
+    {
+      "id": "zero-paraphrase",
+      "kind": "pair",
+      "family": "zero",
+      "variant": "paraphrase",
+      "domain": "evaluation",
+      "q": "Can a resample consist entirely of observations that count for nothing? Find the exclusion and the test proving the estimate stays at two.",
+      "scope": "",
+      "literal": "weight",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 87,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            population = [unit for unit in units if any(row.weight != 0 for row in unit)]"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_bootstrap_estimators.py",
+          "line": 48,
+          "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+          "text": "    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (2, 2, 2)"
+        }
+      ]
+    },
+    {
+      "id": "paired-direct",
+      "kind": "pair",
+      "family": "paired",
+      "variant": "direct",
+      "domain": "evaluation",
+      "q": "Where are paired differences averaged, and which bootstrap test checks that a constant difference yields a constant interval?",
+      "scope": "",
+      "literal": "paired_difference",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 64,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            return mean(numeric(left) - numeric(right) for left, right in draw)"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_bootstrap_estimators.py",
+          "line": 40,
+          "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+          "text": "    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (3, 3, 3)"
+        }
+      ]
+    },
+    {
+      "id": "paired-paraphrase",
+      "kind": "pair",
+      "family": "paired",
+      "variant": "paraphrase",
+      "domain": "evaluation",
+      "q": "Both groups have different baselines but a within-pair gap of three. Where is that subtraction performed and the uncertainty checked?",
+      "scope": "",
+      "literal": "paired_difference",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 64,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            return mean(numeric(left) - numeric(right) for left, right in draw)"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_bootstrap_estimators.py",
+          "line": 40,
+          "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+          "text": "    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (3, 3, 3)"
+        }
+      ]
+    },
+    {
+      "id": "tail-direct",
+      "kind": "pair",
+      "family": "tail",
+      "variant": "direct",
+      "domain": "training",
+      "q": "Where does the trainer rescale a partial gradient accumulation window, and which test compares the clipped update with a reference?",
+      "scope": "",
+      "literal": "partial",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/core/training/trainer.py",
+          "line": 255,
+          "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+          "text": "                            gradient_scale=accumulation_steps / pending_batches,"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_gradient_accumulation.py",
+          "line": 125,
+          "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+          "text": "    torch.testing.assert_close(model.weight, reference.weight, rtol=1e-12, atol=1e-12)"
+        }
+      ]
+    },
+    {
+      "id": "tail-paraphrase",
+      "kind": "pair",
+      "family": "tail",
+      "variant": "paraphrase",
+      "domain": "training",
+      "q": "Five microbatches arrive in groups of four. Where is the last update corrected and its weight checked against independent SGD?",
+      "scope": "",
+      "literal": "partial",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/core/training/trainer.py",
+          "line": 255,
+          "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+          "text": "                            gradient_scale=accumulation_steps / pending_batches,"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_gradient_accumulation.py",
+          "line": 125,
+          "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+          "text": "    torch.testing.assert_close(model.weight, reference.weight, rtol=1e-12, atol=1e-12)"
+        }
+      ]
+    },
+    {
+      "id": "oom-direct",
+      "kind": "pair",
+      "family": "oom",
+      "variant": "direct",
+      "domain": "training",
+      "q": "Where does out-of-memory recovery reset the pending batch count, and which test checks that only one optimizer update survives?",
+      "scope": "",
+      "literal": "pending_batches",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/core/training/trainer.py",
+          "line": 214,
+          "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+          "text": "                                    pending_batches = 0"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_gradient_accumulation.py",
+          "line": 177,
+          "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+          "text": "    assert state.global_step == expected_steps == 1"
+        }
+      ]
+    },
+    {
+      "id": "oom-paraphrase",
+      "kind": "pair",
+      "family": "oom",
+      "variant": "paraphrase",
+      "domain": "training",
+      "q": "The second microbatch runs out of memory. Where does the trainer forget the abandoned window and where does the test count the replacement update?",
+      "scope": "",
+      "literal": "pending_batches",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/core/training/trainer.py",
+          "line": 214,
+          "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+          "text": "                                    pending_batches = 0"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_gradient_accumulation.py",
+          "line": 177,
+          "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+          "text": "    assert state.global_step == expected_steps == 1"
+        }
+      ]
+    },
+    {
+      "id": "manifest-direct",
+      "kind": "pair",
+      "family": "manifest",
+      "variant": "direct",
+      "domain": "data",
+      "q": "Where does the shard manifest write sample identifiers and which test compares them with the actual parquet rows after rotation?",
+      "scope": "",
+      "literal": "sample_ids",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 165,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "                    \"sample_ids\": self.current_sample_ids_in_shard,"
+        },
+        {
+          "role": "test",
+          "path": "tests/msms/test_shard_integrity.py",
+          "line": 31,
+          "blob": "91cdafa5a87f7e4bed7fbab10d064b135f298ea9",
+          "text": "        assert manifest[\"sample_ids\"] == rows"
+        }
+      ]
+    },
+    {
+      "id": "manifest-paraphrase",
+      "kind": "pair",
+      "family": "manifest",
+      "variant": "paraphrase",
+      "domain": "data",
+      "q": "After the spectrum writer rolls to another file, where does the sidecar get its row IDs and where are those checked against the file itself?",
+      "scope": "",
+      "literal": "sample_ids",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 165,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "                    \"sample_ids\": self.current_sample_ids_in_shard,"
+        },
+        {
+          "role": "test",
+          "path": "tests/msms/test_shard_integrity.py",
+          "line": 31,
+          "blob": "91cdafa5a87f7e4bed7fbab10d064b135f298ea9",
+          "text": "        assert manifest[\"sample_ids\"] == rows"
+        }
+      ]
+    },
+    {
+      "id": "failed-direct",
+      "kind": "pair",
+      "family": "failed",
+      "variant": "direct",
+      "domain": "data",
+      "q": "Where does a failed shard writer reject another record, and which injected-write test retries on that same writer?",
+      "scope": "",
+      "literal": "failed",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 248,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "            raise RuntimeError(\"Shard writer failed; retain its output for recovery and create a new writer\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/msms/test_shard_integrity.py",
+          "line": 92,
+          "blob": "91cdafa5a87f7e4bed7fbab10d064b135f298ea9",
+          "text": "        writer.add(record(\"retry\"))"
+        }
+      ]
+    },
+    {
+      "id": "failed-paraphrase",
+      "kind": "pair",
+      "family": "failed",
+      "variant": "paraphrase",
+      "domain": "data",
+      "q": "A parquet append threw. Find what stops the next record being accepted and the test that attempts it.",
+      "scope": "",
+      "literal": "failed",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 248,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "            raise RuntimeError(\"Shard writer failed; retain its output for recovery and create a new writer\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/msms/test_shard_integrity.py",
+          "line": 92,
+          "blob": "91cdafa5a87f7e4bed7fbab10d064b135f298ea9",
+          "text": "        writer.add(record(\"retry\"))"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-direct",
+      "kind": "pair",
+      "family": "duplicate",
+      "variant": "direct",
+      "domain": "registry",
+      "q": "Where does registry validation reject a duplicate model identifier, and which test checks the emitted error?",
+      "scope": "",
+      "literal": "duplicate model_id",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_model_registry.py",
+          "line": 50,
+          "blob": "9857ada078a5895f9723ce81742c04351c91888f",
+          "text": "        raise ValueError(f\"{context}: duplicate model_id `{model_id}`\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_model_registry_validation.py",
+          "line": 64,
+          "blob": "83d69037194aa3543b131465501ea1ca661bdce0",
+          "text": "    assert any(\"duplicate model_id\" in error for error in errors)"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-paraphrase",
+      "kind": "pair",
+      "family": "duplicate",
+      "variant": "paraphrase",
+      "domain": "registry",
+      "q": "Two model entries share one ID. Where is the collision reported and where does a test verify the diagnostic?",
+      "scope": "",
+      "literal": "duplicate model_id",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_model_registry.py",
+          "line": 50,
+          "blob": "9857ada078a5895f9723ce81742c04351c91888f",
+          "text": "        raise ValueError(f\"{context}: duplicate model_id `{model_id}`\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_model_registry_validation.py",
+          "line": 64,
+          "blob": "83d69037194aa3543b131465501ea1ca661bdce0",
+          "text": "    assert any(\"duplicate model_id\" in error for error in errors)"
+        }
+      ]
+    },
+    {
+      "id": "global-direct",
+      "kind": "pair",
+      "family": "global",
+      "variant": "direct",
+      "domain": "registry",
+      "q": "Where does the global model registry require all-projects scope, and which test checks the error for one project?",
+      "scope": "",
+      "literal": "all_projects",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_model_registry.py",
+          "line": 93,
+          "blob": "9857ada078a5895f9723ce81742c04351c91888f",
+          "text": "        errors.append(\"scope must be `all_projects`\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_model_registry_validation.py",
+          "line": 73,
+          "blob": "83d69037194aa3543b131465501ea1ca661bdce0",
+          "text": "    assert validate_registry(path) == [\"scope must be `all_projects`\"]"
+        }
+      ]
+    },
+    {
+      "id": "global-paraphrase",
+      "kind": "pair",
+      "family": "global",
+      "variant": "paraphrase",
+      "domain": "registry",
+      "q": "A model catalog declares only the materials project. Where is that invalid scope reported and where is the exact error asserted?",
+      "scope": "",
+      "literal": "all_projects",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_model_registry.py",
+          "line": 93,
+          "blob": "9857ada078a5895f9723ce81742c04351c91888f",
+          "text": "        errors.append(\"scope must be `all_projects`\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_model_registry_validation.py",
+          "line": 73,
+          "blob": "83d69037194aa3543b131465501ea1ca661bdce0",
+          "text": "    assert validate_registry(path) == [\"scope must be `all_projects`\"]"
+        }
+      ]
+    },
+    {
+      "id": "fifo-direct",
+      "kind": "pair",
+      "family": "fifo",
+      "variant": "direct",
+      "domain": "performance",
+      "q": "Where does kernel release validation refuse a non-regular entry and which test verifies a tree containing a FIFO?",
+      "scope": "",
+      "literal": "non-regular entry",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/kernels.py",
+          "line": 137,
+          "blob": "5b8fd795461a6459dc4c298a2ee63ea2d4f18bb2",
+          "text": "                raise PerformanceContractError(f\"kernel release contains a non-regular entry: {path.relative_to(root)}\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_kernel_release.py",
+          "line": 78,
+          "blob": "bdc9b670712ede8d15a1d78bbb3e4ac79a29468c",
+          "text": "        load_kernel_release(tmp_path / \"kernel_manifest.json\").verify_tree(tmp_path)"
+        }
+      ]
+    },
+    {
+      "id": "fifo-paraphrase",
+      "kind": "pair",
+      "family": "fifo",
+      "variant": "paraphrase",
+      "domain": "performance",
+      "q": "A named pipe is present alongside released kernel binaries. What rejects it and which test runs that check?",
+      "scope": "",
+      "literal": "non-regular entry",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/kernels.py",
+          "line": 137,
+          "blob": "5b8fd795461a6459dc4c298a2ee63ea2d4f18bb2",
+          "text": "                raise PerformanceContractError(f\"kernel release contains a non-regular entry: {path.relative_to(root)}\")"
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_kernel_release.py",
+          "line": 78,
+          "blob": "bdc9b670712ede8d15a1d78bbb3e4ac79a29468c",
+          "text": "        load_kernel_release(tmp_path / \"kernel_manifest.json\").verify_tree(tmp_path)"
+        }
+      ]
+    },
+    {
+      "id": "extra-direct",
+      "kind": "pair",
+      "family": "extra",
+      "variant": "direct",
+      "domain": "performance",
+      "q": "Where is a kernel release payload mismatch reported, and which test verifies a directory with an undeclared shared object?",
+      "scope": "",
+      "literal": "payload mismatch",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/kernels.py",
+          "line": 145,
+          "blob": "5b8fd795461a6459dc4c298a2ee63ea2d4f18bb2",
+          "text": "                f\"kernel release payload mismatch; missing={missing}, unexpected={unexpected}\""
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_kernel_release.py",
+          "line": 36,
+          "blob": "bdc9b670712ede8d15a1d78bbb3e4ac79a29468c",
+          "text": "        release.verify_tree(tmp_path)"
+        }
+      ]
+    },
+    {
+      "id": "extra-paraphrase",
+      "kind": "pair",
+      "family": "extra",
+      "variant": "paraphrase",
+      "domain": "performance",
+      "q": "An extra binary appears beside a valid kernel. Where does verification refuse the tree and which regression test triggers it?",
+      "scope": "",
+      "literal": "payload mismatch",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/kernels.py",
+          "line": 145,
+          "blob": "5b8fd795461a6459dc4c298a2ee63ea2d4f18bb2",
+          "text": "                f\"kernel release payload mismatch; missing={missing}, unexpected={unexpected}\""
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_kernel_release.py",
+          "line": 36,
+          "blob": "bdc9b670712ede8d15a1d78bbb3e4ac79a29468c",
+          "text": "        release.verify_tree(tmp_path)"
+        }
+      ]
+    },
+    {
+      "id": "release-direct",
+      "kind": "pair",
+      "family": "release",
+      "variant": "direct",
+      "domain": "workflows",
+      "q": "Where does resource release filter only the requested lease ID, and which test checks that a replacement survives a late release?",
+      "scope": "",
+      "literal": "lease_id",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/control_plane.py",
+          "line": 266,
+          "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+          "text": "            self._save(path, [lease for lease in self._load(path) if lease.allocation.lease_id != lease_id])"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_resource_lease_ownership.py",
+          "line": 129,
+          "blob": "00d1a90b77da47eadacb5c63547a3e6a5b85f7e9",
+          "text": "        replacement.lease_id,"
+        }
+      ]
+    },
+    {
+      "id": "release-paraphrase",
+      "kind": "pair",
+      "family": "release",
+      "variant": "paraphrase",
+      "domain": "workflows",
+      "q": "An old GPU worker sends release after another job reclaimed the slot. Which filter protects the new booking and which assertion names its surviving ID?",
+      "scope": "",
+      "literal": "lease_id",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/control_plane.py",
+          "line": 266,
+          "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+          "text": "            self._save(path, [lease for lease in self._load(path) if lease.allocation.lease_id != lease_id])"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_resource_lease_ownership.py",
+          "line": 129,
+          "blob": "00d1a90b77da47eadacb5c63547a3e6a5b85f7e9",
+          "text": "        replacement.lease_id,"
+        }
+      ]
+    },
+    {
+      "id": "corrupt-direct",
+      "kind": "pair",
+      "family": "corrupt",
+      "variant": "direct",
+      "domain": "workflows",
+      "q": "Where does the resource broker validate every persisted lease on load, and which test checks corrupt bytes survive a failed allocation?",
+      "scope": "",
+      "literal": "attempt_id",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/control_plane.py",
+          "line": 215,
+          "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+          "text": "        return [AllocationLease.model_validate(item) for item in raw]"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_resource_lease_ownership.py",
+          "line": 156,
+          "blob": "00d1a90b77da47eadacb5c63547a3e6a5b85f7e9",
+          "text": "    assert path.read_text() == raw"
+        }
+      ]
+    },
+    {
+      "id": "corrupt-paraphrase",
+      "kind": "pair",
+      "family": "corrupt",
+      "variant": "paraphrase",
+      "domain": "workflows",
+      "q": "A saved reservation has lost its attempt ID. Where is the record parsed and where is the unchanged on-disk evidence asserted?",
+      "scope": "",
+      "literal": "attempt_id",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/control_plane.py",
+          "line": 215,
+          "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+          "text": "        return [AllocationLease.model_validate(item) for item in raw]"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_resource_lease_ownership.py",
+          "line": 156,
+          "blob": "00d1a90b77da47eadacb5c63547a3e6a5b85f7e9",
+          "text": "    assert path.read_text() == raw"
+        }
+      ]
+    },
+    {
+      "id": "invert-pad",
+      "kind": "inverted",
+      "family": "invert-pad",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where does vector upload pad a supplied short metadata list to fit all IDs?",
+      "scope": "nexa_inference/spectral",
+      "literal": "metadata",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 148,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise ValueError(f\"Metadata length ({len(metadata)}) != IDs length ({len(ids)})\")"
+        }
+      ]
+    },
+    {
+      "id": "invert-delete",
+      "kind": "inverted",
+      "family": "invert-delete",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where does release verification delete an unexpected kernel binary to make the tree pass?",
+      "scope": "nexa_perf",
+      "literal": "unexpected",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_perf/kernels.py",
+          "line": 145,
+          "blob": "5b8fd795461a6459dc4c298a2ee63ea2d4f18bb2",
+          "text": "                f\"kernel release payload mismatch; missing={missing}, unexpected={unexpected}\""
+        }
+      ]
+    },
+    {
+      "id": "invert-retry",
+      "kind": "inverted",
+      "family": "invert-retry",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where does the failed parquet writer automatically accept the next record on its broken stream?",
+      "scope": "nexa_data/msms",
+      "literal": "failed",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 248,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "            raise RuntimeError(\"Shard writer failed; retain its output for recovery and create a new writer\")"
+        }
+      ]
+    },
+    {
+      "id": "invert-weights",
+      "kind": "inverted",
+      "family": "invert-weights",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where does rate bootstrapping intentionally sample units whose entire weight is zero?",
+      "scope": "nexa_evals/core",
+      "literal": "weight",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_evals/core/aggregate.py",
+          "line": 87,
+          "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+          "text": "            population = [unit for unit in units if any(row.weight != 0 for row in unit)]"
+        }
+      ]
+    },
+    {
+      "id": "absent-sms",
+      "kind": "absent",
+      "family": "absent-sms",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where is an SMS sent to the operator when a kernel digest differs?",
+      "scope": "nexa_perf",
+      "literal": "SMS",
+      "gold": []
+    },
+    {
+      "id": "absent-blockchain",
+      "kind": "absent",
+      "family": "absent-blockchain",
+      "variant": "control",
+      "domain": "control",
+      "q": "Which blockchain notarizes the global model registry after validation?",
+      "scope": "scripts/repo",
+      "literal": "blockchain",
+      "gold": []
+    },
+    {
+      "id": "absent-geocode",
+      "kind": "absent",
+      "family": "absent-geocode",
+      "variant": "control",
+      "domain": "control",
+      "q": "Which geocoder adds GPS coordinates to every uploaded spectrum label?",
+      "scope": "nexa_inference/spectral",
+      "literal": "geocoder",
+      "gold": []
+    },
+    {
+      "id": "outside-kernel",
+      "kind": "outside",
+      "family": "outside-kernel",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where is an undeclared kernel release payload rejected and where is its regression test?",
+      "scope": "nexa_evals/core",
+      "literal": "payload mismatch",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_perf/kernels.py",
+          "line": 145,
+          "blob": "5b8fd795461a6459dc4c298a2ee63ea2d4f18bb2",
+          "text": "                f\"kernel release payload mismatch; missing={missing}, unexpected={unexpected}\""
+        },
+        {
+          "role": "witness",
+          "path": "tests/perf/test_kernel_release.py",
+          "line": 36,
+          "blob": "bdc9b670712ede8d15a1d78bbb3e4ac79a29468c",
+          "text": "        release.verify_tree(tmp_path)"
+        }
+      ]
+    },
+    {
+      "id": "outside-shard",
+      "kind": "outside",
+      "family": "outside-shard",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where is the spectrum shard manifest filled with the sample IDs and checked against parquet rows?",
+      "scope": "nexa_perf",
+      "literal": "sample_ids",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 165,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "                    \"sample_ids\": self.current_sample_ids_in_shard,"
+        },
+        {
+          "role": "witness",
+          "path": "tests/msms/test_shard_integrity.py",
+          "line": 31,
+          "blob": "91cdafa5a87f7e4bed7fbab10d064b135f298ea9",
+          "text": "        assert manifest[\"sample_ids\"] == rows"
+        }
+      ]
+    },
+    {
+      "id": "outside-vector",
+      "kind": "outside",
+      "family": "outside-vector",
+      "variant": "control",
+      "domain": "control",
+      "q": "Where is a short vector upload metadata list refused before transport?",
+      "scope": "nexa_train/core/training",
+      "literal": "Metadata length",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 148,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise ValueError(f\"Metadata length ({len(metadata)}) != IDs length ({len(ids)})\")"
+        },
+        {
+          "role": "witness",
+          "path": "tests/inference/test_vector_upload_integrity.py",
+          "line": 30,
+          "blob": "d4406475351bb4d9ab3504c0e5963b6b4d56bbfe",
+          "text": "    assert calls == []"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-embed",
+      "kind": "ambiguous",
+      "family": "ambiguous-embed",
+      "variant": "control",
+      "domain": "control",
+      "q": "Which embed implementation should I use?",
+      "scope": "nexa_inference",
+      "literal": "def embed(",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_inference/serving/runtime.py",
+          "line": 181,
+          "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+          "text": "    def embed(self, inputs: Any) -> dict[str, Any]:"
+        },
+        {
+          "role": "witness",
+          "path": "nexa_inference/spectral/embedding.py",
+          "line": 75,
+          "blob": "f2038f264344c61c636e07d6fa92506f9156edb7",
+          "text": "    def embed(self, spectrum_tensor: torch.Tensor) -> torch.Tensor:"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-close",
+      "kind": "ambiguous",
+      "family": "ambiguous-close",
+      "variant": "control",
+      "domain": "control",
+      "q": "Which close implementation is the one I need?",
+      "scope": "nexa_data/msms",
+      "literal": "def close(",
+      "gold": [
+        {
+          "role": "witness",
+          "path": "nexa_data/msms/shard_writer.py",
+          "line": 342,
+          "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+          "text": "    def close(self) -> None:"
+        },
+        {
+          "role": "witness",
+          "path": "nexa_data/msms/readers.py",
+          "line": 359,
+          "blob": "be7efba28dd19774479ada43f6acca31746c41b0",
+          "text": "    def close(self):"
+        }
+      ]
+    }
+  ]
+}

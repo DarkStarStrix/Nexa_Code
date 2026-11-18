@@ -1,0 +1,78 @@
+{
+  "server_version": "0.5.4",
+  "corpus": "existing frozen300 primary +100 adversarial",
+  "questions_added": 0,
+  "repo": "nexa",
+  "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+  "max_bytes": 8192,
+  "rounds": 3,
+  "order_seed": 173,
+  "concurrency": 1,
+  "round0": "First pass in fresh process with copied production index; not a cold-index measurement.",
+  "round1_and_2": "Same requests and order in same process; index-warm, not a promise every internal query cache is warm.",
+  "source_policy": "Unchanged installed code, registry and exclusion policy; isolated copy of production cache.",
+  "system": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpu_count": 10
+  },
+  "timings": "perf_counter around tools/call; initialization separate; no tests or other agent work launched.",
+  "qualification": "Repeatable desktop harness, not isolated-hardware performance qualification.",
+  "dataset_validation": {
+    "development": {
+      "state": "frozen_schema_and_source_identity_validated",
+      "selected_split": "development",
+      "cases": 150,
+      "category_counts": {
+        "symbol_lookup": 25,
+        "behavior": 25,
+        "test_discovery": 25,
+        "multi_context": 25,
+        "abstention": 25,
+        "behavioral_proof": 25
+      },
+      "source_spans_verified": 212,
+      "source_files_verified": 32,
+      "all_frozen_hashes_verified": true,
+      "manifest_sha256": "6d4da2bd3bdd1cb8e157942a8ae615c303100aec510c238da9b9f295e81c9154",
+      "selected_file_sha256": "b58f457e6b4ad87562bf3923d703624671642763da82b3034507a6cfb82c1b7f",
+      "endpoint_calls": 0
+    },
+    "acceptance": {
+      "state": "frozen_schema_and_source_identity_validated",
+      "selected_split": "acceptance",
+      "cases": 150,
+      "category_counts": {
+        "symbol_lookup": 25,
+        "behavior": 25,
+        "test_discovery": 25,
+        "multi_context": 25,
+        "abstention": 25,
+        "behavioral_proof": 25
+      },
+      "source_spans_verified": 231,
+      "source_files_verified": 32,
+      "all_frozen_hashes_verified": true,
+      "manifest_sha256": "6d4da2bd3bdd1cb8e157942a8ae615c303100aec510c238da9b9f295e81c9154",
+      "selected_file_sha256": "6e52fbee30426a1fbc61c85b7b8125c6600d31bbebf0943bd0acfb19fbe70383",
+      "endpoint_calls": 0
+    },
+    "adversarial": {
+      "state": "frozen_schema_and_source_identity_validated",
+      "selected_split": "adversarial",
+      "cases": 100,
+      "category_counts": {
+        "proof_false_positives": 20,
+        "inverse_operations": 20,
+        "scope_exclusions": 20,
+        "corruption_version_identity": 20,
+        "ambiguous_bindings": 20
+      },
+      "source_spans_verified": 109,
+      "source_files_verified": 5,
+      "all_frozen_hashes_verified": true,
+      "manifest_sha256": "6d4da2bd3bdd1cb8e157942a8ae615c303100aec510c238da9b9f295e81c9154",
+      "selected_file_sha256": "35e0cc07904bcba6c03c848139fc3255905fe29f3598969517ae3555643aafe6",
+      "endpoint_calls": 0
+    }
+  }
+}

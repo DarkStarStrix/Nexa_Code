@@ -1,0 +1,197 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-test_discovery-040",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "literal_anchors": [
+              "def test_register_compute_and_duplicate_guard(self) -> None:",
+              "registry = MetricRegistry()",
+              "registry.register(\"double\", lambda x: x * 2)"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "25b1e89a6eb6d69cf910e8018117fc0618789f294efe69b2d1d9191c3a482453",
+            "symbols": [
+              {
+                "line_end": 55,
+                "line_start": 44,
+                "symbol": "TestMetricRegistry"
+              },
+              {
+                "line_end": 50,
+                "line_start": 45,
+                "symbol": "test_register_compute_and_duplicate_guard"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The same test computes double(2)=4 and rejects duplicate registration with already-registered ValueError.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "double computes4 from2; duplicate raises ValueError already registered."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "a2735ee28d89df2885e6f5ec88774203647aff63cf91b3654d5c0614df8237d0",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "9c6e37e680731d406ef1365c25f6660371c72d7a629b1a20a4e44ade61c6d843",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "25b1e89a6eb6d69cf910e8018117fc0618789f294efe69b2d1d9191c3a482453",
+        "state": "pass"
+      },
+      "passage_sha256": "75a7bbea650337b403946953e10f4ae535296d4be7e1dffcfcf87b843f39278a",
+      "relevance": {
+        "reason": "The same test computes double(2)=4 and rejects duplicate registration with already-registered ValueError. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The same test computes double(2)=4 and rejects duplicate registration with already-registered ValueError.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "70f3a236ea17c844a1a55d15ed8b95524cd0c2880e84ff3e4abfcef89d1f5139",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

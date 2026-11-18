@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/filters/basic.py\":8-11 (anchor 8, blob 74b5e4a682a16e129ba34eb2841194ab1e2bfba1)\ndef filter_by_label(records: Iterable[tuple], allowed_labels: set[int]):\n    for features, label in records:\n        if label in allowed_labels:\n            yield features, label\nimplementation \"nexa_inference/materials/benchmark_candidates.py\":2129-2156 (anchor 2129, blob 1371e315474ee9163d11809694aafaac1b2211ac)\n    if logits.ndim != 3:\n        raise ValueError(\"native allowed-only sampler expects atom_logits with shape [batch, atoms, classes]\")\n    mask = atom_mask.to(device=logits.device, dtype=torch.bool)\n    sampled = logits.argmax(dim=-1).masked_fill(~mask, 0).detach().clone()\n    frac = torch.as_tensor(fractional_positions).detach().cpu()\n    cells = torch.as_tensor(lattice).detach().cpu()\n    allowed = [int(value) for value in sorted(allowed_numbers) if 0 <= int(value) < int(logits.shape[-1])]\n\n    records: list[dict[str, Any]] = []\n    success_count = 0\n    changed_site_count = 0\n    total_active_sites = 0\n    charge_neutral_count = 0\n    lemat_valid_count = 0\n\n    if not allowed:\n        row_count = int(logits.shape[0])\n        return sampled, {\n            \"policy\": \"native_sampler_allowed_only\",\n            \"applied\": False,\n            \"row_count\": row_count,\n            \"failure_reason\": \"no_allowed_numbers_in_logits\",\n            \"projection_success_count\": 0,\n            \"projection_success_rate\": 0.0,\n            \"records\": [],\n        }\n\n    allowed_tensor = torch.as_tensor(allowed, dtype=torch.long, device=logits.device)\nimplementation \"nexa_compute/data/quality_core.py\":31-56 (anchor 31, blob 6c0c6a4c3d836af6fd32fef5e03f9c3183f70587)\n    def filter_batch(\n        self, input_path: str | Path, output_path: str | Path, rejected_path: str | Path, config: Dict[str, Any]\n    ) -> Dict[str, Any]:\n        \"\"\"Filter a batch of data.\"\"\"\n        self._check_available()\n        try:\n            from nexa_compute.data.rust_quality import FilterConfig\n\n            filter_config = FilterConfig(\n                text_column=config.get(\"text_column\", \"text\"),\n                min_length=config.get(\"min_length\"),\n                max_length=config.get(\"max_length\"),\n                bad_patterns=config.get(\"bad_patterns\", []),\n                dedup_enabled=config.get(\"dedup_enabled\", False),\n            )\n            stats = _rust.filter_batch(str(input_path), str(output_path), str(rejected_path), filter_config)\n            return {\n                \"total\": stats.total,\n                \"kept\": stats.kept,\n                \"rejected_length\": stats.rejected_length,\n                \"rejected_pattern\": stats.rejected_pattern,\n                \"rejected_dedup\": stats.rejected_dedup,\n                \"length_histogram\": dict(stats.length_histogram),\n            }\n        except Exception as e:\n            raise QualityCoreError(f\"Filter batch failed: {e}\") from e\nimplementation \"nexa_data/distill/utils/filters.py\":57-82 (anchor 57, blob c19797cb149d5053d594c0d5635382257baa2125)\ndef basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 8,
+        "blob": "74b5e4a682a16e129ba34eb2841194ab1e2bfba1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 11,
+        "match_terms": [
+          "allowed",
+          "data",
+          "filter",
+          "label",
+          "record",
+          "yield"
+        ],
+        "operations": [],
+        "path": "nexa_data/filters/basic.py",
+        "role": "implementation",
+        "start_line": 8,
+        "symbol": "filter_by_label",
+        "text": "def filter_by_label(records: Iterable[tuple], allowed_labels: set[int]):\n    for features, label in records:\n        if label in allowed_labels:\n            yield features, label"
+      },
+      {
+        "anchor_line": 2129,
+        "blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 2156,
+        "match_terms": [
+          "allowed",
+          "only",
+          "record"
+        ],
+        "operations": [],
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "role": "implementation",
+        "start_line": 2129,
+        "symbol": "_sample_atom_logits_allowed_only_batch",
+        "text": "    if logits.ndim != 3:\n        raise ValueError(\"native allowed-only sampler expects atom_logits with shape [batch, atoms, classes]\")\n    mask = atom_mask.to(device=logits.device, dtype=torch.bool)\n    sampled = logits.argmax(dim=-1).masked_fill(~mask, 0).detach().clone()\n    frac = torch.as_tensor(fractional_positions).detach().cpu()\n    cells = torch.as_tensor(lattice).detach().cpu()\n    allowed = [int(value) for value in sorted(allowed_numbers) if 0 <= int(value) < int(logits.shape[-1])]\n\n    records: list[dict[str, Any]] = []\n    success_count = 0\n    changed_site_count = 0\n    total_active_sites = 0\n    charge_neutral_count = 0\n    lemat_valid_count = 0\n\n    if not allowed:\n        row_count = int(logits.shape[0])\n        return sampled, {\n            \"policy\": \"native_sampler_allowed_only\",\n            \"applied\": False,\n            \"row_count\": row_count,\n            \"failure_reason\": \"no_allowed_numbers_in_logits\",\n            \"projection_success_count\": 0,\n            \"projection_success_rate\": 0.0,\n            \"records\": [],\n        }\n\n    allowed_tensor = torch.as_tensor(allowed, dtype=torch.long, device=logits.device)"
+      },
+      {
+        "anchor_line": 31,
+        "blob": "6c0c6a4c3d836af6fd32fef5e03f9c3183f70587",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 56,
+        "match_terms": [
+          "data",
+          "filter"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/quality_core.py",
+        "role": "implementation",
+        "start_line": 31,
+        "symbol": "NexaDataQuality.filter_batch",
+        "text": "    def filter_batch(\n        self, input_path: str | Path, output_path: str | Path, rejected_path: str | Path, config: Dict[str, Any]\n    ) -> Dict[str, Any]:\n        \"\"\"Filter a batch of data.\"\"\"\n        self._check_available()\n        try:\n            from nexa_compute.data.rust_quality import FilterConfig\n\n            filter_config = FilterConfig(\n                text_column=config.get(\"text_column\", \"text\"),\n                min_length=config.get(\"min_length\"),\n                max_length=config.get(\"max_length\"),\n                bad_patterns=config.get(\"bad_patterns\", []),\n                dedup_enabled=config.get(\"dedup_enabled\", False),\n            )\n            stats = _rust.filter_batch(str(input_path), str(output_path), str(rejected_path), filter_config)\n            return {\n                \"total\": stats.total,\n                \"kept\": stats.kept,\n                \"rejected_length\": stats.rejected_length,\n                \"rejected_pattern\": stats.rejected_pattern,\n                \"rejected_dedup\": stats.rejected_dedup,\n                \"length_histogram\": dict(stats.length_histogram),\n            }\n        except Exception as e:\n            raise QualityCoreError(f\"Filter batch failed: {e}\") from e"
+      },
+      {
+        "anchor_line": 57,
+        "blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 82,
+        "match_terms": [
+          "data",
+          "filter",
+          "record"
+        ],
+        "operations": [],
+        "path": "nexa_data/distill/utils/filters.py",
+        "role": "implementation",
+        "start_line": 57,
+        "symbol": "basic_filters",
+        "text": "def basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

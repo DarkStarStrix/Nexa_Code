@@ -1,0 +1,529 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 44,
+        "line_start": 35,
+        "path": "nexa_evals/core/aggregate.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 103,
+        "line_start": 95,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-016",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "literal_anchors": [
+              "selected = [r for r in records if r.metric == metric.name]",
+              "for record in selected:",
+              "if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:"
+            ],
+            "path": "nexa_evals/core/aggregate.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c068659bd2db42730bdebd7e03dbe39cb734692f9db970332706c924ca57d78a",
+            "symbols": [
+              {
+                "line_end": 103,
+                "line_start": 27,
+                "symbol": "aggregate"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "literal_anchors": [
+              "return Estimate(",
+              "metric.name,",
+              "float(value),"
+            ],
+            "path": "nexa_evals/core/aggregate.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "88d1bc180d816360f659d3803c7a5d113720fe651514024762ebc16ccca65b84",
+            "symbols": [
+              {
+                "line_end": 103,
+                "line_start": 27,
+                "symbol": "aggregate"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Physical no-repair boolean accounting is not MeasurementRecord aggregation. Covered: No requested measurement reduction Missing: Finite/status filtering, no-valid result and denominator/excluded/unresolved accounting",
+        "source_refs": [
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need selected/finite-valid/unavailable-unknown filtering, empty outcome AND final denominator/excluded/unresolved mapping."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 44,
+        "line_start": 35,
+        "path": "nexa_evals/core/aggregate.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 103,
+        "line_start": 95,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 44,
+        "line_start": 35,
+        "path": "nexa_evals/core/aggregate.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 103,
+        "line_start": 95,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "a65a77ac01a6b4cc697b0d2318b5bba660b99a1c6dc3d8cc0271c1f6f6b042b1",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "b50e56a4343859057efb7d17c02a8addd84a5b5febd44d9c75bbfa7e2e5c5a13",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+            "line_end": 5095,
+            "line_start": 5079,
+            "path": "nexa_inference/materials/benchmark_candidates.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+            "line_end": 5095,
+            "line_start": 5079,
+            "path": "nexa_inference/materials/benchmark_candidates.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "505d94e9f1370d9067c539258913344a935b894e245e0603d37d021a60681fba",
+        "state": "pass"
+      },
+      "passage_sha256": "2ff4075df1915d96b15bcc4aa35bfef00b1efe5d3152c9d8d57f3ecf3fc5fcbc",
+      "relevance": {
+        "reason": "Physical no-repair boolean accounting is not MeasurementRecord aggregation.",
+        "source_refs": [
+          {
+            "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+            "line_end": 5095,
+            "line_start": 5079,
+            "path": "nexa_inference/materials/benchmark_candidates.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+            "line_end": 94,
+            "line_start": 77,
+            "path": "nexa_data/distill/filter_pairs.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+            "line_end": 94,
+            "line_start": 77,
+            "path": "nexa_data/distill/filter_pairs.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "49d7610c93b5c0c1faf5315cb423ca163e0c9c4b0d6507c5f6cf867dab945d8a",
+        "state": "pass"
+      },
+      "passage_sha256": "01951b1f20e2951586dbac24d30810f15f1c93b076817ec3b5d96c9535ce3605",
+      "relevance": {
+        "reason": "Teacher-row heuristic filtering does not count valid/excluded/unresolved measurements.",
+        "source_refs": [
+          {
+            "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+            "line_end": 94,
+            "line_start": 77,
+            "path": "nexa_data/distill/filter_pairs.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+            "line_end": 61,
+            "line_start": 49,
+            "path": "nexa_data/distill/filter_pairs.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+            "line_end": 61,
+            "line_start": 49,
+            "path": "nexa_data/distill/filter_pairs.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "d2e500383e896b7df789117a9b2039512ccc08b3709f5645b87b9115ecec4662",
+        "state": "pass"
+      },
+      "passage_sha256": "7b59c9003daf7931e36928dc0cb454e2d677734f413d885b53686ecf64246ce6",
+      "relevance": {
+        "reason": "DataFrame teacher quality flags are not aggregation measurement validity.",
+        "source_refs": [
+          {
+            "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+            "line_end": 61,
+            "line_start": 49,
+            "path": "nexa_data/distill/filter_pairs.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+            "line_end": 149,
+            "line_start": 143,
+            "path": "nexa_perf/core/research.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+            "line_end": 149,
+            "line_start": 143,
+            "path": "nexa_perf/core/research.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "2f09b3f06b2924e9a65e7cc4cef22817167d3b09d98564bb34d452f4772d737a",
+        "state": "pass"
+      },
+      "passage_sha256": "c8df77ad90dd9d71f3fc37e796a0514bc505f0f2684a61c36c19db427eba2d10",
+      "relevance": {
+        "reason": "Campaign attempt identity validation is not aggregate result accounting.",
+        "source_refs": [
+          {
+            "git_blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+            "line_end": 149,
+            "line_start": 143,
+            "path": "nexa_perf/core/research.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 44,
+            "line_start": 35,
+            "path": "nexa_evals/core/aggregate.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 103,
+            "line_start": 95,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Physical no-repair boolean accounting is not MeasurementRecord aggregation.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 44,
+        "line_start": 35,
+        "path": "nexa_evals/core/aggregate.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 103,
+        "line_start": 95,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "4debc77d1a20436629d309581a57f8d6f42ed11c7a6de4c9a325b7a390c2ee70",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 44,
+        "line_start": 35,
+        "path": "nexa_evals/core/aggregate.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 103,
+        "line_start": 95,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

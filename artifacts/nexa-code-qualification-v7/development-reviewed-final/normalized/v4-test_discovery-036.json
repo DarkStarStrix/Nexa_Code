@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+      "line_end": 17,
+      "line_start": 10,
+      "path": "tests/evals/test_bootstrap_estimators.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_macro_bootstrap_samples_groups_with_equal_probability():\n    rows = [MeasurementRecord(str(i), \"m\", 0, group=\"common\") for i in range(100)]\n    rows.append(MeasurementRecord(\"rare\", \"m\", 10, group=\"rare\"))\n    result = aggregate(\n        MetricDefinition(\"m\", \"scores\", \"macro_mean\", statistical_unit=\"group\"), rows, bootstrap=500, seed=7\n    )\n    # Two equally weighted groups yield replicate means 0, 5 and 10.\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (5, 0, 10)"
+    },
+    {
+      "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+      "line_end": 797,
+      "line_start": 787,
+      "path": "tests/materials/test_materials_production.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_scale_runner_balances_real_input_paths_by_size(tmp_path: Path) -> None:\n    paths = []\n    for index, size in enumerate([10, 9, 2, 1]):\n        path = tmp_path / f\"source-{index}.aselmdb\"\n        path.write_bytes(b\"x\" * size)\n        paths.append(path)\n\n    groups = _balanced_path_groups(paths, shard_count=2)\n    group_sizes = sorted(sum(path.stat().st_size for path in group) for group in groups)\n\n    assert group_sizes == [11, 11]"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

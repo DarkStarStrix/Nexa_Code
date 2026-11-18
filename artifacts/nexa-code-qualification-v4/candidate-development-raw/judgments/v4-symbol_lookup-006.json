@@ -1,0 +1,86 @@
+{
+  "abstention": {
+    "reason": "No recognized status; empty output is not automatically a correct abstention",
+    "state": "unjudged"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-006",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "literal_anchors": [
+              "@property",
+              "def state(self) -> str:",
+              "return self._state"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c4b056cc66040734baf203559d1dbb567c6eeafcd7e09cc0af2c55183d9e9041",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 66,
+                "line_start": 65,
+                "symbol": "state"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "CircuitBreaker.state returns the internal state string."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Cannot establish absence of proof inflation from an unrecognized response status",
+    "state": "unjudged"
+  },
+  "intent": {
+    "reason": "Endpoint intent absent or not mapped",
+    "state": "unjudged"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review",
+    "Adapter failed: 'excerpts'",
+    "No recognized passage collection/source objects; explicit adapter or manual review required",
+    "No recognized response status; provide explicit adapter"
+  ],
+  "normalized_result_sha256": "f46ebfb1eb976f71b38d2103619b9fc01c887e0c3531665db3fc213f780c4bef",
+  "observed_status": null,
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "unjudged"
+  },
+  "protocol_error": true,
+  "raw_result_sha256": "f725b61175cde07e56b849383dd0e752b521299fedc793626a3b24f9e02bdd1d",
+  "response_identity": {
+    "declared_identity": {},
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "unjudged"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "unjudged"
+  }
+}

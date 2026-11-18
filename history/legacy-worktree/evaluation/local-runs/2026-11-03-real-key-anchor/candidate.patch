@@ -1,0 +1,33 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -607,6 +607,30 @@
+                     rows = anchored
+                     pair, assertion, linked = None, None, set()
+                     route_reason = "Leading lexical source and test share a repository owner; a different-owner route was not preferred. This is unlinked candidate evidence."
++        if evidence_only and not (pair or assertion or units or explicit) and len(rows) >= 2:
++            import ast
++            from .pairing import bindings, local_nodes, dotted
++            for index, row in enumerate(rows[:2]):
++                path = PurePosixPath(os.fsdecode(row[0]))
++                if path.suffix != ".py" or path.name.startswith("test_"):
++                    continue
++                data = sources.load(path)
++                owners = [fn for fn in ast.walk(data[2]) if isinstance(fn, ast.FunctionDef)
++                          and fn.lineno <= row[4] <= fn.end_lineno] if data else []
++                if not owners:
++                    continue
++                fn = min(owners, key=lambda fn: fn.end_lineno-fn.lineno)
++                stable, names = bindings(fn, path)[1:]
++                helpers = {child.name for child in fn.body if isinstance(child, ast.FunctionDef)
++                           and not child.decorator_list and child.name in stable
++                           and (tokens(child.name)-{"key"}) & tokens(query)}
++                calls = [call for call in local_nodes(fn) if isinstance(call, ast.Call)
++                         and dotted(call.func) in {"min", "max", "sorted"}
++                         and dotted(call.func) not in names | data[5]
++                         and any(kw.arg == "key" and dotted(kw.value) in helpers for kw in call.keywords)]
++                if len(calls) == 1:
++                    line = calls[0].lineno
++                    rows[index] = (row[0],row[1],"text",fn.name,line,line,data[1][line-1])
+         if evidence_only and scope and not (pair or assertion or units or explicit):
+             if not supports_scoped_question(rows, terms, query, hints):
+                 rows = []

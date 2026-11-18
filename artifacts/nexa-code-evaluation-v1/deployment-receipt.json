@@ -1,0 +1,268 @@
+{
+  "version": "0.4.0",
+  "module_path": "/Users/allanmurimiwandia/nexa-code/.venv/lib/python3.14/site-packages/nexa_code/source_search.py",
+  "advertised_tools": [
+    "read_evidence"
+  ],
+  "required_arguments": [
+    "question"
+  ],
+  "fresh_process_protocol_passed": true,
+  "old_template_module_removed": true,
+  "lab_memory_mcp_installed": false,
+  "calls": [
+    {
+      "arguments": {
+        "question": "How does checkpoint restoration work?"
+      },
+      "result": {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 381,
+            "end_line": 398,
+            "text": "    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",",
+            "anchor_line": 381,
+            "encoding": "utf-8",
+            "symbol": "restore_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": true
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 229,
+            "end_line": 236,
+            "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+            "anchor_line": 229,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.restore_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/trainer.py",
+            "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+            "start_line": 336,
+            "end_line": 366,
+            "text": "    def resume_from_checkpoint(self, model: nn.Module, payload: Dict[str, Any], *, strict: bool = True) -> None:\n        \"\"\"Restore model weights and trainer state from checkpoint payload.\n\n        By default (`reset_optimizer_on_resume=True`) the optimizer and\n        scheduler are NOT restored \u2014 each resume starts with a fresh optimizer.\n        This is the designed behaviour for the foundational and refinement\n        training phases: a clean momentum state forces the model to prove its\n        representations are robust without relying on accumulated gradients.\n\n        Set `reset_optimizer_on_resume=False` in CheckpointConfig for the\n        polish phase, where the model is already settled and continuity of the\n        optimisation trajectory is preferable over the hard-reset pressure.\n        \"\"\"\n        state_dict = payload.get(\"model_state\")\n        if state_dict is not None:\n            model.load_state_dict(state_dict, strict=strict)\n        trainer_state = payload.get(\"trainer_state\") or {}\n        last_epoch = trainer_state.get(\"epoch\", -1)\n        self.state.epoch = max(0, last_epoch + 1)\n        self.state.global_step = trainer_state.get(\"global_step\", 0)\n        self.state.best_metric = trainer_state.get(\"best_metric\")\n        self.state.should_stop = False\n        rng_state = payload.get(\"rng_state\")\n        if rng_state is not None:\n            torch.set_rng_state(rng_state)\n        cuda_rng_state = payload.get(\"cuda_rng_state\")\n        if cuda_rng_state is not None and torch.cuda.is_available():\n            torch.cuda.set_rng_state_all(cuda_rng_state)\n        if not self.config.training.checkpoint.reset_optimizer_on_resume:\n            self._stashed_optimizer_state = payload.get(\"optimizer_state\")\n            self._stashed_scheduler_state = payload.get(\"scheduler_state\")",
+            "anchor_line": 336,
+            "encoding": "utf-8",
+            "symbol": "TorchTrainer.resume_from_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/pipeline.py",
+            "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "start_line": 550,
+            "end_line": 572,
+            "text": "    def _resolve_resume_checkpoint(\n        self,\n        resume_flag: bool | str | Path | None,\n        run_dir: Path,\n    ) -> Optional[Path]:\n        configured = self.config.training.checkpoint.resume_from\n        if resume_flag is False and configured:\n            raise ValueError(\"explicit fresh training conflicts with configured required resume\")\n        if resume_flag is None:\n            resume_flag = configured\n        if not resume_flag:\n            return None\n        path: Optional[Path]\n        if resume_flag is True:\n            path = self._latest_checkpoint()\n        else:\n            candidate = Path(resume_flag)\n            if not candidate.is_absolute():\n                candidate = (run_dir / candidate).resolve()\n            path = candidate\n        if path is None or not path.is_file():\n            raise FileNotFoundError(f\"required resume checkpoint missing: {path}\")\n        return path",
+            "anchor_line": 550,
+            "encoding": "utf-8",
+            "symbol": "TrainingPipeline._resolve_resume_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "load"
+        ],
+        "excluded_operations": [],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.4.0",
+        "retrieval_route": "source_search_v1",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    },
+    {
+      "arguments": {
+        "question": "Where are checkpoint files saved atomically?"
+      },
+      "result": {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/materials/backend.py",
+            "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "start_line": 4086,
+            "end_line": 4106,
+            "text": "def _save_checkpoint(\n    path: Path, *, model: Any, optimizer: Any, step: int, torch: Any, metadata: dict[str, Any], rank: int = 0\n) -> None:\n    if rank != 0:\n        return\n    tmp_path = None\n    try:\n        with tempfile.NamedTemporaryFile(\n            dir=path.parent, prefix=f\".{path.name}.\", suffix=\".tmp\", delete=False\n        ) as handle:\n            tmp_path = Path(handle.name)\n            torch.save(\n                {\"step\": step, \"model\": model.state_dict(), \"optimizer\": optimizer.state_dict(), \"metadata\": metadata},\n                handle,\n            )\n            handle.flush()\n            os.fsync(handle.fileno())\n        tmp_path.replace(path)\n    finally:\n        if tmp_path is not None:\n            tmp_path.unlink(missing_ok=True)",
+            "anchor_line": 4086,
+            "encoding": "utf-8",
+            "symbol": "_save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_data/msms/utils.py",
+            "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "start_line": 1379,
+            "end_line": 1397,
+            "text": "    def save(\n        self,\n        processed_samples: int,\n        last_sample_id: str,\n        shard_index: int,\n        processed_sample_ids: Set[str],\n        metrics: Dict,\n    ) -> None:\n        checkpoint = {\n            \"run_id\": self.run_id,\n            \"timestamp\": datetime.utcnow().isoformat(),\n            \"processed_samples\": processed_samples,\n            \"last_sample_id\": last_sample_id,\n            \"shard_index\": shard_index,\n            \"processed_sample_ids\": list(processed_sample_ids),\n            \"metrics\": metrics,\n        }\n        with open(self.checkpoint_file, \"w\") as f:\n            json.dump(checkpoint, f, indent=2)",
+            "anchor_line": 1379,
+            "encoding": "utf-8",
+            "symbol": "CheckpointManager.save",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 338,
+            "end_line": 353,
+            "text": "    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {",
+            "anchor_line": 338,
+            "encoding": "utf-8",
+            "symbol": "save_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": true
+          }
+        ],
+        "requested_operations": [
+          "save"
+        ],
+        "excluded_operations": [],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.4.0",
+        "retrieval_route": "source_search_v1",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    },
+    {
+      "arguments": {
+        "question": "Where is HostInventory defined?"
+      },
+      "result": {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "definition",
+        "reason": "Exact definition in the selected committed snapshot; context may be truncated.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_compute/workflows/control_plane.py",
+            "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+            "start_line": 155,
+            "end_line": 175,
+            "text": "class HostInventory(ControlModel):\n    host: str\n    fingerprint: str = Field(min_length=16)\n    gpu_ids: tuple[str, ...] = ()\n    cpu_total: int = Field(ge=1)\n    memory_total_bytes: int | None = Field(default=None, ge=0)\n    scratch_free_bytes: int | None = Field(default=None, ge=0)\n\n    @classmethod\n    def from_machine(\n        cls, machine: MachineProfile, *, cpu_total: int, memory_total_bytes: int | None = None\n    ) -> \"HostInventory\":\n        gpu_ids = tuple(device.uuid or f\"index-{device.index}\" for device in machine.gpus)\n        return cls(\n            host=machine.target,\n            fingerprint=_digest(machine),\n            gpu_ids=gpu_ids,\n            cpu_total=cpu_total,\n            memory_total_bytes=memory_total_bytes,\n            scratch_free_bytes=machine.free_disk_bytes,\n        )",
+            "anchor_line": 155,
+            "encoding": "utf-8",
+            "symbol": "nexa_compute.workflows.control_plane.HostInventory"
+          }
+        ],
+        "link": null,
+        "server_version": "0.4.0",
+        "retrieval_route": "source_search_v1",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    },
+    {
+      "arguments": {
+        "question": "Which test proves restoration always succeeds for every incompatible checkpoint?"
+      },
+      "result": {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "parser_failure_count": 0,
+        "excerpts": [],
+        "status": "insufficient_evidence",
+        "link": null,
+        "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+        "server_version": "0.4.0",
+        "retrieval_route": "strict_relationship",
+        "source_mode": "committed_snapshot"
+      }
+    }
+  ],
+  "existing_chat": {
+    "tested": true,
+    "status": "unlinked_candidates",
+    "server_version": null,
+    "refreshed": false,
+    "remaining_action": "Reload the running MCP process by reopening Codex; the installed executable is verified independently."
+  }
+}

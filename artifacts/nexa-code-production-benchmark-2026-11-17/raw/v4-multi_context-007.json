@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/classification_metrics.py\":18-21 (anchor 18, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef precision(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.precision_score(y_true, preds, average=\"macro\", zero_division=0))\nimplementation \"nexa_compute/core/classification_metrics.py\":24-27 (anchor 24, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef recall(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.recall_score(y_true, preds, average=\"macro\", zero_division=0))\nimplementation \"nexa_evals/cli.py\":165-177 (anchor 165, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))\nimplementation \"nexa_data/core/datasets/dataset.py\":153-156 (anchor 153, blob 7c27829c11e457e0ba2ac08fb69589831e1fc0b1)\n    def _build_npz_classification(context: DatasetBuildContext) -> Dataset:\n        source_uri = context.config.source_uri or context.config.cache_dir\n        source_dir = Path(source_uri).expanduser()\n        return NpzClassificationDataset(source_dir, split=context.split)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 18,
+        "end_line": 21,
+        "text": "def precision(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.precision_score(y_true, preds, average=\"macro\", zero_division=0))",
+        "anchor_line": 18,
+        "encoding": "utf-8",
+        "symbol": "precision",
+        "match_terms": [
+          "classification",
+          "division",
+          "precision",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 24,
+        "end_line": 27,
+        "text": "def recall(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.recall_score(y_true, preds, average=\"macro\", zero_division=0))",
+        "anchor_line": 24,
+        "encoding": "utf-8",
+        "symbol": "recall",
+        "match_terms": [
+          "classification",
+          "division",
+          "recall",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 165,
+        "end_line": 177,
+        "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))",
+        "anchor_line": 165,
+        "encoding": "utf-8",
+        "symbol": "compare_results",
+        "match_terms": [
+          "compare"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/dataset.py",
+        "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "start_line": 153,
+        "end_line": 156,
+        "text": "    def _build_npz_classification(context: DatasetBuildContext) -> Dataset:\n        source_uri = context.config.source_uri or context.config.cache_dir\n        source_dir = Path(source_uri).expanduser()\n        return NpzClassificationDataset(source_dir, split=context.split)",
+        "anchor_line": 153,
+        "encoding": "utf-8",
+        "symbol": "DatasetFactory._build_npz_classification",
+        "match_terms": [
+          "classification"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

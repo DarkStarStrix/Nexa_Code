@@ -1,0 +1,19 @@
+{
+  "test": "test_pyo3_route_returns_local_candidates_and_respects_scope",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Which native Rust frame guard rejects an invalid frame and which Python wrapper test calls decode?",
+      "status": "insufficient_evidence",
+      "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_pyo3_route_returns_local_candidates_and_respects_scope (test_nexa_code.SnapshotTests.test_pyo3_route_returns_local_candidates_and_respects_scope)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 115, in test_pyo3_route_returns_local_candidates_and_respects_scope\n    self.assertEqual(result[\"status\"], \"unlinked_candidates\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'insufficient_evidence' != 'unlinked_candidates'\n- insufficient_evidence\n+ unlinked_candidates\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.168s\n\nFAILED (failures=1)\n",
+  "category": "Unsupported cross-language relationship",
+  "audit_evidence": "A Rust Err and a Python raises(ValueError) are not a verified conversion chain. The synthetic Rust snippet is not compiled and lacks the error-conversion evidence needed for a behavioral claim.",
+  "smallest_defensible_followup": "Keep static discovery separate; qualify a real Rust/Python binding and its exception conversion.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

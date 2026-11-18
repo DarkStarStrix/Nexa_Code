@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 53,
+      "line_start": 47,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def update_status(self, status: str, metrics: Optional[Dict[str, float]] = None) -> None:\n        \"\"\"Update run status and metrics.\"\"\"\n        self.exit_status = status\n        if status in [\"completed\", \"failed\", \"cancelled\"]:\n            self.timestamps[\"end\"] = datetime.now(timezone.utc).isoformat()\n        if metrics:\n            self.metrics.update(metrics)"
+    },
+    {
+      "git_blob": "e0104278033e877c66bbe3af2195f1971ed8a672",
+      "line_end": 139,
+      "line_start": 112,
+      "path": "nexa_train/metrics/grid_analyzer.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _manifest_material_run_params(run_dir: Path) -> dict[str, Any]:\n    manifest_path = run_dir / \"run_manifest.json\"\n    if not manifest_path.exists():\n        return {}\n    manifest = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n    model_config = manifest.get(\"model_config\") or {}\n    objective = (manifest.get(\"objective\") or {}).get(\"encoder_pretrain\") or {}\n    physics = objective.get(\"physics_anchor\") or {}\n    params: dict[str, Any] = {}\n    mapping = {\n        \"energy_weight\": physics.get(\"energy_per_atom_l1_weight\"),\n        \"force_weight\": physics.get(\"force_mse_weight\"),\n        \"stress_weight\": physics.get(\"stress_l1_weight\"),\n        \"force_norm_weight\": objective.get(\"force_norm_weight\"),\n        \"force_cosine_weight\": objective.get(\"force_cosine_weight\"),\n        \"force_norm_ratio_weight\": objective.get(\"force_norm_ratio_weight\"),\n        \"direct_force_aux_weight\": objective.get(\"direct_force_aux_weight\"),\n        \"force_scale\": objective.get(\"force_scale\"),\n        \"force_loss\": objective.get(\"force_loss\"),\n        \"force_target\": objective.get(\"force_target\"),\n        \"pair_energy_scale\": model_config.get(\"pair_energy_scale\"),\n        \"cutoff_angstrom\": model_config.get(\"cutoff_angstrom\"),\n        \"max_neighbors\": model_config.get(\"max_neighbors\"),\n    }\n    for key, value in mapping.items():\n        if value is not None:\n            params[key] = value\n    return params"
+    },
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 45,
+      "line_start": 41,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def load(cls, path: Path) -> RunManifest:\n        \"\"\"Load manifest from disk.\"\"\"\n        with path.open(\"r\", encoding=\"utf-8\") as f:\n            data = json.load(f)\n        return cls(**data)"
+    },
+    {
+      "git_blob": "84f6b39947bdda9aefdd1a12d11c33c7c57ae757",
+      "line_end": 440,
+      "line_start": 404,
+      "path": "nexa_train/backends/multimodal.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _build_run_manifest(args: argparse.Namespace, output_dir: Path, world_size: int) -> None:\n    manifest = {\n        \"backend\": \"multimodal\",\n        \"model_id\": args.mm_model_id,\n        \"dataset_repo\": args.mm_dataset_repo,\n        \"dataset_config\": args.mm_dataset_config,\n        \"train_split\": args.mm_train_split,\n        \"eval_split\": args.mm_eval_split,\n        \"max_train_samples\": args.mm_max_train_samples,\n        \"max_eval_samples\": args.mm_max_eval_samples,\n        \"max_seq_length\": args.mm_max_seq_length,\n        \"max_steps\": args.mm_max_steps,\n        \"num_train_epochs\": args.mm_num_train_epochs,\n        \"learning_rate\": args.mm_learning_rate,\n        \"gradient_accumulation_steps\": args.mm_gradient_accumulation_steps,\n        \"per_device_train_batch_size\": args.mm_per_device_train_batch_size,\n        \"per_device_eval_batch_size\": args.mm_per_device_eval_batch_size,\n        \"dataloader_num_workers\": args.mm_dataloader_num_workers,\n        \"dataloader_pin_memory\": args.mm_dataloader_pin_memory,\n        \"dataloader_persistent_workers\": args.mm_dataloader_persistent_workers,\n        \"precision\": args.mm_precision,\n        \"attention_implementation\": args.mm_attention_implementation,\n        \"gradient_checkpointing\": args.mm_gradient_checkpointing,\n        \"pack_sequences\": args.mm_pack_sequences,\n        \"pack_max_sequences\": args.mm_pack_max_sequences,\n        \"deepspeed\": args.mm_deepspeed,\n        \"fsdp\": args.mm_fsdp,\n        \"fsdp_state_dict_type_env\": os.environ.get(\"FSDP_STATE_DICT_TYPE\", \"\"),\n        \"world_size\": world_size,\n        \"wandb_project\": args.wandb_project or args.mm_wandb_project,\n        \"wandb_group\": args.wandb_group or args.mm_wandb_group,\n        \"wandb_run\": args.wandb_run or args.run_name,\n        \"alignment_mode\": args.mm_alignment_mode,\n        \"progress\": args.mm_progress,\n    }\n    output_dir.mkdir(parents=True, exist_ok=True)\n    (output_dir / \"run_manifest.json\").write_text(json.dumps(manifest, indent=2, sort_keys=True) + \"\\n\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

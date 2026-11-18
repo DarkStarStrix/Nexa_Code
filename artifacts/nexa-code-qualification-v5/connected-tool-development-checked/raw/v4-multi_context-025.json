@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":28-40 (anchor 28, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")\nimplementation \"nexa_infra/experiments/models.py\":221-227 (anchor 221, blob 5901ef57bee0c21aac0a55515c6f49e5a72eb09b)\n    def validate_wandb_reference_path(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = PurePosixPath(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"stage W&B reference path must be relative to the run root\")\n        return value\nimplementation \"nexa_data/adapters/nexa_sci/evidence.py\":16-18 (anchor 16, blob 9630a04e42d712c65c3cb37c9db2299a4ff04d0c)\ndef validate_fields(value: Any, required: set[str]) -> None:\n    if not isinstance(value, dict) or set(value) != required:\n        raise ValueError(\"invalid fields\")\nimplementation \"nexa_evals/cli.py\":94-99 (anchor 94, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 28,
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 40,
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/protocol.py",
+        "role": "implementation",
+        "start_line": 28,
+        "symbol": "Protocol.validate",
+        "text": "    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")"
+      },
+      {
+        "anchor_line": 221,
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 227,
+        "match_terms": [
+          "field",
+          "reference"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_infra/experiments/models.py",
+        "role": "implementation",
+        "start_line": 221,
+        "symbol": "StageSpec.validate_wandb_reference_path",
+        "text": "    def validate_wandb_reference_path(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = PurePosixPath(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"stage W&B reference path must be relative to the run root\")\n        return value"
+      },
+      {
+        "anchor_line": 16,
+        "blob": "9630a04e42d712c65c3cb37c9db2299a4ff04d0c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 18,
+        "match_terms": [
+          "field"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/adapters/nexa_sci/evidence.py",
+        "role": "implementation",
+        "start_line": 16,
+        "symbol": "validate_fields",
+        "text": "def validate_fields(value: Any, required: set[str]) -> None:\n    if not isinstance(value, dict) or set(value) != required:\n        raise ValueError(\"invalid fields\")"
+      },
+      {
+        "anchor_line": 94,
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 99,
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/cli.py",
+        "role": "implementation",
+        "start_line": 94,
+        "symbol": "validate_protocol",
+        "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

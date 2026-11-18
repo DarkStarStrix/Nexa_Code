@@ -1,0 +1,436 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 26,
+        "line_start": 15,
+        "path": "nexa_evals/core/protocol.py"
+      },
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 71,
+        "line_start": 59,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-025",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class Protocol:",
+              "claim: str"
+            ],
+            "path": "nexa_evals/core/protocol.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3978810a433a2b89d9c2c4eb94870b9bfe5c3bd25d6138086d7f2e37fd028164",
+            "symbols": [
+              {
+                "line_end": 48,
+                "line_start": 16,
+                "symbol": "Protocol"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "literal_anchors": [
+              "def acquisition_view(self) -> \"LockedProtocol\":",
+              "\"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"",
+              "visible = Protocol("
+            ],
+            "path": "nexa_evals/core/protocol.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b3f95922addd608fca1a0a932032e981310028d1e2186d20078c1bf7fbbb78f1",
+            "symbols": [
+              {
+                "line_end": 71,
+                "line_start": 52,
+                "symbol": "LockedProtocol"
+              },
+              {
+                "line_end": 71,
+                "line_start": 59,
+                "symbol": "acquisition_view"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Wandb path validation, a CLI protocol lock delegate and MSMS shard validation do not display Protocol fields or the subject-visible acquisition projection and withheld references.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need references/acceptance original fields AND omitted copy with preserved protocol_id."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 26,
+        "line_start": 15,
+        "path": "nexa_evals/core/protocol.py"
+      },
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 71,
+        "line_start": 59,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 26,
+        "line_start": 15,
+        "path": "nexa_evals/core/protocol.py"
+      },
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 71,
+        "line_start": 59,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "d17ed58ae57260ae4622d370082110d17c070e6f1c029f1bb954c8b00e0f0dd5",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "dff723117b4b974357cf1e65a51c7b4c7434da37ee4eeb6e30211e6278d77f5f",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+            "line_end": 227,
+            "line_start": 221,
+            "path": "nexa_infra/experiments/models.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+            "line_end": 227,
+            "line_start": 221,
+            "path": "nexa_infra/experiments/models.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c4eddcdf51c2c732d389244b68ffef9a988a32e867123b0a1d4606fc38e8a3db",
+        "state": "pass"
+      },
+      "passage_sha256": "27e5ec919603ba7ccd076ab3c818d821aa9bb4f171d8354be44e4656ee902e9f",
+      "relevance": {
+        "reason": "Wandb path validation, a CLI protocol lock delegate and MSMS shard validation do not display Protocol fields or the subject-visible acquisition projection and withheld references. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+            "line_end": 227,
+            "line_start": 221,
+            "path": "nexa_infra/experiments/models.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 99,
+            "line_start": 94,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 99,
+            "line_start": 94,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1657ce421c80c00bae419bfa708c1d2fbbe3b7f60f9babb9c8a6d3936226c140",
+        "state": "pass"
+      },
+      "passage_sha256": "5beb5acfd40943681eabe211531ca0c507661d77abdca26a843dd4821e27024a",
+      "relevance": {
+        "reason": "Wandb path validation, a CLI protocol lock delegate and MSMS shard validation do not display Protocol fields or the subject-visible acquisition projection and withheld references. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 99,
+            "line_start": 94,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 1296,
+            "line_start": 1185,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 1296,
+            "line_start": 1185,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "29e5996c05ba09a05dd5c09dbacb18de3ee9369b3626a8d843a46a0ecb33e552",
+        "state": "pass"
+      },
+      "passage_sha256": "4b4158958e175fded6fda22d3c073b3e2dccdf0bc4948e57ba715b3aa58de804",
+      "relevance": {
+        "reason": "Wandb path validation, a CLI protocol lock delegate and MSMS shard validation do not display Protocol fields or the subject-visible acquisition projection and withheld references. Returned passage 2 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 1296,
+            "line_start": 1185,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 26,
+            "line_start": 15,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Wandb path validation, a CLI protocol lock delegate and MSMS shard validation do not display Protocol fields or the subject-visible acquisition projection and withheld references.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 26,
+        "line_start": 15,
+        "path": "nexa_evals/core/protocol.py"
+      },
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 71,
+        "line_start": 59,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "7c7b8be61a92898b78645a7fc155d770bdb5becee73ee850611db50e5a2a7beb",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

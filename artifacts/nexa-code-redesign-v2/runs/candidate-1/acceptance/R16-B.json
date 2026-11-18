@@ -1,0 +1,77 @@
+{
+  "id": "R16",
+  "approach": "B",
+  "question": "Show how checkpoint recovery_identity excludes the collective timeout from the policy identity.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 251.36312500035274,
+  "warm_ms": [
+    281.45254099945305,
+    225.81524999986868
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 113,
+        "end_line": 114,
+        "text": "    def recovery_identity(self):\n        return {key: value for key, value in asdict(self).items() if key != \"collective_timeout_seconds\"}",
+        "anchor_line": 113,
+        "encoding": "utf-8",
+        "symbol": "DistributedTrainingSpec.recovery_identity",
+        "match_terms": [
+          "collective",
+          "identity",
+          "timeout"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 113,
+        "end_line": 114,
+        "text": "    def recovery_identity(self):\n        return {key: value for key, value in asdict(self).items() if key != \"collective_timeout_seconds\"}",
+        "anchor_line": 113,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.session.DistributedTrainingSpec.recovery_identity",
+        "match_terms": [
+          "collective",
+          "identity",
+          "timeout"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

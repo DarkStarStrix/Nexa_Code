@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+      "line_end": 65,
+      "line_start": 62,
+      "path": "nexa_evals/core/metrics.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)"
+    },
+    {
+      "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+      "line_end": 76,
+      "line_start": 75,
+      "path": "nexa_evals/core/metrics.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

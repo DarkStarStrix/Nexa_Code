@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+      "line_end": 55,
+      "line_start": 52,
+      "path": "tests/evals/test_evals_core.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_unknown_metric_lists_available(self) -> None:\n        registry = MetricRegistry({\"a\": lambda: 1.0})\n        with pytest.raises(KeyError, match=\"Available: a\"):\n            registry.compute([\"missing\"])"
+    },
+    {
+      "git_blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+      "line_end": 69,
+      "line_start": 67,
+      "path": "tests/config/test_config_units.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_optimizer_name_default():\n    opt = OptimizerConfig()\n    assert opt.name == \"adam\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

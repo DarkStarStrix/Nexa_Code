@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"scripts/repo/select_ci_checks.py\":36-108 (anchor 36, blob 5709d5c8df540ecab37eefd30414d0ab2b2ddf51)\ndef classify(files: list[str], full: bool = False) -> dict[str, bool]:\n    def touches(*roots: str) -> bool:\n        return full or any(path == root or path.startswith(root + \"/\") for path in files for root in roots)\n\n    root_deps = touches(\"pyproject.toml\", \"uv.lock\", \"requirements\")\n    cycle8 = touches(\n        \"projects/nexa_sci/configs/cycle8/data-requirements.txt\",\n        \"tests/nexa_sci/test_data_dependency_compatibility.py\",\n        \"nexa_data/adapters/nexa_sci/prepare.py\",\n        \"nexa_data/adapters/nexa_sci/packing.py\",\n        \"nexa_compute/core/readiness.py\",\n        \"nexa_compute/config/loader.py\",\n        \"nexa_data/adapters/nexa_sci/__init__.py\",\n        \"nexa_data/adapters/__init__.py\",\n        \"nexa_data/__init__.py\",\n        \"nexa_compute/config/__init__.py\",\n        \"nexa_compute/core/__init__.py\",\n        \"nexa_compute/__init__.py\",\n    )\n    image_deps = touches(\n        \"nexa_infra/docker/bands/requirements\",\n        \"nexa_infra/docker/cpu-runtime/requirements\",\n        \"nexa_infra/docker/data-appliance/requirements.txt\",\n    )\n    dashboard = touches(\n        \"pyproject.toml\",\n        \"uv.lock\",\n        \"requirements/compat/streamlit\",\n        \"nexa_data/__init__.py\",\n        \"scripts/repo/check_dashboard_compatibility.py\",\n        \"tests/repo/test_streamlit_compat_build.py\",\n        \"nexa_data/data_analysis/query_data.py\",\n        \"nexa_data/data_analysis/__init__.py\",\n    ) or any(path.startswith(\"scripts/ui/workspace/\") and path.endswith(\".py\") for path in files)\n    python = (\n        full\n        or root_deps\n        or cycle8\n        or any(\n            path == \"Makefile\"\n            or path == \"projects/registry.toml\"\n            or (path.startswith((\"nexa_\", \"scripts/\", \"tests/\")) and not path.endswith(\".md\"))\n            or (path.startswith(\"projects/\") and not path.endswith(\".md\"))\n            or path in CONFIG_CONTRACT_TESTS\n            for path in files\n        )\n    )\n    return {\n        \"full\": full,\n        \"typing\": root_deps or any(path.startswith(\"nexa_\") and path.endswith(\".py\") for path in files),\n        \"package\": root_deps\n        or any(\n            path.startswith(\"nexa_\") and not path.endswith(\".md\") and not image_dependency_only(path) for path in files\n        ),\n        \"cli\": root_deps or touches(\"nexa_compute/cli\", \"nexa_compute/__main__.py\"),\n        \"artifacts\": touches(\n            \"nexa_compute/core/artifacts\", \"nexa_compute/core/artifacts.py\", \"scripts/repo/validate_artifacts.py\"\n        ),\n        \"python\": python,\n        \"deps\": root_deps or image_deps or touches(\"projects/nexa_sci/configs/cycle8/data-requirements.txt\"),\n        \"docker\": root_deps\n        or touches(\n            \"nexa_infra/docker\",\n            \"nexa_infra/scripts\",\n            \"nexa_compute/cli\",\n            \"scripts/repo/select_docker_smoke_targets.py\",\n            \"scripts/repo/smoke_docker_requirement_resolution.py\",\n        ),\n        \"rust\": touches(\"rust\"),\n        \"mintlify\": touches(\"docs/platform/mintlify\"),\n        \"dashboard\": dashboard,\n        \"cycle8_data\": cycle8,\n    }",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 36,
+        "blob": "5709d5c8df540ecab37eefd30414d0ab2b2ddf51",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 108,
+        "match_terms": [
+          "artifact",
+          "core",
+          "nexa",
+          "py"
+        ],
+        "operations": [],
+        "path": "scripts/repo/select_ci_checks.py",
+        "role": "implementation",
+        "start_line": 36,
+        "symbol": "classify",
+        "text": "def classify(files: list[str], full: bool = False) -> dict[str, bool]:\n    def touches(*roots: str) -> bool:\n        return full or any(path == root or path.startswith(root + \"/\") for path in files for root in roots)\n\n    root_deps = touches(\"pyproject.toml\", \"uv.lock\", \"requirements\")\n    cycle8 = touches(\n        \"projects/nexa_sci/configs/cycle8/data-requirements.txt\",\n        \"tests/nexa_sci/test_data_dependency_compatibility.py\",\n        \"nexa_data/adapters/nexa_sci/prepare.py\",\n        \"nexa_data/adapters/nexa_sci/packing.py\",\n        \"nexa_compute/core/readiness.py\",\n        \"nexa_compute/config/loader.py\",\n        \"nexa_data/adapters/nexa_sci/__init__.py\",\n        \"nexa_data/adapters/__init__.py\",\n        \"nexa_data/__init__.py\",\n        \"nexa_compute/config/__init__.py\",\n        \"nexa_compute/core/__init__.py\",\n        \"nexa_compute/__init__.py\",\n    )\n    image_deps = touches(\n        \"nexa_infra/docker/bands/requirements\",\n        \"nexa_infra/docker/cpu-runtime/requirements\",\n        \"nexa_infra/docker/data-appliance/requirements.txt\",\n    )\n    dashboard = touches(\n        \"pyproject.toml\",\n        \"uv.lock\",\n        \"requirements/compat/streamlit\",\n        \"nexa_data/__init__.py\",\n        \"scripts/repo/check_dashboard_compatibility.py\",\n        \"tests/repo/test_streamlit_compat_build.py\",\n        \"nexa_data/data_analysis/query_data.py\",\n        \"nexa_data/data_analysis/__init__.py\",\n    ) or any(path.startswith(\"scripts/ui/workspace/\") and path.endswith(\".py\") for path in files)\n    python = (\n        full\n        or root_deps\n        or cycle8\n        or any(\n            path == \"Makefile\"\n            or path == \"projects/registry.toml\"\n            or (path.startswith((\"nexa_\", \"scripts/\", \"tests/\")) and not path.endswith(\".md\"))\n            or (path.startswith(\"projects/\") and not path.endswith(\".md\"))\n            or path in CONFIG_CONTRACT_TESTS\n            for path in files\n        )\n    )\n    return {\n        \"full\": full,\n        \"typing\": root_deps or any(path.startswith(\"nexa_\") and path.endswith(\".py\") for path in files),\n        \"package\": root_deps\n        or any(\n            path.startswith(\"nexa_\") and not path.endswith(\".md\") and not image_dependency_only(path) for path in files\n        ),\n        \"cli\": root_deps or touches(\"nexa_compute/cli\", \"nexa_compute/__main__.py\"),\n        \"artifacts\": touches(\n            \"nexa_compute/core/artifacts\", \"nexa_compute/core/artifacts.py\", \"scripts/repo/validate_artifacts.py\"\n        ),\n        \"python\": python,\n        \"deps\": root_deps or image_deps or touches(\"projects/nexa_sci/configs/cycle8/data-requirements.txt\"),\n        \"docker\": root_deps\n        or touches(\n            \"nexa_infra/docker\",\n            \"nexa_infra/scripts\",\n            \"nexa_compute/cli\",\n            \"scripts/repo/select_docker_smoke_targets.py\",\n            \"scripts/repo/smoke_docker_requirement_resolution.py\",\n        ),\n        \"rust\": touches(\"rust\"),\n        \"mintlify\": touches(\"docs/platform/mintlify\"),\n        \"dashboard\": dashboard,\n        \"cycle8_data\": cycle8,\n    }"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

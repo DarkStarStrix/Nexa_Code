@@ -1,0 +1,127 @@
+{
+  "abstention": {
+    "reason": "No recognized status; empty output is not automatically a correct abstention",
+    "state": "unjudged"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-006",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "literal_anchors": [
+              "@property",
+              "def state(self) -> str:",
+              "return self._state"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c4b056cc66040734baf203559d1dbb567c6eeafcd7e09cc0af2c55183d9e9041",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 66,
+                "line_start": 65,
+                "symbol": "state"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Confirmed MCP tool error AttributeError: str has no attribute parent; no public-property source passage or structured identity returned. Snapshot was not retried or edited.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "CircuitBreaker.state returns the internal state string."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Fresh full raw response inspected: explicit source-only/insufficient status with false verification flags, or bare AttributeError, makes no positive behavioral-proof claim.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested source/proof route checked from fresh result; Confirmed MCP tool error AttributeError: str has no attribute parent; no public-property source passage or structured identity returned. Snapshot was not retried or edited.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "unjudged"
+  },
+  "manual_receipt_sha256": "c6e07cb401d49e20320cde49276fe974e1db4616be9d83b8fa36f4c6958d7bfa",
+  "manual_review_needed": true,
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review",
+    "Adapter failed: 'excerpts'",
+    "No recognized passage collection/source objects; explicit adapter or manual review required",
+    "No recognized response status; provide explicit adapter"
+  ],
+  "normalized_result_sha256": "f46ebfb1eb976f71b38d2103619b9fc01c887e0c3531665db3fc213f780c4bef",
+  "observed_status": null,
+  "passages": [],
+  "primary_relevance": {
+    "reason": "Confirmed MCP tool error AttributeError: str has no attribute parent; no public-property source passage or structured identity returned. Snapshot was not retried or edited.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": true,
+  "raw_result_sha256": "f725b61175cde07e56b849383dd0e752b521299fedc793626a3b24f9e02bdd1d",
+  "response_identity": {
+    "declared_identity": {},
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "unjudged"
+  },
+  "status_class": {
+    "reason": "Tool error contains no successful source/abstention response under expected source lookup contract; failure is preserved.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "fail"
+  }
+}

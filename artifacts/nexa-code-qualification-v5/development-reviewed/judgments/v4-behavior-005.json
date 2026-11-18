@@ -1,0 +1,179 @@
+{
+  "abstention": {
+    "reason": "Source-answerable configuration question; source result supplied.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-005",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "literal_anchors": [
+              "def __post_init__(self) -> None:",
+              "if self.max_attempts < 1:",
+              "raise ValueError(\"max_attempts must be >= 1\")"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "bf12818ffae88529ad455c989b0a442347e2e35c18fab2750275d58bdd8b599a",
+            "symbols": [
+              {
+                "line_end": 54,
+                "line_start": 33,
+                "symbol": "RetryPolicy"
+              },
+              {
+                "line_end": 54,
+                "line_start": 46,
+                "symbol": "__post_init__"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "RetryPolicy.__post_init__ directly normalizes max_delay below base_delay by assigning base_delay; it does not reject that relation. Other ValueError guards are visibly separate. Raw requested_operations and excerpt.operations now include mutate/validate, supported as source features by the shown assignment and guards; no behavioral proof is claimed.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "max_delay is raised to base_delay; invalid attempts/base delay/jitter raise ValueError."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full raw structuredContent and display inspected: no proof; coverage_complete/runtime_verified/test_relationship_verified false, source-only disclaimer and no positive markers.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source navigation returns directly requested configuration-normalization behavior.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "e277444a1cc9da38088f6a5b31a1e5e7921131f9765d554323e35b586f4926a1",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "8b889066b380927d80d1611f6603907456ae5ff827d9902c3d4ce0549176c91c",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "No forbidden results or separately excluded operation; normalization versus rejection explicitly resolved by shown branch.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction; shown RetryPolicy owns the requested max_delay/base_delay normalization at the pinned commit.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "bf12818ffae88529ad455c989b0a442347e2e35c18fab2750275d58bdd8b599a",
+        "state": "pass"
+      },
+      "passage_sha256": "017998d5d74ec3d904a69f4d144654b207f4c17b42141be70d2bbcb0c215d450",
+      "relevance": {
+        "reason": "RetryPolicy.__post_init__ directly normalizes max_delay below base_delay by assigning base_delay; it does not reject that relation. Other ValueError guards are visibly separate. Raw requested_operations and excerpt.operations now include mutate/validate, supported as source features by the shown assignment and guards; no behavioral proof is claimed.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 54,
+            "line_start": 46,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "RetryPolicy.__post_init__ directly normalizes max_delay below base_delay by assigning base_delay; it does not reject that relation. Other ValueError guards are visibly separate. Raw requested_operations and excerpt.operations now include mutate/validate, supported as source features by the shown assignment and guards; no behavioral proof is claimed.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 54,
+        "line_start": 46,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "3d6dc8cdddbd4e88729ab72df71e3d27541c3581ef19c7327c1787ef7e994102",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

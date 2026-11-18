@@ -1,0 +1,391 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-036",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "literal_anchors": [
+              "@property",
+              "def total_batches(self):",
+              "return self.size // (self.batch_size * self.world_size)"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "07f0aac45ecb8990ffc97db8b5fd138d5d331a17c6a8966bc2ebb0714f10d4b0",
+            "symbols": [
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 35,
+                "line_start": 34,
+                "symbol": "total_batches"
+              },
+              {
+                "line_end": 38,
+                "line_start": 37,
+                "symbol": "__len__"
+              },
+              {
+                "line_end": 48,
+                "line_start": 40,
+                "symbol": "__iter__"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "literal_anchors": [
+              "class EvaluationSampler(Sampler):",
+              "def __init__(self, dataset, rank, world_size):",
+              "if type(rank) is not int or type(world_size) is not int or not 0 <= rank < world_size:"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "0492eacaaed51d80322b519a117c70a8353f10d40b62e9c738567e6eca565838",
+            "symbols": [
+              {
+                "line_end": 106,
+                "line_start": 96,
+                "symbol": "EvaluationSampler"
+              },
+              {
+                "line_end": 100,
+                "line_start": 97,
+                "symbol": "__init__"
+              },
+              {
+                "line_end": 103,
+                "line_start": 102,
+                "symbol": "__iter__"
+              },
+              {
+                "line_end": 106,
+                "line_start": 105,
+                "symbol": "__len__"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "HF training configuration does not expose training/evaluation index partition algorithms or tail rules. Covered: No partition algorithms Missing: Training floor/rank blocks and evaluation strided no-padding indices",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need full-global-batch floor/rank block training slices AND evaluation rank-strided range without padding."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "04a2f84f79b2685c6a2e939c3a9dbb0488323b7c307cb5def254069c1ebcc457",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "dcaa27b93389f13006b4e03ea3e5cdd40218cc7f295f752364e97c68cec12c77",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+            "line_end": 478,
+            "line_start": 322,
+            "path": "nexa_train/core/training/hf_runner.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+            "line_end": 478,
+            "line_start": 322,
+            "path": "nexa_train/core/training/hf_runner.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c189a92bf43a3e805004a8b7288b13ca4ae1877ab268d46fd254cc998b56d9a3",
+        "state": "pass"
+      },
+      "passage_sha256": "e82bef883b59a99faae174b3f58755c7a0fec3d59a779005d8375b4598b31c62",
+      "relevance": {
+        "reason": "HF training configuration does not expose training/evaluation index partition algorithms or tail rules.",
+        "source_refs": [
+          {
+            "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+            "line_end": 478,
+            "line_start": 322,
+            "path": "nexa_train/core/training/hf_runner.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "line_end": 504,
+            "line_start": 495,
+            "path": "nexa_train/core/pipeline.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "line_end": 504,
+            "line_start": 495,
+            "path": "nexa_train/core/pipeline.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "be9bb03dded0bf6b1ab3eadb20d90227e6021a6b4de9b4785c4ce374eeb47e00",
+        "state": "pass"
+      },
+      "passage_sha256": "7f9cfbe4a486e3fa13586a03cbdc179c061f762d9f27623cf8c831b460a8d397",
+      "relevance": {
+        "reason": "Holdout pipeline calls a generic loader, without either requested partitioning algorithm.",
+        "source_refs": [
+          {
+            "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "line_end": 504,
+            "line_start": 495,
+            "path": "nexa_train/core/pipeline.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "HF training configuration does not expose training/evaluation index partition algorithms or tail rules.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "ee355dfd639fcfbf48352bea9e748ab92474e9c66eb0fe6face2742dcb88fb3f",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

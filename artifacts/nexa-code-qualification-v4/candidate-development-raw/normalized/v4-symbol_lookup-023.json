@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+      "line_end": 86,
+      "line_start": 74,
+      "path": "nexa_evals/core/protocol.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:\n    return Protocol(\n        claim=str(payload[\"claim\"]),\n        population=dict(payload.get(\"population\", {})),\n        subject=dict(payload.get(\"subject\", {})),\n        trials=tuple(dict(x) for x in payload.get(\"trials\", ())),\n        metrics=tuple(dict(x) for x in payload.get(\"metrics\", ())),\n        references=dict(payload.get(\"references\", {})),\n        acceptance=dict(payload.get(\"acceptance\", {})),\n        inputs=tuple(str(x) for x in payload.get(\"inputs\", ())),\n        code_identity=str(payload.get(\"code_identity\", \"unknown\")),\n        version=str(payload.get(\"version\", \"1\")),\n    )"
+    },
+    {
+      "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+      "line_end": 99,
+      "line_start": 94,
+      "path": "nexa_evals/cli.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+      "line_end": 71,
+      "line_start": 59,
+      "path": "nexa_evals/core/protocol.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)"
+    },
+    {
+      "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+      "line_end": 128,
+      "line_start": 125,
+      "path": "nexa_compute/core/policies.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _as_mapping(value: object) -> Mapping[str, object]:\n    if isinstance(value, Mapping):\n        return value\n    return {}"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,196 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-005",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "literal_anchors": [
+              "def before_call(self) -> None:",
+              "\"\"\"Check current state and raise if breaker is open.\"\"\"",
+              "if self._state == \"open\":"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a555e178823080b89668591c5eb4b41b82327314a443da9d413599b82d5c7896",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 40,
+                "line_start": 29,
+                "symbol": "before_call"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "literal_anchors": [
+              "def _trip(self) -> None:",
+              "self._state = \"open\"",
+              "self._last_failure_timestamp = time.time()"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3b4f7b6b3f9ce6488981f471231d9d1a64d24b21a82902ab1fa5cacd0c38e01b",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 62,
+                "line_start": 58,
+                "symbol": "_trip"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Need recovery_timeout logic in before_call AND _trip state/time/counter mutations."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "multi_context_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "8843118651d7e9b10fdef48c3af2a49c7f6720bb127920014e14b09d28c2849e",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a555e178823080b89668591c5eb4b41b82327314a443da9d413599b82d5c7896",
+        "state": "pass"
+      },
+      "passage_sha256": "e487ea11405f806468e8f44ef1b1323f2647c92ce5cbe0fda3011f3bdbc050c6",
+      "relevance": {
+        "candidate_anchor_indices": [
+          0
+        ],
+        "fully_covered_anchor_indices": [
+          0
+        ],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9c5778dcbd86aa4f472f9d93e31a209a0069b293087889f0f54cffa684bb13a1",
+        "state": "pass"
+      },
+      "passage_sha256": "793021e33a046743135f4e93cd6149ce180be2c6e01ee754cac789b0e7d698ff",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [
+      0
+    ],
+    "fully_covered_anchor_indices": [
+      0
+    ],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "0ea7aaa3763c61f3bef38c46d2a36fd367b1f552c2183aef95e5e670e6623857",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit with frozen commit, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "id": "R09",
+  "approach": "C",
+  "question": "Find checkpoint save staging, fsync, and replacement of the destination file.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 228.05254099876038,
+  "warm_ms": [
+    231.34995799773606,
+    177.02262500097277
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "start_line": 15,
+        "end_line": 29,
+        "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+        "anchor_line": 15,
+        "encoding": "utf-8",
+        "symbol": "save_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "fsync"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/backend.py",
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "start_line": 4086,
+        "end_line": 4106,
+        "text": "def _save_checkpoint(\n    path: Path, *, model: Any, optimizer: Any, step: int, torch: Any, metadata: dict[str, Any], rank: int = 0\n) -> None:\n    if rank != 0:\n        return\n    tmp_path = None\n    try:\n        with tempfile.NamedTemporaryFile(\n            dir=path.parent, prefix=f\".{path.name}.\", suffix=\".tmp\", delete=False\n        ) as handle:\n            tmp_path = Path(handle.name)\n            torch.save(\n                {\"step\": step, \"model\": model.state_dict(), \"optimizer\": optimizer.state_dict(), \"metadata\": metadata},\n                handle,\n            )\n            handle.flush()\n            os.fsync(handle.fileno())\n        tmp_path.replace(path)\n    finally:\n        if tmp_path is not None:\n            tmp_path.unlink(missing_ok=True)",
+        "anchor_line": 4086,
+        "encoding": "utf-8",
+        "symbol": "_save_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "fsync"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 1379,
+        "end_line": 1397,
+        "text": "    def save(\n        self,\n        processed_samples: int,\n        last_sample_id: str,\n        shard_index: int,\n        processed_sample_ids: Set[str],\n        metrics: Dict,\n    ) -> None:\n        checkpoint = {\n            \"run_id\": self.run_id,\n            \"timestamp\": datetime.utcnow().isoformat(),\n            \"processed_samples\": processed_samples,\n            \"last_sample_id\": last_sample_id,\n            \"shard_index\": shard_index,\n            \"processed_sample_ids\": list(processed_sample_ids),\n            \"metrics\": metrics,\n        }\n        with open(self.checkpoint_file, \"w\") as f:\n            json.dump(checkpoint, f, indent=2)",
+        "anchor_line": 1379,
+        "encoding": "utf-8",
+        "symbol": "CheckpointManager.save",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 211,
+        "end_line": 227,
+        "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+        "anchor_line": 211,
+        "encoding": "utf-8",
+        "symbol": "TrainingContext.save_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_hybrid",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

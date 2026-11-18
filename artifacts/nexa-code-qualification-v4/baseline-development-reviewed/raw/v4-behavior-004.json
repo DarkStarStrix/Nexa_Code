@@ -1,0 +1,66 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/circuit_breaker.py\":29-40 (anchor 29, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1\nimplementation \"nexa_compute/core/retry.py\":25-25 (anchor 25, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def before_call(self) -> None: ...",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 29,
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 40,
+        "match_terms": [
+          "attempt",
+          "breaker",
+          "call",
+          "circuit"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "role": "implementation",
+        "start_line": 29,
+        "symbol": "CircuitBreaker.before_call",
+        "text": "    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1"
+      },
+      {
+        "anchor_line": 25,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 25,
+        "match_terms": [
+          "breaker",
+          "call",
+          "circuit",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 25,
+        "symbol": "CircuitBreakerLike.before_call",
+        "text": "    def before_call(self) -> None: ..."
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

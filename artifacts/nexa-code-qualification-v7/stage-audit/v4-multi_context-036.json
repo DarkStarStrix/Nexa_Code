@@ -1,0 +1,1090 @@
+{
+  "case_id": "v4-multi_context-036",
+  "category": "multi_context",
+  "primary_state": "fail",
+  "abstention_required": false,
+  "trace": {
+    "operations": [
+      "compute"
+    ],
+    "topics": [
+      "batch",
+      "compare",
+      "i",
+      "partition",
+      "partitioning",
+      "side",
+      "so",
+      "tail",
+      "train",
+      "training"
+    ],
+    "identifiers": [],
+    "known_identifiers": [],
+    "discovery": [
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.batch",
+        "start": 110,
+        "end": 111
+      },
+      {
+        "path": "nexa_compute/monitoring/drift.py",
+        "name": "DriftDetector._calculate_psi.scale_range",
+        "start": 72,
+        "end": 76
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.batch",
+        "start": 179,
+        "end": 180
+      },
+      {
+        "path": "nexa_compute/monitoring/drift.py",
+        "name": "DriftDetector._calculate_psi",
+        "start": 69,
+        "end": 95
+      },
+      {
+        "path": "nexa_train/core/pipeline.py",
+        "name": "TrainingPipeline._evaluate_holdout",
+        "start": 495,
+        "end": 504
+      },
+      {
+        "path": "nexa_compute/infra/autoscaling.py",
+        "name": "AutoScaler.decide",
+        "start": 38,
+        "end": 77
+      },
+      {
+        "path": "tests/materials/test_nexamat_v11_mechanism_grid.py",
+        "name": "test_training_regime_rejects_v16_one_batch_overfit",
+        "start": 553,
+        "end": 575
+      },
+      {
+        "path": "nexa_data/scripts/run_batch_generation.py",
+        "name": "TeacherGenerationPipeline._calculate_cost",
+        "start": 218,
+        "end": 223
+      },
+      {
+        "path": "tests/materials/test_nexamat_v11_mechanism_grid.py",
+        "name": "test_training_regime_accepts_multi_batch_source_disjoint_scale",
+        "start": 578,
+        "end": 595
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_nonlinear_controller_grid.py",
+        "name": "extract_mace_features",
+        "start": 79,
+        "end": 85
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission_reuse.py",
+        "name": "test_reuse_rejects_changed_training_recipe_and_global_batch",
+        "start": 303,
+        "end": 320
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_force_oracle.py",
+        "name": "_predict_mace",
+        "start": 1176,
+        "end": 1183
+      },
+      {
+        "path": "tests/materials/test_nexamat_v35_routed_periodic.py",
+        "name": "test_v26_evaluation_subset_fails_before_training_when_budget_is_impossible",
+        "start": 677,
+        "end": 679
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "calculate_optimal_memory_allocation",
+        "start": 1656,
+        "end": 1704
+      },
+      {
+        "path": "tests/nexa_sci/test_hydrogel_fulltrain.py",
+        "name": "test_full_training_precedes_evaluation_and_preserves_partial_progress",
+        "start": 7,
+        "end": 50
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "TieredValidator._calculate_error_rate",
+        "start": 1067,
+        "end": 1070
+      },
+      {
+        "path": "tests/nexa_sci/test_hydrogel_fulltrain.py",
+        "name": "test_full_training_precedes_evaluation_and_preserves_partial_progress.evaluate",
+        "start": 37,
+        "end": 40
+      },
+      {
+        "path": "nexa_compute/data_runtime/readiness.py",
+        "name": "validate_partition_manifest",
+        "start": 32,
+        "end": 80
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/training.py",
+        "name": "run_training",
+        "start": 15,
+        "end": 51
+      },
+      {
+        "path": "nexa_compute/data_runtime/planner.py",
+        "name": "plan_partitions",
+        "start": 45,
+        "end": 85
+      },
+      {
+        "path": "nexa_train/core/training/hf_runner.py",
+        "name": "run_training",
+        "start": 314,
+        "end": 570
+      },
+      {
+        "path": "nexa_compute/data/versioning.py",
+        "name": "DataVersionControl._store_blob",
+        "start": 102,
+        "end": 104
+      },
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "name": "save_training_checkpoint",
+        "start": 297,
+        "end": 368
+      },
+      {
+        "path": "nexa_evals/llm/evaluate_distillation.py",
+        "name": "run_distillation_evaluation",
+        "start": 143,
+        "end": 150
+      },
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "name": "restore_training_checkpoint",
+        "start": 371,
+        "end": 496
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel.create",
+        "start": 109,
+        "end": 116
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "resolve_training_spec",
+        "start": 19,
+        "end": 48
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel._workflow",
+        "start": 247,
+        "end": 254
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec",
+        "start": 81,
+        "end": 114
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "ManifestCommandAdapter.compile",
+        "start": 42,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.__post_init__",
+        "start": 94,
+        "end": 107
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "plan",
+        "start": 64,
+        "end": 72
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.recovery_identity",
+        "start": 113,
+        "end": 114
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel",
+        "start": 53,
+        "end": 357
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext",
+        "start": 146,
+        "end": 236
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "events",
+        "start": 100,
+        "end": 112
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.rank",
+        "start": 151,
+        "end": 152
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "ManifestCommandExecutionAdapter.readiness",
+        "start": 70,
+        "end": 77
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.local_rank",
+        "start": 155,
+        "end": 156
+      },
+      {
+        "path": "nexa_compute/workflows/control_plane.py",
+        "name": "evaluate_policy",
+        "start": 152,
+        "end": 152
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.world_size",
+        "start": 159,
+        "end": 160
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel._finalize",
+        "start": 286,
+        "end": 293
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.config",
+        "start": 163,
+        "end": 164
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "finalize",
+        "start": 125,
+        "end": 130
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.is_distributed",
+        "start": 167,
+        "end": 168
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel._scheduler",
+        "start": 272,
+        "end": 279
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.primary",
+        "start": 171,
+        "end": 172
+      },
+      {
+        "path": "nexa_models/adapters/materials/mace_guidance.py",
+        "name": "FrozenMaceEnergyTeacher.__init__",
+        "start": 274,
+        "end": 281
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.device",
+        "start": 175,
+        "end": 176
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_mechanism_proof.py",
+        "name": "_mechanism_batch_metric_parts",
+        "start": 354,
+        "end": 409
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.wrap_model",
+        "start": 182,
+        "end": 199
+      },
+      {
+        "path": "nexa_compute/data_runtime/fixture_command.py",
+        "name": "main",
+        "start": 61,
+        "end": 68
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.autocast",
+        "start": 201,
+        "end": 206
+      },
+      {
+        "path": "nexa_compute/core/policies.py",
+        "name": "BudgetPolicy.evaluate",
+        "start": 48,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.accumulation_context",
+        "start": 208,
+        "end": 209
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "ManifestCommandExecutionAdapter.__init__",
+        "start": 62,
+        "end": 64
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.save_checkpoint",
+        "start": 211,
+        "end": 227
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/api.py",
+        "name": "evaluate",
+        "start": 185,
+        "end": 188
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.restore_checkpoint",
+        "start": 229,
+        "end": 236
+      },
+      {
+        "path": "nexa_compute/data_runtime/telemetry.py",
+        "name": "ingest_progress",
+        "start": 12,
+        "end": 19
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "_training_worker",
+        "start": 239,
+        "end": 246
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "explain",
+        "start": 55,
+        "end": 60
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "run_distributed_training",
+        "start": 249,
+        "end": 279
+      },
+      {
+        "path": "nexa_train/materials/experiment_mechanics.py",
+        "name": "_partition_rows_by_padded_pair_budget",
+        "start": 63,
+        "end": 97
+      },
+      {
+        "path": "tests/cfd/test_nexacfd_training_adapter.py",
+        "name": "test_checked_in_nexacfd_config_is_valid_and_training_gated",
+        "start": 240,
+        "end": 246
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "DataAdapterContext",
+        "start": 23,
+        "end": 24
+      },
+      {
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "name": "test_material_training_adapter_discovers_and_collates_canonical_shards",
+        "start": 218,
+        "end": 235
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/client.py",
+        "name": "NexaClient.evaluate",
+        "start": 39,
+        "end": 40
+      },
+      {
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "name": "_prepared_training_row",
+        "start": 278,
+        "end": 297
+      },
+      {
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "name": "_validate_and_normalize",
+        "start": 260,
+        "end": 267
+      },
+      {
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "name": "test_training_lemat_radii_match_benchmark_contract",
+        "start": 4568,
+        "end": 4630
+      },
+      {
+        "path": "nexa_evals/adapters/materials/relaxability.py",
+        "name": "_compute_mattergen_metrics",
+        "start": 389,
+        "end": 396
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb",
+        "start": 59,
+        "end": 193
+      },
+      {
+        "path": "nexa_models/adapters/materials/mace_guidance.py",
+        "name": "FrozenMaceEnergyTeacher.build_topology",
+        "start": 305,
+        "end": 312
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb.SyntheticDataset",
+        "start": 77,
+        "end": 88
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_foundation_teacher.py",
+        "name": "_energy_reference_id",
+        "start": 79,
+        "end": 86
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb.SyntheticDataset.__init__",
+        "start": 80,
+        "end": 81
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "sha256_of_file",
+        "start": 26,
+        "end": 32
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb.SyntheticDataset.__len__",
+        "start": 83,
+        "end": 84
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/evaluation.py",
+        "name": "run_evaluation",
+        "start": 47,
+        "end": 48
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.batch",
+        "start": 110,
+        "end": 111
+      },
+      {
+        "path": "nexa_compute/monitoring/drift.py",
+        "name": "DriftDetector._calculate_psi.scale_range",
+        "start": 72,
+        "end": 76
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.batch",
+        "start": 179,
+        "end": 180
+      },
+      {
+        "path": "nexa_compute/monitoring/drift.py",
+        "name": "DriftDetector._calculate_psi",
+        "start": 69,
+        "end": 95
+      },
+      {
+        "path": "nexa_train/core/pipeline.py",
+        "name": "TrainingPipeline._evaluate_holdout",
+        "start": 495,
+        "end": 504
+      },
+      {
+        "path": "nexa_compute/infra/autoscaling.py",
+        "name": "AutoScaler.decide",
+        "start": 38,
+        "end": 77
+      },
+      {
+        "path": "tests/materials/test_nexamat_v11_mechanism_grid.py",
+        "name": "test_training_regime_rejects_v16_one_batch_overfit",
+        "start": 553,
+        "end": 575
+      },
+      {
+        "path": "nexa_data/scripts/run_batch_generation.py",
+        "name": "TeacherGenerationPipeline._calculate_cost",
+        "start": 218,
+        "end": 223
+      },
+      {
+        "path": "tests/materials/test_nexamat_v11_mechanism_grid.py",
+        "name": "test_training_regime_accepts_multi_batch_source_disjoint_scale",
+        "start": 578,
+        "end": 595
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_nonlinear_controller_grid.py",
+        "name": "extract_mace_features",
+        "start": 79,
+        "end": 85
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission_reuse.py",
+        "name": "test_reuse_rejects_changed_training_recipe_and_global_batch",
+        "start": 303,
+        "end": 320
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_force_oracle.py",
+        "name": "_predict_mace",
+        "start": 1176,
+        "end": 1183
+      },
+      {
+        "path": "tests/materials/test_nexamat_v35_routed_periodic.py",
+        "name": "test_v26_evaluation_subset_fails_before_training_when_budget_is_impossible",
+        "start": 677,
+        "end": 679
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "calculate_optimal_memory_allocation",
+        "start": 1656,
+        "end": 1704
+      },
+      {
+        "path": "tests/nexa_sci/test_hydrogel_fulltrain.py",
+        "name": "test_full_training_precedes_evaluation_and_preserves_partial_progress",
+        "start": 7,
+        "end": 50
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "TieredValidator._calculate_error_rate",
+        "start": 1067,
+        "end": 1070
+      },
+      {
+        "path": "tests/nexa_sci/test_hydrogel_fulltrain.py",
+        "name": "test_full_training_precedes_evaluation_and_preserves_partial_progress.evaluate",
+        "start": 37,
+        "end": 40
+      },
+      {
+        "path": "nexa_compute/data_runtime/readiness.py",
+        "name": "validate_partition_manifest",
+        "start": 32,
+        "end": 80
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/training.py",
+        "name": "run_training",
+        "start": 15,
+        "end": 51
+      },
+      {
+        "path": "nexa_compute/data_runtime/planner.py",
+        "name": "plan_partitions",
+        "start": 45,
+        "end": 85
+      },
+      {
+        "path": "nexa_train/core/training/hf_runner.py",
+        "name": "run_training",
+        "start": 314,
+        "end": 570
+      },
+      {
+        "path": "nexa_compute/data/versioning.py",
+        "name": "DataVersionControl._store_blob",
+        "start": 102,
+        "end": 104
+      },
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "name": "save_training_checkpoint",
+        "start": 297,
+        "end": 368
+      },
+      {
+        "path": "nexa_evals/llm/evaluate_distillation.py",
+        "name": "run_distillation_evaluation",
+        "start": 143,
+        "end": 150
+      },
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "name": "restore_training_checkpoint",
+        "start": 371,
+        "end": 496
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel.create",
+        "start": 109,
+        "end": 116
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "resolve_training_spec",
+        "start": 19,
+        "end": 48
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel._workflow",
+        "start": 247,
+        "end": 254
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec",
+        "start": 81,
+        "end": 114
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "ManifestCommandAdapter.compile",
+        "start": 42,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.__post_init__",
+        "start": 94,
+        "end": 107
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "plan",
+        "start": 64,
+        "end": 72
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.recovery_identity",
+        "start": 113,
+        "end": 114
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel",
+        "start": 53,
+        "end": 357
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext",
+        "start": 146,
+        "end": 236
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "events",
+        "start": 100,
+        "end": 112
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.rank",
+        "start": 151,
+        "end": 152
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "ManifestCommandExecutionAdapter.readiness",
+        "start": 70,
+        "end": 77
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.local_rank",
+        "start": 155,
+        "end": 156
+      },
+      {
+        "path": "nexa_compute/workflows/control_plane.py",
+        "name": "evaluate_policy",
+        "start": 152,
+        "end": 152
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.world_size",
+        "start": 159,
+        "end": 160
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel._finalize",
+        "start": 286,
+        "end": 293
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.config",
+        "start": 163,
+        "end": 164
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "finalize",
+        "start": 125,
+        "end": 130
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.is_distributed",
+        "start": 167,
+        "end": 168
+      },
+      {
+        "path": "nexa_compute/data_runtime/kernel.py",
+        "name": "DataRuntimeKernel._scheduler",
+        "start": 272,
+        "end": 279
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.primary",
+        "start": 171,
+        "end": 172
+      },
+      {
+        "path": "nexa_models/adapters/materials/mace_guidance.py",
+        "name": "FrozenMaceEnergyTeacher.__init__",
+        "start": 274,
+        "end": 281
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.device",
+        "start": 175,
+        "end": 176
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_mechanism_proof.py",
+        "name": "_mechanism_batch_metric_parts",
+        "start": 354,
+        "end": 409
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.wrap_model",
+        "start": 182,
+        "end": 199
+      },
+      {
+        "path": "nexa_compute/data_runtime/fixture_command.py",
+        "name": "main",
+        "start": 61,
+        "end": 68
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.autocast",
+        "start": 201,
+        "end": 206
+      },
+      {
+        "path": "nexa_compute/core/policies.py",
+        "name": "BudgetPolicy.evaluate",
+        "start": 48,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.accumulation_context",
+        "start": 208,
+        "end": 209
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "ManifestCommandExecutionAdapter.__init__",
+        "start": 62,
+        "end": 64
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.save_checkpoint",
+        "start": 211,
+        "end": 227
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/api.py",
+        "name": "evaluate",
+        "start": 185,
+        "end": 188
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "TrainingContext.restore_checkpoint",
+        "start": 229,
+        "end": 236
+      },
+      {
+        "path": "nexa_compute/data_runtime/telemetry.py",
+        "name": "ingest_progress",
+        "start": 12,
+        "end": 19
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "_training_worker",
+        "start": 239,
+        "end": 246
+      },
+      {
+        "path": "nexa_compute/data_runtime/cli.py",
+        "name": "explain",
+        "start": 55,
+        "end": 60
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "run_distributed_training",
+        "start": 249,
+        "end": 279
+      },
+      {
+        "path": "nexa_train/materials/experiment_mechanics.py",
+        "name": "_partition_rows_by_padded_pair_budget",
+        "start": 63,
+        "end": 97
+      },
+      {
+        "path": "tests/cfd/test_nexacfd_training_adapter.py",
+        "name": "test_checked_in_nexacfd_config_is_valid_and_training_gated",
+        "start": 240,
+        "end": 246
+      },
+      {
+        "path": "nexa_compute/data_runtime/adapters.py",
+        "name": "DataAdapterContext",
+        "start": 23,
+        "end": 24
+      },
+      {
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "name": "test_material_training_adapter_discovers_and_collates_canonical_shards",
+        "start": 218,
+        "end": 235
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/client.py",
+        "name": "NexaClient.evaluate",
+        "start": 39,
+        "end": 40
+      },
+      {
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "name": "_prepared_training_row",
+        "start": 278,
+        "end": 297
+      },
+      {
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "name": "_validate_and_normalize",
+        "start": 260,
+        "end": 267
+      },
+      {
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "name": "test_training_lemat_radii_match_benchmark_contract",
+        "start": 4568,
+        "end": 4630
+      },
+      {
+        "path": "nexa_evals/adapters/materials/relaxability.py",
+        "name": "_compute_mattergen_metrics",
+        "start": 389,
+        "end": 396
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb",
+        "start": 59,
+        "end": 193
+      },
+      {
+        "path": "nexa_models/adapters/materials/mace_guidance.py",
+        "name": "FrozenMaceEnergyTeacher.build_topology",
+        "start": 305,
+        "end": 312
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb.SyntheticDataset",
+        "start": 77,
+        "end": 88
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_foundation_teacher.py",
+        "name": "_energy_reference_id",
+        "start": 79,
+        "end": 86
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb.SyntheticDataset.__init__",
+        "start": 80,
+        "end": 81
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "sha256_of_file",
+        "start": 26,
+        "end": 32
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "name": "test_report_only_training_and_resume_need_no_wandb.SyntheticDataset.__len__",
+        "start": 83,
+        "end": 84
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/evaluation.py",
+        "name": "run_evaluation",
+        "start": 47,
+        "end": 48
+      }
+    ],
+    "eligible": [
+      {
+        "path": "nexa_train/core/pipeline.py",
+        "name": "TrainingPipeline._evaluate_holdout",
+        "start": 495,
+        "end": 504
+      },
+      {
+        "path": "nexa_data/scripts/run_batch_generation.py",
+        "name": "TeacherGenerationPipeline._calculate_cost",
+        "start": 218,
+        "end": 223
+      },
+      {
+        "path": "nexa_compute/data_runtime/readiness.py",
+        "name": "validate_partition_manifest",
+        "start": 32,
+        "end": 80
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/nexa/training.py",
+        "name": "run_training",
+        "start": 15,
+        "end": 51
+      },
+      {
+        "path": "nexa_compute/data_runtime/planner.py",
+        "name": "plan_partitions",
+        "start": 45,
+        "end": 85
+      },
+      {
+        "path": "nexa_train/core/training/hf_runner.py",
+        "name": "run_training",
+        "start": 314,
+        "end": 570
+      },
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "name": "save_training_checkpoint",
+        "start": 297,
+        "end": 368
+      },
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "name": "restore_training_checkpoint",
+        "start": 371,
+        "end": 496
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "resolve_training_spec",
+        "start": 19,
+        "end": 48
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "DistributedTrainingSpec.__post_init__",
+        "start": 94,
+        "end": 107
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_mechanism_proof.py",
+        "name": "_mechanism_batch_metric_parts",
+        "start": 354,
+        "end": 409
+      },
+      {
+        "path": "nexa_train/core/training/session.py",
+        "name": "run_distributed_training",
+        "start": 249,
+        "end": 279
+      },
+      {
+        "path": "nexa_train/materials/experiment_mechanics.py",
+        "name": "_partition_rows_by_padded_pair_budget",
+        "start": 63,
+        "end": 97
+      },
+      {
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "name": "_validate_and_normalize",
+        "start": 227,
+        "end": 398
+      }
+    ],
+    "selected": [
+      {
+        "path": "nexa_train/core/training/hf_runner.py",
+        "name": "run_training",
+        "start": 322,
+        "end": 478
+      }
+    ]
+  },
+  "declared_anchor_reachability": {
+    "discovery": false,
+    "verification_pool": false,
+    "eligible": false,
+    "selected": false
+  },
+  "diagnostic_stage": "declared_anchor_absent_from_discovery"
+}

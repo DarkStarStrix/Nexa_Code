@@ -1,0 +1,83 @@
+{
+  "id": "R19",
+  "approach": "C",
+  "question": "Show evaluate_policy refusing remote execution, GPU use and network access when policy forbids them.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 259.16541600236087,
+  "warm_ms": [
+    217.88979199845926,
+    205.38512500206707
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 103,
+        "end_line": 152,
+        "text": "def evaluate_policy(project: ProjectManifest, task: TaskSpec, *, target: str) -> PolicyDecision:\n    privileged = (\n        target != \"local\"\n        or task.resources.gpus > 0\n        or task.resources.network\n        or task.budget.max_estimated_cost is not None\n    )\n    if not privileged and task.policy is None:\n        return PolicyDecision()\n    if task.policy is None:\n        raise ValueError(f\"task {task.name!r} is privileged and requires an explicit policy\")\n    policy = _policy(project, task.policy)\n    if target != \"local\" and not policy.allow_remote:\n        raise ValueError(f\"policy {policy.name!r} does not allow remote execution\")\n    if task.resources.gpus and not policy.allow_gpu:\n        raise ValueError(f\"policy {policy.name!r} does not allow GPU execution\")\n    if task.resources.network and not policy.allow_network:\n        raise ValueError(f\"policy {policy.name!r} does not allow network access\")\n    if policy.allowed_executors and task.executor not in policy.allowed_executors:\n        raise ValueError(f\"policy {policy.name!r} does not allow executor {task.executor.value!r}\")\n    if policy.allowed_image_roles and task.image_role not in policy.allowed_image_roles:\n        raise ValueError(f\"policy {policy.name!r} does not allow image role {task.image_role!r}\")\n    limits = policy.limits\n    requested_memory = memory_bytes(task.resources.memory)\n    if task.resources.gpus > limits.max_gpus or task.resources.cpu > limits.max_cpu:\n        raise ValueError(f\"task {task.name!r} exceeds policy resource limits\")\n    if limits.max_memory_bytes is not None and (requested_memory or 0) > limits.max_memory_bytes:\n        raise ValueError(f\"task {task.name!r} exceeds policy memory limit\")\n    if limits.max_walltime_seconds is not None and (task.resources.walltime_seconds or 0) > limits.max_walltime_seconds:\n        raise ValueError(f\"task {task.name!r} exceeds policy wall-time limit\")\n    if task.retry.max_attempts > limits.max_retries:\n        raise ValueError(f\"task {task.name!r} exceeds policy retry limit\")\n    card = _rate_card(project)\n    if task.budget.max_estimated_cost is not None and card is None:\n        raise ValueError(\"a budgeted task requires project.default_rate_card\")\n    estimated = estimate_cost(task, card) if task.budget.max_estimated_cost is not None and card is not None else None\n    maximum = (\n        min(value for value in (task.budget.max_estimated_cost, limits.max_estimated_cost) if value is not None)\n        if any(value is not None for value in (task.budget.max_estimated_cost, limits.max_estimated_cost))\n        else None\n    )\n    if maximum is not None and estimated is not None and estimated > maximum:\n        raise ValueError(f\"task {task.name!r} estimated cost {estimated} exceeds budget {maximum}\")\n    return PolicyDecision(\n        policy_name=policy.name,\n        policy_digest=_digest(policy),\n        rate_card_name=card.name if card else None,\n        rate_card_digest=_digest(card) if card else None,\n        estimated_cost=estimated,\n    )",
+        "anchor_line": 103,
+        "encoding": "utf-8",
+        "symbol": "evaluate_policy",
+        "match_terms": [
+          "access",
+          "execution",
+          "gpu",
+          "network",
+          "policy",
+          "remote"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 103,
+        "end_line": 152,
+        "text": "def evaluate_policy(project: ProjectManifest, task: TaskSpec, *, target: str) -> PolicyDecision:\n    privileged = (\n        target != \"local\"\n        or task.resources.gpus > 0\n        or task.resources.network\n        or task.budget.max_estimated_cost is not None\n    )\n    if not privileged and task.policy is None:\n        return PolicyDecision()\n    if task.policy is None:\n        raise ValueError(f\"task {task.name!r} is privileged and requires an explicit policy\")\n    policy = _policy(project, task.policy)\n    if target != \"local\" and not policy.allow_remote:\n        raise ValueError(f\"policy {policy.name!r} does not allow remote execution\")\n    if task.resources.gpus and not policy.allow_gpu:\n        raise ValueError(f\"policy {policy.name!r} does not allow GPU execution\")\n    if task.resources.network and not policy.allow_network:\n        raise ValueError(f\"policy {policy.name!r} does not allow network access\")\n    if policy.allowed_executors and task.executor not in policy.allowed_executors:\n        raise ValueError(f\"policy {policy.name!r} does not allow executor {task.executor.value!r}\")\n    if policy.allowed_image_roles and task.image_role not in policy.allowed_image_roles:\n        raise ValueError(f\"policy {policy.name!r} does not allow image role {task.image_role!r}\")\n    limits = policy.limits\n    requested_memory = memory_bytes(task.resources.memory)\n    if task.resources.gpus > limits.max_gpus or task.resources.cpu > limits.max_cpu:\n        raise ValueError(f\"task {task.name!r} exceeds policy resource limits\")\n    if limits.max_memory_bytes is not None and (requested_memory or 0) > limits.max_memory_bytes:\n        raise ValueError(f\"task {task.name!r} exceeds policy memory limit\")\n    if limits.max_walltime_seconds is not None and (task.resources.walltime_seconds or 0) > limits.max_walltime_seconds:\n        raise ValueError(f\"task {task.name!r} exceeds policy wall-time limit\")\n    if task.retry.max_attempts > limits.max_retries:\n        raise ValueError(f\"task {task.name!r} exceeds policy retry limit\")\n    card = _rate_card(project)\n    if task.budget.max_estimated_cost is not None and card is None:\n        raise ValueError(\"a budgeted task requires project.default_rate_card\")\n    estimated = estimate_cost(task, card) if task.budget.max_estimated_cost is not None and card is not None else None\n    maximum = (\n        min(value for value in (task.budget.max_estimated_cost, limits.max_estimated_cost) if value is not None)\n        if any(value is not None for value in (task.budget.max_estimated_cost, limits.max_estimated_cost))\n        else None\n    )\n    if maximum is not None and estimated is not None and estimated > maximum:\n        raise ValueError(f\"task {task.name!r} estimated cost {estimated} exceeds budget {maximum}\")\n    return PolicyDecision(\n        policy_name=policy.name,\n        policy_digest=_digest(policy),\n        rate_card_name=card.name if card else None,\n        rate_card_digest=_digest(card) if card else None,\n        estimated_cost=estimated,\n    )",
+        "anchor_line": 103,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.workflows.control_plane.evaluate_policy",
+        "match_terms": [
+          "access",
+          "execution",
+          "gpu",
+          "network",
+          "policy",
+          "remote"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_hybrid",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

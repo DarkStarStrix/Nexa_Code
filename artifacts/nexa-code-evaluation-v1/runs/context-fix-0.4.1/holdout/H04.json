@@ -1,0 +1,54 @@
+{
+  "id": "H04",
+  "question": "What checks checkpoint experiment and progress identity during restoration?",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 873.102,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/core/controller.py",
+        "blob": "3058a207f3f8a6e480b89f2c9c88ec56b5ab4eb5",
+        "start_line": 1038,
+        "end_line": 1086,
+        "text": "    def resume(self, spec: ExperimentSpec, *, env_file: Path) -> dict[str, Any]:\n        self._require_controller_prerequisites()\n        status = self.status(spec)\n        if status[\"tmux_active\"]:\n            return {\"resumed\": False, \"reason\": \"session_already_active\", **status}\n        manifest = status.get(\"manifest\") or {}\n        state = manifest.get(\"state\")\n        if state in {RuntimeState.AWAITING_USER_TERMINATION.value, RuntimeState.FAILED_HOLD.value}:\n            return {\"resumed\": False, \"reason\": f\"run_is_in_{state}\", **status}\n        if not manifest:\n            raise RuntimeError(\"durable run manifest is missing; resume cannot reconstruct the capsule\")\n        if manifest.get(\"spec_sha256\") != model_sha256(spec):\n            raise RuntimeError(\"resume specification does not match the durable run manifest\")\n        stages = status.get(\"stages\") or {}\n        train_passed = bool((stages.get(\"train\") or {}).get(\"passed\"))\n        eval_passed = bool((stages.get(\"eval\") or {}).get(\"passed\"))\n        if state in {RuntimeState.RUNNING.value, RuntimeState.EVALUATING.value}:\n            if not train_passed and spec.train.resume_command is None:\n                raise RuntimeError(\"interrupted training requires train.resume_command; refusing a from-scratch replay\")\n        if state == RuntimeState.EVALUATING.value and spec.eval and not eval_passed:\n            if spec.eval.resume_command is None:\n                raise RuntimeError(\n                    \"interrupted evaluation requires eval.resume_command; refusing a from-scratch replay\"\n                )\n\n        self.validate(spec)\n        ssh = SSHExecutor(spec.ssh_alias)\n        self._preflight(ssh, spec)\n        self._prepare_managed_parent_access(ssh, spec)\n        ssh.run([\"test\", \"-s\", f\"{spec.run_root}/capsule/experiment.json\"])\n        ssh.run([\"test\", \"-d\", f\"{spec.run_root}/repo\"])\n        identity_path, recipient = self._ensure_remote_identity(ssh, spec)\n        local_state = self.local_state_root / spec.project / spec.experiment / spec.run_id\n        local_state.mkdir(parents=True, exist_ok=True)\n        encrypted = self._prepare_encrypted_secrets(\n            spec,\n            env_file=env_file,\n            age_recipient=recipient,\n            output_path=local_state / \"resume_secrets.age\",\n        )\n        ssh.upload(encrypted, f\"{spec.run_root}/capsule/secrets.age\")\n        self._start_tmux_owner(ssh, spec, identity_path=identity_path)\n        return {\n            \"resumed\": True,\n            \"run_id\": spec.run_id,\n            \"session_name\": spec.session_name,\n            \"run_root\": spec.run_root,\n            \"resumed_at_utc\": utc_now(),\n        }",
+        "anchor_line": 1038,
+        "encoding": "utf-8",
+        "symbol": "ExperimentController.resume",
+        "match_terms": [
+          "experiment",
+          "identity"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

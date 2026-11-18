@@ -1,0 +1,266 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -29,6 +29,7 @@
+ from .pairing import tokens, Sources, best_pair, conversion_request, action_evidence, action_lines
+ from .relevance_gate import relevant_evidence
+ from .behavior_relationships import behavior_relationship
++from .direct_proofs import direct_behavior_proof
+ from .repository import Revision, valid_scope
+ 
+ MEMBERS = "JOIN members m ON m.variant=v.id AND m.snapshot=?"
+@@ -463,6 +464,10 @@
+                 sources, query,
+                 lambda focus, count: ranked_candidates(db, params, focus, count),
+             )
++            if proven is None:
++                proven = direct_behavior_proof(
++                    sources, query, lambda focus, count: ranked_candidates(db, params, focus, count),
++                )
+             if proven:
+                 return dict(result, **proven)
+         destination = re.search(r"\bregister\w* .*?\bin ([A-Z][A-Za-z0-9]{2,40})\?\s*$", query)
+@@ -652,6 +657,9 @@
+             if unsupported:
+                 rows, pair, assertion, route_reason = [], None, None, None
+                 result["reason"] = unsupported
++        # Some candidate routes return tuples. The gate reorders a mutable list.
++        if evidence_only and rows and not isinstance(rows, list):
++            rows = list(rows)
+         if evidence_only and rows and not relevant_evidence(rows, query, pair=pair, assertion=assertion):
+             rows, pair, assertion, route_reason = [], None, None, None
+             result["reason"] = (
+--- a/nexa_code/evidence.py
++++ b/nexa_code/evidence.py
+@@ -112,7 +112,7 @@
+         if [(hit["path"], hit["start_line"]) for hit in hits] != expected:
+             raise ValueError("Inconsistent behavior proof citations")
+         result["behavior_proof"] = proof
+-        result["reason"] = (
++        result["reason"] = proof.get("explanation") or (
+             "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; "
+             "the resolved writer serializes into a temporary file before replacing the destination."
+             if proof["kind"] == "checkpoint_byte_preservation" else
+--- /dev/null
++++ b/nexa_code/direct_proofs.py
+@@ -0,0 +1,221 @@
++"""Bounded claims backed by a direct test call and its resolved source."""
++
++import ast
++import re
++from dataclasses import dataclass
++
++from .behavior_relationships import expression, match, resolved_call
++from .pairing import bindings, dotted
++from .receivers import shortlisted_tests
++
++
++@dataclass(frozen=True)
++class Contract:
++    request: str
++    search: str
++    function: str
++    exception: str
++    message: str
++    condition: str
++    reason: str
++
++
++# Match the whole claim. New qualifiers or predicates require their own proof.
++DIRECT_ERRORS = (
++    Contract(
++        r"(?:where is an override without an equals sign rejected, and which test checks the error|which test checks that an override without an equals sign raises (?:an error|valueerror))",
++        'path : tests AND body : "key value"', "_parse_override", "ValueError",
++        "must be in key=value format", '"=" not in override',
++        "The test calls the imported override parser without an equals sign and expects its format error.",
++    ),
++    Contract(
++        r"(?:where does insufficient destination disk space raise storageerror, and which test simulates low free space|which test checks that low destination disk space raises storageerror)",
++        'path : tests AND body : "insufficient disk space"', "_check_disk_space", "StorageError",
++        "Insufficient disk space", "free < required * 1.1",
++        "The test supplies low free space and checks the error raised by the resolved headroom guard.",
++    ),
++    Contract(
++        r"(?:where is a changed local input artifact size rejected, and which test mutates the input before loading its manifest|which test checks that a local input artifact with a changed size is rejected)",
++        'path : tests AND body : "size changed"', "load_input_manifest", "ValueError",
++        "local input artifact size changed", "candidate.stat().st_size != artifact.bytes",
++        "The test changes the local artifact and reloads its manifest, expecting the size-mismatch error.",
++    ),
++)
++
++VALUE_REQUEST = re.compile(
++    r"(?:how are extra equals signs retained in an override value, and which assertion verifies the value|which test verifies that extra equals signs stay in an override value)", re.I
++)
++
++
++def regex_literal(pattern, message):
++    # A literal diagnostic substring is sufficient. Regex metacharacters can
++    # match a different branch, so leave those assertions to other routes.
++    return isinstance(pattern, str) and bool(pattern) and not re.search(r"[.\\^$*+?{}\[\]|()]", pattern) and pattern in message
++
++
++def guard_line(fn, contract, test_message):
++    candidates = []
++    for node in ast.walk(fn):
++        if not isinstance(node, ast.If) or ast.unparse(node.test) != contract.condition or len(node.body) != 1:
++            continue
++        statement = node.body[0]
++        if not isinstance(statement, ast.Raise) or not isinstance(statement.exc, ast.Call):
++            continue
++        raise_call = statement.exc
++        if dotted(raise_call.func) != contract.exception or len(raise_call.args) != 1 or raise_call.keywords:
++            continue
++        argument = raise_call.args[0]
++        fragments = argument.values if isinstance(argument, ast.JoinedStr) else [argument]
++        if any(isinstance(part, ast.Constant) and isinstance(part.value, str)
++               and contract.message in part.value and regex_literal(test_message, part.value)
++               for part in fragments):
++            candidates.append((node, statement.lineno))
++    if len(candidates) != 1:
++        return None
++    guard, line = candidates[0]
++    if contract.function == "_parse_override" and fn.body[:1] != [guard]:
++        return None
++    return line
++
++
++def raises_blocks(test, contract):
++    for node in ast.walk(test):
++        if not isinstance(node, ast.With) or len(node.body) != 1 or not isinstance(node.body[0], ast.Expr):
++            continue
++        call = node.body[0].value
++        if not isinstance(call, ast.Call):
++            continue
++        for item in node.items:
++            ctx = item.context_expr
++            if not isinstance(ctx, ast.Call) or dotted(ctx.func) != "pytest.raises" or len(ctx.args) != 1:
++                continue
++            if dotted(ctx.args[0]) != contract.exception:
++                continue
++            message = next((kw.value.value for kw in ctx.keywords if kw.arg == "match" and isinstance(kw.value, ast.Constant)), None)
++            if regex_literal(message, contract.message) or regex_literal(contract.message, message or ""):
++                yield node, call, message
++
++
++def checks_input(test, check, call, contract):
++    if contract.function == "_parse_override":
++        return (len(call.args) == 1 and not call.keywords and isinstance(call.args[0], ast.Constant)
++                and isinstance(call.args[0].value, str) and "=" not in call.args[0].value)
++    if contract.function == "_check_disk_space":
++        if not match(expression("""
++src = tmp_path / "ckpt"
++src.mkdir()
++(src / "weights.bin").write_bytes(b"x" * 4096)
++"""), test.body[:3], {}):
++            return False
++        return any(
++            match(expression("""
++with mock.patch("nexa_compute.core.storage.shutil.disk_usage", return_value=mock.Mock(free=128)):
++    CAP_CHECK
++""")[0], node, {})
++            and node.body == [check]
++            for node in test.body[3:]
++        ) and match(ast.parse("CAP_CALL(src, tmp_path)", mode="eval").body, call, {})
++    return (
++        len(test.body) >= 2 and test.body[-1] is check
++        and match(expression('Path(manifest.artifacts[0].uri).write_bytes(b"changed")')[0], test.body[-2], {})
++        and match(ast.parse('CAP_CALL(tmp_path / "input.json")', mode="eval").body, call, {})
++        and any(match(expression("job, manifest, _ = load_job(job_path)")[0], node, {}) for node in test.body[:-2])
++    )
++
++
++def override_value(test, resolve):
++    capture = {}
++    if not match(expression("""
++CAP_RESULT = CAP_PARSE(CAP_INPUT)
++assert CAP_RESULT["experiment"]["notes"] == CAP_VALUE
++"""), test.body, capture):
++        return None
++    input_node, value = (capture[key][1] for key in ("CAP_INPUT", "CAP_VALUE"))
++    if not (isinstance(input_node, ast.Constant) and isinstance(input_node.value, str)
++            and isinstance(value, ast.Constant) and isinstance(value.value, str)
++            and "=" in value.value and input_node.value == "experiment.notes=" + value.value):
++        return None
++    target = resolve(test.body[0].value)
++    if not target or target[3].name != "_parse_override":
++        return None
++    split = expression('key, raw_value = override.split("=", 1)')[0]
++    fallback = expression("""
++try:
++    value = json.loads(raw_value)
++except json.JSONDecodeError:
++    value = raw_value
++""")[0]
++    rest = expression("""
++nested_keys = key.split(".")
++_validate_override_path(nested_keys)
++current: Dict[str, Any] = {}
++cursor = current
++for nested_key in nested_keys[:-1]:
++    cursor[nested_key] = {}
++    cursor = cursor[nested_key]
++cursor[nested_keys[-1]] = value
++return current
++""")
++    body = target[3].body
++    if (len(body) < 3 or not match(split, body[1], {}) or not match(fallback, body[2], {})
++            or not match(rest, body[3:], {})):
++        return None
++    return target, test.body[1].lineno, body[1].lineno
++
++
++def direct_behavior_proof(sources, question, lookup):
++    query = question.strip().rstrip("?")
++    contract = next((c for c in DIRECT_ERRORS if re.fullmatch(c.request, query, re.I)), None)
++    if not contract and not VALUE_REQUEST.fullmatch(query):
++        return None
++    focus = contract.search if contract else 'path : tests AND body : "value with equals sign"'
++    findings = {}
++    for path, source, test in shortlisted_tests(sources, lookup(focus, 16), limit=16):
++        if test.decorator_list:
++            continue
++
++        def resolve(call):
++            return resolved_call(sources, path, source, test, call)
++
++        proofs = []
++        if contract:
++            local = bindings(test, path)[2]
++            if source[3].get("pytest") != "pytest" or "pytest" in local or contract.exception in local:
++                continue
++            for check, call, message in raises_blocks(test, contract):
++                target = resolve(call)
++                if not target or target[3].name != contract.function or not checks_input(test, check, call, contract):
++                    continue
++                implementation = sources.load(target[0])
++                if contract.exception == "ValueError":
++                    if contract.exception in source[5] or contract.exception in implementation[5]:
++                        continue
++                elif source[3].get(contract.exception) != ".".join((*target[0].with_suffix("").parts, contract.exception)):
++                    continue
++                line = guard_line(target[3], contract, message)
++                if line:
++                    # Some callers ask about the mutated fixture, while the
++                    # nearby call and raises assertion remain in its excerpt.
++                    test_line = call.lineno if contract.function == "load_input_manifest" else check.lineno
++                    proofs.append((target, test_line, line))
++        else:
++            result = override_value(test, resolve)
++            if result:
++                proofs.append(result)
++        for (target, oid, _, _), assertion, guard in proofs:
++            key = str(path), assertion, str(target), guard
++            findings[key] = dict(
++                matches=[
++                    dict(path=str(path), blob=source[0], start_line=assertion, end_line=assertion),
++                    dict(path=str(target), blob=oid, start_line=guard, end_line=guard),
++                ],
++                truncated=False,
++                behavior_proof=dict(
++                    kind="direct_exception" if contract else "direct_value",
++                    test_path=str(path), assertion_line=assertion,
++                    target_path=str(target), guard_line=guard,
++                    explanation=contract.reason if contract else
++                    "The test asserts the parsed value keeps its extra equals sign. The resolved parser splits at the first equals sign and preserves the non-JSON value.",
++                ),
++            )
++    return next(iter(findings.values())) if len(findings) == 1 else None

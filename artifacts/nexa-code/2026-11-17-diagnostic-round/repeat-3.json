@@ -1,0 +1,2997 @@
+{
+  "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+  "initialization": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "Nexa_Code",
+        "title": "Nexa_Code",
+        "version": "0.2.2"
+      },
+      "instructions": "Nexa_Code: start a code question with read_evidence(compact=true) for up to two pinned excerpts in one call. Use search_code for literal search and read_code for additional lines. From a known call, assertion or history question, use follow_symbol, trace_value or explain_change directly. Search, retrieve, map, reindex local snapshots, append notes, and export an Obsidian view. Code retrieval stays local."
+    }
+  },
+  "discovery": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "evidence_workflow",
+          "description": "Search a question and follow one static candidate call if supported. Returns candidate code and test excerpts and, when requested, a documentation excerpt at the same SHA, within one byte budget. Verify relevance and runtime behavior.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "question": {
+                "type": "string"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 2048,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "follow_symbol",
+          "description": "From a known Python call, follow its static binding to the definition or implementation. References finds bounded, statically resolvable calls in scope. Dynamic or ambiguous bindings can be unresolved.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              },
+              "symbol": {
+                "type": "string",
+                "description": "Disambiguate calls on one line"
+              },
+              "relation": {
+                "enum": [
+                  "definition",
+                  "implementation",
+                  "references"
+                ]
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "trace_value",
+          "description": "From a Python assertion, cite one static return, local binding, field write or expected mock arguments. Runtime execution is unverified.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "explain_change",
+          "description": "Find one first-parent change at this path using local history. Supply exactly one line or Python symbol. Stops at introductions, unavailable history or the 32-commit limit.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              },
+              "symbol": {
+                "type": "string",
+                "description": "Python name or class.method"
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_evidence",
+          "description": "Start an evidence question here. One call ranks, traces and returns up to two Git-verified excerpts at the requested SHA. Judge whether the lines support the claim. An assertion match is a candidate route. An empty result means this search found insufficient evidence.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "question": {
+                "type": "string"
+              },
+              "compact": {
+                "type": "boolean",
+                "description": "Use concise cited text for agent reading. The full structured result stays available."
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536,
+                "description": "Maximum compact structured result size in bytes (default 8192)."
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_code",
+          "description": "Read cited lines from an eligible committed file, up to 200 lines and 64 KiB.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "find_symbol",
+          "description": "Find indexed Python definitions, including ambiguous candidates.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "name": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "retrieve_context",
+          "description": "Rank cited spans by words in paths, definitions, docs and code.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_code",
+          "title": "Search code at a commit",
+          "description": "Find case-sensitive literal matches in eligible tracked text at a local commit. Returns relative paths and one-based line numbers. Check truncated before claiming completeness.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered source name of kind repository"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full Git commit object ID"
+              },
+              "query": {
+                "type": "string",
+                "description": "Single-line literal text"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "query"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_knowledge",
+          "title": "Search Lab Knowledge",
+          "description": "Search local indexed lab knowledge with provenance.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 10
+              },
+              "filters": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_source",
+          "title": "Read Source",
+          "description": "Read indexed source chunks by source id.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "integer"
+              },
+              "chunk_start": {
+                "type": "integer"
+              },
+              "chunk_end": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "source_id"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "map_topic",
+          "title": "Map Topic",
+          "description": "Build a local graph around a topic.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "depth": {
+                "type": "integer",
+                "default": 1
+              },
+              "limit": {
+                "type": "integer",
+                "default": 80
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_sources",
+          "title": "List Sources",
+          "description": "List indexed local sources.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "filters": {
+                "type": "object"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "reindex",
+          "title": "Reindex",
+          "description": "Reindex configured local roots or one allowlisted local scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "append_note",
+          "title": "Append Note",
+          "description": "Append an agent/user note without modifying source truth.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "author": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "export_obsidian",
+          "title": "Export Obsidian",
+          "description": "Generate a disposable Obsidian vault view from local graph data.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "output_path": {
+                "type": "string"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_registered_sources",
+          "title": "List Registered Sources",
+          "description": "List named local/NAS sources with health and index status.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "source_health",
+          "title": "Source Health",
+          "description": "Inspect one named source: mount state, file counts, index counts, and manifest state.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "index_source",
+          "title": "Index Source",
+          "description": "Reindex one named allowlisted source.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "write_source_manifest",
+          "title": "Write Source Manifest",
+          "description": "Write a .labmanifest.json file into a named source path.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_nodes",
+          "title": "List Nodes",
+          "description": "List configured private lab machines and storage nodes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "node_health",
+          "title": "Node Health",
+          "description": "Inspect one configured node and mount availability.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "management_status",
+          "title": "Management Status",
+          "description": "Summarize local store, sources, nodes, storage, NAS, lifecycle, and the V3 foundation.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "storage_status",
+          "title": "Storage Status",
+          "description": "Inspect local index storage, DB size, and Obsidian export paths for the V3 hybrid storage model.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "nas_status",
+          "title": "NAS Status",
+          "description": "Inspect configured NAS mount status, writability, free space, and recommended LabMemory layout.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "lifecycle_status",
+          "title": "Lifecycle Status",
+          "description": "Summarize default lifecycle policies, protected sources, and archival posture for V3.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "v3_spec",
+          "title": "V3 Spec",
+          "description": "Return the structured V3 production specification and current implementation milestones.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "recent_activity",
+          "title": "Recent Activity",
+          "description": "Show recent local index events, appended notes, and ingest errors.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "default": 20
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 29.936708000604995,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 30.247583001255407,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 63.51774999893678,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 104.91387500042038,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 82.22395800112281,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 27.51854099915363,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 26.49987500080897,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 50.36541600020428,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 74.819874998866,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 62.985000000480795,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 27.255375000095228,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 27.771041999585577,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 49.55208399951516,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 74.35850000001665,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 63.026499999978114,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 27.713957999367267,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 25.87137499904202,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 49.41258400140214,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 73.88783399983367,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 62.4351669994212,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 26.9689169999765,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 26.977749999787193,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 24,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 49.61225000079139,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 25,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 73.31562500075961,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 26,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 63.394625000000815,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 27,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 26.79474999968079,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 28,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 25.830541000686935,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 29,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 49.223333999179886,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 30,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 73.2701659999293,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 31,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 62.42000000020198,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 32,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 27.1531660000619,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 33,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 26.575292000416084,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 34,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 50.91179099872534,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 35,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 73.91508299951965,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 36,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 62.84833300014725,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 37,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 27.46149999984482,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 38,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 25.852875000055064,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 39,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 50.010708000627346,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 40,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 73.22525000017777,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 41,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 61.939999999594875,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 42,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 26.261042001351598,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 43,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 26.212417000351707,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 44,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 50.19758300113608,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 45,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 74.36050000069372,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 46,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 63.5568340003374,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 47,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 2?",
+      "expected": [
+        [
+          "tests/training/test_unsloth_preview.py",
+          94
+        ],
+        [
+          "nexa_train/launcher.py",
+          90
+        ]
+      ],
+      "complete": true,
+      "ms": 27.300832998662372,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 48,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr.\ntest \"tests/training/test_unsloth_preview.py\":83-94 (anchor 94, blob 1532900fca0d93feb13039e8f2d84f7ef26e3d9c)\n    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n\nimplementation \"nexa_train/launcher.py\":87-98 (anchor 90, blob af8e2edd5bca347d6a208aebf58519c70dc6e69a)\n\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_unsloth_preview.py",
+                "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+                "role": "test",
+                "anchor_line": 94,
+                "start_line": 83,
+                "end_line": 94,
+                "text": "    assert result.returncode == 0, result.stderr\n    assert json.loads(result.stdout)[\"backend\"][\"params\"][\"gradient_accumulation_steps\"] == 8\n    assert list(tmp_path.iterdir()) == [config]\n\n\ndef test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):\n    config = tmp_path / \"config.toml\"\n    config.write_text('[backend]\\nname=\"hf\"\\n')\n    with pytest.raises(SystemExit) as caught:\n        launcher.main([\"--config\", str(config), \"--inspect-args\"])\n    assert caught.value.code == 2\n    assert \"only for Unsloth\" in capsys.readouterr().err\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/launcher.py",
+                "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+                "role": "implementation",
+                "anchor_line": 90,
+                "start_line": 87,
+                "end_line": 98,
+                "text": "\n    if args.inspect_args:\n        if backend_name.lower() != \"unsloth\":\n            parser.error(\"--inspect-args is available only for Unsloth\")\n        from nexa_train.backends.unsloth_args import resolve_arguments\n\n        backend_params = vars(resolve_arguments(backend_params))\n\n    if args.dry_run or args.inspect_args:\n        rendered: Dict[str, Any] = {\n            \"backend\": {\n                \"name\": backend_name,\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "launcher_inspection_diagnostic",
+              "test_path": "tests/training/test_unsloth_preview.py",
+              "assertion_line": 94,
+              "target_path": "nexa_train/launcher.py",
+              "guard_line": 90
+            },
+            "reason": "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "expected": [
+        [
+          "tests/training/test_checkpoint_failure_paths.py",
+          19
+        ],
+        [
+          "nexa_train/core/training/checkpoint.py",
+          26
+        ]
+      ],
+      "complete": true,
+      "ms": 26.248833999488852,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 49,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.\ntest \"tests/training/test_checkpoint_failure_paths.py\":16-27 (anchor 19, blob 1254d1101d23ecfb64e0048138e9f4e9b43d445d)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n\nimplementation \"nexa_train/core/training/checkpoint.py\":23-34 (anchor 26, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/training/test_checkpoint_failure_paths.py",
+                "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+                "role": "test",
+                "anchor_line": 19,
+                "start_line": 16,
+                "end_line": 27,
+                "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "role": "implementation",
+                "anchor_line": 26,
+                "start_line": 23,
+                "end_line": 34,
+                "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "checkpoint_byte_preservation",
+              "test_path": "tests/training/test_checkpoint_failure_paths.py",
+              "assertion_line": 19,
+              "target_path": "nexa_train/core/training/checkpoint.py",
+              "guard_line": 26
+            },
+            "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test confirms an HF inspection error exits with code 99?",
+      "expected": null,
+      "complete": true,
+      "ms": 50.90662499969767,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 50,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which checkpoint test proves bytes are preserved after serialization fails using encryption?",
+      "expected": null,
+      "complete": true,
+      "ms": 74.43583299937018,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 51,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "repeat",
+      "question": "Which test proves missing config validation happens before backend selection?",
+      "expected": null,
+      "complete": true,
+      "ms": 64.3427499999234,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 52,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    }
+  ]
+}

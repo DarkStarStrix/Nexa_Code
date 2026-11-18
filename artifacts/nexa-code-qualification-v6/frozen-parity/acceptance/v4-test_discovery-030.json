@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_nexamat_stable_manifold_teacher_set.py\":252-314 (anchor 252, blob 2387a87811970d114fe80c2e8efa0f3066c6fea2)\ndef test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher(tmp_path) -> None:\n    candidate_root = tmp_path / \"candidates\" / \"run\"\n    candidate_root.mkdir(parents=True)\n    _write_jsonl(\n        candidate_root / \"candidate_scores.jsonl\",\n        [\n            {\n                \"sample_index\": 4,\n                \"formula\": \"LiF\",\n                \"candidate\": _candidate(),\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"energy_above_hull_ev\": 0.18,\n            }\n        ],\n    )\n\n    summary = build_dataset(\n        output_root=tmp_path / \"teacher_out\",\n        profile_set=Path(\"projects/materials/configs/materials_alignment_profiles.json\"),\n        source_jsonl=[],\n        source_parquet=[],\n        source_parquet_list=[],\n        candidate_root=[tmp_path / \"candidates\"],\n        label_root=[],\n        candidate_uri_list=\"\",\n        label_uri_list=\"\",\n        staging_root=None,\n        candidate_scores_jsonl=[],\n        mattersim_singlepoint_jsonl=[],\n        bounded_relaxability_summary_json=[],\n        mattergen_metrics_json=[],\n        max_rows=0,\n        allow_structure_only=False,\n        source_name=\"nexa_data_dataset_test\",\n        role_weights={\n            \"stable_positive\": 4.0,\n            \"metastable_positive\": 6.0,\n            \"relaxable_positive\": 3.0,\n            \"near_hull_positive\": 1.5,\n            \"hard_negative\": 0.25,\n            \"unlabeled_context\": 0.25,\n        },\n        evidence_thresholds={\n            \"positive_or_near_rows\": 1,\n            \"stable_or_metastable_rows\": 1,\n            \"non_ssb_positive_or_near_profile_count\": 0,\n            \"relaxation_labeled_rows\": 0,\n            \"hull_labeled_rows\": 1,\n            \"trainable_energy_labeled_rows\": 0,\n        },\n    )\n    manifest = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_input_manifest.json\").read_text())\n    gate = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_dataset_gate.json\").read_text())\n    row = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_teacher.jsonl\").read_text().strip())\n\n    assert summary[\"gate_summary\"][\"passed\"] is True\n    assert manifest[\"counts\"][\"candidate_scores_jsonl\"] == 1\n    assert gate[\"observed\"][\"positive_or_near_rows\"] == 1\n    assert row[\"source_name\"] == \"nexa_data_dataset_test\"\n    assert row[\"stable_manifold_role\"] == \"metastable_positive\"\n    assert row[\"training_weight\"] == 6.0\ntest \"tests/infra/test_managed_snapshot_provenance.py\":9-31 (anchor 9, blob edccba31a365f8f7f605d7eb5b2e7a243ba52c1b)\ndef test_package_metadata_uses_installed_roots_independent_of_import_path(tmp_path, monkeypatch):\n    library = tmp_path / \"site-packages\"\n    library.mkdir()\n    (library / \"package.py\").write_bytes(b\"synthetic package\")\n    executable = tmp_path / \"python\"\n    executable.write_bytes(b\"synthetic executable\")\n    monkeypatch.setattr(managed.sysconfig, \"get_path\", lambda name: str(library))\n    monkeypatch.setattr(managed.sys, \"executable\", str(executable))\n    calls = []\n\n    def distributions(*, path):\n        calls.append(path)\n        assert path == [str(library)]\n        return [SimpleNamespace(metadata={\"Name\": \"fixture\"}, version=\"1.0\")]\n\n    monkeypatch.setattr(managed.importlib.metadata, \"distributions\", distributions)\n    before = managed.software_snapshot()\n    monkeypatch.setattr(sys, \"path\", [str(tmp_path / \"vendor-metadata\"), *sys.path])\n    after = managed.software_snapshot()\n    assert before == after\n    assert before[\"torch\"] == torch.__version__\n    assert before[\"packages\"] == {\"fixture\": \"1.0\"}\n    assert len(calls) == 2"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_stable_manifold_teacher_set.py",
+        "blob": "2387a87811970d114fe80c2e8efa0f3066c6fea2",
+        "start_line": 252,
+        "end_line": 314,
+        "text": "def test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher(tmp_path) -> None:\n    candidate_root = tmp_path / \"candidates\" / \"run\"\n    candidate_root.mkdir(parents=True)\n    _write_jsonl(\n        candidate_root / \"candidate_scores.jsonl\",\n        [\n            {\n                \"sample_index\": 4,\n                \"formula\": \"LiF\",\n                \"candidate\": _candidate(),\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"energy_above_hull_ev\": 0.18,\n            }\n        ],\n    )\n\n    summary = build_dataset(\n        output_root=tmp_path / \"teacher_out\",\n        profile_set=Path(\"projects/materials/configs/materials_alignment_profiles.json\"),\n        source_jsonl=[],\n        source_parquet=[],\n        source_parquet_list=[],\n        candidate_root=[tmp_path / \"candidates\"],\n        label_root=[],\n        candidate_uri_list=\"\",\n        label_uri_list=\"\",\n        staging_root=None,\n        candidate_scores_jsonl=[],\n        mattersim_singlepoint_jsonl=[],\n        bounded_relaxability_summary_json=[],\n        mattergen_metrics_json=[],\n        max_rows=0,\n        allow_structure_only=False,\n        source_name=\"nexa_data_dataset_test\",\n        role_weights={\n            \"stable_positive\": 4.0,\n            \"metastable_positive\": 6.0,\n            \"relaxable_positive\": 3.0,\n            \"near_hull_positive\": 1.5,\n            \"hard_negative\": 0.25,\n            \"unlabeled_context\": 0.25,\n        },\n        evidence_thresholds={\n            \"positive_or_near_rows\": 1,\n            \"stable_or_metastable_rows\": 1,\n            \"non_ssb_positive_or_near_profile_count\": 0,\n            \"relaxation_labeled_rows\": 0,\n            \"hull_labeled_rows\": 1,\n            \"trainable_energy_labeled_rows\": 0,\n        },\n    )\n    manifest = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_input_manifest.json\").read_text())\n    gate = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_dataset_gate.json\").read_text())\n    row = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_teacher.jsonl\").read_text().strip())\n\n    assert summary[\"gate_summary\"][\"passed\"] is True\n    assert manifest[\"counts\"][\"candidate_scores_jsonl\"] == 1\n    assert gate[\"observed\"][\"positive_or_near_rows\"] == 1\n    assert row[\"source_name\"] == \"nexa_data_dataset_test\"\n    assert row[\"stable_manifold_role\"] == \"metastable_positive\"\n    assert row[\"training_weight\"] == 6.0",
+        "anchor_line": 252,
+        "encoding": "utf-8",
+        "symbol": "test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher",
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/infra/test_managed_snapshot_provenance.py",
+        "blob": "edccba31a365f8f7f605d7eb5b2e7a243ba52c1b",
+        "start_line": 9,
+        "end_line": 31,
+        "text": "def test_package_metadata_uses_installed_roots_independent_of_import_path(tmp_path, monkeypatch):\n    library = tmp_path / \"site-packages\"\n    library.mkdir()\n    (library / \"package.py\").write_bytes(b\"synthetic package\")\n    executable = tmp_path / \"python\"\n    executable.write_bytes(b\"synthetic executable\")\n    monkeypatch.setattr(managed.sysconfig, \"get_path\", lambda name: str(library))\n    monkeypatch.setattr(managed.sys, \"executable\", str(executable))\n    calls = []\n\n    def distributions(*, path):\n        calls.append(path)\n        assert path == [str(library)]\n        return [SimpleNamespace(metadata={\"Name\": \"fixture\"}, version=\"1.0\")]\n\n    monkeypatch.setattr(managed.importlib.metadata, \"distributions\", distributions)\n    before = managed.software_snapshot()\n    monkeypatch.setattr(sys, \"path\", [str(tmp_path / \"vendor-metadata\"), *sys.path])\n    after = managed.software_snapshot()\n    assert before == after\n    assert before[\"torch\"] == torch.__version__\n    assert before[\"packages\"] == {\"fixture\": \"1.0\"}\n    assert len(calls) == 2",
+        "anchor_line": 9,
+        "encoding": "utf-8",
+        "symbol": "test_package_metadata_uses_installed_roots_independent_of_import_path",
+        "match_terms": [
+          "metadata",
+          "version"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

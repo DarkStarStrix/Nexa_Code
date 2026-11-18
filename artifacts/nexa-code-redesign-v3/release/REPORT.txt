@@ -1,0 +1,134 @@
+Nexa_Code B query redesign — local release 0.5.4
+
+Result
+Implemented and installed the B-based lexical/structural retrieval update. One MCP
+tool remains: read_evidence, with question as its only required argument. Retrieval,
+indexing and source verification are local. No embedding model, external inference
+provider, source upload or scientific runtime change is part of this release.
+
+The installed executable was verified in a fresh stdio process at 0.5.4. This
+chat's already-running MCP process was separately called after installation and
+still reports 0.4.1/source_search_v1; it returns the old duplicate constructor
+passage for the multi-part question. Reopen the app to load 0.5.4 here. This
+observation is kept separate from successful fresh installed-process verification.
+
+Changed behavior
+- Identifier names and configuration fields do not supply action verbs. Private
+  names beginning with underscore are recognized. CamelCase library names that
+  are not definitions remain search subjects instead of mandatory code symbols.
+- Natural inflections preserve the original token and add conservative variants.
+  An unresolved compound field is searched as a literal as well as constituent
+  words. Generated variants do not count as several independent unknown subjects.
+- Explicit source/test navigation can return tests, including referenced import
+  aliases and nested callback bodies. Every test remains source evidence, with
+  role=test and test_relationship_verified=false; finding code grants no proof.
+- Explicit proof requests and ambiguous test-verification questions still enter
+  the old strict publisher. There is no source-search fallback for failed proof.
+- Explicit named subjects have clause-local operation constraints; shared trailing
+  descriptions and implicit actions for a single subject remain shared. Global
+  operation exclusions and save/load inverse rejection still apply.
+- Context selection balances distinct identifiers, operation facets and requested
+  implementation/test roles. Each requested role retains the same relative rank
+  floor within its own candidate set, rather than being crowded out by the other.
+- Saved-setting restoration is recognized from executable saved-value reuse in
+  finally, not from comments or a constant setter. Arithmetic is recognized from
+  executable expression syntax, not merely a name or description.
+- B batches policy-eligible Git reads and verifies all bytes. Structural maps are
+  reused only inside a request. Symbol fast paths normalize fully qualified names
+  to the relative symbol names stored in the index, preserving class-method search.
+
+No evaluation question strings, ML repository paths, payload layouts, library-name
+exceptions or target method names were added to production selection logic.
+query_intent.py, prepared_source.py, source_search.py and service.py own these
+changes. Existing proof modules and all inherited tests are byte-identical.
+
+Evaluation and lineage
+A first 36-question set was frozen against committed ML code and an independent
+small fixture repository before retrieval execution. The code was frozen before
+acceptance. It exposed clause-scoping and mixed-role selection defects. Those
+failed runs and their exact source are retained in the parent and revision2 trees.
+Sixteen new formulations were then frozen before their first execution; underlying
+ML/fixture targets overlap development evidence. The final result is a corrected
+replay of all 52 questions after observed failures informed general fixes, not an
+independent blind acceptance result. No case, expected result or failed attempt
+was deleted or overwritten. All 52 original golds are unchanged in this report.
+
+Paired final results, on identical questions and pinned source:
+                         Prior B prototype       Installed B 0.5.4
+Raw complete-context          19/52                    49/52
+Added 16-question set          3/16                    15/16
+Warm median                   80.277 ms                73.578 ms
+Overall warm p95             304.569 ms               210.127 ms
+Added-set warm p95           395.636 ms               270.680 ms
+Recorded critical issues        0                        0
+New failing cases vs prior B                             0
+
+Every required facet must occur inside the returned allowed symbol with all
+specified code fragments. Integrity, blob identity, coordinates, scope, forbidden
+operations, determinism and serialized byte limits are checked. This is stronger
+than the earlier function-span-overlap score. Timed calls ran serially with no
+concurrent tests/index preparation; each case has a first sample and two warm
+samples, with approach order rotated. This remains a small local comparison,
+not a concurrency, scale or production latency qualification. Broad RNG queries
+remain slower than the aggregate; the added-set p95 is still above 250 ms.
+
+The stated overall 90% completeness and aggregate <=250 ms p95 gates pass on this
+corrected replay. The added-set completeness passes 90%. This author implemented,
+authored and audited the evaluation; independent qualification remains absent.
+The local operator authorized adopting B. This local release does not promote
+scientific runtime infrastructure, expensive execution, or production readiness.
+
+Remaining cases
+F05 is a retained raw failure caused by incomplete gold alternatives. The returned
+test_checkpoint_tampering_rejects_incomplete_state checks tampered input rejection
+and unchanged model state, satisfying the request, but the key selected another
+test. gold-audit.json records this concrete alternative without changing the raw
+score. A supplemental source audit would give 50/52, not used as the frozen score.
+F16 still returns nearby checkpoint write tests without the requested peer-cleanup
+context. N06 abstains on a related cleanup_complete test-source request. These are
+remaining test discovery/selection gaps; no false proof is published.
+The older v1 H01/H08 retrieval misses and D17 label issue are also still retained.
+
+Verification
+- 41 focused tests passed: inherited source/context/restoration/batch tests plus
+  15 new query-contract tests across unrelated fixture names and domains.
+- Full suite: 186 total, 172 passes, nine failures and five errors, zero skipped.
+  All fourteen failure IDs are inherited; no new safety test failures.
+- Older frozen v1 replay: 19/20 development, 8/10 holdout, zero forbidden hits or
+  citation errors. An intermediate candidate lost two class-method cases; the
+  original failures are preserved and a generic normalization regression test
+  now covers the fix. Existing assertions were not changed to obtain this result.
+- Fresh installed stdio initialization and tools/list advertise only read_evidence,
+  required question. Installed checkpoint restoration returns complete recovery
+  code. Test search returns role=test, false proof flags. Multi-part BatchPlan
+  lookup returns both __post_init__ and accumulation_steps. Unsupported universal
+  proof remains insufficient_evidence on strict_relationship with zero excerpts.
+- Ruff checks pass. Candidate/evaluator/question hashes were verified after replay.
+- Existing strict proof modules and old tests are byte-identical. The app MCP
+  configuration hash is unchanged. The ML repository was not edited.
+
+Limits
+Committed Python snapshots only. Working-tree overlays, broad cross-language and
+documentation retrieval are not added. Context still has byte, count and per-file
+bounds. Source relevance is not execution, dispatch proof, complete coverage, or
+scientific validity. Every source result keeps coverage_complete=false and
+runtime_verified=false. Neither zero listed critical violations nor a high case
+score establishes that every extra passage is useful or relevant.
+
+Evidence
+summary.json: exact paired scores, timings, transitions and remaining questions.
+cases.json/source-manifest.json/protocol.json/freeze.json: frozen evaluation.
+implementation-freeze.json: final exact source and evaluator hashes.
+runs/final/: every raw answer, facet result, citation audit and timing sample.
+gold-audit.json: separate F05 valid-alternative audit, no raw score rewrite.
+installed-mcp-verification.json: actual installed executable, module paths and calls.
+mcp-verification.json: prototype actual stdio source/test/proof integration checks.
+suite-summary.json/full-suite.log: exact full-suite result and inherited failures.
+candidate.patch: full change against installed 0.4.1 for review.
+install-receipt.json: exact deployment, backup and wheel identity.
+
+Rollback
+Previous changed files are backed up at
+/Users/allanmurimiwandia/nexa-code/verification/B-query-0.5.4/before/.
+The prior 0.4.1 wheel remains in /Users/allanmurimiwandia/nexa-code/dist/.
+The new wheel is nexa_code-0.5.4-py3-none-any.whl in the same directory.

@@ -1,0 +1,379 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-029",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "literal_anchors": [
+              "def dump_capabilities(capabilities: ModelCapabilities) -> str:",
+              "return json.dumps(capabilities.model_dump(mode=\"json\"), indent=2, sort_keys=True)"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "37156336ca0470368d6eb7a0411adc0d869bf0abb6ea26b2ad7b2536809493aa",
+            "symbols": [
+              {
+                "line_end": 120,
+                "line_start": 119,
+                "symbol": "dump_capabilities"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "dump_capabilities serializes model_dump(mode=\"json\") with indent=2 and sort_keys=True."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 120,
+        "line_start": 119,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 120,
+        "line_start": 119,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "b8ba3542d3e987e69c7d39a72ecbb56411081c937f5f732689f3f0b7ac04f4dc",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "d6131ae4c6094f1fcaa36a85ad1b117e57673880568fe24003976f0d6d08f9e9",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "74c61d4eed3b30b306bff17c82a030de07452580",
+            "line_end": 145,
+            "line_start": 115,
+            "path": "nexa_compute/data_runtime/readiness.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "74c61d4eed3b30b306bff17c82a030de07452580",
+            "line_end": 145,
+            "line_start": 115,
+            "path": "nexa_compute/data_runtime/readiness.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "74c61d4eed3b30b306bff17c82a030de07452580",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6df7213b5b6e9753be3068c22b92b6cf8a1e89a45dafb332204b5e6aaf5e6489",
+        "state": "pass"
+      },
+      "passage_sha256": "732e3a20b8d874ac025268eddceb9098f6c72c94c8e66a7d1fc07d798c4d9bfc",
+      "relevance": {
+        "reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient. Passage 0 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "74c61d4eed3b30b306bff17c82a030de07452580",
+            "line_end": 145,
+            "line_start": 115,
+            "path": "nexa_compute/data_runtime/readiness.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 1169,
+            "line_start": 1133,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 1169,
+            "line_start": 1133,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4ee98a78c5f06043903e42adb4b250144f92c7661050efbd6b040682aecacad8",
+        "state": "pass"
+      },
+      "passage_sha256": "51ecc752d5aaaef965450348284503c1d69b21845dae2759afebea47711626d9",
+      "relevance": {
+        "reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 1169,
+            "line_start": 1133,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "c9a0007fa348061bee6de857181ae03fd8353822",
+            "line_end": 367,
+            "line_start": 352,
+            "path": "nexa_data/materials/vm_pipeline.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "c9a0007fa348061bee6de857181ae03fd8353822",
+            "line_end": 367,
+            "line_start": 352,
+            "path": "nexa_data/materials/vm_pipeline.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "c9a0007fa348061bee6de857181ae03fd8353822",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "96bf05379b6ec8b0af205f77098a95a2072c61a198607be88981e2ee8f721456",
+        "state": "pass"
+      },
+      "passage_sha256": "43fbe2a242f4930d553d33a871c458d9fb44713283dadbb9e5fb35b1764912a9",
+      "relevance": {
+        "reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "c9a0007fa348061bee6de857181ae03fd8353822",
+            "line_end": 367,
+            "line_start": 352,
+            "path": "nexa_data/materials/vm_pipeline.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 1530,
+            "line_start": 1487,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 1530,
+            "line_start": 1487,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4151eb45dc9d80362509edfe562b64a0c38ad403959e1d614ff09c3023a00995",
+        "state": "pass"
+      },
+      "passage_sha256": "de1067f1fad18e0092f13c19ea105e69d185ca57d08351154d3734fbf2d75f99",
+      "relevance": {
+        "reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 1530,
+            "line_start": 1487,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 120,
+            "line_start": 119,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 120,
+        "line_start": 119,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "6babb1df7f3b98ec519f8cb5e55ded8ebf208ed22356db58720f1c33a1e5aa87",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

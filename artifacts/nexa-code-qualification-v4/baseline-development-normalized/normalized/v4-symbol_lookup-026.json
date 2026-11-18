@@ -1,0 +1,64 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 64,
+      "line_start": 58,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.metric:\n            raise ValueError(\"measurement identity is invalid\")\n        if self.status == \"valid\" and (self.value is None or not math.isfinite(self.value)):\n            raise ValueError(\"valid measurements require finite values\")\n        if self.weight is not None and (not math.isfinite(self.weight) or self.weight < 0):\n            raise ValueError(\"measurement weight must be finite and non-negative\")"
+    },
+    {
+      "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+      "line_end": 144,
+      "line_start": 133,
+      "path": "nexa_evals/core/runner.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def measurement(self, record: MeasurementRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"measurement protocol mismatch\")\n        if any(\n            (x.observation_id, x.metric, x.group) == (record.observation_id, record.metric, record.group)\n            for x in self.measurements\n        ):\n            raise ValueError(f\"duplicate measurement: {record.observation_id}/{record.metric}/{record.group}\")\n        self.measurements.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"measurement_committed\", record=asdict(record))"
+    },
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 42,
+      "line_start": 38,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.trial_id or self.attempt < 0:\n            raise ValueError(\"observation identity is invalid\")\n        if self.status not in {\"complete\", \"failed\", \"completion_unknown\"}:\n            raise ValueError(f\"unsupported observation status: {self.status}\")"
+    },
+    {
+      "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+      "line_end": 131,
+      "line_start": 123,
+      "path": "nexa_evals/core/runner.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def observation(self, record: ObservationRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"observation protocol mismatch\")\n        if any(x.observation_id == record.observation_id for x in self.observations):\n            raise ValueError(f\"duplicate observation: {record.observation_id}\")\n        self.observations.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"observation_committed\", record=asdict(record))"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+      "line_end": 190,
+      "line_start": 153,
+      "path": "nexa_compute/core/registry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def register(\n        self,\n        name: str,\n        uri: str,\n        meta: Mapping[str, object],\n        *,\n        version: Optional[str] = None,\n        tags: Optional[Sequence[str]] = None,\n    ) -> str:\n        \"\"\"Register a new model artifact and return its version.\"\"\"\n\n        payload = json.dumps(meta, sort_keys=True)\n        created_at = _utcnow()\n        tags = list(tags or [])\n        with _connect(self.db_path) as conn, conn:  # context manager commits automatically\n            latest = _latest_version(conn, name)\n            version_to_use = version or _increment_semver(latest)\n\n            if version and _version_exists(conn, name, version):\n                raise RegistryError(f\"model {name} version {version} already exists\")\n\n            conn.execute(\n                \"INSERT INTO models (name, version, uri, meta_json, created_at) VALUES (?, ?, ?, ?, ?)\",\n                (name, version_to_use, uri, payload, created_at),\n            )\n\n            all_tags = {\"latest\", *tags}\n            for tag in all_tags:\n                conn.execute(\n                    \"\"\"\n                    INSERT INTO model_tags (name, tag, version, updated_at)\n                    VALUES (?, ?, ?, ?)\n                    ON CONFLICT(name, tag) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at\n                    \"\"\",\n                    (name, tag, version_to_use, created_at),\n                )\n\n        return version_to_use"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

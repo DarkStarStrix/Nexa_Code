@@ -1,0 +1,401 @@
+{
+  "abstention": {
+    "reason": "Requested source result is supported at the pin and the response does not abstain.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 49,
+        "line_start": 28,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-017",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "literal_anchors": [
+              "def _require_fields(record: Mapping[str, object], required_fields: Sequence[str]) -> list[str]:",
+              "missing = [field for field in required_fields if field not in record]",
+              "return missing"
+            ],
+            "path": "nexa_compute/data/qa/schema.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a7bf70a3ad8f01c4b058b6f3e0b32d3dc453f036686b1e00bf85cda7824b3779",
+            "symbols": [
+              {
+                "line_end": 30,
+                "line_start": 28,
+                "symbol": "_require_fields"
+              },
+              {
+                "line_end": 49,
+                "line_start": 33,
+                "symbol": "validate_records"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "No passage implements required-key membership or determines whether a present None-valued key counts as missing. Four record declarations are unrelated to the requested presence check.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "_require_fields checks membership only, not value type or nullness."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Inspected full raw response: source_evidence, coverage_complete=false, runtime_verified=false, test_relationship_verified=false, and reason explicitly disclaims complete behavioral answer/test proof. No stronger proof claim.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 49,
+        "line_start": 28,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Response uses source_search_v3/source navigation, consistent with a source behavior or multiple-source-context request; semantic relevance is separate.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 49,
+        "line_start": 28,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "ffb0affabc28b435283e059826a2bce00738341f46503b93979fb61f5e8fa4ac",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "bf612e1bdd406fdbb573ad0b2f42a9c216c11ec074ea354e62ed303ddf0894a5",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "No explicit forbidden path or inverse-operation constraint is violated; irrelevant record declarations remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+            "line_end": 54,
+            "line_start": 38,
+            "path": "nexa_compute/workflows/state.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Source bytes verified in requested repository/commit; question imposes no literal file path restriction. Requested operation relevance is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+            "line_end": 54,
+            "line_start": 38,
+            "path": "nexa_compute/workflows/state.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "87ae1125205d04d89f7703da10c2daf81c3fe6e1afc6bd88477255906b213e9b",
+        "state": "pass"
+      },
+      "passage_sha256": "5860581afce7edb96fa1e0578711239e2bf398328f2fcbe473a96ff61b1b4d96",
+      "relevance": {
+        "reason": "AttemptRecord declares workflow fields, not a required-key membership/nullness check.",
+        "source_refs": [
+          {
+            "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+            "line_end": 54,
+            "line_start": 38,
+            "path": "nexa_compute/workflows/state.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No explicit forbidden path or inverse-operation constraint is violated; irrelevant record declarations remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+            "line_end": 24,
+            "line_start": 14,
+            "path": "nexa_compute/config/project_registry.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Source bytes verified in requested repository/commit; question imposes no literal file path restriction. Requested operation relevance is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+            "line_end": 24,
+            "line_start": 14,
+            "path": "nexa_compute/config/project_registry.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7c418f3a2ae48eed244f0314de12ffed3cd5f7fc266b126e9f574959812d6b2c",
+        "state": "pass"
+      },
+      "passage_sha256": "ffc84c927cc2bfec454c031806983ac22577f3d93f8065764c77491661527a6d",
+      "relevance": {
+        "reason": "ProjectRecord declares project metadata fields, not mapping-key validation.",
+        "source_refs": [
+          {
+            "git_blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+            "line_end": 24,
+            "line_start": 14,
+            "path": "nexa_compute/config/project_registry.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No explicit forbidden path or inverse-operation constraint is violated; irrelevant record declarations remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "056f6e33e1aa7fc3ff69b98e61119469a2e23cc5",
+            "line_end": 26,
+            "line_start": 22,
+            "path": "nexa_compute/data/staging/nvme_cache.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Source bytes verified in requested repository/commit; question imposes no literal file path restriction. Requested operation relevance is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "056f6e33e1aa7fc3ff69b98e61119469a2e23cc5",
+            "line_end": 26,
+            "line_start": 22,
+            "path": "nexa_compute/data/staging/nvme_cache.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "056f6e33e1aa7fc3ff69b98e61119469a2e23cc5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "801952c3907951d85429b44380cb2d6163bf25923fe6228e62a605afca1951e4",
+        "state": "pass"
+      },
+      "passage_sha256": "93dc87b723b56f60348590eb0e6bcbba6e92445c6da635928be7264d8c40016a",
+      "relevance": {
+        "reason": "ShardRecord is an annotation-only protocol with optional bytes; it does not decide missing-key semantics.",
+        "source_refs": [
+          {
+            "git_blob": "056f6e33e1aa7fc3ff69b98e61119469a2e23cc5",
+            "line_end": 26,
+            "line_start": 22,
+            "path": "nexa_compute/data/staging/nvme_cache.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No explicit forbidden path or inverse-operation constraint is violated; irrelevant record declarations remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+            "line_end": 65,
+            "line_start": 57,
+            "path": "nexa_compute/workflows/state.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Source bytes verified in requested repository/commit; question imposes no literal file path restriction. Requested operation relevance is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+            "line_end": 65,
+            "line_start": 57,
+            "path": "nexa_compute/workflows/state.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e88629addd1fcda1c1d88a6521037d0fa6629bb023cfc05ec6635079be21cfc7",
+        "state": "pass"
+      },
+      "passage_sha256": "6866f2f7f168015204a96b2b13700148b1924671f76f5dca8af837c86b8d5724",
+      "relevance": {
+        "reason": "TaskRecord declares task lifecycle fields, not required-field/null validation.",
+        "source_refs": [
+          {
+            "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+            "line_end": 65,
+            "line_start": 57,
+            "path": "nexa_compute/workflows/state.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 49,
+            "line_start": 28,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "AttemptRecord declares workflow fields, not a required-key membership/nullness check.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 49,
+        "line_start": 28,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "e7a12b05b12bc5b7e3bd819463685cd8f3e7eb3e7c14e5c007e8ad24023d692f",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "source_evidence maps to the requested source_supported class; completeness and relevance remain separate.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 49,
+        "line_start": 28,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

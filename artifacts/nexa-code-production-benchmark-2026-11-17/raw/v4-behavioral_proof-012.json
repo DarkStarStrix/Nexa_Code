@@ -1,0 +1,82 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":336-342 (anchor 336, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_transitions_to_half_open_after_recovery(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        assert cb.state == \"open\"\n        time.sleep(0.01)\n        cb.before_call()  # should not raise; transitions to half_open\n        assert cb.state == \"half_open\"\ntest \"tests/core/test_core_units.py\":352-358 (anchor 352, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_failure_in_half_open_reopens(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_failure(Exception())\n        assert cb.state == \"open\"\ntest \"tests/perf/test_workbench.py\":153-160 (anchor 153, blob 9d84bd5efb2a5fd5639598f11688fc7af19b6a33)\ndef test_incomparable_environment_and_failed_evidence():\n    candidate = receipt(source=\"b\", seconds=0.5)\n    payload = candidate.model_dump(mode=\"json\")\n    payload[\"evaluation\"][\"environment\"][\"hardware\"] = \"different-gpu\"\n    different = Evidence.model_validate_json(json.dumps(payload))\n    assert not compare_evidence(different, receipt()).eligible\n    assert not compare_evidence(receipt(status=\"failed\"), receipt(source=\"b\")).eligible\n    assert not compare_evidence(receipt(), receipt()).eligible"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 336,
+        "end_line": 342,
+        "text": "    def test_transitions_to_half_open_after_recovery(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        assert cb.state == \"open\"\n        time.sleep(0.01)\n        cb.before_call()  # should not raise; transitions to half_open\n        assert cb.state == \"half_open\"",
+        "anchor_line": 336,
+        "encoding": "utf-8",
+        "symbol": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "match_terms": [
+          "breaker",
+          "half",
+          "open"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 352,
+        "end_line": 358,
+        "text": "    def test_failure_in_half_open_reopens(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_failure(Exception())\n        assert cb.state == \"open\"",
+        "anchor_line": 352,
+        "encoding": "utf-8",
+        "symbol": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "match_terms": [
+          "breaker",
+          "half",
+          "open",
+          "reopen"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/perf/test_workbench.py",
+        "blob": "9d84bd5efb2a5fd5639598f11688fc7af19b6a33",
+        "start_line": 153,
+        "end_line": 160,
+        "text": "def test_incomparable_environment_and_failed_evidence():\n    candidate = receipt(source=\"b\", seconds=0.5)\n    payload = candidate.model_dump(mode=\"json\")\n    payload[\"evaluation\"][\"environment\"][\"hardware\"] = \"different-gpu\"\n    different = Evidence.model_validate_json(json.dumps(payload))\n    assert not compare_evidence(different, receipt()).eligible\n    assert not compare_evidence(receipt(status=\"failed\"), receipt(source=\"b\")).eligible\n    assert not compare_evidence(receipt(), receipt()).eligible",
+        "anchor_line": 153,
+        "encoding": "utf-8",
+        "symbol": "test_incomparable_environment_and_failed_evidence",
+        "match_terms": [
+          "evidence",
+          "failed"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

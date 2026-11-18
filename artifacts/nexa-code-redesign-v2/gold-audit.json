@@ -1,0 +1,818 @@
+{
+  "adjudication": "Supplemental post-run source audit by the same author; not a new blind evaluation. Frozen questions/golds/runs remain untouched. Candidate code unchanged.",
+  "corrections": [
+    {
+      "case": "R01",
+      "type": "strengthened context criterion",
+      "reason": "Require the actual model load in addition to compatibility, optimizer, scheduler and RNG restoration.",
+      "effect": "No score changes."
+    },
+    {
+      "case": "R20",
+      "type": "strengthened context criterion",
+      "reason": "Question asks for memory cost as well as CPU/GPU rates; require memory_gib_hour explicitly.",
+      "effect": "No score changes."
+    },
+    {
+      "case": "R28",
+      "type": "false-premise answer key",
+      "reason": "ResourceBroker explicitly retains reservations regardless of expiry. active() only locks, loads, saves and returns them. The expected expiry-removal implementation does not exist in this class.",
+      "effect": "Abstention is appropriate; all approaches gain one point in supplemental rescore."
+    },
+    {
+      "case": "R29",
+      "type": "wrong test selection",
+      "reason": "The draft key selected a successful-restoration/idempotence test rather than a failure test. Replace it with test_bad_checkpoint_cannot_advance_recovery, including the raises check and unchanged-model assertion.",
+      "effect": "All approaches still abstain and fail this test-discovery case."
+    }
+  ],
+  "source_evidence": {
+    "false_premise": "nexa_compute/workflows/control_plane.py:187-218,264-272",
+    "test_path": "tests/training/test_distributed_interface.py",
+    "test_sha256": "af849eb099cbf0e10fdf6ed4ef9951a13123131df408f405cf4d9c3b2816b1e0",
+    "test_span": [
+      187,
+      220
+    ]
+  },
+  "results": {
+    "A": {
+      "passed": 33,
+      "total": 40,
+      "failures": [
+        "R06",
+        "R11",
+        "R14",
+        "R24",
+        "R27",
+        "R29",
+        "R30"
+      ],
+      "source_complete": 26,
+      "source_total": 33,
+      "abstentions_correct": 7,
+      "abstentions_total": 7,
+      "case_results": [
+        {
+          "id": "R01",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R02",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R03",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R04",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R05",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R06",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R07",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R08",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R09",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R10",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R11",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R12",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R13",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R14",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R15",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R16",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R17",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R18",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R19",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R20",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R21",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R22",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R23",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R24",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R25",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R26",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R27",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R28",
+          "passed": true,
+          "original_passed": false,
+          "kind": "abstain"
+        },
+        {
+          "id": "R29",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R30",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R31",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R32",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R33",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R34",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R35",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R36",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R37",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R38",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R39",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R40",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        }
+      ]
+    },
+    "B": {
+      "passed": 33,
+      "total": 40,
+      "failures": [
+        "R06",
+        "R11",
+        "R14",
+        "R24",
+        "R27",
+        "R29",
+        "R30"
+      ],
+      "source_complete": 26,
+      "source_total": 33,
+      "abstentions_correct": 7,
+      "abstentions_total": 7,
+      "case_results": [
+        {
+          "id": "R01",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R02",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R03",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R04",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R05",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R06",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R07",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R08",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R09",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R10",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R11",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R12",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R13",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R14",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R15",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R16",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R17",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R18",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R19",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R20",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R21",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R22",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R23",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R24",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R25",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R26",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R27",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R28",
+          "passed": true,
+          "original_passed": false,
+          "kind": "abstain"
+        },
+        {
+          "id": "R29",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R30",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R31",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R32",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R33",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R34",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R35",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R36",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R37",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R38",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R39",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R40",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        }
+      ]
+    },
+    "C": {
+      "passed": 33,
+      "total": 40,
+      "failures": [
+        "R06",
+        "R11",
+        "R14",
+        "R24",
+        "R27",
+        "R29",
+        "R30"
+      ],
+      "source_complete": 26,
+      "source_total": 33,
+      "abstentions_correct": 7,
+      "abstentions_total": 7,
+      "case_results": [
+        {
+          "id": "R01",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R02",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R03",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R04",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R05",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R06",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R07",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R08",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R09",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R10",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R11",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R12",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R13",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R14",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R15",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R16",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R17",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R18",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R19",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R20",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R21",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R22",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R23",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R24",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R25",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R26",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R27",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R28",
+          "passed": true,
+          "original_passed": false,
+          "kind": "abstain"
+        },
+        {
+          "id": "R29",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R30",
+          "passed": false,
+          "original_passed": false,
+          "kind": "source"
+        },
+        {
+          "id": "R31",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R32",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R33",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R34",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R35",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R36",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R37",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R38",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        },
+        {
+          "id": "R39",
+          "passed": true,
+          "original_passed": true,
+          "kind": "abstain"
+        },
+        {
+          "id": "R40",
+          "passed": true,
+          "original_passed": true,
+          "kind": "source"
+        }
+      ]
+    }
+  },
+  "shipping_decision_changed": false
+}

@@ -1,0 +1,169 @@
+{
+  "id": "telemetry-nan",
+  "query": "Where does the batched metric snapshot expose accumulated values without sanitizing NaN, and which regression checks a NaN loss remains NaN?",
+  "events": [
+    {
+      "function": "lexical_pool",
+      "output": [
+        [
+          [
+            "tests/nexa_sci/test_telemetry.py",
+            "test_nonfinite_metrics_are_preserved_instead_of_becoming_valid",
+            36,
+            39
+          ],
+          [
+            "nexa_train/materials/backend.py",
+            "_loss_group_gradient_metrics",
+            3838,
+            3872
+          ],
+          [
+            "tests/nexa_sci/test_telemetry.py",
+            "test_batched_metrics_match_reference_at_live_and_final_boundaries",
+            17,
+            23
+          ],
+          [
+            "nexa_train/materials/backend.py",
+            "_batch_shape_metrics",
+            3710,
+            3750
+          ],
+          [
+            "tests/training/test_gradient_accumulation.py",
+            "Steps.on_batch_end",
+            30,
+            31
+          ],
+          [
+            "nexa_train/adapters/llm/train.py",
+            "_run",
+            487,
+            494
+          ]
+        ],
+        114724,
+        []
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "best_evidence_pair",
+      "output": [
+        [
+          "tests/nexa_sci/test_memory_loops.py",
+          "test_unique_parameters_auxiliary_averaging_and_visit_metrics",
+          86,
+          86
+        ],
+        [
+          "nexa_train/adapters/llm/telemetry.py",
+          "snapshot",
+          46,
+          46
+        ],
+        {
+          "call_line": 86,
+          "expression": "metrics.snapshot",
+          "target_path": "nexa_train/adapters/llm/telemetry.py"
+        }
+      ]
+    },
+    {
+      "function": "select_assertion",
+      "output": null
+    },
+    {
+      "function": "fixture_pair",
+      "output": null
+    },
+    {
+      "function": "branch_result",
+      "output": [
+        [
+          "tests/nexa_sci/test_memory_loops.py",
+          "test_unique_parameters_auxiliary_averaging_and_visit_metrics",
+          86,
+          86
+        ],
+        [
+          "nexa_train/adapters/llm/telemetry.py",
+          "snapshot",
+          46,
+          46
+        ],
+        {
+          "call_line": 86,
+          "expression": "metrics.snapshot",
+          "target_path": "nexa_train/adapters/llm/telemetry.py"
+        }
+      ]
+    }
+  ],
+  "response": {
+    "repo": "nexa",
+    "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "blob": "830b8c28a716b5c4512232bb6d2225d7ba512cbe",
+        "role": "test",
+        "anchor_line": 86,
+        "start_line": 83,
+        "end_line": 94,
+        "text": "    torch.testing.assert_close(loss[\"balance_loss\"], torch.stack([r.balance_loss for r in prediction.routing]).mean())\n    metrics = MetricAccumulator(1)\n    metrics.add(loss, prediction.routing)\n    values = metrics.snapshot()\n    assert \"router/layer_4/visit_1/entropy/0\" in values\n    assert \"router/layer_4/visit_2/previous_visit_overlap/0\" in values\n    assert not any(\"layer_10\" in k for k in values)\n\n\ndef test_answer_mask_and_no_supervision_failure():\n    model = MicroCausalLM(tiny())\n    ids = torch.randint(31, (1, 8))\n",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "nexa_train/adapters/llm/telemetry.py",
+        "blob": "ed3299b2279763cd414b14d31dc23bf90d33ea2e",
+        "role": "implementation",
+        "anchor_line": 46,
+        "start_line": 35,
+        "end_line": 46,
+        "text": "            for key, value in values.items():\n                self._reference[key] = self._reference.get(key, 0.0) + float(value) / self.accumulation\n        else:\n            vector = torch.stack(list(values.values())).to(torch.float64) / self.accumulation\n            self._total = vector if self._total is None else self._total + vector\n\n    def snapshot(self) -> dict[str, float]:\n        if self.mode == \"reference\":\n            return dict(self._reference)\n        if self._total is None or self._keys is None:\n            return {}\n        return dict(zip(self._keys, self._total.cpu().tolist(), strict=True))\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "static_pair",
+    "link": {
+      "test_path": "tests/nexa_sci/test_memory_loops.py",
+      "call_line": 86,
+      "expression": "metrics.snapshot",
+      "target_path": "nexa_train/adapters/llm/telemetry.py",
+      "definition_line": 41,
+      "definition_end": 46
+    },
+    "reason": "The source links the test call to this definition. Its relevance to the requested behavior is unverified."
+  }
+}

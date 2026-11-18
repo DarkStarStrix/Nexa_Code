@@ -1,0 +1,64 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 78,
+      "line_start": 61,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def get_downstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all downstream dependents (recursive).\"\"\"\n        downstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.source == current:\n                    downstream.add(edge.target)\n                    queue.append(edge.target)\n\n        return downstream"
+    },
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 59,
+      "line_start": 42,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def get_upstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all upstream dependencies (recursive).\"\"\"\n        upstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.target == current:\n                    upstream.add(edge.source)\n                    queue.append(edge.source)\n\n        return upstream"
+    },
+    {
+      "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+      "line_end": 177,
+      "line_start": 165,
+      "path": "nexa_evals/cli.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "9efea3f610ffa3f74f8f682f464c5b2f011e76e9",
+      "line_end": 20,
+      "line_start": 11,
+      "path": "nexa_data/feedback/feedback_loop.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def run_feedback_cycle(config_path: Path) -> Path:\n    \"\"\"Run feedback cycle to improve data based on evaluation weaknesses.\"\"\"\n    weaknesses = identify_weaknesses(config_path)\n    feedback_dataset = generate_feedback_dataset(weaknesses)\n    output_dir = Path(\"data/processed/evaluation/feedback\")\n    output_dir.mkdir(parents=True, exist_ok=True)\n    target = output_dir / \"feedback_dataset.json\"\n    target.write_text(feedback_dataset, encoding=\"utf-8\")\n    print(f\"[nexa-data] Feedback dataset materialised at {target}\")\n    return target"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

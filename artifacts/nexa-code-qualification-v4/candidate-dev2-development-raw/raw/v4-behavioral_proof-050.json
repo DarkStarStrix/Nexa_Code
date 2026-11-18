@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":153-159 (anchor 153, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_circuit_breaker_hooks_called(self):\n        cb = MagicMock()\n        with patch(\"time.sleep\"):\n            retry_call(lambda: \"x\", policy=RetryPolicy(), circuit_breaker=cb)\n        cb.before_call.assert_called_once()\n        cb.on_success.assert_called_once()\n        cb.on_failure.assert_not_called()\ntest \"tests/infra/test_wait_runpod_ready.py\":45-68 (anchor 45, blob 06afd27ca4dcfb12911e8cc59d0346847d731d1c)\ndef test_wait_for_ready_writes_runtime_receipt(tmp_path: Path, monkeypatch) -> None:\n    pod = {\n        \"desiredStatus\": \"RUNNING\",\n        \"uptimeSeconds\": 12,\n        \"ssh\": {\"ip\": \"127.0.0.1\", \"port\": 2200},\n    }\n    runtime = {\"cuda_available\": True, \"gpu_count\": 4, \"workspace_free_bytes\": 1}\n    monkeypatch.setattr(wait_runpod_ready, \"_pod_details\", lambda _pod_id: pod)\n    monkeypatch.setattr(\n        wait_runpod_ready,\n        \"_run\",\n        lambda _command, timeout=30.0: subprocess.CompletedProcess(\n            args=[],\n            returncode=0,\n            stdout=json.dumps(runtime) + \"\\n\",\n            stderr=\"\",\n        ),\n    )\n\n    args = _args(tmp_path)\n    assert wait_runpod_ready.wait_for_ready(args) == 0\n    receipt = json.loads(args.receipt.read_text(encoding=\"utf-8\"))\n    assert receipt[\"status\"] == \"ready\"\n    assert receipt[\"runtime\"][\"gpu_count\"] == 4\nimplementation \"nexa_compute/core/circuit_breaker.py\":29-40 (anchor 29, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1\ntest \"tests/core/test_core_units.py\":330-334 (anchor 330, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 153,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 159,
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "core",
+          "retry",
+          "unit"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 153,
+        "symbol": "TestRetryCall.test_circuit_breaker_hooks_called",
+        "text": "    def test_circuit_breaker_hooks_called(self):\n        cb = MagicMock()\n        with patch(\"time.sleep\"):\n            retry_call(lambda: \"x\", policy=RetryPolicy(), circuit_breaker=cb)\n        cb.before_call.assert_called_once()\n        cb.on_success.assert_called_once()\n        cb.on_failure.assert_not_called()"
+      },
+      {
+        "anchor_line": 45,
+        "blob": "06afd27ca4dcfb12911e8cc59d0346847d731d1c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 68,
+        "match_terms": [
+          "ready",
+          "runtime"
+        ],
+        "operations": [],
+        "path": "tests/infra/test_wait_runpod_ready.py",
+        "role": "test",
+        "start_line": 45,
+        "symbol": "test_wait_for_ready_writes_runtime_receipt",
+        "text": "def test_wait_for_ready_writes_runtime_receipt(tmp_path: Path, monkeypatch) -> None:\n    pod = {\n        \"desiredStatus\": \"RUNNING\",\n        \"uptimeSeconds\": 12,\n        \"ssh\": {\"ip\": \"127.0.0.1\", \"port\": 2200},\n    }\n    runtime = {\"cuda_available\": True, \"gpu_count\": 4, \"workspace_free_bytes\": 1}\n    monkeypatch.setattr(wait_runpod_ready, \"_pod_details\", lambda _pod_id: pod)\n    monkeypatch.setattr(\n        wait_runpod_ready,\n        \"_run\",\n        lambda _command, timeout=30.0: subprocess.CompletedProcess(\n            args=[],\n            returncode=0,\n            stdout=json.dumps(runtime) + \"\\n\",\n            stderr=\"\",\n        ),\n    )\n\n    args = _args(tmp_path)\n    assert wait_runpod_ready.wait_for_ready(args) == 0\n    receipt = json.loads(args.receipt.read_text(encoding=\"utf-8\"))\n    assert receipt[\"status\"] == \"ready\"\n    assert receipt[\"runtime\"][\"gpu_count\"] == 4"
+      },
+      {
+        "anchor_line": 29,
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 40,
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "core"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "role": "implementation",
+        "start_line": 29,
+        "symbol": "CircuitBreaker.before_call",
+        "text": "    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1"
+      },
+      {
+        "anchor_line": 330,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 334,
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "core",
+          "unit"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 330,
+        "symbol": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "text": "    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source_and_tests",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+      "line_end": 231,
+      "line_start": 204,
+      "path": "nexa_compute/core/storage.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _copy_directory_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy an entire directory with retry support.\"\"\"\n\n    def _copy_dir() -> None:\n        # Copy to a temp sibling first so we never leave destination partially destroyed.\n        tmp_dest = destination.with_name(f\".tmp_{destination.name}\")\n        if tmp_dest.exists():\n            shutil.rmtree(tmp_dest)\n        shutil.copytree(source, tmp_dest)\n        if destination.exists():\n            shutil.rmtree(destination)\n        tmp_dest.rename(destination)\n\n    retry_call(\n        _copy_dir,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_dir_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,81 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -427,6 +427,69 @@
+             yield pairs[0]
+ 
+ 
++def endpoint_fields(sources, path, src, test, topic):
++    """Connect a client response assertion with a literal route/response-field declaration."""
++    if not topic & {"field", "boolean", "expose", "exposes", "exposed"}:
++        return
++    stable = bindings(test, path)[1]
++    assigned = {n.targets[0].id: n.value for n in test.body if isinstance(n, ast.Assign)
++                and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id in stable}
++    for check in test.body:
++        if not (isinstance(check, ast.Assert) and isinstance(check.test, ast.Compare)
++                and len(check.test.ops) == 1 and isinstance(check.test.ops[0], (ast.Is, ast.Eq))
++                and isinstance(check.test.comparators[0], ast.Constant)
++                and type(check.test.comparators[0].value) is bool):
++            continue
++        for sub in ast.walk(check.test):
++            if not (isinstance(sub, ast.Subscript) and isinstance(sub.slice, ast.Constant)
++                    and isinstance(sub.slice.value, str) and isinstance(sub.value, ast.Call)
++                    and not sub.value.args and not sub.value.keywords
++                    and isinstance(sub.value.func, ast.Attribute) and sub.value.func.attr == "json"
++                    and isinstance(sub.value.func.value, ast.Name)):
++                continue
++            request = assigned.get(sub.value.func.value.id)
++            if not (isinstance(request, ast.Call) and isinstance(request.func, ast.Attribute)
++                    and request.func.attr == "get" and isinstance(request.func.value, ast.Name)
++                    and len(request.args) == 1 and isinstance(request.args[0], ast.Constant)
++                    and isinstance(request.args[0].value, str)):
++                continue
++            client = assigned.get(request.func.value.id)
++            if not (isinstance(client, ast.Call) and src[3].get(dotted(client.func)) == "fastapi.testclient.TestClient"
++                    and len(client.args) == 1 and isinstance(client.args[0], ast.Attribute)
++                    and client.args[0].attr == "app" and isinstance(client.args[0].value, ast.Name)):
++                continue
++            server = assigned.get(client.args[0].value.id)
++            if not isinstance(server, ast.Call):
++                continue
++            target = src[3].get(dotted(server.func))
++            found = imported_class(sources, target) if target else None
++            if not found:
++                continue
++            ip, cls = found
++            data = sources.load(ip)
++            matches = []
++            for method in cls.body:
++                if not isinstance(method, ast.FunctionDef):
++                    continue
++                for fn in method.body:
++                    if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                        continue
++                    routes = [d for d in fn.decorator_list if isinstance(d, ast.Call)
++                              and dotted(d.func) == "self.app.get" and len(d.args) == 1
++                              and isinstance(d.args[0], ast.Constant) and d.args[0].value == request.args[0].value]
++                    if len(routes) != 1:
++                        continue
++                    for ret in fn.body:
++                        if not isinstance(ret, ast.Return) or not isinstance(ret.value, ast.Dict):
++                            continue
++                        for key in ret.value.keys:
++                            if isinstance(key, ast.Constant) and key.value == sub.slice.value:
++                                n = key.lineno
++                                matches.append((os.fsencode(ip), data[0], "text", fn.name, n, n, data[1][n-1]))
++            if len(matches) == 1:
++                yield ((os.fsencode(path), src[0], "text", test.name, check.lineno, check.lineno, src[1][check.lineno-1]), matches[0])
++
++
+ def observation_candidates(sources, rows, topic, lookup):
+     found = {}
+     # Search test scopes in the leading file. Admit a candidate only when the
+@@ -445,6 +508,8 @@
+             shared = topic & tokens(str(p) + " " + test.name)
+             if len(shared) < 2:
+                 continue
++            for pair in endpoint_fields(sources, p, src, test, topic):
++                found[pair] = (len(shared), None)
+             for pair in roundtrip_candidates(sources, p, src, test, topic):
+                 found[pair] = (len(shared), None)
+             for pair in removed_path_candidates(sources, p, src, test, topic):

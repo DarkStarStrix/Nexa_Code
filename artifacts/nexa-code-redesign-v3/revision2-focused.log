@@ -1,0 +1,32 @@
+======================================================================
+FAIL: test_multiple_methods_cover_validation_and_computation (test_query_contract.QueryContractTests.test_multiple_methods_cover_validation_and_computation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/candidate-source/tests/test_query_contract.py", line 101, in test_multiple_methods_cover_validation_and_computation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        {h["symbol"] for h in r["excerpts"]},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        {"WorkPlan.validate", "WorkPlan.cycles"},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Items in the second set but not the first:
+'WorkPlan.cycles'
+
+======================================================================
+FAIL: test_test_discovery_returns_source_without_proof (test_query_contract.QueryContractTests.test_test_discovery_returns_source_without_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/candidate-source/tests/test_query_contract.py", line 62, in test_test_discovery_returns_source_without_proof
+    self.assertEqual(r["status"], "source_evidence")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'source_evidence'
+- insufficient_evidence
++ source_evidence
+
+
+----------------------------------------------------------------------
+Ran 38 tests in 6.189s
+
+FAILED (failures=2)

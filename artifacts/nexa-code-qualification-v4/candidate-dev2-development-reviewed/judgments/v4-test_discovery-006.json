@@ -1,0 +1,406 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-006",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "literal_anchors": [
+              "def test_on_retry_callback_invoked(self):",
+              "events = []",
+              "def flaky():"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d6c37fbbed8dd2a4ed54c7f35caca25a91ca713d596d74a3d0d17a22e2aeb3c3",
+            "symbols": [
+              {
+                "line_end": 176,
+                "line_start": 93,
+                "symbol": "TestRetryCall"
+              },
+              {
+                "line_end": 151,
+                "line_start": 138,
+                "symbol": "test_on_retry_callback_invoked"
+              },
+              {
+                "line_end": 142,
+                "line_start": 141,
+                "symbol": "flaky"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Cancellation retry/allocation retention does not assert on_retry attempt events[1,2]. Covered: No matching callback assertion Missing: Max3 failure fixture with callbacks exactly[1,2]",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "on_retry appends attempts and expected events is [1,2] for max_attempts=3."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "1907a7f31abbb1027503ba3ec29fd1dbc147de0a0398e8f113dc376c5b48aa95",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "9cd2d7be48a3a42eef679b44fc0ea67a2475ac793228fd094f707d2059c3894f",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+            "line_end": 361,
+            "line_start": 270,
+            "path": "tests/runtime/test_runtime_correctness.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+            "line_end": 361,
+            "line_start": 270,
+            "path": "tests/runtime/test_runtime_correctness.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "642651f19bb76f27b5b20a217a98219675101ec7cad282619b9c0491d87e4a9f",
+        "state": "pass"
+      },
+      "passage_sha256": "afc93757e3dc26ab8addef24a3cfa6a75526d9e47259158d5b680997364bee1d",
+      "relevance": {
+        "reason": "Cancellation retry/allocation retention does not assert on_retry attempt events[1,2].",
+        "source_refs": [
+          {
+            "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+            "line_end": 361,
+            "line_start": 270,
+            "path": "tests/runtime/test_runtime_correctness.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e2ac70265531423909281c84f28c4bbbbf7208446482e12007ad520b632c76af",
+        "state": "pass"
+      },
+      "passage_sha256": "84cd6bfaaa25a70e44891d9fd5065e6598b07c1d2a2d5b92be06e63629d748d9",
+      "relevance": {
+        "reason": "Pod quorum deduplication does not exercise retry callbacks.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 440,
+            "line_start": 427,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 440,
+            "line_start": 427,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ce36a8aa01cd8c5f77466c93a921ac5c904d2638422008b00e36aaeb5e0f437b",
+        "state": "pass"
+      },
+      "passage_sha256": "229f96e388e5cdc76a0210b0e708123892dfee1b736401f0c3778ed6b4ef1fbf",
+      "relevance": {
+        "reason": "Wandb run metadata assertion is not an on_retry event assertion.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 440,
+            "line_start": 427,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 425,
+            "line_start": 420,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 425,
+            "line_start": 420,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "68fcb1fbfd0e83b6bbb69c7b70d6d4d04e0eb72a30095b9197947b8791c2a632",
+        "state": "pass"
+      },
+      "passage_sha256": "ca142f7413a32db6ac5e91a270382851e9f9255b9ba26eb552fffcb056d8cc5f",
+      "relevance": {
+        "reason": "Absent Wandb run metadata is not a retry callback test.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 425,
+            "line_start": 420,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Cancellation retry/allocation retention does not assert on_retry attempt events[1,2].",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "3e7700519359baa2a7f164b5b029f53b35243991ffc6ee8cb8d1355b17423ded",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

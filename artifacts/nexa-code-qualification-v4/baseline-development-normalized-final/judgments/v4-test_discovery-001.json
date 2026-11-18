@@ -1,0 +1,89 @@
+{
+  "abstention": {
+    "reason": "Compare explicit insufficient-evidence status against frozen expectation",
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-001",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 78,
+            "line_start": 76,
+            "literal_anchors": [
+              "def test_invalid_max_attempts(self):",
+              "with pytest.raises(ValueError, match=\"max_attempts\"):",
+              "RetryPolicy(max_attempts=0)"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "5fca80dddbabf49291e2dd21b1cb338a7fbe672da916d4b0971cc1e1b33ee8ac",
+            "symbols": [
+              {
+                "line_end": 90,
+                "line_start": 70,
+                "symbol": "TestRetryPolicy"
+              },
+              {
+                "line_end": 78,
+                "line_start": 76,
+                "symbol": "test_invalid_max_attempts"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "TestRetryPolicy.test_invalid_max_attempts invokes RetryPolicy(max_attempts=0) under raises(ValueError)."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Status/proof-key absence cannot establish absence of stronger free-prose claims; inspect preserved semantic prose and raw response",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "test_lookup",
+    "observed": "strict_relationship",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "1dba688f9bdf0ba5ee1555799217d34f9e3efb1a77ed4bcd2d8fc5e877d20896",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "65dabfa8b67c078833149d56f54ca7bf0ef0d9de1096f34362a1b81da82901ef",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 15,
+        "line_start": 13,
+        "path": "nexa_evals/core/evidence.py"
+      },
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 97,
+        "line_start": 90,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-028",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 15,
+            "line_start": 13,
+            "literal_anchors": [
+              "def _digest(value: Any) -> str:",
+              "data = json.dumps(value, sort_keys=True, separators=(\",\", \":\"), default=str).encode()",
+              "return \"sha256:\" + hashlib.sha256(data).hexdigest()"
+            ],
+            "path": "nexa_evals/core/evidence.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "079c2a03b0718164e5a2676ee907cbb6ff96bb66f5cd1d911e55b63304c2dd79",
+            "symbols": [
+              {
+                "line_end": 15,
+                "line_start": 13,
+                "symbol": "_digest"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "literal_anchors": [
+              "def content_identity(self) -> str:",
+              "self.validate()",
+              "payload = {"
+            ],
+            "path": "nexa_evals/core/evidence.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "cbd03524a32c20019d98b2546e7c081e1943d2fcbd61ae4d20f0025b156e9e86",
+            "symbols": [
+              {
+                "line_end": 97,
+                "line_start": 68,
+                "symbol": "EvidenceBundle"
+              },
+              {
+                "line_end": 97,
+                "line_start": 90,
+                "symbol": "content_identity"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "content_identity builds a payload without identity and calls _digest, but the helper body is absent. Covered: Bundle payload fields and identity exclusion Missing: Canonical serialization and SHA256 digest helper",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 15,
+            "line_start": 13,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need digest sorted JSON SHA256 and payload only protocol_id/observations/measurements; identity excluded."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 15,
+        "line_start": 13,
+        "path": "nexa_evals/core/evidence.py"
+      },
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 97,
+        "line_start": 90,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 15,
+        "line_start": 13,
+        "path": "nexa_evals/core/evidence.py"
+      },
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 97,
+        "line_start": 90,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "8dbb4ddd3f90a2eddac316ebdca9c179a1ba080235aa2901e2c7dd9c2e9e9a6d",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "0aff36bdcbfc62fc5263810be4ba0e3d5e778f1934cfcfbd6589091e4fb9ed2b",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 15,
+            "line_start": 13,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 15,
+            "line_start": 13,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "cbd03524a32c20019d98b2546e7c081e1943d2fcbd61ae4d20f0025b156e9e86",
+        "state": "pass"
+      },
+      "passage_sha256": "70e0c988cb30a007a6d827d2beb3a14a595a69f58a50b406a06c3c18c216680e",
+      "relevance": {
+        "reason": "content_identity builds a payload without identity and calls _digest, but the helper body is absent.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 15,
+            "line_start": 13,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 97,
+            "line_start": 90,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "content_identity builds a payload without identity and calls _digest, but the helper body is absent.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 15,
+        "line_start": 13,
+        "path": "nexa_evals/core/evidence.py"
+      },
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 97,
+        "line_start": 90,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "977a1bda543b5cf735cf7ca0da9c49f01ba43b6a79a6f36e450f44031e3f98d8",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 15,
+        "line_start": 13,
+        "path": "nexa_evals/core/evidence.py"
+      },
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 97,
+        "line_start": 90,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "D13",
+  "question": "How does MetricRegistry compute requested metrics?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "MetricRegistry.compute"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 660.253,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 64,
+        "end_line": 70,
+        "text": "    def compute(self, names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n        results: Dict[str, float] = {}\n        for name in names:\n            if name not in self._metrics:\n                raise KeyError(f\"Metric '{name}' not registered\")\n            results[name] = self._metrics[name](outputs, targets)\n        return results",
+        "anchor_line": 64,
+        "encoding": "utf-8",
+        "symbol": "MetricRegistry.compute",
+        "match_terms": [
+          "metric",
+          "registry"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 46,
+        "end_line": 53,
+        "text": "    def compute(self, names: Iterable[str], *args: Any, **kwargs: Any) -> Dict[str, float]:\n        results: Dict[str, float] = {}\n        for name in names:\n            if name not in self._metrics:\n                available = \", \".join(sorted(self._metrics)) or \"<none>\"\n                raise KeyError(f\"Metric '{name}' not registered. Available: {available}\")\n            results[name] = float(self._metrics[name](*args, **kwargs))\n        return results",
+        "anchor_line": 46,
+        "encoding": "utf-8",
+        "symbol": "MetricRegistry.compute",
+        "match_terms": [
+          "metric",
+          "registry"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 90,
+        "line_start": 88,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-002",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "literal_anchors": [
+              "def test_max_delay_clamped_to_base(self):",
+              "p = RetryPolicy(base_delay=5.0, max_delay=1.0)",
+              "assert p.max_delay == p.base_delay"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "9e3a97773f4d164f9b71e99e7565c4e48f15d577f4e2bbba13a3d241232d8b6b",
+            "symbols": [
+              {
+                "line_end": 90,
+                "line_start": 70,
+                "symbol": "TestRetryPolicy"
+              },
+              {
+                "line_end": 90,
+                "line_start": 88,
+                "symbol": "test_max_delay_clamped_to_base"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The fixture uses base_delay5/max_delay1 and asserts upward normalization. Covered: Requested reversed-limit regression test Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "TestRetryPolicy.test_max_delay_clamped_to_base asserts equality after constructing reversed delay limits."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 90,
+        "line_start": 88,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 90,
+        "line_start": 88,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "3ddfd30470f7907f3290353d2600c7eacfabe1d23bde15c270584f6d4dae3bfd",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "341657567bced4ef6a9ec4848d70bfe5214d68e942c80d4ba93cd7e92c682d2c",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9e3a97773f4d164f9b71e99e7565c4e48f15d577f4e2bbba13a3d241232d8b6b",
+        "state": "pass"
+      },
+      "passage_sha256": "313e034c3b587a38c07d7d4f8a798d9212a35e99ae69d4694e496390cf1cb653",
+      "relevance": {
+        "reason": "The fixture uses base_delay5/max_delay1 and asserts upward normalization.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 74,
+            "line_start": 71,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 74,
+            "line_start": 71,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "19a11cb55b2aa6903e9a1d644c70cb2deea599a9a2637b01db9c2a4a50094800",
+        "state": "pass"
+      },
+      "passage_sha256": "379c0ea9284fa688dee9c93bc3850fda33d48a57059686b372bf943d80a2aea1",
+      "relevance": {
+        "reason": "Default attempts/base_delay assertions do not exercise reversed delay limits.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 74,
+            "line_start": 71,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 90,
+            "line_start": 88,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The fixture uses base_delay5/max_delay1 and asserts upward normalization.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 90,
+        "line_start": 88,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "76c89e19c8b66aec91d943cbdaab68bf3bc1ad73fa429baa344911d3041d82dc",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 90,
+        "line_start": 88,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

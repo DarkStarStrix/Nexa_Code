@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/manifests.py\":47-53 (anchor 47, blob fd008c91cb0be381f83fc5180d46038dc305fd21)\n    def update_status(self, status: str, metrics: Optional[Dict[str, float]] = None) -> None:\n        \"\"\"Update run status and metrics.\"\"\"\n        self.exit_status = status\n        if status in [\"completed\", \"failed\", \"cancelled\"]:\n            self.timestamps[\"end\"] = datetime.now(timezone.utc).isoformat()\n        if metrics:\n            self.metrics.update(metrics)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 47,
+        "blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 53,
+        "match_terms": [
+          "end",
+          "manifest",
+          "metric",
+          "run",
+          "timestamp"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_compute/core/manifests.py",
+        "role": "implementation",
+        "start_line": 47,
+        "symbol": "RunManifest.update_status",
+        "text": "    def update_status(self, status: str, metrics: Optional[Dict[str, float]] = None) -> None:\n        \"\"\"Update run status and metrics.\"\"\"\n        self.exit_status = status\n        if status in [\"completed\", \"failed\", \"cancelled\"]:\n            self.timestamps[\"end\"] = datetime.now(timezone.utc).isoformat()\n        if metrics:\n            self.metrics.update(metrics)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "mutate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

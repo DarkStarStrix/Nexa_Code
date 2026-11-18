@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+      "line_end": 33,
+      "line_start": 17,
+      "path": "nexa_inference/serving/capabilities.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class ModelCapabilities(BaseModel):\n    \"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"\n\n    model_name: str\n    task: TaskKind = \"embedding\"\n    backend: BackendKind = \"hf_runtime\"\n    framework: str = \"torch\"\n    input_dim: Optional[int] = None\n    output_dim: Optional[int] = None\n    max_batch_size: int = 32\n    timeout_s: int = 30\n    device: Optional[str] = None\n    labels: list[str] = Field(default_factory=list)\n    architecture: Optional[str] = None\n    architecture_kwargs: dict[str, Any] = Field(default_factory=dict)\n    generation_kwargs: dict[str, Any] = Field(default_factory=dict)\n    metadata: dict[str, Any] = Field(default_factory=dict)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

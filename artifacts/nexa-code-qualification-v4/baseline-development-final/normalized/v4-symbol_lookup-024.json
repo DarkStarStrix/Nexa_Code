@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+      "line_end": 289,
+      "line_start": 279,
+      "path": "nexa_compute/workflows/control_plane.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def publish(\n        self, *, uri: str, producer_attempt_id: str | None, complete: bool, quarantined: bool = False\n    ) -> ArtifactRef:\n        payload = Path(uri).read_bytes() if Path(uri).is_file() else uri.encode()\n        return ArtifactRef(\n            uri=uri,\n            digest=hashlib.sha256(payload).hexdigest(),\n            producer_attempt_id=producer_attempt_id,\n            complete=complete,\n            quarantined=quarantined,\n        )"
+    },
+    {
+      "git_blob": "80627f83b845be87b599fc02924868d808d40fe3",
+      "line_end": 58,
+      "line_start": 37,
+      "path": "nexa_train/core/shared_pipeline.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _reference(path):\n    path = Path(path)\n    receipt = path if path.suffix == \".json\" else Path(str(path) + \".json\")\n    payload = json.loads(receipt.read_text())\n    if (\n        not isinstance(payload, dict)\n        or set(payload) != {\"schema\", \"artifact\", \"identity\"}\n        or payload[\"schema\"] != \"nexa.native_committed_reference.v1\"\n    ):\n        raise ValueError(\"invalid committed checkpoint reference\")\n    fields = dict(payload[\"artifact\"])\n    if fields.pop(\"publication_state\", None) != \"committed_unverified\":\n        raise ValueError(\"invalid local publication state\")\n    artifact = CommittedCheckpoint(**fields)\n    if not path.suffix == \".json\" and Path(artifact.path).resolve() != path.resolve():\n        raise ValueError(\"checkpoint sidecar belongs to another path\")\n    target = Path(artifact.path)\n    if target.is_symlink() or target.stat().st_size != artifact.bytes or digest_file(target) != artifact.sha256:\n        raise ValueError(\"required resume checkpoint differs from its committed reference\")\n    if not isinstance(payload[\"identity\"], dict) or not payload[\"identity\"].get(\"run_id\"):\n        raise ValueError(\"checkpoint reference lacks experiment identity\")\n    return artifact, payload[\"identity\"]"
+    },
+    {
+      "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+      "line_end": 45,
+      "line_start": 40,
+      "path": "nexa_infra/pod/worker/executors.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _digest_uri(uri: str) -> str:\n    parsed = urlparse(uri)\n    if parsed.scheme in (\"\", \"file\"):\n        path = Path(parsed.path if parsed.scheme else uri)\n        return hashlib.sha256(path.read_bytes()).hexdigest()\n    raise ValueError(f\"Unsupported input_uri scheme for v1 auxiliary validation: {uri}\")"
+    },
+    {
+      "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+      "line_end": 37,
+      "line_start": 26,
+      "path": "nexa_infra/pod/worker/executors.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _digest_input(job: JobDescriptor) -> str:\n    if job.input_uri:\n        return _digest_uri(job.input_uri)\n\n    inline_value = job.payload.get(\"content\")\n    if inline_value is None:\n        inline_value = job.context.get(\"content\")\n    if inline_value is None:\n        inline_value = job.payload\n\n    raw = json.dumps(inline_value, sort_keys=True, ensure_ascii=True).encode()\n    return hashlib.sha256(raw).hexdigest()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

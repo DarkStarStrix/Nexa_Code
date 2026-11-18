@@ -1,0 +1,129 @@
+Nexa_Code bounded redesign: comparison completed; no replacement promoted
+
+Decision
+Keep the installed 0.4.1 default unchanged. Retain the structural candidate as the
+simpler basis for a future retrieval redesign. Do not ship the MiniLM challenger:
+it changes some rankings, adds latency and dependencies, and provides no additional
+complete-context cases in this experiment. Neither challenger meets the frozen
+quality and performance gates. This is not a claim that semantic retrieval cannot
+help; it is a negative result for this particular local model/fusion/admission design.
+
+Architecture compared
+A: unmodified installed 0.4.1 lexical/AST engine.
+B: batch tree discovery and verified Git reads, request-local parsed source reuse,
+   reusable definition maps, and nesting checks over definitions rather than
+   repeated whole-file walks. No cross-request AST trust cache was added.
+C: B plus CPU-only all-MiniLM-L6-v2 embeddings over 7,627 committed Python
+   definitions, scope-filtered dense candidates and fixed semantic ranking weight.
+   All original subject, operation, identifier, scope, integrity and proof admission
+   checks still run. The model cannot grant a proof or override inverse operations.
+
+All three were exercised behind the same actual single-tool stdio MCP schema.
+Only read_evidence is exposed; only question is required. No new provider,
+external inference service, source upload, GPU allocation, or live app change.
+
+Frozen evaluation
+40 newly authored questions, 18 development and 22 acceptance, at pinned commit
+c5f2c31f70b754d02bdd2b0e257477e90018c90e. Complete-context criteria require every
+requested gold group and its literal code fragments, rather than a function-span
+intersection alone. Questions, key, source manifest and protocol were frozen before
+any comparison run. Candidate code and evaluator were frozen before acceptance.
+No candidate was changed after acceptance results were opened.
+
+                    A baseline        B structural      C hybrid
+Frozen raw score       32/40              32/40             32/40
+Development            15/18              15/18             15/18
+Acceptance             17/22              17/22             17/22
+Warm p50 ms           454.681            187.259           208.277
+Warm p95 ms           874.278            352.050           403.428
+Recorded critical          0                  0                 0
+New case failures      baseline               0                 0
+
+The frozen gates require at least 90% context completeness overall and acceptance,
+warm p95 <=250 ms, at least 30% p95 improvement over A, and zero critical integrity,
+proof or scope violations. C additionally needs two more successful cases than B
+with no losses to justify the model. Both challengers fail quality and absolute
+p95; C also fails its incremental utility condition. B improves overall p50 by
+58.8% and p95 by 59.7%, so the performance work is meaningful but insufficient.
+
+Post-run answer-key audit
+All 40 question/gold pairs were reviewed against the source. Two label defects
+were found: R28 falsely assumes automatic lease expiry removal; R29 selected a
+successful-restoration test for a failure-test question. Two context criteria were
+also strengthened to name model restoration and memory pricing explicitly.
+Original scores and keys remain untouched. A separately stored supplemental audit
+rescores the same responses at 33/40 for each approach: 26/33 answerable cases and
+7/7 appropriate abstentions. This is not a new blind evaluation, and it does not
+change the no-ship decision. See gold-audit.json and audited-cases-supplement.json.
+The raw 32/40 result must never be silently replaced by 33/40 in historical reports.
+
+What remains wrong
+R06: library names treated as code identifiers block correct RNG source.
+R11: a multi-facet batch question omits accumulation_steps.
+R14: restoring settings is incorrectly reduced to the load operation family.
+R24: recovery_timeout incorrectly contributes a load-operation requirement.
+R27: synchronization near-matches displace the actual non-overwriting commit helper.
+R29/R30: finding test source is conflated with establishing behavioral proof.
+
+Zero recorded critical violations is not zero irrelevant results. R27 is a clear
+semantic relevance miss with valid citations. The evaluation does not exhaustively
+judge every extra passage. The original fourteen legacy test failures also remain.
+
+Verification and regressions
+Full candidate suite: 171 tests; 157 passes; nine failures and five errors, exactly
+the inherited fourteen IDs; zero skipped and zero new failure IDs. Four new batch
+verification tests pass. Two additional adversarial semantic tests pass, checking
+that even extreme similarity scores cannot admit save/comment-only decoys and
+that proof requests never enter semantic source retrieval.
+Original v1 regression replay: 19/20 development, 8/10 holdout, zero invalid citations
+or forbidden hits; unchanged failed case IDs. Those replay timings overlapped
+other tests and are not used in the controlled v2 performance comparison.
+Actual stdio MCP initialization, tool list, restoration code, save operation,
+unsupported proof abstention, scope abstention, and unknown-tool rejection passed
+for all three backends. Tool schemas are identical. Check mcp-verification.json.
+B returned identical content to A in 39/40 fresh cases after removing route/version
+metadata. In R01 the longer route identifier consumed enough remaining byte budget
+to replace a secondary passage with a smaller eligible one. A diagnostic restoring
+the old route length reproduced A's excerpts exactly. Required context still
+passed; this output difference is disclosed in byte-boundary-audit.json.
+C changed source output in seven cases but added no complete-context passes.
+
+Local model and timing limits
+Public model revision and hashes are pinned in model-receipt.json. Source indexing
+and embedding inference run locally with networking denied during retrieval, CPU
+threads bounded, local_files_only enabled, and remote model code disabled.
+The shared initial index build took 3.850 seconds in a separate empty cache.
+Corpus encoding took 47.519 seconds and is excluded from query latency. Model and
+worker startup are recorded separately in each run's summary. Model weights are
+rebuildable temporary cache, not part of the deployment or installed package.
+Tests/model preparation did not overlap the v2 timed comparison. Each approach has
+two warm samples per case, with approach order rotated by case. This is a paired
+local diagnostic, not a concurrency, scale or production SLO qualification.
+The evaluation and gold audit share the implementation author; no independent
+blind acceptance is claimed. Source mode remains committed snapshots. Working-tree,
+documentation, broad cross-language and all-dynamic-call coverage are not delivered.
+
+Next engineering decision
+The evidence favors fixing typed query intent and subject/operation admission,
+plus multi-facet context coverage, before testing a larger semantic model. Preserve
+strict proof publication; finding relevant test code needs a distinct source-search
+intent without representing that source as proof. Define these contracts and a new
+independently reviewed acceptance key before another implementation tournament.
+Do not lower the gates or add per-question exceptions to promote this candidate.
+
+Evidence and reproduction
+summary.json: immutable-run aggregate, transitions and limitations.
+runs/candidate-1/: every question, raw answer, citation audit and timing sample.
+freeze.json and implementation-freeze.json: case/code/evaluator identities.
+gold-audit.json: separate source-based label corrections and rescore.
+failure-audit.json: remaining mechanisms.
+suite-summary.json, full-suite.log, semantic-gates.log: verification receipts.
+mcp-verification.json: actual single-tool stdio results.
+mcp-timings.json: representative actual MCP roundtrip and process-start timings.
+cold-index.json: shared initial empty-index preparation time.
+candidate-source/ and baseline-source/: retained local implementations/tests.
+candidate.patch: reviewable source change.
+model-receipt.json, semantic-preparation.json, semantic-dependencies.json: model,
+corpus and dependency provenance. setup_model.py and prepare_semantic.py rebuild
+local model/corpus caches. run_comparison.py refuses to overwrite existing runs.
+installed-default-receipt.json: installed 0.4.1 source remains unchanged.

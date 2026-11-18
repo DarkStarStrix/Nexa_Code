@@ -1,0 +1,52 @@
+{
+  "id": "H01",
+  "question": "Find the code that resumes model weights from a saved checkpoint.",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 692.922,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/pipeline.py",
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "start_line": 550,
+        "end_line": 572,
+        "text": "    def _resolve_resume_checkpoint(\n        self,\n        resume_flag: bool | str | Path | None,\n        run_dir: Path,\n    ) -> Optional[Path]:\n        configured = self.config.training.checkpoint.resume_from\n        if resume_flag is False and configured:\n            raise ValueError(\"explicit fresh training conflicts with configured required resume\")\n        if resume_flag is None:\n            resume_flag = configured\n        if not resume_flag:\n            return None\n        path: Optional[Path]\n        if resume_flag is True:\n            path = self._latest_checkpoint()\n        else:\n            candidate = Path(resume_flag)\n            if not candidate.is_absolute():\n                candidate = (run_dir / candidate).resolve()\n            path = candidate\n        if path is None or not path.is_file():\n            raise FileNotFoundError(f\"required resume checkpoint missing: {path}\")\n        return path",
+        "anchor_line": 550,
+        "encoding": "utf-8",
+        "symbol": "TrainingPipeline._resolve_resume_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

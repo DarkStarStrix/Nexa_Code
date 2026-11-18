@@ -1,0 +1,86 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -148,10 +148,11 @@
+         receiver = assigned_value(test, receiver.id, call.lineno, path)
+     if not isinstance(receiver, ast.Call):
+         return None
+-    name = dotted(receiver.func)
++    name, _, suffix = dotted(receiver.func).partition(".")
+     if name in local or name not in src[3]:
+         return None
+-    found = imported_class(sources, src[3][name])
++    target = ".".join(filter(None, (src[3][name], suffix)))
++    found = imported_class(sources, target)
+     if found:
+         path, cls = found
+         if expr.attr in bindings(cls, path)[1]:
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -375,6 +375,58 @@
+             return
+ 
+ 
++def roundtrip_candidates(sources, path, src, test, topic):
++    """Return candidate transforms of an argument asserted after an inverse operation."""
++    from .block_candidates import called_definition
++    local = bindings(test, path)[2]
++    for check in test.body:
++        if not (isinstance(check, ast.Assert) and isinstance(check.test, ast.Compare)
++                and len(check.test.ops) == 1 and isinstance(check.test.ops[0], ast.Eq)
++                and isinstance(check.test.left, ast.Call)
++                and len(check.test.comparators) == 1 and isinstance(check.test.comparators[0], ast.Name)):
++            continue
++        inverse = dotted(check.test.left.func)
++        prefix = inverse.split(".")[0]
++        library = src[3].get(prefix)
++        argument = check.test.comparators[0].id
++        if not library or prefix in local or "." not in inverse:
++            continue
++        pairs = []
++        for stmt in test.body:
++            if stmt.lineno >= check.lineno or not isinstance(stmt, ast.Expr) or not isinstance(stmt.value, ast.Call):
++                continue
++            call = stmt.value
++            positions = [i for i,a in enumerate(call.args) if isinstance(a, ast.Name) and a.id == argument]
++            if len(positions) != 1:
++                continue
++            resolved = called_definition(sources, src, path, test, local, call)
++            if not resolved:
++                continue
++            ip, data, fn = resolved
++            params = fn.args.posonlyargs + fn.args.args
++            offset = int(isinstance(call.func, ast.Attribute))
++            index = positions[0] + offset
++            if index >= len(params):
++                continue
++            param = params[index].arg
++            matches = []
++            for node in local_nodes(fn):
++                if not isinstance(node, ast.Call):
++                    continue
++                name = dotted(node.func)
++                owner = name.split(".")[0]
++                if data[3].get(owner) != library or owner in bindings(fn, ip)[2]:
++                    continue
++                if any(isinstance(a, ast.Name) and a.id == param for a in node.args):
++                    matches.append(node)
++            if len(matches) == 1:
++                n = matches[0].lineno
++                pairs.append(((os.fsencode(path), src[0], "text", test.name, check.lineno, check.lineno, src[1][check.lineno-1]),
++                              (os.fsencode(ip), data[0], "text", fn.name, n, n, data[1][n-1])))
++        if len(pairs) == 1:
++            yield pairs[0]
++
++
+ def observation_candidates(sources, rows, topic, lookup):
+     found = {}
+     # Search test scopes in the leading file. Admit a candidate only when the
+@@ -393,6 +445,8 @@
+             shared = topic & tokens(str(p) + " " + test.name)
+             if len(shared) < 2:
+                 continue
++            for pair in roundtrip_candidates(sources, p, src, test, topic):
++                found[pair] = (len(shared), None)
+             for pair in removed_path_candidates(sources, p, src, test, topic):
+                 found[pair] = (len(shared), None)
+             for pair in asserted_numeric_helper(sources, p, src, test, topic):

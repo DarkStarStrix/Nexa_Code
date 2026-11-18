@@ -1,0 +1,289 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 40,
+        "line_start": 35,
+        "path": "nexa_compute/data/lineage.py"
+      },
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 122,
+        "line_start": 109,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-045",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 40,
+            "line_start": 35,
+            "literal_anchors": [
+              "def add_node(self, node_id: str, type: str, name: str, metadata: Optional[Dict] = None) -> None:",
+              "if node_id not in self.nodes:",
+              "self.nodes[node_id] = LineageNode(node_id, type, name, metadata or {})"
+            ],
+            "path": "nexa_compute/data/lineage.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "4bfb2a373922a4e430aa728a9301a7aedad8865f04eab1c6f62d538cc983d08c",
+            "symbols": [
+              {
+                "line_end": 102,
+                "line_start": 28,
+                "symbol": "LineageGraph"
+              },
+              {
+                "line_end": 37,
+                "line_start": 35,
+                "symbol": "add_node"
+              },
+              {
+                "line_end": 40,
+                "line_start": 39,
+                "symbol": "add_edge"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "literal_anchors": [
+              "def track_lineage(",
+              "source_id: str,",
+              "source_type: str,"
+            ],
+            "path": "nexa_compute/data/lineage.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "2fdb1aae1cccd3df1e35e1ce6af2ed87acc89733564b51e3413987f607e7086e",
+            "symbols": [
+              {
+                "line_end": 122,
+                "line_start": 109,
+                "symbol": "track_lineage"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "track_lineage shows source/target node calls, default names and relation arguments; called mutation methods are not returned. Covered: Global wrapper call/argument direction and default names Missing: add_node creation rule and add_edge append implementation",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need add_node absent-only and add_edge append AND global track_lineage default names/relation."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 40,
+        "line_start": 35,
+        "path": "nexa_compute/data/lineage.py"
+      },
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 122,
+        "line_start": 109,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 40,
+        "line_start": 35,
+        "path": "nexa_compute/data/lineage.py"
+      },
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 122,
+        "line_start": 109,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "873974e01905cd940e69f4e501fd64d8aed98d10e49f1e5b3dd9574b5cf2aeff",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "e599816e77383471ec4fb1f74160a2b84f0595dea332253cd8da8d844de6877c",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "2fdb1aae1cccd3df1e35e1ce6af2ed87acc89733564b51e3413987f607e7086e",
+        "state": "pass"
+      },
+      "passage_sha256": "515b353263a4540b14d0db1402ea51e05f9138d52db2e13b0c1ff2283e322478",
+      "relevance": {
+        "reason": "track_lineage shows source/target node calls, default names and relation arguments; called mutation methods are not returned.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 122,
+            "line_start": 109,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "track_lineage shows source/target node calls, default names and relation arguments; called mutation methods are not returned.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 40,
+        "line_start": 35,
+        "path": "nexa_compute/data/lineage.py"
+      },
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 122,
+        "line_start": 109,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "69dbf1afff9bb6f82195a283ba91b7b0fc7efc247c73619a72727081819bfdca",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 40,
+        "line_start": 35,
+        "path": "nexa_compute/data/lineage.py"
+      },
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 122,
+        "line_start": 109,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/msms/shard_writer.py\":353-397 (anchor 353, blob 87a5b3de404aed8e07a4026e829917f6fc371bfc)\n    def _records_to_table(self, records: List[Dict]) -> pa.Table:\n        \"\"\"Build a columnar Arrow table to reduce per-row marshaling overhead.\"\"\"\n        preferred_order = [\n            \"sample_id\",\n            \"mzs\",\n            \"ints\",\n            \"intensities\",\n            \"precursor_mz\",\n            \"charge\",\n            \"collision_energy\",\n            \"adduct\",\n            \"instrument_type\",\n            \"smiles\",\n            \"inchikey\",\n            \"formula\",\n            \"adduct_id\",\n            \"instrument_id\",\n            \"processing_engine\",\n            \"reader_engine\",\n            \"peak_count\",\n            \"dropped_peaks\",\n        ]\n        present_keys = set()\n        for record in records:\n            present_keys.update(record.keys())\n        ordered_keys = [key for key in preferred_order if key in present_keys]\n        ordered_keys.extend(sorted(present_keys - set(ordered_keys)))\n\n        columns: Dict[str, List[object]] = {key: [] for key in ordered_keys}\n        for record in records:\n            for key in ordered_keys:\n                if key == \"ints\":\n                    value = record.get(\"ints\", record.get(\"intensities\"))\n                else:\n                    value = record.get(key)\n                columns[key].append(value)\n\n        try:\n            arrays = {key: pa.array(values) for key, values in columns.items()}\n            return pa.Table.from_pydict(arrays)\n        except Exception as e:\n            try:\n                return pa.Table.from_pylist(records)\n            except Exception as fallback_error:\n                raise ValueError(f\"Failed to convert records to Arrow table: {fallback_error}\") from e\nimplementation \"nexa_data/materials/shard_writer.py\":248-289 (anchor 248, blob a2d42377d610f898a9d49a7e5aa3d14a57aef322)\n    def __init__(\n        self,\n        dataset_root: Path,\n        *,\n        dataset_version: str = \"v0\",\n        split: str = \"staging/all\",\n        target_shard_size_bytes: int = 2 * 1024**3,\n        source: str = \"unknown\",\n        shard_name: str,\n        work_order_id: str | None = None,\n        batch_size: int = 8192,\n    ):\n        self.dataset_root = dataset_root\n        self.dataset_version = dataset_version\n        self.split = split\n        self.target_shard_size_bytes = target_shard_size_bytes\n        self.source = source\n        self.shard_name = shard_name\n        self.work_order_id = work_order_id\n        self.batch_size = batch_size\n\n        version_root = self.dataset_root / \"canonical\" / self.dataset_version\n        self.parquet_path = version_root / \"shards\" / self.split / f\"{self.shard_name}.parquet\"\n        self.tmp_path = self.parquet_path.with_suffix(\".parquet.tmp\")\n        self.manifest_path = version_root / \"manifests\" / f\"{self.shard_name}.manifest.json\"\n        self.audit_path = version_root / \"audits\" / f\"{self.shard_name}.audit.json\"\n        self.quarantine_path = version_root / \"quarantine\" / self.source / f\"{self.shard_name}.quarantine.jsonl\"\n        self.quarantine_tmp_path = self.quarantine_path.with_suffix(f\"{self.quarantine_path.suffix}.tmp\")\n\n        self.schema: pa.Schema | None = None\n        self.writer: pq.ParquetWriter | None = None\n        self.pending: list[dict[str, Any]] = []\n        self.quarantine_handle: Any | None = None\n\n        self.rows = 0\n        self.columns = 0\n        self.quarantine_count = 0\n        self.source_counts: Counter[str] = Counter()\n        self.compatibility_class_counts: Counter[str] = Counter()\n        self.label_density_counts: Counter[str] = Counter()\n        self.quality_flag_counts: Counter[str] = Counter()\n        self.leakage_groups: set[str] = set()\nimplementation \"nexa_data/materials/shard_writer.py\":358-366 (anchor 358, blob a2d42377d610f898a9d49a7e5aa3d14a57aef322)\n    def abort(self) -> None:\n        if self.writer is not None:\n            self.writer.close()\n            self.writer = None\n        if self.quarantine_handle is not None:\n            self.quarantine_handle.close()\n            self.quarantine_handle = None\n        self.tmp_path.unlink(missing_ok=True)\n        self.quarantine_tmp_path.unlink(missing_ok=True)\nimplementation \"nexa_data/msms/shard_writer.py\":111-111 (anchor 111, blob 87a5b3de404aed8e07a4026e829917f6fc371bfc)\n        self.writer: Optional[pq.ParquetWriter] = None",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 353,
+        "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 397,
+        "match_terms": [
+          "present",
+          "writer"
+        ],
+        "operations": [],
+        "path": "nexa_data/msms/shard_writer.py",
+        "role": "implementation",
+        "start_line": 353,
+        "symbol": "ShardWriter._records_to_table",
+        "text": "    def _records_to_table(self, records: List[Dict]) -> pa.Table:\n        \"\"\"Build a columnar Arrow table to reduce per-row marshaling overhead.\"\"\"\n        preferred_order = [\n            \"sample_id\",\n            \"mzs\",\n            \"ints\",\n            \"intensities\",\n            \"precursor_mz\",\n            \"charge\",\n            \"collision_energy\",\n            \"adduct\",\n            \"instrument_type\",\n            \"smiles\",\n            \"inchikey\",\n            \"formula\",\n            \"adduct_id\",\n            \"instrument_id\",\n            \"processing_engine\",\n            \"reader_engine\",\n            \"peak_count\",\n            \"dropped_peaks\",\n        ]\n        present_keys = set()\n        for record in records:\n            present_keys.update(record.keys())\n        ordered_keys = [key for key in preferred_order if key in present_keys]\n        ordered_keys.extend(sorted(present_keys - set(ordered_keys)))\n\n        columns: Dict[str, List[object]] = {key: [] for key in ordered_keys}\n        for record in records:\n            for key in ordered_keys:\n                if key == \"ints\":\n                    value = record.get(\"ints\", record.get(\"intensities\"))\n                else:\n                    value = record.get(key)\n                columns[key].append(value)\n\n        try:\n            arrays = {key: pa.array(values) for key, values in columns.items()}\n            return pa.Table.from_pydict(arrays)\n        except Exception as e:\n            try:\n                return pa.Table.from_pylist(records)\n            except Exception as fallback_error:\n                raise ValueError(f\"Failed to convert records to Arrow table: {fallback_error}\") from e"
+      },
+      {
+        "anchor_line": 248,
+        "blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 289,
+        "match_terms": [
+          "writer"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/shard_writer.py",
+        "role": "implementation",
+        "start_line": 248,
+        "symbol": "StreamingMaterialShardWriter.__init__",
+        "text": "    def __init__(\n        self,\n        dataset_root: Path,\n        *,\n        dataset_version: str = \"v0\",\n        split: str = \"staging/all\",\n        target_shard_size_bytes: int = 2 * 1024**3,\n        source: str = \"unknown\",\n        shard_name: str,\n        work_order_id: str | None = None,\n        batch_size: int = 8192,\n    ):\n        self.dataset_root = dataset_root\n        self.dataset_version = dataset_version\n        self.split = split\n        self.target_shard_size_bytes = target_shard_size_bytes\n        self.source = source\n        self.shard_name = shard_name\n        self.work_order_id = work_order_id\n        self.batch_size = batch_size\n\n        version_root = self.dataset_root / \"canonical\" / self.dataset_version\n        self.parquet_path = version_root / \"shards\" / self.split / f\"{self.shard_name}.parquet\"\n        self.tmp_path = self.parquet_path.with_suffix(\".parquet.tmp\")\n        self.manifest_path = version_root / \"manifests\" / f\"{self.shard_name}.manifest.json\"\n        self.audit_path = version_root / \"audits\" / f\"{self.shard_name}.audit.json\"\n        self.quarantine_path = version_root / \"quarantine\" / self.source / f\"{self.shard_name}.quarantine.jsonl\"\n        self.quarantine_tmp_path = self.quarantine_path.with_suffix(f\"{self.quarantine_path.suffix}.tmp\")\n\n        self.schema: pa.Schema | None = None\n        self.writer: pq.ParquetWriter | None = None\n        self.pending: list[dict[str, Any]] = []\n        self.quarantine_handle: Any | None = None\n\n        self.rows = 0\n        self.columns = 0\n        self.quarantine_count = 0\n        self.source_counts: Counter[str] = Counter()\n        self.compatibility_class_counts: Counter[str] = Counter()\n        self.label_density_counts: Counter[str] = Counter()\n        self.quality_flag_counts: Counter[str] = Counter()\n        self.leakage_groups: set[str] = set()"
+      },
+      {
+        "anchor_line": 358,
+        "blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 366,
+        "match_terms": [
+          "writer"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/shard_writer.py",
+        "role": "implementation",
+        "start_line": 358,
+        "symbol": "StreamingMaterialShardWriter.abort",
+        "text": "    def abort(self) -> None:\n        if self.writer is not None:\n            self.writer.close()\n            self.writer = None\n        if self.quarantine_handle is not None:\n            self.quarantine_handle.close()\n            self.quarantine_handle = None\n        self.tmp_path.unlink(missing_ok=True)\n        self.quarantine_tmp_path.unlink(missing_ok=True)"
+      },
+      {
+        "anchor_line": 111,
+        "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 111,
+        "match_terms": [
+          "writer"
+        ],
+        "operations": [],
+        "path": "nexa_data/msms/shard_writer.py",
+        "role": "implementation",
+        "start_line": 111,
+        "symbol": "ShardWriter.__init__",
+        "text": "        self.writer: Optional[pq.ParquetWriter] = None"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

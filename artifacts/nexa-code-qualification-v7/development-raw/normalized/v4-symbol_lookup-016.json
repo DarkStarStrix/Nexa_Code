@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+      "line_end": 1652,
+      "line_start": 1536,
+      "path": "nexa_data/msms/utils.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def rebalance_shards(\n    input_dir: Path,\n    output_dir: Path,\n    target_shard_size: int = 2_000_000_000,\n    dataset_name: str = \"rebalanced_dataset\",\n    delete_originals: bool = False,\n) -> None:\n    input_dir = input_dir.resolve()\n    output_dir = output_dir.resolve()\n    input_files = sorted(input_dir.rglob(\"*.parquet\"))\n    if any(\n        part.startswith(\"rebalanced-\") and part.endswith(\".partial\")\n        for path in input_files\n        for part in path.relative_to(input_dir).parts[:-1]\n    ):\n        raise RuntimeError(\"Rebalance recovery output exists; reconcile it before rebalancing again\")\n    if not input_files:\n        logger.warning(\"No parquet files found in %s\", input_dir)\n        return\n    if target_shard_size <= 0:\n        raise ValueError(\"target_shard_size must be positive\")\n\n    output_dir.mkdir(parents=True, exist_ok=True)\n    staging = Path(tempfile.mkdtemp(prefix=\"rebalanced-\", suffix=\".partial\", dir=output_dir))\n    source_hashes = {}\n    groups = defaultdict(list)\n    for path in input_files:\n        groups[path.parent.relative_to(input_dir)].append(path)\n\n    ShardWriter, sha256_of_file = _get_shard_writer()\n    outputs = []\n    active_writer = None\n\n    def update_identity(digest, rows):\n        for row in rows:\n            encoded = json.dumps(row, sort_keys=True, separators=(\",\", \":\"), allow_nan=False).encode(\"utf-8\")\n            digest.update(len(encoded).to_bytes(8, \"little\"))\n            digest.update(encoded)\n\n    try:\n        for split, files in groups.items():\n            expected = hashlib.sha256()\n            expected_count = 0\n            active_writer = ShardWriter(\n                output_dir=staging,\n                max_size=target_shard_size,\n                dataset_name=dataset_name,\n                schema_version=1,\n                split=split.as_posix(),\n                metrics=None,\n                run_id=staging.name.removesuffix(\".partial\"),\n            )\n            for path in tqdm(files, desc=\"Rebalancing shards\"):\n                source_hashes[path] = sha256_of_file(path)\n                for batch in pq.ParquetFile(path).iter_batches(batch_size=10000):\n                    rows = batch.to_pylist()\n                    update_identity(expected, rows)\n                    expected_count += len(rows)\n                    active_writer.add_batch(rows)\n            active_writer.close()\n            active_writer = None\n\n            actual = hashlib.sha256()\n            actual_count = 0\n            for shard in sorted((staging / split).glob(\"*.parquet\")):\n                manifest_path = shard.with_suffix(\".manifest.json\")\n                manifest = json.loads(manifest_path.read_text())\n                ids = []\n                for batch in pq.ParquetFile(shard).iter_batches(batch_size=10000):\n                    rows = batch.to_pylist()\n                    update_identity(actual, rows)\n                    actual_count += len(rows)\n                    ids.extend(row[\"sample_id\"] for row in rows)\n                if (\n                    manifest[\"num_samples\"] != len(ids)\n                    or manifest[\"sample_ids\"] != ids\n                    or manifest[\"checksum\"] != \"sha256:\" + sha256_of_file(shard)\n                ):\n                    raise RuntimeError(\"Rebalance output manifest correspondence failed\")\n                outputs.extend((shard, manifest_path))\n            if actual_count != expected_count or actual.digest() != expected.digest():\n                raise RuntimeError(\"Rebalance input/output correspondence failed; originals retained\")\n\n        for source, digest in source_hashes.items():\n            if sha256_of_file(source) != digest:\n                raise RuntimeError(\"Rebalance input changed during processing; originals retained\")\n        for staged in outputs:\n            destination = output_dir / staged.relative_to(staging)\n            if destination.exists():\n                raise FileExistsError(f\"Refusing to overwrite rebalance output: {destination}\")\n        published = []\n        for staged in outputs:\n            destination = output_dir / staged.relative_to(staging)\n            destination.parent.mkdir(parents=True, exist_ok=True)\n            digest = sha256_of_file(staged)\n            staged.replace(destination)\n            published.append((destination, digest))\n        for destination, digest in published:\n            if sha256_of_file(destination) != digest:\n                raise RuntimeError(\"Published rebalance output changed; originals retained\")\n        for source, digest in source_hashes.items():\n            if sha256_of_file(source) != digest:\n                raise RuntimeError(\"Rebalance input changed before deletion; originals retained\")\n        if delete_originals:\n            for source in input_files:\n                source.unlink()\n                source.with_suffix(\".manifest.json\").unlink(missing_ok=True)\n        shutil.rmtree(staging)\n        logger.info(\"Rebalancing complete: %s source shards\", len(input_files))\n    except Exception:\n        if active_writer is not None and active_writer.writer is not None:\n            try:\n                active_writer.writer.close()\n            except Exception:\n                logger.exception(\"Could not close incomplete rebalance writer\")\n        logger.exception(\"Rebalancing failed; inspect remaining originals, published output and staging at %s\", staging)\n        raise"
+    },
+    {
+      "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+      "line_end": 131,
+      "line_start": 121,
+      "path": "nexa_data/msms/shard_writer.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _init_writer(self, schema: pa.Schema) -> None:\n        \"\"\"Initialize a new Parquet writer.\"\"\"\n        self.current_shard_rows_count = 0\n        self.current_sample_ids_in_shard = []\n\n        filename = f\"shard_{self.run_id}_{self.shard_index:05d}.parquet\"\n        self.current_path = self.output_dir / filename\n        self.current_temp_path = self.current_path.with_suffix(\".parquet.tmp\")\n\n        self.writer = pq.ParquetWriter(self.current_temp_path, schema, compression=\"zstd\")\n        self.schema = schema"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 342,
+      "line_start": 336,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_transitions_to_half_open_after_recovery(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        assert cb.state == \"open\"\n        time.sleep(0.01)\n        cb.before_call()  # should not raise; transitions to half_open\n        assert cb.state == \"half_open\""
+    },
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 358,
+      "line_start": 352,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_failure_in_half_open_reopens(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_failure(Exception())\n        assert cb.state == \"open\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

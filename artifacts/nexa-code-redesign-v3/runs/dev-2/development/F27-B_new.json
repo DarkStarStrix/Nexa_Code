@@ -1,0 +1,60 @@
+{
+  "id": "F27",
+  "approach": "B_new",
+  "question": "Locate test code that calls the catalog restoration function through its imported alias and asserts a returned position.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 118.37424999976065,
+  "warm_ms": [
+    118.24625000008382,
+    116.05020800197963
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "catalog/tests/test_engine.py",
+        "blob": "ae544546c252ee259b201fb76e61187fb58b3884",
+        "start_line": 10,
+        "end_line": 14,
+        "text": "def test_position_is_returned():\n    class Target:\n        def load_state_dict(self, state):\n            self.entries = state\n    assert apply_catalog(Target(), {\"entries\": {}, \"position\": 7}) == 7",
+        "anchor_line": 10,
+        "encoding": "utf-8",
+        "symbol": "test_position_is_returned",
+        "match_terms": [
+          "assert",
+          "catalog",
+          "position",
+          "returned",
+          "test"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

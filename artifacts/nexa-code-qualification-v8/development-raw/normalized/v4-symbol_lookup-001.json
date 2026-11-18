@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 54,
+      "line_start": 46,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

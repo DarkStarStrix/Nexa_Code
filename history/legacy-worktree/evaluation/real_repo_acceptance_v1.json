@@ -1,0 +1,144 @@
+{
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "cases": [
+    {
+      "id": "artifact-adoption",
+      "kind": "pair",
+      "scope": "",
+      "q": "An inherited checkpoint still carries its verified receipt after its local bytes change. Where does adoption compare the digest, and which regression submits the changed file?",
+      "literal": "content-bound",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_experiment_inherited_artifacts.py",
+          "line": 60,
+          "blob": "82bfed9f1ccedfc554af3d07a9eaadecab452846",
+          "text": "        outbox.adopt_verified(source, artifact, parent_sha256=\"a\" * 64)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/outbox.py",
+          "line": 297,
+          "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933",
+          "text": "            or artifact.get(\"sha256\") != digest"
+        }
+      ]
+    },
+    {
+      "id": "force-metric",
+      "kind": "pair",
+      "scope": "",
+      "q": "When stable and ordinary validation force cosines are both available, which value does the materials alignment score read and which test verifies the chosen source?",
+      "literal": "val_force_cosine_stable",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_training_grid_analysis.py",
+          "line": 121,
+          "blob": "f1dee605e98c466f2973cf569795c1e897ad2c3d",
+          "text": "    assert report[\"alignment_metric_source\"][\"force_cosine\"] == \"val_force_cosine_stable\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/metrics/alignment.py",
+          "line": 18,
+          "blob": "c4d1ba228ecf9a95971e5c81bdd290cbf1df26b3",
+          "text": "    force_cosine = _finite_float(row.get(\"val_force_cosine_stable\", row.get(\"val_force_cosine\")))"
+        }
+      ]
+    },
+    {
+      "id": "eval-config",
+      "kind": "pair",
+      "scope": "",
+      "q": "Which guard requires prompts in the LLM evaluation task configuration, and which registry-driven test expects a missing-key error?",
+      "literal": "EvalContext.config",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/evals/test_llm_adapter.py",
+          "line": 92,
+          "blob": "7c99cb3edc44717b61476703c2f1462f36de930f",
+          "text": "        with pytest.raises(KeyError, match=\"prompts\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_evals/adapters/llm/tasks.py",
+          "line": 50,
+          "blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+          "text": "            raise KeyError(f\"'{TASK_NAME}' requires '{key}' in EvalContext.config\")"
+        }
+      ]
+    },
+    {
+      "id": "mol-digest",
+      "kind": "pair",
+      "scope": "",
+      "q": "Which check rejects reused peptide-model weights against the pinned V4 digest, and where does the regression verify that the failed reuse creates no target?",
+      "literal": "pinned V4",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_recovery_contracts.py",
+          "line": 98,
+          "blob": "08092a5f6efa232b87c8b9d14ef75af32e6a76b8",
+          "text": "    assert not (tmp_path / \"target\").exists()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/information_limit.py",
+          "line": 149,
+          "blob": "b44569bd3bd229cecff2281194f2d57f7343e06b",
+          "text": "                raise ValueError(\"Reused checkpoint differs from pinned V4 evaluation digest\")"
+        }
+      ]
+    },
+    {
+      "id": "science-adoption",
+      "kind": "pair",
+      "scope": "",
+      "q": "When recovering a scientific campaign with a tampered prepared data file, where is its identity rejected, and which test checks that the adoption receipt was never published?",
+      "literal": "source data file identity",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_architecture_recovery.py",
+          "line": 91,
+          "blob": "28416d4eb6e5916f9a506e78706b64026e2b389e",
+          "text": "    assert not (root / \"receipts/campaign_adoption.json\").exists()"
+        },
+        {
+          "role": "implementation",
+          "path": "projects/nexa_sci/tools/architecture_recovery.py",
+          "line": 66,
+          "blob": "c6ec3b5daebbae003d19f9dfe0ebd7b6129f7024",
+          "text": "                raise ValueError(\"campaign source data file identity mismatch\")"
+        }
+      ]
+    },
+    {
+      "id": "foreign-mol",
+      "kind": "outside",
+      "scope": "nexa_inference",
+      "q": "Within this package, where does peptide-model reuse reject weights against the pinned V4 digest?",
+      "literal": "pinned V4",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/information_limit.py",
+          "line": 149,
+          "blob": "b44569bd3bd229cecff2281194f2d57f7343e06b",
+          "text": "                raise ValueError(\"Reused checkpoint differs from pinned V4 evaluation digest\")"
+        }
+      ]
+    },
+    {
+      "id": "digest-override",
+      "kind": "absent",
+      "scope": "nexa_infra/experiments",
+      "q": "Where does inherited artifact adoption accept an operator voiceprint instead of checking the digest?",
+      "literal": "voiceprint",
+      "gold": []
+    }
+  ]
+}

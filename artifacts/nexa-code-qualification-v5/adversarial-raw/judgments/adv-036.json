@@ -1,0 +1,120 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "adv-036",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "line_end": 101,
+            "line_start": 100,
+            "path": "nexa_compute/core/artifacts.py"
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "adversarial-complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Appends TEMP_SUFFIX to final name."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "source_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "fc2374849ed4ae3651d1b9cd8c8504e014b0e13f6f4b54c20fba9c4c5de1528e",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Question explicitly names source path(s); outside-path dependency requires an independently verified binding",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8754ea6fa22c990a312457ec868805d18fed2d93de6a402626a92f6064fdb678",
+        "state": "pass"
+      },
+      "passage_sha256": "711a7f5804be26437443321447f70d89c66c3d477f6500e77ae4ca86285260ab",
+      "relevance": {
+        "candidate_anchor_indices": [
+          0
+        ],
+        "fully_covered_anchor_indices": [
+          0
+        ],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [
+      0
+    ],
+    "fully_covered_anchor_indices": [
+      0
+    ],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "de63e14167b78d8f41a5b4171d652a1b25e8be95feb5628d4777ace322f49252",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

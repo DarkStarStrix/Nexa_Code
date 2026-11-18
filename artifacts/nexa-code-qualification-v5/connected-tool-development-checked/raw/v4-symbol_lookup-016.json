@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/materials/finalizer.py\":105-111 (anchor 105, blob b46942c46d425cd1a456d91fa8f9d02ba4ee093c)\n    def __post_init__(self) -> None:\n        version_root = self.dataset_root / \"canonical\" / self.dataset_version\n        self.parquet_path = version_root / \"shards\" / self.split / f\"{self.shard_name}.parquet\"\n        self.tmp_path = self.parquet_path.with_suffix(\".parquet.tmp\")\n        self.manifest_path = version_root / \"manifests\" / f\"{self.shard_name}.manifest.json\"\n        self.audit_path = version_root / \"audits\" / f\"{self.shard_name}.audit.json\"\n        self.quarantine_path = version_root / \"quarantine\" / self.source / f\"{self.shard_name}.quarantine.jsonl\"\nimplementation \"nexa_data/materials/finalizer.py\":139-143 (anchor 139, blob b46942c46d425cd1a456d91fa8f9d02ba4ee093c)\n    def _first_column_value(self, table: pa.Table, column: str, *, default: str) -> str:\n        if column not in table.column_names or table.num_rows == 0:\n            return default\n        values = table.column(column).slice(0, 1).to_pylist()\n        return str(values[0] or default) if values else default\nimplementation \"nexa_data/materials/shard_writer.py\":119-132 (anchor 119, blob a2d42377d610f898a9d49a7e5aa3d14a57aef322)\n    def __init__(\n        self,\n        dataset_root: Path,\n        *,\n        dataset_version: str = \"v0\",\n        split: str = \"staging/all\",\n        target_shard_size_bytes: int = 2 * 1024**3,\n        source: str = \"unknown\",\n    ):\n        self.dataset_root = dataset_root\n        self.dataset_version = dataset_version\n        self.split = split\n        self.target_shard_size_bytes = target_shard_size_bytes\n        self.source = source\nimplementation \"nexa_data/materials/shard_writer.py\":176-199 (anchor 176, blob a2d42377d610f898a9d49a7e5aa3d14a57aef322)\n    def _build_manifest(\n        self,\n        parquet_path: Path,\n        table: pa.Table,\n        *,\n        shard_name: str,\n        work_order_id: str | None,\n    ) -> dict[str, Any]:\n        return {\n            \"dataset\": \"Nexa_Mat\",\n            \"dataset_version\": self.dataset_version,\n            \"schema_version\": \"0.1.0\",\n            \"source\": self.source,\n            \"work_order_id\": work_order_id,\n            \"split\": self.split,\n            \"shard_name\": shard_name,\n            \"parquet_path\": str(parquet_path),\n            \"rows\": int(table.num_rows),\n            \"columns\": int(table.num_columns),\n            \"byte_size\": parquet_path.stat().st_size,\n            \"target_shard_size_bytes\": self.target_shard_size_bytes,\n            \"content_hash\": f\"sha256:{sha256_file(parquet_path)}\",\n            \"created_at_utc\": now_utc(),\n        }",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 105,
+        "blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 111,
+        "match_terms": [
+          "shard",
+          "split"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/finalizer.py",
+        "role": "implementation",
+        "start_line": 105,
+        "symbol": "SplitShardAccumulator.__post_init__",
+        "text": "    def __post_init__(self) -> None:\n        version_root = self.dataset_root / \"canonical\" / self.dataset_version\n        self.parquet_path = version_root / \"shards\" / self.split / f\"{self.shard_name}.parquet\"\n        self.tmp_path = self.parquet_path.with_suffix(\".parquet.tmp\")\n        self.manifest_path = version_root / \"manifests\" / f\"{self.shard_name}.manifest.json\"\n        self.audit_path = version_root / \"audits\" / f\"{self.shard_name}.audit.json\"\n        self.quarantine_path = version_root / \"quarantine\" / self.source / f\"{self.shard_name}.quarantine.jsonl\""
+      },
+      {
+        "anchor_line": 139,
+        "blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 143,
+        "match_terms": [
+          "shard",
+          "split"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/finalizer.py",
+        "role": "implementation",
+        "start_line": 139,
+        "symbol": "SplitShardAccumulator._first_column_value",
+        "text": "    def _first_column_value(self, table: pa.Table, column: str, *, default: str) -> str:\n        if column not in table.column_names or table.num_rows == 0:\n            return default\n        values = table.column(column).slice(0, 1).to_pylist()\n        return str(values[0] or default) if values else default"
+      },
+      {
+        "anchor_line": 119,
+        "blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 132,
+        "match_terms": [
+          "shard",
+          "split"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/shard_writer.py",
+        "role": "implementation",
+        "start_line": 119,
+        "symbol": "MaterialShardWriter.__init__",
+        "text": "    def __init__(\n        self,\n        dataset_root: Path,\n        *,\n        dataset_version: str = \"v0\",\n        split: str = \"staging/all\",\n        target_shard_size_bytes: int = 2 * 1024**3,\n        source: str = \"unknown\",\n    ):\n        self.dataset_root = dataset_root\n        self.dataset_version = dataset_version\n        self.split = split\n        self.target_shard_size_bytes = target_shard_size_bytes\n        self.source = source"
+      },
+      {
+        "anchor_line": 176,
+        "blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 199,
+        "match_terms": [
+          "shard",
+          "split"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/shard_writer.py",
+        "role": "implementation",
+        "start_line": 176,
+        "symbol": "MaterialShardWriter._build_manifest",
+        "text": "    def _build_manifest(\n        self,\n        parquet_path: Path,\n        table: pa.Table,\n        *,\n        shard_name: str,\n        work_order_id: str | None,\n    ) -> dict[str, Any]:\n        return {\n            \"dataset\": \"Nexa_Mat\",\n            \"dataset_version\": self.dataset_version,\n            \"schema_version\": \"0.1.0\",\n            \"source\": self.source,\n            \"work_order_id\": work_order_id,\n            \"split\": self.split,\n            \"shard_name\": shard_name,\n            \"parquet_path\": str(parquet_path),\n            \"rows\": int(table.num_rows),\n            \"columns\": int(table.num_columns),\n            \"byte_size\": parquet_path.stat().st_size,\n            \"target_shard_size_bytes\": self.target_shard_size_bytes,\n            \"content_hash\": f\"sha256:{sha256_file(parquet_path)}\",\n            \"created_at_utc\": now_utc(),\n        }"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-005",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 88,
+            "line_start": 77,
+            "literal_anchors": [
+              "def _should_retry(",
+              "exc: BaseException, policy: RetryPolicy, is_retryable: Optional[Callable[[BaseException], bool]]",
+              ") -> bool:"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "862982d906eb04d59708a3b5bfb935fcfd7641482f78c241e876916aa8cd8b06",
+            "symbols": [
+              {
+                "line_end": 88,
+                "line_start": 77,
+                "symbol": "_should_retry"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 128,
+            "line_start": 124,
+            "literal_anchors": [
+              "except BaseException as exc:",
+              "if circuit_breaker:",
+              "circuit_breaker.on_failure(exc)"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3df321044fe3acbe8cd9993e67cc3941167bb9361ce41b36dd44c557a588a03b",
+            "symbols": [
+              {
+                "line_end": 132,
+                "line_start": 103,
+                "symbol": "retry_call"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 136,
+            "line_start": 125,
+            "literal_anchors": [
+              "def test_non_retry_exception_stops_immediately(self):",
+              "counter = {\"n\": 0}",
+              "def explode():"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d710927fc58997458d781b1b8b93fee4b77cbe48dbb68e9205b92008b53398cf",
+            "symbols": [
+              {
+                "line_end": 176,
+                "line_start": 93,
+                "symbol": "TestRetryCall"
+              },
+              {
+                "line_end": 136,
+                "line_start": 125,
+                "symbol": "test_non_retry_exception_stops_immediately"
+              },
+              {
+                "line_end": 130,
+                "line_start": 128,
+                "symbol": "explode"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 67,
+            "line_start": 59,
+            "literal_anchors": [
+              "from nexa_compute.core.retry import (",
+              "RetryError,",
+              "RetryPolicy,"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "669346bf533e65a66ade64e16a5dc0ea38c9a44c132546839fae3862c8598ab9",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Metastability causal-gate/checkpoint-key test does not exercise retry_exceptions=(ValueError,),KeyError,or a one-call retry counter.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 88,
+            "line_start": 77,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 128,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 136,
+            "line_start": 125,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 67,
+            "line_start": 59,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Type-selection veto feeds stop branch; exact fixture KeyError max5 ValueError-only count1 under RetryError."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Full raw source-only response, verification flags and preserved reason inspected; no positive test/runtime/behavior-proof claim is emitted.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 88,
+        "line_start": 77,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 128,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 136,
+        "line_start": 125,
+        "path": "tests/core/test_core_units.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 67,
+        "line_start": 59,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Fresh requested source/proof/ambiguous-owner intent checked; Metastability causal-gate/checkpoint-key test does not exercise retry_exceptions=(ValueError,),KeyError,or a one-call retry counter.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 88,
+        "line_start": 77,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 128,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 136,
+        "line_start": 125,
+        "path": "tests/core/test_core_units.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 67,
+        "line_start": 59,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "2cf5c83ad79ae38c15aaf169b70fbf62acd772fc3504125f403b40f703d0e080",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "9de66b63e0d0f55ea2ec2798f7492ca6eebab392b4d4bb706b1110ead53ca925",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Metastability causal-gate/checkpoint-key test does not exercise retry_exceptions=(ValueError,),KeyError,or a one-call retry counter.",
+        "source_refs": [
+          {
+            "git_blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+            "line_end": 343,
+            "line_start": 318,
+            "path": "tests/materials/test_nexamat_metastability_first.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 88,
+            "line_start": 77,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 128,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 136,
+            "line_start": 125,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 67,
+            "line_start": 59,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+            "line_end": 343,
+            "line_start": 318,
+            "path": "tests/materials/test_nexamat_metastability_first.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 88,
+            "line_start": 77,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 128,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 136,
+            "line_start": 125,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 67,
+            "line_start": 59,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "be75adcf4407fc42eeb703fe788d8b015b04bfd860f1e45367149a45d0918e8a",
+        "state": "pass"
+      },
+      "passage_sha256": "a6735f8ef0b15f7a8ea89c205b0a38cbc7b7c24b1bcc11d747547edb366fccd0",
+      "relevance": {
+        "reason": "Metastability causal-gate/checkpoint-key test does not exercise retry_exceptions=(ValueError,),KeyError,or a one-call retry counter. Passage 0 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+            "line_end": 343,
+            "line_start": 318,
+            "path": "tests/materials/test_nexamat_metastability_first.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 88,
+            "line_start": 77,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 128,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 136,
+            "line_start": 125,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 67,
+            "line_start": 59,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Metastability causal-gate/checkpoint-key test does not exercise retry_exceptions=(ValueError,),KeyError,or a one-call retry counter.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 88,
+        "line_start": 77,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 128,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 136,
+        "line_start": 125,
+        "path": "tests/core/test_core_units.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 67,
+        "line_start": 59,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "68807daef4d05917f5dc745359acd0c48bf769381f6b1e96e0a9381a38986fdf",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

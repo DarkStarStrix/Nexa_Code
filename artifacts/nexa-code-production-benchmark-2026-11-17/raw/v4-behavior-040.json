@@ -1,0 +1,66 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":34-35 (anchor 34, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def total_batches(self):\n        return self.size // (self.batch_size * self.world_size)\nimplementation \"nexa_data/core/datasets/sampling.py\":56-59 (anchor 56, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def commit(self, next_batch):\n        if type(next_batch) is not int or not self.next_batch <= next_batch <= self.total_batches:\n            raise ValueError(\"invalid committed batch position\")\n        self.next_batch = next_batch"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 34,
+        "end_line": 35,
+        "text": "    def total_batches(self):\n        return self.size // (self.batch_size * self.world_size)",
+        "anchor_line": 34,
+        "encoding": "utf-8",
+        "symbol": "ResumableBatchSampler.total_batches",
+        "match_terms": [
+          "batch",
+          "batche",
+          "resumable",
+          "sampler"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 56,
+        "end_line": 59,
+        "text": "    def commit(self, next_batch):\n        if type(next_batch) is not int or not self.next_batch <= next_batch <= self.total_batches:\n            raise ValueError(\"invalid committed batch position\")\n        self.next_batch = next_batch",
+        "anchor_line": 56,
+        "encoding": "utf-8",
+        "symbol": "ResumableBatchSampler.commit",
+        "match_terms": [
+          "batch",
+          "batche",
+          "resumable",
+          "sampler"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

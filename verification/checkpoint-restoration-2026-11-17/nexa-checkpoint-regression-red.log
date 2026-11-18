@@ -1,0 +1,76 @@
+======================================================================
+ERROR: test_claims_about_tests_and_new_constraints_do_not_use_source_walkthrough (test_restoration_retrieval.RestorationRetrievalTests.test_claims_about_tests_and_new_constraints_do_not_use_source_walkthrough)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-checkpoint-fix/tests/test_restoration_retrieval.py", line 98, in test_claims_about_tests_and_new_constraints_do_not_use_source_walkthrough
+    from nexa_code.restoration import restoration_request
+ModuleNotFoundError: No module named 'nexa_code.restoration'
+
+======================================================================
+FAIL: test_ambiguous_classes_do_not_choose_a_path (test_restoration_retrieval.RestorationRetrievalTests.test_ambiguous_classes_do_not_choose_a_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-checkpoint-fix/tests/test_restoration_retrieval.py", line 88, in test_ambiguous_classes_do_not_choose_a_path
+    self.assertEqual(self.query(scope='training')['status'],'partial_evidence')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'partial_evidence'
+- insufficient_evidence
++ partial_evidence
+
+
+======================================================================
+FAIL: test_comment_and_save_decoys_are_not_restore_evidence (test_restoration_retrieval.RestorationRetrievalTests.test_comment_and_save_decoys_are_not_restore_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-checkpoint-fix/tests/test_restoration_retrieval.py", line 70, in test_comment_and_save_decoys_are_not_restore_evidence
+    self.assertEqual(self.query()['excerpts'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'path': 'training/engine.py', 'blob': '1[389 chars]-8'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'path': 'training/engine.py', 'blob': '1c02e3d65bd4c0602610093aaecbf4e636f3ccf8', 'role': 'candidate', 'anchor_line': 1, 'start_line': 1, 'end_line': 4, 'text': '# restore checkpoint model optimizer scheduler training step missing incompatible\nclass Saver:\n    def checkpoint(self, model, optimizer, scheduler):\n        return {"model_state": model.state_dict(), "optimizer_state": optimizer.state_dict()}\n', 'encoding': 'utf-8'}
+
++ []
+- [{'anchor_line': 1,
+-   'blob': '1c02e3d65bd4c0602610093aaecbf4e636f3ccf8',
+-   'encoding': 'utf-8',
+-   'end_line': 4,
+-   'path': 'training/engine.py',
+-   'role': 'candidate',
+-   'start_line': 1,
+-   'text': '# restore checkpoint model optimizer scheduler training step '
+-           'missing incompatible\n'
+-           'class Saver:\n'
+-           '    def checkpoint(self, model, optimizer, scheduler):\n'
+-           '        return {"model_state": model.state_dict(), '
+-           '"optimizer_state": optimizer.state_dict()}\n'}]
+
+======================================================================
+FAIL: test_exact_question_returns_restoration_and_conditional_optimizer_code (test_restoration_retrieval.RestorationRetrievalTests.test_exact_question_returns_restoration_and_conditional_optimizer_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-checkpoint-fix/tests/test_restoration_retrieval.py", line 54, in test_exact_question_returns_restoration_and_conditional_optimizer_code
+    self.assertEqual(result['status'],'partial_evidence')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'partial_evidence'
+- insufficient_evidence
++ partial_evidence
+
+
+======================================================================
+FAIL: test_pinned_code_and_budget_preserve_all_required_clauses (test_restoration_retrieval.RestorationRetrievalTests.test_pinned_code_and_budget_preserve_all_required_clauses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-checkpoint-fix/tests/test_restoration_retrieval.py", line 95, in test_pinned_code_and_budget_preserve_all_required_clauses
+    self.assertEqual(result['status'],'budget_exceeded'); self.assertEqual(result['excerpts'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'budget_exceeded'
+- insufficient_evidence
++ budget_exceeded
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.257s
+
+FAILED (failures=4, errors=1)

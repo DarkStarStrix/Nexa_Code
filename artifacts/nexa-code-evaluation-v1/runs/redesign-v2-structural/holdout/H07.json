@@ -1,0 +1,55 @@
+{
+  "id": "H07",
+  "question": "Where are gradients clipped before the optimizer update?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "TorchTrainer._apply_optimizer_update"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 232.285,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 279,
+        "end_line": 334,
+        "text": "    def _apply_optimizer_update(\n        self,\n        model: nn.Module,\n        optimizer: torch.optim.Optimizer,\n        scheduler: Any,\n        scaler: Any,\n        loss: torch.Tensor,\n        outputs: torch.Tensor,\n        targets: torch.Tensor,\n        *,\n        gradient_scale: float,\n    ) -> bool:\n        self.state.attempted_updates += 1\n        if scaler is not None:\n            scaler.unscale_(optimizer)\n        gradients = [p.grad for p in model.parameters() if p.grad is not None]\n        finite = all(bool(torch.isfinite(g.coalesce().values() if g.is_sparse else g).all()) for g in gradients)\n        if self.distributed_context is not None and self.distributed_context.is_distributed:\n            overflow = torch.tensor(int(not finite), device=self.device)\n            dist.all_reduce(overflow, op=dist.ReduceOp.MAX)\n            finite = not bool(overflow.item())\n        if not finite:\n            if scaler is None:\n                raise RuntimeError(\"non-finite gradients at optimizer boundary\")\n            scaler.update(new_scale=scaler.get_scale() * scaler.get_backoff_factor())\n            scale_state = scaler.state_dict()\n            scale_state[\"_growth_tracker\"] = 0\n            scaler.load_state_dict(scale_state)\n            optimizer.zero_grad()\n            self.state.skipped_updates += 1\n            return False\n        if gradient_scale != 1.0:\n            for parameter in model.parameters():\n                if parameter.grad is not None:\n                    parameter.grad.mul_(gradient_scale)\n        clip_norm = self.config.training.gradient_clip_norm\n        if clip_norm:\n            torch.nn.utils.clip_grad_norm_(model.parameters(), clip_norm)\n        if scaler is not None:\n            scaler.step(optimizer)\n            scaler.update()\n        else:\n            optimizer.step()\n        optimizer.zero_grad()\n        if scheduler:\n            scheduler.step()\n        self.state.global_step += 1\n        metrics = {\"loss\": float(loss.detach().cpu())}\n        accuracy = self._compute_accuracy(outputs, targets)\n        if accuracy is not None:\n            metrics[\"accuracy\"] = accuracy\n        resource_metrics = self._capture_gpu_memory()\n        if resource_metrics:\n            metrics.update(resource_metrics)\n        self.callbacks.dispatch(\"on_batch_end\", self.state, model, metrics)\n        return True",
+        "anchor_line": 279,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer._apply_optimizer_update",
+        "match_terms": [
+          "gradient",
+          "optimizer",
+          "update"
+        ],
+        "operations": [
+          "clip"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "clip"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

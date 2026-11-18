@@ -1,0 +1,406 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-033",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "literal_anchors": [
+              "def dataset_identity(dataset):",
+              "identity = getattr(dataset, \"checkpoint_identity\", None)",
+              "if isinstance(dataset, IterableDataset) or not callable(identity):"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "5676f3cc428bda00411eb4a41242d2582a4ec6bf40ec2e1845b611430777183f",
+            "symbols": [
+              {
+                "line_end": 18,
+                "line_start": 11,
+                "symbol": "dataset_identity"
+              },
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 31,
+                "line_start": 22,
+                "symbol": "__init__"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Restored-state identity/layout comparison is not the constructor that captures dataset identity/layout. Covered: Dataset identity eligibility/normalization Missing: Sampler constructor integer/layout validation and captured identity/size/seed",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need map-style/callable/nonempty JSON-safe identity checks plus int/rank/batch layout validation and saved size/seed."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "d8300dc459fd18142734ffafab1915f7fbfec8e8f1110fe4c5f998fcd0b3e381",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "cb1e28f3735027f34b9344d85738e5a8781588ae81d9382a4500529b59e3bc64",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 89,
+            "line_start": 75,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 89,
+            "line_start": 75,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8c93205287fcd4a476441325b02bba211d248ead624f6d608f1c2122e5658e73",
+        "state": "pass"
+      },
+      "passage_sha256": "cec70678a72739cbabd842c06cd98ca1268f1273bdca415a19abc12f0ec721c0",
+      "relevance": {
+        "reason": "Restored-state identity/layout comparison is not the constructor that captures dataset identity/layout.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 89,
+            "line_start": 75,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 18,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 18,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "092c893a1ceb4430c6d9b919448c95329c348991246270d92bc2d0a7aed11b8a",
+        "state": "pass"
+      },
+      "passage_sha256": "6d89859a0450bf8b685b65c67cf0ede0085c0ec8473ad13fc895b8aefdf83aff",
+      "relevance": {
+        "reason": "dataset_identity directly checks deterministic map-style identity and JSON-safe nonempty mapping.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 18,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+            "line_end": 142,
+            "line_start": 136,
+            "path": "nexa_train/adapters/llm/data.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+            "line_end": 142,
+            "line_start": 136,
+            "path": "nexa_train/adapters/llm/data.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c4e1d6b784492b405fd9802cf338ac82d234a0b905c212fba1289c6e04536187",
+        "state": "pass"
+      },
+      "passage_sha256": "bb168afac30cb3d8c8fbd0e970c0b41211a4201352c72deb4a6d151d3bf7f5f6",
+      "relevance": {
+        "reason": "Prepared-token file digest verification is not map-sampler identity construction.",
+        "source_refs": [
+          {
+            "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+            "line_end": 142,
+            "line_start": 136,
+            "path": "nexa_train/adapters/llm/data.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+            "line_end": 160,
+            "line_start": 144,
+            "path": "nexa_train/adapters/llm/data.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+            "line_end": 160,
+            "line_start": 144,
+            "path": "nexa_train/adapters/llm/data.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c28f2ad64f3d11178b76d1c2bd3481ff811df3f556150c41bfb01edf8b950a01",
+        "state": "pass"
+      },
+      "passage_sha256": "6336106f51078cb85ffe6856b4485732d1a73c5b268516fb607b7a9c82495e72",
+      "relevance": {
+        "reason": "Prepared-token readiness checks are a different artifact contract, not the sampler constructor.",
+        "source_refs": [
+          {
+            "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+            "line_end": 160,
+            "line_start": 144,
+            "path": "nexa_train/adapters/llm/data.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Restored-state identity/layout comparison is not the constructor that captures dataset identity/layout.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "15da9a5cba99b6d0931328b7d4441d7b5c75630314fc41a926f828019b35f75f",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

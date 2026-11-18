@@ -1,0 +1,19 @@
+{
+  "test": "test_imported_helper_guard_uses_the_selected_receiver_and_file",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where does the publisher exclude redirected entries, and which test checks the entries?",
+      "status": "insufficient_evidence",
+      "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_imported_helper_guard_uses_the_selected_receiver_and_file (test_nexa_code.SnapshotTests.test_imported_helper_guard_uses_the_selected_receiver_and_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 186, in test_imported_helper_guard_uses_the_selected_receiver_and_file\n    self.assertEqual(result[\"status\"], \"unlinked_candidates\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'insufficient_evidence' != 'unlinked_candidates'\n- insufficient_evidence\n+ unlinked_candidates\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.135s\n\nFAILED (failures=1)\n",
+  "category": "Fixture does not establish requested behavior",
+  "audit_evidence": "The helper loops over an empty entries list. The test marks a separate item redirected, then asserts empty output; it never demonstrates that the marked item was filtered.",
+  "smallest_defensible_followup": "Repair the fixture to place the marked item in the consumed collection before using it as a positive gold relationship.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

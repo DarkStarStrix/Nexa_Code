@@ -1,0 +1,251 @@
+{
+  "schema": "nexa.real_workflows.v6",
+  "created_utc": "2026-11-04T02:55:19.243380+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "policy": {
+    "gate": "At least 7/8 complete pairs and all 3 controls; no source edits after freeze",
+    "selection": "Eight real obligations across monitoring, molecular training, performance evidence and deployment assets; includes YAML and repeated-family cases; not a population estimate",
+    "exposure": "Exact anchors checked against canonical and prior workflow manifests; file families and patterns may be familiar",
+    "negative_basis": "Missing pynvml logs and returns without installation; empty graph batches raise; performance retention owner lies outside molecular training scope"
+  },
+  "cases": [
+    {
+      "id": "monitor-stop",
+      "group": "platform",
+      "q": "Where does the GPU monitor stop API set its stop event, and which regression confirms the event becomes set?",
+      "literal": "_stop_event",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/monitoring/test_gpu_monitor.py",
+          "blob": "2462732c6c832883f4c5f8a8fabc80b0010ecd5e",
+          "line": 13,
+          "text": "        assert gm._stop_event.is_set()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/monitoring/gpu_monitor.py",
+          "blob": "41b35a9170dbfe5b19b8686d19d6320ca353e79d",
+          "line": 69,
+          "text": "    _stop_event.set()"
+        }
+      ]
+    },
+    {
+      "id": "monitor-no-nvml",
+      "group": "platform",
+      "q": "When pynvml is unavailable, where does GPU monitoring log a warning instead of printing to stdout, and which regression verifies the warning?",
+      "literal": "pynvml not installed",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/monitoring/test_gpu_monitor.py",
+          "blob": "2462732c6c832883f4c5f8a8fabc80b0010ecd5e",
+          "line": 22,
+          "text": "    assert any(\"pynvml not installed\" in r.message for r in caplog.records)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/monitoring/gpu_monitor.py",
+          "blob": "41b35a9170dbfe5b19b8686d19d6320ca353e79d",
+          "line": 33,
+          "text": "        LOGGER.warning(\"GPU monitoring unavailable: pynvml not installed.\")"
+        }
+      ]
+    },
+    {
+      "id": "mol-empty-batch",
+      "group": "training",
+      "q": "Where does Nexa Mol graph batch caching reject an empty list of graph keys, and which regression calls the cache with an empty list?",
+      "literal": "empty graph batch",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc",
+          "line": 43,
+          "text": "        cache.pack([])"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57",
+          "line": 61,
+          "text": "            raise ValueError(\"Cannot pack an empty graph batch\")"
+        }
+      ]
+    },
+    {
+      "id": "mol-repeat-order",
+      "group": "training",
+      "q": "Where does Nexa Mol graph caching select entries in requested order without deduplicating repeated keys, and which regression compares a cached a-b-a batch against legacy packing?",
+      "literal": "selected",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc",
+          "line": 27,
+          "text": "        torch.testing.assert_close(expected, actual, rtol=0, atol=0)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57",
+          "line": 62,
+          "text": "        selected = [self.indices[key] for key in keys]"
+        }
+      ]
+    },
+    {
+      "id": "perf-rejected-timings",
+      "group": "evaluation",
+      "q": "Where does performance evaluation discard accepted timing measurements when numerical correctness fails, and which regression verifies the rejected evidence has no measurements?",
+      "literal": "measurements",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/perf/test_evaluation.py",
+          "blob": "222d1223e10f9b071d9ce65d94d7ac6b2304e453",
+          "line": 50,
+          "text": "    assert evidence.evaluation.measurements == ()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/evaluation.py",
+          "blob": "ccfa2bce782dc7714c1b8ed0d514c09b40fbae11",
+          "line": 146,
+          "text": "            if failure"
+        }
+      ]
+    },
+    {
+      "id": "perf-required-observations",
+      "group": "evaluation",
+      "q": "Where does performance evidence retention require matching raw observations before writing evidence, and which regression attempts retention without those observations?",
+      "literal": "matching raw observations",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/perf/test_evaluation.py",
+          "blob": "222d1223e10f9b071d9ce65d94d7ac6b2304e453",
+          "line": 84,
+          "text": "        store.put(evidence)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/store.py",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a",
+          "line": 65,
+          "text": "                raise ValueError(\"matching raw observations are required for retention\")"
+        }
+      ]
+    },
+    {
+      "id": "monitor-loopback",
+      "group": "infrastructure",
+      "q": "Where is runtime Prometheus published only on loopback port 9090, and which regression checks that every published monitoring port uses loopback?",
+      "literal": "127.0.0.1",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_runtime_monitoring_assets.py",
+          "blob": "7167cab4934300d8f602d45fb805f8a3313d286a",
+          "line": 31,
+          "text": "    assert all(str(port).startswith(\"127.0.0.1:\") for port in published_ports)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/monitoring/runtime/compose.yaml",
+          "blob": "83a868ad38b58e481457fb01411877c7d5f647bc",
+          "line": 14,
+          "text": "      - \"127.0.0.1:9090:9090\""
+        }
+      ]
+    },
+    {
+      "id": "monitor-interval",
+      "group": "infrastructure",
+      "q": "Where does the runtime Prometheus configuration set a five-second scrape interval, and which regression verifies that interval?",
+      "literal": "scrape_interval",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_runtime_monitoring_assets.py",
+          "blob": "7167cab4934300d8f602d45fb805f8a3313d286a",
+          "line": 46,
+          "text": "    assert prometheus[\"global\"][\"scrape_interval\"] == \"5s\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/monitoring/runtime/prometheus/prometheus.yml",
+          "blob": "f46e6259bfb7deb0b47678bccb3cdf0d45d23d33",
+          "line": 2,
+          "text": "  scrape_interval: 5s"
+        }
+      ]
+    },
+    {
+      "id": "monitor-install-nvml",
+      "group": "platform",
+      "q": "Where does the GPU monitor automatically install pynvml when the library is unavailable and then resume monitoring?",
+      "literal": "automatically install pynvml",
+      "kind": "unsupported",
+      "scope": "nexa_compute/monitoring",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "mol-empty-padding",
+      "group": "training",
+      "q": "Where does Nexa Mol graph batch caching automatically fill an empty batch with a synthetic padding graph instead of rejecting it?",
+      "literal": "padding graph",
+      "kind": "unsupported",
+      "scope": "nexa_train/adapters/nexa_mol",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "foreign-perf-retention",
+      "group": "training",
+      "q": "Within this package, where does performance evidence retention require matching raw observations before writing evidence?",
+      "literal": "matching raw observations",
+      "kind": "unsupported",
+      "scope": "nexa_train/adapters/nexa_mol",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/store.py",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a",
+          "line": 65,
+          "text": "                raise ValueError(\"matching raw observations are required for retention\")"
+        }
+      ]
+    }
+  ]
+}

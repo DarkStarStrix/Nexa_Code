@@ -1,0 +1,202 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-symbol_lookup-021",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 76,
+            "line_start": 59,
+            "literal_anchors": [
+              "class ProtocolMetricRegistry:",
+              "\"\"\"Registry for validated protocol metric definitions.\"\"\"",
+              "def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:"
+            ],
+            "path": "nexa_evals/core/metrics.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "43f5bfaed28314826af3361f14e4a91b99397f8da938564dd60c1d7eb61fc803",
+            "symbols": [
+              {
+                "line_end": 76,
+                "line_start": 59,
+                "symbol": "ProtocolMetricRegistry"
+              },
+              {
+                "line_end": 65,
+                "line_start": 62,
+                "symbol": "__init__"
+              },
+              {
+                "line_end": 70,
+                "line_start": 67,
+                "symbol": "register"
+              },
+              {
+                "line_end": 73,
+                "line_start": 72,
+                "symbol": "get"
+              },
+              {
+                "line_end": 76,
+                "line_start": 75,
+                "symbol": "all"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Exact ProtocolMetricRegistry.get returns the declaration by name, not callable computation.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 76,
+            "line_start": 59,
+            "path": "nexa_evals/core/metrics.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "ProtocolMetricRegistry.get indexes MetricDefinition entries by name; callable compute is not the requested operation."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 76,
+        "line_start": 59,
+        "path": "nexa_evals/core/metrics.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; Exact ProtocolMetricRegistry.get returns the declaration by name, not callable computation.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 76,
+        "line_start": 59,
+        "path": "nexa_evals/core/metrics.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5306fd83bfa2d83536a584a89b6b489afcf3830092d0d44d834405a49bd45f89",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "e72cfc80b1981067de602c7cdfdd4c4547c95b6d87d9925f0f7369d30cf1cf26",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Exact ProtocolMetricRegistry.get returns the declaration by name, not callable computation.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 73,
+            "line_start": 72,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 76,
+            "line_start": 59,
+            "path": "nexa_evals/core/metrics.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Exact ProtocolMetricRegistry.get returns the declaration by name, not callable computation.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 73,
+            "line_start": 72,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 76,
+            "line_start": 59,
+            "path": "nexa_evals/core/metrics.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a0cb09f9e71cabebcc72539460a1569a6d0959447d10f443b7fcf7fd9dd562d5",
+        "state": "pass"
+      },
+      "passage_sha256": "722f29574c5f94be0ede03b553c349cb5de9090f06ea76dd4c2f77f4a4ef1d39",
+      "relevance": {
+        "reason": "Exact ProtocolMetricRegistry.get returns the declaration by name, not callable computation. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 73,
+            "line_start": 72,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 76,
+            "line_start": 59,
+            "path": "nexa_evals/core/metrics.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Exact ProtocolMetricRegistry.get returns the declaration by name, not callable computation.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 76,
+        "line_start": 59,
+        "path": "nexa_evals/core/metrics.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "12636e79934f50a1b648af5c9d002df190cfd75ade65819b25a505f7bb593216",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

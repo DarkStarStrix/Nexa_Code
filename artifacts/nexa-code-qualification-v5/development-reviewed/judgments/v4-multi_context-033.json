@@ -1,0 +1,200 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-033",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "literal_anchors": [
+              "def dataset_identity(dataset):",
+              "identity = getattr(dataset, \"checkpoint_identity\", None)",
+              "if isinstance(dataset, IterableDataset) or not callable(identity):"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "5676f3cc428bda00411eb4a41242d2582a4ec6bf40ec2e1845b611430777183f",
+            "symbols": [
+              {
+                "line_end": 18,
+                "line_start": 11,
+                "symbol": "dataset_identity"
+              },
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 31,
+                "line_start": 22,
+                "symbol": "__init__"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "validate_state_dict checks a saved sampler state, not dataset_identity admission or the constructor capturing identity and initial layout. Neither requested source component is returned.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need map-style/callable/nonempty JSON-safe identity checks plus int/rank/batch layout validation and saved size/seed."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "fad445f02f5b9fe402abc97ae1e835933df8825a9584f431ed41e04b452f4e30",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "6319144a857f2323a8854a49bc0b04c42a5deb3e92e7d32552172a7c959fd4b6",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 89,
+            "line_start": 75,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 89,
+            "line_start": 75,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8c93205287fcd4a476441325b02bba211d248ead624f6d608f1c2122e5658e73",
+        "state": "pass"
+      },
+      "passage_sha256": "cec70678a72739cbabd842c06cd98ca1268f1273bdca415a19abc12f0ec721c0",
+      "relevance": {
+        "reason": "validate_state_dict checks a saved sampler state, not dataset_identity admission or the constructor capturing identity and initial layout. Neither requested source component is returned. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 89,
+            "line_start": 75,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 31,
+            "line_start": 11,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "validate_state_dict checks a saved sampler state, not dataset_identity admission or the constructor capturing identity and initial layout. Neither requested source component is returned.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 31,
+        "line_start": 11,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "56c0e51b897966988b86ff27b1411a791eb9fb9903a9de37b644f68ee924af6c",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

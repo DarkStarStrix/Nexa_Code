@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":131-135 (anchor 131, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\n    def dataset_path(self, dataset_name: str, version: Optional[str] = None) -> Path:\n        \"\"\"Get path for a dataset.\"\"\"\n        if version:\n            return self.durable(\"datasets\", f\"{dataset_name}_v{version}.parquet\")\n        return self.durable(\"datasets\", f\"{dataset_name}.parquet\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 131,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 135,
+        "match_terms": [
+          "core",
+          "dataset",
+          "nexa",
+          "py",
+          "storage"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 131,
+        "symbol": "StoragePaths.dataset_path",
+        "text": "    def dataset_path(self, dataset_name: str, version: Optional[str] = None) -> Path:\n        \"\"\"Get path for a dataset.\"\"\"\n        if version:\n            return self.durable(\"datasets\", f\"{dataset_name}_v{version}.parquet\")\n        return self.durable(\"datasets\", f\"{dataset_name}.parquet\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

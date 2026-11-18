@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 166,
+      "line_start": 135,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "async def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)"
+    },
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 222,
+      "line_start": 197,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def async_retry(\n    *,\n    policy: Optional[RetryPolicy] = None,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n) -> Callable[[AF], AF]:\n    \"\"\"Decorator applying retry logic to async callables.\"\"\"\n\n    def decorator(func: AF) -> AF:\n        effective_policy = policy or RetryPolicy()\n\n        async def wrapped(*args: Any, **kwargs: Any) -> Any:\n            return await async_retry_call(\n                func,\n                *args,\n                policy=effective_policy,\n                circuit_breaker=circuit_breaker,\n                is_retryable=is_retryable,\n                on_retry=on_retry,\n                **kwargs,\n            )\n\n        return wrapped  # type: ignore[return-value]\n\n    return decorator"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

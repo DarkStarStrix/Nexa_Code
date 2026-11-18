@@ -1,0 +1,271 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-017",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "literal_anchors": [
+              "def test_half_open_trial_limit(self):",
+              "cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0, half_open_max_calls=1)",
+              "cb.on_failure(Exception())"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d4a62786fe467ece37cd36e583bc8b55c5326707e1ff650dc7c6c3767a01ad73",
+            "symbols": [
+              {
+                "line_end": 379,
+                "line_start": 311,
+                "symbol": "TestCircuitBreaker"
+              },
+              {
+                "line_end": 374,
+                "line_start": 368,
+                "symbol": "test_half_open_trial_limit"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The first test sets one trial slot and rejects the second before_call with the half-open-limit message. Covered: Explicit one-slot second-call rejection fixture Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "half_open_max_calls=1, first trial uses slot, second raises matching trial limit."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "024c395a9407082489f84bd0ebbff5bca13eb893f86613350a373434281c9d73",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "98962682668aeaf0f3e1f553cdaa2b04b529fab285f2dd129da2762a65a8ef33",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "d4a62786fe467ece37cd36e583bc8b55c5326707e1ff650dc7c6c3767a01ad73",
+        "state": "pass"
+      },
+      "passage_sha256": "e0a5ae890e3bfc931ac0f605a3e9a15f1a0e3f2d9f2b03d9303c6dfe1fa6ff44",
+      "relevance": {
+        "reason": "The first test sets one trial slot and rejects the second before_call with the half-open-limit message.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "An already-open breaker rejection is a different state from the specified second half-open trial rejection.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 334,
+            "line_start": 330,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 334,
+            "line_start": 330,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "87754b86e616214ce3059c8b5bbb01cfba70de2a18dee561cb1839a7075b0f73",
+        "state": "pass"
+      },
+      "passage_sha256": "3dab60bf642f90796b97e316025a225576aaaaea47e6a82274cdde7d28f9670f",
+      "relevance": {
+        "reason": "Open-state recovery refusal exercises a different branch, not the second half-open trial.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 334,
+            "line_start": 330,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The first test sets one trial slot and rejects the second before_call with the half-open-limit message.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "cb976ed31e7a9718100e7c5c9076ff6b6a1ae08202fe6332f0a43e349fe019ea",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 53,
+      "line_start": 47,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def update_status(self, status: str, metrics: Optional[Dict[str, float]] = None) -> None:\n        \"\"\"Update run status and metrics.\"\"\"\n        self.exit_status = status\n        if status in [\"completed\", \"failed\", \"cancelled\"]:\n            self.timestamps[\"end\"] = datetime.now(timezone.utc).isoformat()\n        if metrics:\n            self.metrics.update(metrics)"
+    },
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 45,
+      "line_start": 41,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def load(cls, path: Path) -> RunManifest:\n        \"\"\"Load manifest from disk.\"\"\"\n        with path.open(\"r\", encoding=\"utf-8\") as f:\n            data = json.load(f)\n        return cls(**data)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

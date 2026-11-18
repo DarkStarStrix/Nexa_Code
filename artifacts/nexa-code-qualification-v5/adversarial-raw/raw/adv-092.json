@@ -1,0 +1,50 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":204-231 (anchor 204, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\ndef _copy_directory_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy an entire directory with retry support.\"\"\"\n\n    def _copy_dir() -> None:\n        # Copy to a temp sibling first so we never leave destination partially destroyed.\n        tmp_dest = destination.with_name(f\".tmp_{destination.name}\")\n        if tmp_dest.exists():\n            shutil.rmtree(tmp_dest)\n        shutil.copytree(source, tmp_dest)\n        if destination.exists():\n            shutil.rmtree(destination)\n        tmp_dest.rename(destination)\n\n    retry_call(\n        _copy_dir,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_dir_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 204,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 231,
+        "match_terms": [
+          "copy",
+          "core",
+          "destination",
+          "nexa",
+          "py",
+          "retry",
+          "storage"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 204,
+        "symbol": "_copy_directory_with_retry",
+        "text": "def _copy_directory_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy an entire directory with retry support.\"\"\"\n\n    def _copy_dir() -> None:\n        # Copy to a temp sibling first so we never leave destination partially destroyed.\n        tmp_dest = destination.with_name(f\".tmp_{destination.name}\")\n        if tmp_dest.exists():\n            shutil.rmtree(tmp_dest)\n        shutil.copytree(source, tmp_dest)\n        if destination.exists():\n            shutil.rmtree(destination)\n        tmp_dest.rename(destination)\n\n    retry_call(\n        _copy_dir,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_dir_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

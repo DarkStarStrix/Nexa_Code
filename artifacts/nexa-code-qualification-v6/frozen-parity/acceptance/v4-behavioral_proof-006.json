@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":138-151 (anchor 138, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_on_retry_callback_invoked(self):\n        events = []\n\n        def flaky():\n            raise OSError(\"disk\")\n\n        with patch(\"time.sleep\"):\n            with pytest.raises(RetryError):\n                retry_call(\n                    flaky,\n                    policy=RetryPolicy(max_attempts=3, base_delay=0.01),\n                    on_retry=lambda attempt, exc, delay: events.append(attempt),\n                )\n        assert events == [1, 2]"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 138,
+        "end_line": 151,
+        "text": "    def test_on_retry_callback_invoked(self):\n        events = []\n\n        def flaky():\n            raise OSError(\"disk\")\n\n        with patch(\"time.sleep\"):\n            with pytest.raises(RetryError):\n                retry_call(\n                    flaky,\n                    policy=RetryPolicy(max_attempts=3, base_delay=0.01),\n                    on_retry=lambda attempt, exc, delay: events.append(attempt),\n                )\n        assert events == [1, 2]",
+        "anchor_line": 138,
+        "encoding": "utf-8",
+        "symbol": "TestRetryCall.test_on_retry_callback_invoked",
+        "match_terms": [
+          "1",
+          "2",
+          "attempt",
+          "call",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 126,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-043",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 126,
+            "literal_anchors": [
+              "alert_obj = Alert(",
+              "title=title,",
+              "message=message,"
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3372108ca7807e47f8ff642be8e050d90cfb4fcfd9e75265556dc1eed49dab52",
+            "symbols": [
+              {
+                "line_end": 142,
+                "line_start": 102,
+                "symbol": "AlertManager"
+              },
+              {
+                "line_end": 142,
+                "line_start": 116,
+                "symbol": "alert"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "register_backend only appends a backend. No per-backend send exception handling or continued dispatch is shown.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 126,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Each backend.send is inside its own try/except; error logged and loop continues."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 126,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 126,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "94191e4c5c5f5fe0d4e1887fb391759e9333d841fe7d31159295a40ed11930ed",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "3b45ca512c583ad5909e44bf52c3d1c1387c8bf8255967ee3afe4f8c5b93ad8b",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 114,
+            "line_start": 113,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 126,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 114,
+            "line_start": 113,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 126,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8608dc1f9451c42f56f55249d2ba8586bd2a632c157a48dbbd2041bd9e1f73e5",
+        "state": "pass"
+      },
+      "passage_sha256": "07efa6a85b24bf624edad4877a5972d08c2f5061adf6df6d3ebd29a03a3d8381",
+      "relevance": {
+        "reason": "register_backend only appends a backend. No per-backend send exception handling or continued dispatch is shown. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 114,
+            "line_start": 113,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 126,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "register_backend only appends a backend. No per-backend send exception handling or continued dispatch is shown.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 126,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "a13f1f928cf8cc7a1925b24ed0b654e3874105e253e05c043c9767a69de737a8",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

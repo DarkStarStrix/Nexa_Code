@@ -1,0 +1,93 @@
+{
+  "id": "D08",
+  "question": "Where does the pipeline validate that checkpoint model_state is a dictionary?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "TrainingPipeline._load_checkpoint_payload"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 401.938,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_models/core/checkpoints.py",
+        "blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+        "start_line": 27,
+        "end_line": 42,
+        "text": "    if expected_model_architecture is not None:\n        declared_architecture = checkpoint_model_architecture(payload)\n        if declared_architecture is None:\n            raise ValueError(\n                \"Nexa_Mat checkpoint does not declare its model architecture: \"\n                f\"path={path} expected={expected_model_architecture}\"\n            )\n        if declared_architecture != expected_model_architecture:\n            raise ValueError(\n                \"Nexa_Mat checkpoint architecture mismatch: \"\n                f\"path={path} expected={expected_model_architecture} declared={declared_architecture}\"\n            )\n    model_state = payload.get(\"model\") or payload.get(\"model_state\")\n    if not model_state:\n        raise ValueError(f\"Nexa_Mat checkpoint has no model state: {path}\")\n    if ignore_mismatched_shapes:",
+        "anchor_line": 27,
+        "encoding": "utf-8",
+        "symbol": "load_model_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "model"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/pipeline.py",
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "start_line": 574,
+        "end_line": 578,
+        "text": "    def _load_checkpoint_payload(self, checkpoint_path: Path) -> Dict[str, Any]:\n        payload = load_checkpoint(checkpoint_path, map_location=\"cpu\")\n        if not isinstance(payload, dict) or not isinstance(payload.get(\"model_state\"), dict):\n            raise ValueError(f\"Checkpoint missing model_state: {checkpoint_path}\")\n        return payload",
+        "anchor_line": 574,
+        "encoding": "utf-8",
+        "symbol": "TrainingPipeline._load_checkpoint_payload",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "pipeline"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "blob": "de145112c14f088fef61390e76853851695820c6",
+        "start_line": 18,
+        "end_line": 41,
+        "text": "def validate_v29_step800_checkpoint(payload: dict[str, Any]) -> dict[str, Any]:\n    config = payload.get(\"model_config\")\n    metadata = payload.get(\"metadata\")\n    if not isinstance(config, dict) and isinstance(metadata, dict):\n        config = metadata.get(\"model_config\")\n    config = dict(config) if isinstance(config, dict) else {}\n    architecture = str(config.get(\"architecture\") or config.get(\"native_architecture\") or \"\")\n    step = int(payload.get(\"step\") or config.get(\"step\") or 0)\n    state = payload.get(\"model\", payload)\n    required_state = (\n        \"atom_embedding.weight\",\n        \"latent_mlp.0.weight\",\n        \"interactions.0.edge_mlp.0.weight\",\n    )\n    missing_state = [key for key in required_state if key not in state]\n    report = {\n        \"architecture\": architecture,\n        \"step\": step,\n        \"missing_state_keys\": missing_state,\n        \"passed\": architecture == \"metastable_manifold_v17\" and step == 800 and not missing_state,\n    }\n    if not report[\"passed\"]:\n        raise ValueError(f\"V32 requires preserved V29 step-800 V17 lineage: {report}\")\n    return report",
+        "anchor_line": 18,
+        "encoding": "utf-8",
+        "symbol": "validate_v29_step800_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "model"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

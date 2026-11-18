@@ -1,0 +1,81 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -627,6 +627,69 @@
+                     yield ((os.fsencode(path),src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
+                            (os.fsencode(ip),data[0],"text",fn.name,n,n,data[1][n-1]))
+ 
++
++def returned_mapping_field(sources, path, src, test, topic):
++    """Candidate nested mapping values returned by a locally imported function."""
++    imports, stable, local = bindings(test, path)
++    for check in test.body:
++        if not (isinstance(check, ast.Assert) and isinstance(check.test, ast.Compare)
++                and len(check.test.ops) == 1 and isinstance(check.test.ops[0], ast.Eq)):
++            continue
++        expr = check.test.left
++        keys = []
++        while isinstance(expr, ast.Subscript) and isinstance(expr.slice, ast.Constant) and isinstance(expr.slice.value, str):
++            keys.insert(0, expr.slice.value)
++            expr = expr.value
++        if not keys or not isinstance(expr, ast.Name) or expr.id not in stable or not tokens(keys[-1]) & topic:
++            continue
++        assignments = [n for n in test.body if isinstance(n, ast.Assign) and len(n.targets) == 1
++                       and dotted(n.targets[0]) == expr.id and n.end_lineno < check.lineno and isinstance(n.value, ast.Call)]
++        if len(assignments) != 1:
++            continue
++        call = assignments[0].value
++        if not isinstance(call.func, ast.Name) or call.func.id not in imports:
++            continue
++        target = imports[call.func.id]
++        resolved = sources.resolve(target)
++        if not resolved:
++            module, _, symbol = target.rpartition(".")
++            parent, _, child = module.rpartition(".")
++            pp = PurePosixPath(*parent.split(".")) / "__init__.py"
++            package = sources.load(pp)
++            if not package or not package[2].body:
++                continue
++            last = package[2].body[-1]
++            if not (isinstance(last, ast.Assign) and len(last.targets) == 1
++                    and isinstance(last.targets[0], ast.Subscript)
++                    and dotted(last.targets[0].value) == "sys.modules"
++                    and dotted(last.targets[0].slice) == "__name__"
++                    and isinstance(last.value, ast.Name) and package[3].get("sys") == "sys"
++                    and last.value.id in package[3]):
++                continue
++            resolved = sources.resolve(package[3][last.value.id] + "." + child + "." + symbol)
++        if not resolved:
++            continue
++        ip, oid, lines, fn = resolved
++        returns = [n for n in local_nodes(fn) if isinstance(n, ast.Return)]
++        if len(returns) != 1 or returns[0] is not fn.body[-1]:
++            continue
++        value = returns[0].value
++        fn_stable = bindings(fn, ip)[1]
++        for key in keys:
++            if isinstance(value, ast.Name) and value.id in fn_stable:
++                bound = [n.value for n in fn.body if isinstance(n, ast.Assign) and len(n.targets) == 1
++                         and dotted(n.targets[0]) == value.id and n.lineno < returns[0].lineno]
++                value = bound[0] if len(bound) == 1 else None
++            if not isinstance(value, ast.Dict):
++                value = None
++                break
++            matches = [v for k,v in zip(value.keys,value.values) if isinstance(k,ast.Constant) and k.value == key]
++            value = matches[0] if len(matches) == 1 else None
++        if value is not None:
++            n = value.lineno
++            yield ((os.fsencode(path),src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
++                   (os.fsencode(ip),oid,"text",fn.name,n,n,lines[n-1]))
++
+ def observation_candidates(sources, rows, topic, lookup, query=""):
+     found = {}
+     # Search test scopes in the leading file. Admit a candidate only when the
+@@ -648,6 +711,8 @@
+                     found[pair] = (len(shared), None)
+             if len(shared) < 2:
+                 continue
++            for pair in returned_mapping_field(sources, p, src, test, topic):
++                found[pair] = (len(shared), None)
+             for pair in called_method_helpers(sources, p, src, test, topic):
+                 found[pair] = (len(shared), None)
+             for pair in endpoint_fields(sources, p, src, test, topic):

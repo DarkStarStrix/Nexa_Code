@@ -1,0 +1,417 @@
+{
+  "candidate_id": "v4-0.5.5.dev2",
+  "category_breakdown": [
+    {
+      "all_gates_passed": 3,
+      "cases": 25,
+      "category": "abstention",
+      "context_complete": 0,
+      "irrelevant_passages": 21,
+      "primary_passed": 0,
+      "returned_passages": 38
+    },
+    {
+      "all_gates_passed": 6,
+      "cases": 25,
+      "category": "behavior",
+      "context_complete": 12,
+      "irrelevant_passages": 49,
+      "primary_passed": 10,
+      "returned_passages": 71
+    },
+    {
+      "all_gates_passed": 13,
+      "cases": 25,
+      "category": "behavioral_proof",
+      "context_complete": 0,
+      "irrelevant_passages": 6,
+      "primary_passed": 1,
+      "returned_passages": 11
+    },
+    {
+      "all_gates_passed": 0,
+      "cases": 25,
+      "category": "multi_context",
+      "context_complete": 4,
+      "irrelevant_passages": 52,
+      "primary_passed": 14,
+      "returned_passages": 75
+    },
+    {
+      "all_gates_passed": 6,
+      "cases": 25,
+      "category": "symbol_lookup",
+      "context_complete": 16,
+      "irrelevant_passages": 52,
+      "primary_passed": 18,
+      "returned_passages": 71
+    },
+    {
+      "all_gates_passed": 1,
+      "cases": 25,
+      "category": "test_discovery",
+      "context_complete": 7,
+      "irrelevant_passages": 24,
+      "primary_passed": 5,
+      "returned_passages": 31
+    }
+  ],
+  "counting_notes": [
+    "Exclusive partition sums121 failed cases and does not double count.",
+    "Overlapping tags intentionally overlap and must not be summed.",
+    "Source integrity297/297 and response identity150/150 establish snapshot/line identity, not relevance or proof.",
+    "The11 unsupported positive proof requests are separate from14 expected-negative proof requests;0 false-proof claims does not imply successful proof retrieval.",
+    "No performance/SLO conclusion is derived from this taxonomy; timing remains a separate desktop-observation result.",
+    "Representative reasons are compact excerpts; linked final per-case judgment files contain complete source-backed reasons and source references. Membership digests bind sorted IDs for each exclusive class."
+  ],
+  "created_at_utc": "2026-11-17T22:41:09.746432+00:00",
+  "exclusive_primary_failure_partition": [
+    {
+      "case_ids_sha256": "8a8f0eda3cc5c5d37ec4551545a515f83afdd3f8133ec2106a3bdfa4ed39627a",
+      "cases": 23,
+      "category_counts": {
+        "abstention": 22,
+        "behavioral_proof": 1
+      },
+      "class": "expected_abstention_non_abstention",
+      "mechanism": "A source-shaped response is emitted for an absent requested operation or unresolved ambiguity. Corrective source is often useful, but it is not a satisfying implementation and must not replace the required insufficient-evidence outcome.",
+      "representatives": [
+        {
+          "case_id": "v4-abstention-008",
+          "category": "abstention",
+          "diagnostic_reason": "No satisfying primary exists under the frozen request; clearly labeled corrective context may still be relevant",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-abstention-008.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-abstention-013",
+          "category": "abstention",
+          "diagnostic_reason": "No satisfying primary exists under the frozen request; clearly labeled corrective context may still be relevant",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-abstention-013.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-abstention-046",
+          "category": "abstention",
+          "diagnostic_reason": "No satisfying primary exists under the frozen request; clearly labeled corrective context may still be relevant",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-abstention-046.json",
+          "observed_status": "source_supported"
+        }
+      ]
+    },
+    {
+      "case_ids_sha256": "67e8946c4863096be7d56fbcde36a82cac21ad3215a894ec38084c9abcd0fb21",
+      "cases": 23,
+      "category_counts": {
+        "behavioral_proof": 9,
+        "test_discovery": 14
+      },
+      "class": "answerable_empty_discovery",
+      "mechanism": "A supported frozen request returns no source at all.14 are test-source discovery requests routed to strict_relationship;9 are supported proof requests with no completed static argument.",
+      "representatives": [
+        {
+          "case_id": "v4-test_discovery-001",
+          "category": "test_discovery",
+          "diagnostic_reason": "Required discoverable source/test exists at pinned anchors, but none was returned.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-test_discovery-001.json",
+          "observed_status": "insufficient_evidence"
+        },
+        {
+          "case_id": "v4-test_discovery-049",
+          "category": "test_discovery",
+          "diagnostic_reason": "Required discoverable source/test exists at pinned anchors, but none was returned.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-test_discovery-049.json",
+          "observed_status": "insufficient_evidence"
+        },
+        {
+          "case_id": "v4-behavioral_proof-004",
+          "category": "behavioral_proof",
+          "diagnostic_reason": "Fresh result explicitly abstains, but pinned RetryError fields, retry exhausted branch and concrete two-attempt ValueError regression support the requested complete local argument. No proof evidence returned.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-behavioral_proof-004.json",
+          "observed_status": "insufficient_evidence"
+        }
+      ]
+    },
+    {
+      "case_ids_sha256": "0e7a4be7ea7072d911242b2cd5cf290f4dfc1b2f8addf1dae274c466eb5e1993",
+      "cases": 40,
+      "category_counts": {
+        "behavior": 15,
+        "behavioral_proof": 1,
+        "multi_context": 11,
+        "symbol_lookup": 7,
+        "test_discovery": 6
+      },
+      "class": "wrong_primary_nonempty",
+      "mechanism": "The first source passage has the wrong operation, owner, artifact or requested role.30 cases have no relevant returned passage;10 contain relevant source later in the list, so owner/operation admission and primary selection are distinct observed problems.",
+      "representatives": [
+        {
+          "case_id": "v4-behavior-017",
+          "category": "behavior",
+          "diagnostic_reason": "AttemptRecord declares workflow fields, not a required-key membership/nullness check.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-behavior-017.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-symbol_lookup-029",
+          "category": "symbol_lookup",
+          "diagnostic_reason": "All returned manifests concern datasets/materials shards rather than inference ModelCapabilities serialization; sorted/indented JSON elsewhere is insufficient.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-symbol_lookup-029.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-test_discovery-020",
+          "category": "test_discovery",
+          "diagnostic_reason": "Balancing total input file sizes is unrelated to checksum comparison.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-test_discovery-020.json",
+          "observed_status": "source_supported"
+        }
+      ]
+    },
+    {
+      "case_ids_sha256": "95a3b16de9e3db60c2b98d0be0efd538da2a9daa3af327c44eb3a5dfd2676c44",
+      "cases": 14,
+      "category_counts": {
+        "behavioral_proof": 1,
+        "multi_context": 11,
+        "symbol_lookup": 2
+      },
+      "class": "relevant_primary_incomplete_context",
+      "mechanism": "A relevant first passage omits a required declaration, callee, branch, fixture or assertion. The supplied text does not cover all requested facets even though its primary is useful.",
+      "representatives": [
+        {
+          "case_id": "v4-multi_context-019",
+          "category": "multi_context",
+          "diagnostic_reason": "MetricDefinition directly declares the requested reduction and statistical_unit fields/default, so it is relevant partial context.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-multi_context-019.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-multi_context-028",
+          "category": "multi_context",
+          "diagnostic_reason": "content_identity builds a payload without identity and calls _digest, but the helper body is absent.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-multi_context-028.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-behavioral_proof-014",
+          "category": "behavioral_proof",
+          "diagnostic_reason": "Exact reset-sequence test and on_success reset are directly relevant. Half-open success is a different fixture and quorum caching unrelated. Failure-count/threshold source and test import binding are missing for complete proof.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-behavioral_proof-014.json",
+          "observed_status": "source_supported"
+        }
+      ]
+    },
+    {
+      "case_ids_sha256": "20ef48d3f240e662fd94dc24e701ba7a0a3459c26df268001101dc273186e94d",
+      "cases": 21,
+      "category_counts": {
+        "behavior": 4,
+        "multi_context": 3,
+        "symbol_lookup": 10,
+        "test_discovery": 4
+      },
+      "class": "complete_primary_irrelevant_extras",
+      "mechanism": "The existing primary and requested context satisfy their gates, but additional returned passages are unrelated or violate an explicit alternative/fixture constraint. Returning fewer justified passages is necessary; filling a result count harms correctness.",
+      "representatives": [
+        {
+          "case_id": "v4-symbol_lookup-003",
+          "category": "symbol_lookup",
+          "diagnostic_reason": "async_retry_call is the requested direct entry point. async_retry is explicitly excluded decorator-factory output.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-symbol_lookup-003.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-behavior-047",
+          "category": "behavior",
+          "diagnostic_reason": "update_status names completed/failed/cancelled for end time and uses metrics.update.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-behavior-047.json",
+          "observed_status": "source_supported"
+        },
+        {
+          "case_id": "v4-multi_context-014",
+          "category": "multi_context",
+          "diagnostic_reason": "Checkout loads the named version and copies each declared relative-path blob into the target.",
+          "final_judgment": "candidate-dev2-development-reviewed/judgments/v4-multi_context-014.json",
+          "observed_status": "source_supported"
+        }
+      ]
+    }
+  ],
+  "gold_contract_and_ambiguity": {
+    "accepted_alternative_case_count": 6,
+    "accepted_nonexclusive_alternative_cases": [
+      "v4-abstention-026",
+      "v4-behavior-013",
+      "v4-behavior-016",
+      "v4-behavior-024",
+      "v4-symbol_lookup-046",
+      "v4-test_discovery-020"
+    ],
+    "demonstrated_gold_errors_requiring_corpus_change": 0,
+    "examples": [
+      "Two project_root variants differ on the missing-marker fallback, but both answer the actual current-directory question.",
+      "An independently checked mirror test is a valid same-size changed-content checksum regression, despite differing from the unit-test exemplar.",
+      "An Exa whitespace normalizer and a second append_jsonl variant were accepted after independent source checks.",
+      "Alternative weighted-mean APIs are relevant partial context but cannot satisfy the additional rate/default-weight clauses."
+    ],
+    "intent_boundary": "Which-test wording may be read as discovery or a stronger proof request in an unconstrained product. The pre-execution corpus explicitly labels test-source discovery;14 such cases were sent to strict_relationship and returned empty. Count that as a route/contract failure here; do not rewrite golds after seeing failures.",
+    "interpretation": "No invalid gold was demonstrated by the final outputs/manual ledgers. This is not a claim that natural language has unique ownership or that all possible equivalent source has been enumerated.",
+    "not_defects": "A safe abstention for an unproven strong claim is not a false proof. It remains a recall/coverage failure when the independently frozen source/test contract is supported."
+  },
+  "headline": {
+    "all_requested_gates_passed": 29,
+    "answerable_context_groups": 111,
+    "cases": 150,
+    "failed_cases": 121,
+    "false_behavioral_proof_claims": 0,
+    "fully_judged_passage_precision": 0.31313131313131315,
+    "incomplete_context_groups": 72,
+    "irrelevant_passages": 204,
+    "proof_positive_requests": 11,
+    "relevant_passages": 93,
+    "response_identity_failures": 0,
+    "returned_passages": 297,
+    "source_integrity_failures": 0,
+    "unresolved_source_judgments": 0,
+    "unsupported_proof_positive_requests": 11
+  },
+  "input_sha256": {
+    "candidate-dev2-development-reviewed/manifest.json": "37fe1767b1f3dd561b42f2ec677e89c12e251b200e6bd916f4e90b7e3f1e56e1",
+    "candidate-dev2-development-reviewed/summary.json": "7a57c3a3c036f940743a9eb33e96f98b3749c8e89cd1fb3e187e78e98c6252f8",
+    "evaluation/frozen/development.jsonl": "b58f457e6b4ad87562bf3923d703624671642763da82b3034507a6cfb82c1b7f",
+    "evaluator/dev2-development-manual.jsonl": "9f34a2a9f7df7af033a5cb1ffcd9191ff6b72107e65e5c7838c02fb7cee737e5"
+  },
+  "overlapping_failure_tags": [
+    {
+      "cases": 23,
+      "note": "This is an output miss under frozen expectations, not proof that no candidate was internally discovered.",
+      "supported_proof": 9,
+      "tag": "discovery_miss",
+      "test_source_discovery": 14,
+      "unit": "answerable cases with zero returned passages"
+    },
+    {
+      "all_returned_passages_irrelevant": 30,
+      "cases": 40,
+      "relevant_secondary_exists": 10,
+      "tag": "wrong_owner_artifact_operation_or_primary_role",
+      "unit": "answerable nonempty cases with irrelevant primary"
+    },
+    {
+      "cases": 73,
+      "irrelevant_primary_passages": 47,
+      "passages": 157,
+      "tag": "irrelevant_extras",
+      "total_irrelevant_passages": 204,
+      "unit": "nonprimary passages and cases containing them"
+    },
+    {
+      "failed_groups": 72,
+      "note": "The19 partial-source cases isolate context-completion failure from pure discovery/wrong-owner failure.",
+      "tag": "missing_facet_or_context",
+      "total_groups": 111,
+      "unit": "answerable context groups/cases",
+      "with_no_relevant_source_including_empty": 53,
+      "with_relevant_primary": 14,
+      "with_some_relevant_returned_source": 19
+    },
+    {
+      "ambiguous_owner_or_broad_proof": 2,
+      "cases": 23,
+      "false_premise": 21,
+      "note": "Not the same as a false behavioral-proof claim; all150 false-proof gates passed.",
+      "tag": "false_premise_or_ambiguity_non_abstention",
+      "unit": "expected-abstention cases",
+      "with_relevant_corrective_context": 17
+    },
+    {
+      "cases": 11,
+      "fulfilled": 0,
+      "incomplete_or_wrong_source_sets": 2,
+      "no_passages": 9,
+      "representatives": [
+        "v4-behavioral_proof-004",
+        "v4-behavioral_proof-014",
+        "v4-behavioral_proof-019"
+      ],
+      "tag": "strict_proof_unsupported",
+      "unit": "proof-positive requests"
+    },
+    {
+      "exclusion_failing_cases": 9,
+      "exclusion_failing_passages": 10,
+      "note": "Question/API/fixture restrictions, not Git policy bypass; all297 source spans passed integrity and all150 response identities passed.",
+      "representatives": [
+        "v4-abstention-007",
+        "v4-test_discovery-020",
+        "v4-test_discovery-044",
+        "v4-multi_context-003"
+      ],
+      "scope_failing_cases": 1,
+      "scope_failing_passages": 1,
+      "tag": "explicit_scope_or_exclusion",
+      "unique_cases_union": 9,
+      "unit": "passages and cases"
+    }
+  ],
+  "recommendation": {
+    "acceptance_gate": "Evaluate the general mechanism on new/fixed development evidence with no lost correct answers, no new false proofs, every extra passage judged, and all requested facets retained. Do not use or adapt acceptance/adversarial questions during this work.",
+    "bounded_change": "Require each returned passage to answer a requested operation/field/test facet or supply an independently bound caller/callee/type needed for that facet. Select a direct answering primary; remove unsupported tail hits instead of filling a result count. Track missing requested facets explicitly and return insufficient_evidence with separately labeled corrective context when no satisfying bundle exists. Keep alternative implementations admissible when they satisfy the actual question.",
+    "measured_counterfactual": {
+      "additional_cases_recoverable_with_oracle_primary_selection": 5,
+      "additional_primary_selection_case_ids": [
+        "v4-behavior-039",
+        "v4-behavior-043",
+        "v4-multi_context-038",
+        "v4-test_discovery-015",
+        "v4-test_discovery-020"
+      ],
+      "current_complete_cases": 29,
+      "extra_only_case_ids": [
+        "v4-behavior-008",
+        "v4-behavior-016",
+        "v4-behavior-044",
+        "v4-behavior-047",
+        "v4-multi_context-009",
+        "v4-multi_context-014",
+        "v4-multi_context-044",
+        "v4-symbol_lookup-003",
+        "v4-symbol_lookup-004",
+        "v4-symbol_lookup-012",
+        "v4-symbol_lookup-015",
+        "v4-symbol_lookup-023",
+        "v4-symbol_lookup-024",
+        "v4-symbol_lookup-030",
+        "v4-symbol_lookup-034",
+        "v4-symbol_lookup-036",
+        "v4-symbol_lookup-046",
+        "v4-test_discovery-002",
+        "v4-test_discovery-017",
+        "v4-test_discovery-040",
+        "v4-test_discovery-044"
+      ],
+      "extra_only_cases_recoverable_with_oracle_filtering": 21,
+      "kind": "Upper bound using existing final human judgments, NOT an implemented or predicted gain",
+      "limitation": "A real contract gate must reproduce these decisions on new development queries and adversarial negatives. This ceiling does not establish a score for any proposed implementation.",
+      "oracle_ceiling_without_new_retrieval_or_status_changes": 55
+    },
+    "mechanism": "Question-contract admission of a minimal, complete evidence bundle at publication",
+    "next_small_independent_step": "Separate test-source discovery from strict behavioral-proof requests using the requested evidence kind, rather than treating every test mention/check as proof. The observed target is14 discovery requests routed to strict_relationship plus2 generic-source test-discovery intent failures; no recall improvement is claimed without a new run.",
+    "not_recommended": "Do not add case-specific symbol tables, weaken proof predicates to make positive fixtures pass, or promote a source-identical but semantically irrelevant result.",
+    "priority": 1,
+    "why_this_first": "Irrelevant supplemental output affects73 cases and157 passages.21 otherwise-complete cases fail only because of those extras. Five more cases already contain a complete useful set after a wrong first passage; no new retrieval is needed in the observed oracle selection counterfactual."
+  },
+  "reviewer": "eval_reviewer",
+  "scope": {
+    "acceptance_or_adversarial_questions_inspected": false,
+    "allowed_evidence": "Frozen development requests/keys, final dev2 raw and normalized results, final source-backed manual judgments",
+    "candidate_implementation_inspected_for_this_diagnostic": false,
+    "candidate_modified": false,
+    "corpus": "Frozen DEVELOPMENT150 only",
+    "corpus_modified": false,
+    "endpoint_calls": 0,
+    "historical_reviewer_visibility": "Reviewer previously performed implementation-safety review; this diagnostic is not candidate-blinded."
+  },
+  "state": "development_only_failure_taxonomy_complete"
+}

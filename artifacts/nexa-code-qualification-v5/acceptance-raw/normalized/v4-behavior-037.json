@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+      "line_end": 154,
+      "line_start": 128,
+      "path": "nexa_inference/serving/runtime.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _normalize_outputs(self, outputs: Any, sample_count: int) -> list[list[float]]:\n        if isinstance(outputs, dict):\n            for key in (\"embeddings\", \"logits\", \"scores\", \"output\", \"outputs\"):\n                if key in outputs:\n                    outputs = outputs[key]\n                    break\n        if isinstance(outputs, tuple):\n            outputs = outputs[0]\n        if isinstance(outputs, torch.Tensor):\n            outputs = outputs.detach().cpu().numpy()\n        if not isinstance(outputs, np.ndarray):\n            raise ValueError(f\"Unsupported model output type: {type(outputs)!r}\")\n\n        width = self.capabilities.output_dim\n        scalar_task = self.capabilities.task in {\"regression\", \"scoring\"}\n        if outputs.ndim == 0 and scalar_task and sample_count == 1:\n            outputs = outputs.reshape(1, 1)\n        elif outputs.ndim == 1:\n            if sample_count == 1:\n                outputs = outputs.reshape(1, -1)\n            elif scalar_task and width in {None, 1} and outputs.size == sample_count:\n                outputs = outputs.reshape(sample_count, 1)\n        if outputs.ndim != 2 or outputs.shape[0] != sample_count or (width is not None and outputs.shape[1] != width):\n            raise ValueError(\n                f\"Unexpected model output shape {outputs.shape} for {sample_count} items and width {width}\"\n            )\n        return cast(list[list[float]], outputs.tolist())"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,1415 @@
+{
+  "case_id": "v4-multi_context-038",
+  "category": "multi_context",
+  "primary_state": "fail",
+  "abstention_required": false,
+  "trace": {
+    "operations": [],
+    "topics": [
+      "mislead",
+      "misleading",
+      "model",
+      "name",
+      "prefix",
+      "remote",
+      "trust"
+    ],
+    "identifiers": [],
+    "known_identifiers": [],
+    "discovery": [
+      {
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "name": "should_trust_remote_code",
+        "start": 8,
+        "end": 17
+      },
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_requires_exact_allowlist_match",
+        "start": 113,
+        "end": 116
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.require_remote_prefix",
+        "start": 280,
+        "end": 283
+      },
+      {
+        "path": "nexa_evals/llm/scripts/hf_inference_server.py",
+        "name": "_load_model",
+        "start": 33,
+        "end": 40
+      },
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "start": 107,
+        "end": 109
+      },
+      {
+        "path": "nexa_inference/serving/server.py",
+        "name": "InferenceServer._ensure_model_name",
+        "start": 256,
+        "end": 260
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora_smoke.py",
+        "name": "load_model",
+        "start": 174,
+        "end": 181
+      },
+      {
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "name": "test_causality_backbone_initialization_gradients_and_prefix",
+        "start": 48,
+        "end": 55
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry",
+        "start": 14,
+        "end": 119
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora.py",
+        "name": "load_model",
+        "start": 188,
+        "end": 195
+      },
+      {
+        "path": "tests/nexa_sci/test_connections.py",
+        "name": "test_storage_prefixes_bind_model_version_and_run_identity",
+        "start": 37,
+        "end": 42
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.register_version",
+        "start": 17,
+        "end": 38
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora_smoke.py",
+        "name": "prepare_tokenizer",
+        "start": 139,
+        "end": 143
+      },
+      {
+        "path": "tests/nexa_mol/test_recovery_contracts.py",
+        "name": "test_reused_checkpoint_must_match_trusted_digest",
+        "start": 92,
+        "end": 98
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.get_version",
+        "start": 40,
+        "end": 64
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora.py",
+        "name": "prepare_tokenizer",
+        "start": 154,
+        "end": 159
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_remote_preflight_executes_storage_and_image_policy",
+        "start": 821,
+        "end": 824
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.transition_stage",
+        "start": 66,
+        "end": 84
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission_reuse.py",
+        "name": "test_reuse_checks_data_runtime_model_and_original_profile_lineage",
+        "start": 257,
+        "end": 264
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._record_lineage",
+        "start": 86,
+        "end": 88
+      },
+      {
+        "path": "nexa_inference/materials/controller_generate.py",
+        "name": "_generate_predictions",
+        "start": 253,
+        "end": 260
+      },
+      {
+        "path": "tests/repo/test_issue_label_contract.py",
+        "name": "test_issue_label_write_job_uses_trusted_code_and_issue_events_only",
+        "start": 26,
+        "end": 33
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.compare_versions",
+        "start": 90,
+        "end": 106
+      },
+      {
+        "path": "nexa_train/backends/multimodal.py",
+        "name": "run_multimodal_backend",
+        "start": 484,
+        "end": 491
+      },
+      {
+        "path": "tests/nexa_sci/test_model.py",
+        "name": "test_future_tokens_cannot_change_prefix",
+        "start": 38,
+        "end": 44
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._diff_dicts",
+        "start": 109,
+        "end": 119
+      },
+      {
+        "path": "nexa_evals/llm/generate.py",
+        "name": "VLLMGenerationConfig.engine_kwargs",
+        "start": 137,
+        "end": 144
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastability_first.py",
+        "name": "test_identical_actor_and_baseline_rollouts_have_finite_trust_gradients",
+        "start": 287,
+        "end": 315
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelStage",
+        "start": 12,
+        "end": 16
+      },
+      {
+        "path": "nexa_infra/experiments/remote.py",
+        "name": "ArtifactMirror.scan_and_process",
+        "start": 414,
+        "end": 421
+      },
+      {
+        "path": "tests/materials/test_nexamat_representation_manifold.py",
+        "name": "test_balanced_pair_rows_accepts_legacy_relaxed_target_without_trusting_its_convergence_label",
+        "start": 18,
+        "end": 31
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion",
+        "start": 20,
+        "end": 56
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.validate_checkpoint_prefix",
+        "start": 288,
+        "end": 292
+      },
+      {
+        "path": "tests/inference/test_deployment_bridge.py",
+        "name": "test_command_is_single_gpu_loopback_without_remote_code",
+        "start": 93,
+        "end": 97
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.__post_init__",
+        "start": 33,
+        "end": 35
+      },
+      {
+        "path": "nexa_train/scripts/post_train_toolproto.py",
+        "name": "prepare_model",
+        "start": 209,
+        "end": 216
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_overlay_storage_requires_explicit_managed_external_contract",
+        "start": 1261,
+        "end": 1268
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.to_dict",
+        "start": 37,
+        "end": 50
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_configure_diffusion_parameter_freezes",
+        "start": 656,
+        "end": 663
+      },
+      {
+        "path": "tests/materials/test_nexamat_factorized_composition.py",
+        "name": "test_factorized_generator_zero_gate_preserves_parent_outputs",
+        "start": 305,
+        "end": 312
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.hash",
+        "start": 53,
+        "end": 56
+      },
+      {
+        "path": "scripts/materials/prove_nexamat_v7_factorized_identifiability.py",
+        "name": "prove_identifiability",
+        "start": 139,
+        "end": 146
+      },
+      {
+        "path": "tests/test_stream_process_pipeline.py",
+        "name": "test_finalize_remote_splits_uploads_split_manifest_to_manifests.fake_move",
+        "start": 113,
+        "end": 114
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor",
+        "start": 30,
+        "end": 100
+      },
+      {
+        "path": "nexa_train/materials/v36_force_foundation.py",
+        "name": "configure_v27_phase",
+        "start": 256,
+        "end": 263
+      },
+      {
+        "path": "tests/materials/test_nexamat_factorized_composition.py",
+        "name": "test_factorized_mlp_v1_zero_gate_preserves_v78_parent_outputs",
+        "start": 345,
+        "end": 352
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.__init__",
+        "start": 33,
+        "end": 43
+      },
+      {
+        "path": "scripts/msms/render_nexamass_intelligence_platform.py",
+        "name": "_write_platform",
+        "start": 2078,
+        "end": 2085
+      },
+      {
+        "path": "tests/nexa_sci/test_model.py",
+        "name": "test_diagram_parameter_counts_without_allocating_model_weights",
+        "start": 34,
+        "end": 34
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.set_reference",
+        "start": 45,
+        "end": 47
+      },
+      {
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "name": "configure_foundation_residual_phase",
+        "start": 311,
+        "end": 318
+      },
+      {
+        "path": "tests/materials/test_nexamat_relaxability_selection.py",
+        "name": "test_ranked_prefix_early_stop_payload_waits_until_prefix_size",
+        "start": 1087,
+        "end": 1099
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.log_inference",
+        "start": 49,
+        "end": 66
+      },
+      {
+        "path": "nexa_infra/experiments/remote.py",
+        "name": "run_remote",
+        "start": 622,
+        "end": 629
+      },
+      {
+        "path": "tests/msms/test_massspecgym_retrieval_task.py",
+        "name": "_FakeTrainer.test",
+        "start": 137,
+        "end": 138
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.check_drift",
+        "start": 68,
+        "end": 86
+      },
+      {
+        "path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "name": "storage_prefixes",
+        "start": 21,
+        "end": 28
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestGenerateRunId.test_default_prefix",
+        "start": 396,
+        "end": 398
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor._alert_drift",
+        "start": 88,
+        "end": 100
+      },
+      {
+        "path": "nexa_evals/llm/generate.py",
+        "name": "VLLMGenerationConfig",
+        "start": 96,
+        "end": 103
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestGenerateRunId.test_custom_prefix",
+        "start": 400,
+        "end": 402
+      },
+      {
+        "path": "scripts/materials/inspect_nexamat_stability_source_schemas.py",
+        "name": "inspect_prefix",
+        "start": 126,
+        "end": 133
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestGenerateRunId.test_prefix_included",
+        "start": 54,
+        "end": 58
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "ExperimentSpec.session_name",
+        "start": 468,
+        "end": 469
+      },
+      {
+        "path": "nexa_train/materials/v28_physical_field.py",
+        "name": "configure_v28_phase",
+        "start": 193,
+        "end": 200
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestGenerateRunId.test_default_prefix",
+        "start": 74,
+        "end": 78
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "model_sha256",
+        "start": 514,
+        "end": 544
+      },
+      {
+        "path": "scripts/materials/train_nexamat_mace_guided_mechanism.py",
+        "name": "_freeze_chemistry",
+        "start": 92,
+        "end": 99
+      },
+      {
+        "path": "tests/nexa_sci/test_connections.py",
+        "name": "test_scoped_credentials_use_canonical_names_and_secure_mode",
+        "start": 80,
+        "end": 82
+      },
+      {
+        "path": "scripts/materials/inventory_nexamat_stability_sources.py",
+        "name": "_sources_from_prefix",
+        "start": 99,
+        "end": 106
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_b.py",
+        "name": "TestSecretManagerEnvBackend.test_get_with_prefix",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_model",
+        "start": 14,
+        "end": 92
+      },
+      {
+        "path": "nexa_train/scripts/post_train_toolproto.py",
+        "name": "main",
+        "start": 241,
+        "end": 248
+      },
+      {
+        "path": "tests/production/test_production_contracts.py",
+        "name": "test_project_contract_supports_prefixed_layouts",
+        "start": 25,
+        "end": 31
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_vae_reconstruction_model",
+        "start": 95,
+        "end": 187
+      },
+      {
+        "path": "scripts/repo/validate_import_boundaries.py",
+        "name": "_is_forbidden",
+        "start": 232,
+        "end": 232
+      },
+      {
+        "path": "tests/nexa_sci/test_corpus_audit.py",
+        "name": "test_cap_reports_prefix_and_split_exclusions",
+        "start": 50,
+        "end": 56
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_vae_reconstruction_model._MaterialVAE",
+        "start": 116,
+        "end": 185
+      },
+      {
+        "path": "nexa_train/materials/v35_routed_periodic.py",
+        "name": "configure_routed_periodic_phase",
+        "start": 209,
+        "end": 216
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle8_data.py",
+        "name": "test_prefix_failure_prevents_any_upload",
+        "start": 162,
+        "end": 166
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "name": "should_trust_remote_code",
+        "start": 8,
+        "end": 17
+      },
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_requires_exact_allowlist_match",
+        "start": 113,
+        "end": 116
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.require_remote_prefix",
+        "start": 280,
+        "end": 283
+      },
+      {
+        "path": "nexa_evals/llm/scripts/hf_inference_server.py",
+        "name": "_load_model",
+        "start": 33,
+        "end": 40
+      },
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "start": 107,
+        "end": 109
+      },
+      {
+        "path": "nexa_inference/serving/server.py",
+        "name": "InferenceServer._ensure_model_name",
+        "start": 256,
+        "end": 260
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora_smoke.py",
+        "name": "load_model",
+        "start": 174,
+        "end": 181
+      },
+      {
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "name": "test_causality_backbone_initialization_gradients_and_prefix",
+        "start": 48,
+        "end": 55
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry",
+        "start": 14,
+        "end": 119
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora.py",
+        "name": "load_model",
+        "start": 188,
+        "end": 195
+      },
+      {
+        "path": "tests/nexa_sci/test_connections.py",
+        "name": "test_storage_prefixes_bind_model_version_and_run_identity",
+        "start": 37,
+        "end": 42
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.register_version",
+        "start": 17,
+        "end": 38
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora_smoke.py",
+        "name": "prepare_tokenizer",
+        "start": 139,
+        "end": 143
+      },
+      {
+        "path": "tests/nexa_mol/test_recovery_contracts.py",
+        "name": "test_reused_checkpoint_must_match_trusted_digest",
+        "start": 92,
+        "end": 98
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.get_version",
+        "start": 40,
+        "end": 64
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora.py",
+        "name": "prepare_tokenizer",
+        "start": 154,
+        "end": 159
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_remote_preflight_executes_storage_and_image_policy",
+        "start": 821,
+        "end": 824
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.transition_stage",
+        "start": 66,
+        "end": 84
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission_reuse.py",
+        "name": "test_reuse_checks_data_runtime_model_and_original_profile_lineage",
+        "start": 257,
+        "end": 264
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._record_lineage",
+        "start": 86,
+        "end": 88
+      },
+      {
+        "path": "nexa_inference/materials/controller_generate.py",
+        "name": "_generate_predictions",
+        "start": 253,
+        "end": 260
+      },
+      {
+        "path": "tests/repo/test_issue_label_contract.py",
+        "name": "test_issue_label_write_job_uses_trusted_code_and_issue_events_only",
+        "start": 26,
+        "end": 33
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.compare_versions",
+        "start": 90,
+        "end": 106
+      },
+      {
+        "path": "nexa_train/backends/multimodal.py",
+        "name": "run_multimodal_backend",
+        "start": 484,
+        "end": 491
+      },
+      {
+        "path": "tests/nexa_sci/test_model.py",
+        "name": "test_future_tokens_cannot_change_prefix",
+        "start": 38,
+        "end": 44
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._diff_dicts",
+        "start": 109,
+        "end": 119
+      },
+      {
+        "path": "nexa_evals/llm/generate.py",
+        "name": "VLLMGenerationConfig.engine_kwargs",
+        "start": 137,
+        "end": 144
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastability_first.py",
+        "name": "test_identical_actor_and_baseline_rollouts_have_finite_trust_gradients",
+        "start": 287,
+        "end": 315
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelStage",
+        "start": 12,
+        "end": 16
+      },
+      {
+        "path": "nexa_infra/experiments/remote.py",
+        "name": "ArtifactMirror.scan_and_process",
+        "start": 414,
+        "end": 421
+      },
+      {
+        "path": "tests/materials/test_nexamat_representation_manifold.py",
+        "name": "test_balanced_pair_rows_accepts_legacy_relaxed_target_without_trusting_its_convergence_label",
+        "start": 18,
+        "end": 31
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion",
+        "start": 20,
+        "end": 56
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.validate_checkpoint_prefix",
+        "start": 288,
+        "end": 292
+      },
+      {
+        "path": "tests/inference/test_deployment_bridge.py",
+        "name": "test_command_is_single_gpu_loopback_without_remote_code",
+        "start": 93,
+        "end": 97
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.__post_init__",
+        "start": 33,
+        "end": 35
+      },
+      {
+        "path": "nexa_train/scripts/post_train_toolproto.py",
+        "name": "prepare_model",
+        "start": 209,
+        "end": 216
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_overlay_storage_requires_explicit_managed_external_contract",
+        "start": 1261,
+        "end": 1268
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.to_dict",
+        "start": 37,
+        "end": 50
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_configure_diffusion_parameter_freezes",
+        "start": 656,
+        "end": 663
+      },
+      {
+        "path": "tests/materials/test_nexamat_factorized_composition.py",
+        "name": "test_factorized_generator_zero_gate_preserves_parent_outputs",
+        "start": 305,
+        "end": 312
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.hash",
+        "start": 53,
+        "end": 56
+      },
+      {
+        "path": "scripts/materials/prove_nexamat_v7_factorized_identifiability.py",
+        "name": "prove_identifiability",
+        "start": 139,
+        "end": 146
+      },
+      {
+        "path": "tests/test_stream_process_pipeline.py",
+        "name": "test_finalize_remote_splits_uploads_split_manifest_to_manifests.fake_move",
+        "start": 113,
+        "end": 114
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor",
+        "start": 30,
+        "end": 100
+      },
+      {
+        "path": "nexa_train/materials/v36_force_foundation.py",
+        "name": "configure_v27_phase",
+        "start": 256,
+        "end": 263
+      },
+      {
+        "path": "tests/materials/test_nexamat_factorized_composition.py",
+        "name": "test_factorized_mlp_v1_zero_gate_preserves_v78_parent_outputs",
+        "start": 345,
+        "end": 352
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.__init__",
+        "start": 33,
+        "end": 43
+      },
+      {
+        "path": "scripts/msms/render_nexamass_intelligence_platform.py",
+        "name": "_write_platform",
+        "start": 2078,
+        "end": 2085
+      },
+      {
+        "path": "tests/nexa_sci/test_model.py",
+        "name": "test_diagram_parameter_counts_without_allocating_model_weights",
+        "start": 34,
+        "end": 34
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.set_reference",
+        "start": 45,
+        "end": 47
+      },
+      {
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "name": "configure_foundation_residual_phase",
+        "start": 311,
+        "end": 318
+      },
+      {
+        "path": "tests/materials/test_nexamat_relaxability_selection.py",
+        "name": "test_ranked_prefix_early_stop_payload_waits_until_prefix_size",
+        "start": 1087,
+        "end": 1099
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.log_inference",
+        "start": 49,
+        "end": 66
+      },
+      {
+        "path": "nexa_infra/experiments/remote.py",
+        "name": "run_remote",
+        "start": 622,
+        "end": 629
+      },
+      {
+        "path": "tests/msms/test_massspecgym_retrieval_task.py",
+        "name": "_FakeTrainer.test",
+        "start": 137,
+        "end": 138
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.check_drift",
+        "start": 68,
+        "end": 86
+      },
+      {
+        "path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "name": "storage_prefixes",
+        "start": 21,
+        "end": 28
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestGenerateRunId.test_default_prefix",
+        "start": 396,
+        "end": 398
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor._alert_drift",
+        "start": 88,
+        "end": 100
+      },
+      {
+        "path": "nexa_evals/llm/generate.py",
+        "name": "VLLMGenerationConfig",
+        "start": 96,
+        "end": 103
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestGenerateRunId.test_custom_prefix",
+        "start": 400,
+        "end": 402
+      },
+      {
+        "path": "scripts/materials/inspect_nexamat_stability_source_schemas.py",
+        "name": "inspect_prefix",
+        "start": 126,
+        "end": 133
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestGenerateRunId.test_prefix_included",
+        "start": 54,
+        "end": 58
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "ExperimentSpec.session_name",
+        "start": 468,
+        "end": 469
+      },
+      {
+        "path": "nexa_train/materials/v28_physical_field.py",
+        "name": "configure_v28_phase",
+        "start": 193,
+        "end": 200
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestGenerateRunId.test_default_prefix",
+        "start": 74,
+        "end": 78
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "model_sha256",
+        "start": 514,
+        "end": 544
+      },
+      {
+        "path": "scripts/materials/train_nexamat_mace_guided_mechanism.py",
+        "name": "_freeze_chemistry",
+        "start": 92,
+        "end": 99
+      },
+      {
+        "path": "tests/nexa_sci/test_connections.py",
+        "name": "test_scoped_credentials_use_canonical_names_and_secure_mode",
+        "start": 80,
+        "end": 82
+      },
+      {
+        "path": "scripts/materials/inventory_nexamat_stability_sources.py",
+        "name": "_sources_from_prefix",
+        "start": 99,
+        "end": 106
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_b.py",
+        "name": "TestSecretManagerEnvBackend.test_get_with_prefix",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_model",
+        "start": 14,
+        "end": 92
+      },
+      {
+        "path": "nexa_train/scripts/post_train_toolproto.py",
+        "name": "main",
+        "start": 241,
+        "end": 248
+      },
+      {
+        "path": "tests/production/test_production_contracts.py",
+        "name": "test_project_contract_supports_prefixed_layouts",
+        "start": 25,
+        "end": 31
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_vae_reconstruction_model",
+        "start": 95,
+        "end": 187
+      },
+      {
+        "path": "scripts/repo/validate_import_boundaries.py",
+        "name": "_is_forbidden",
+        "start": 232,
+        "end": 232
+      },
+      {
+        "path": "tests/nexa_sci/test_corpus_audit.py",
+        "name": "test_cap_reports_prefix_and_split_exclusions",
+        "start": 50,
+        "end": 56
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_vae_reconstruction_model._MaterialVAE",
+        "start": 116,
+        "end": 185
+      },
+      {
+        "path": "nexa_train/materials/v35_routed_periodic.py",
+        "name": "configure_routed_periodic_phase",
+        "start": 209,
+        "end": 216
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle8_data.py",
+        "name": "test_prefix_failure_prevents_any_upload",
+        "start": 162,
+        "end": 166
+      }
+    ],
+    "eligible": [
+      {
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "name": "should_trust_remote_code",
+        "start": 8,
+        "end": 17
+      },
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_requires_exact_allowlist_match",
+        "start": 112,
+        "end": 116
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.require_remote_prefix",
+        "start": 280,
+        "end": 283
+      },
+      {
+        "path": "nexa_evals/llm/scripts/hf_inference_server.py",
+        "name": "_load_model",
+        "start": 32,
+        "end": 41
+      },
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "start": 106,
+        "end": 109
+      },
+      {
+        "path": "nexa_inference/serving/server.py",
+        "name": "InferenceServer._ensure_model_name",
+        "start": 256,
+        "end": 260
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora_smoke.py",
+        "name": "load_model",
+        "start": 165,
+        "end": 187
+      },
+      {
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "name": "test_causality_backbone_initialization_gradients_and_prefix",
+        "start": 47,
+        "end": 68
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora.py",
+        "name": "load_model",
+        "start": 177,
+        "end": 204
+      },
+      {
+        "path": "tests/nexa_sci/test_connections.py",
+        "name": "test_storage_prefixes_bind_model_version_and_run_identity",
+        "start": 37,
+        "end": 42
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.register_version",
+        "start": 17,
+        "end": 38
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora_smoke.py",
+        "name": "prepare_tokenizer",
+        "start": 138,
+        "end": 143
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.get_version",
+        "start": 40,
+        "end": 64
+      },
+      {
+        "path": "nexa_train/scripts/train_falcon3_qlora.py",
+        "name": "prepare_tokenizer",
+        "start": 153,
+        "end": 159
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_remote_preflight_executes_storage_and_image_policy",
+        "start": 810,
+        "end": 863
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.transition_stage",
+        "start": 66,
+        "end": 84
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission_reuse.py",
+        "name": "test_reuse_checks_data_runtime_model_and_original_profile_lineage",
+        "start": 256,
+        "end": 281
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._record_lineage",
+        "start": 86,
+        "end": 88
+      },
+      {
+        "path": "nexa_inference/materials/controller_generate.py",
+        "name": "_generate_predictions",
+        "start": 233,
+        "end": 297
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry.compare_versions",
+        "start": 90,
+        "end": 106
+      },
+      {
+        "path": "nexa_train/backends/multimodal.py",
+        "name": "run_multimodal_backend",
+        "start": 443,
+        "end": 806
+      },
+      {
+        "path": "tests/nexa_sci/test_model.py",
+        "name": "test_future_tokens_cannot_change_prefix",
+        "start": 38,
+        "end": 44
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._diff_dicts",
+        "start": 109,
+        "end": 119
+      },
+      {
+        "path": "nexa_evals/llm/generate.py",
+        "name": "VLLMGenerationConfig.engine_kwargs",
+        "start": 135,
+        "end": 156
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastability_first.py",
+        "name": "test_identical_actor_and_baseline_rollouts_have_finite_trust_gradients",
+        "start": 287,
+        "end": 315
+      },
+      {
+        "path": "nexa_infra/experiments/remote.py",
+        "name": "ArtifactMirror.scan_and_process",
+        "start": 357,
+        "end": 466
+      },
+      {
+        "path": "tests/materials/test_nexamat_representation_manifold.py",
+        "name": "test_balanced_pair_rows_accepts_legacy_relaxed_target_without_trusting_its_convergence_label",
+        "start": 18,
+        "end": 31
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.validate_checkpoint_prefix",
+        "start": 287,
+        "end": 292
+      },
+      {
+        "path": "tests/inference/test_deployment_bridge.py",
+        "name": "test_command_is_single_gpu_loopback_without_remote_code",
+        "start": 92,
+        "end": 97
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.__post_init__",
+        "start": 33,
+        "end": 35
+      },
+      {
+        "path": "nexa_train/scripts/post_train_toolproto.py",
+        "name": "prepare_model",
+        "start": 200,
+        "end": 229
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_overlay_storage_requires_explicit_managed_external_contract",
+        "start": 1252,
+        "end": 1287
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.to_dict",
+        "start": 37,
+        "end": 50
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_configure_diffusion_parameter_freezes",
+        "start": 653,
+        "end": 685
+      },
+      {
+        "path": "nexa_compute/models/versioning.py",
+        "name": "ModelVersion.hash",
+        "start": 53,
+        "end": 56
+      },
+      {
+        "path": "scripts/materials/prove_nexamat_v7_factorized_identifiability.py",
+        "name": "prove_identifiability",
+        "start": 125,
+        "end": 193
+      },
+      {
+        "path": "nexa_train/materials/v36_force_foundation.py",
+        "name": "configure_v27_phase",
+        "start": 232,
+        "end": 268
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.__init__",
+        "start": 33,
+        "end": 43
+      },
+      {
+        "path": "scripts/msms/render_nexamass_intelligence_platform.py",
+        "name": "_write_platform",
+        "start": 1090,
+        "end": 2937
+      },
+      {
+        "path": "tests/nexa_sci/test_model.py",
+        "name": "test_diagram_parameter_counts_without_allocating_model_weights",
+        "start": 17,
+        "end": 34
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.set_reference",
+        "start": 45,
+        "end": 47
+      },
+      {
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "name": "configure_foundation_residual_phase",
+        "start": 284,
+        "end": 325
+      },
+      {
+        "path": "tests/materials/test_nexamat_relaxability_selection.py",
+        "name": "test_ranked_prefix_early_stop_payload_waits_until_prefix_size",
+        "start": 1087,
+        "end": 1099
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.log_inference",
+        "start": 49,
+        "end": 66
+      },
+      {
+        "path": "nexa_infra/experiments/remote.py",
+        "name": "run_remote",
+        "start": 581,
+        "end": 808
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor.check_drift",
+        "start": 68,
+        "end": 86
+      },
+      {
+        "path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "name": "storage_prefixes",
+        "start": 20,
+        "end": 28
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestGenerateRunId.test_default_prefix",
+        "start": 396,
+        "end": 398
+      },
+      {
+        "path": "nexa_compute/monitoring/model_monitor.py",
+        "name": "ModelMonitor._alert_drift",
+        "start": 88,
+        "end": 100
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestGenerateRunId.test_custom_prefix",
+        "start": 400,
+        "end": 402
+      },
+      {
+        "path": "scripts/materials/inspect_nexamat_stability_source_schemas.py",
+        "name": "inspect_prefix",
+        "start": 125,
+        "end": 161
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestGenerateRunId.test_prefix_included",
+        "start": 54,
+        "end": 58
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "ExperimentSpec.session_name",
+        "start": 468,
+        "end": 469
+      },
+      {
+        "path": "nexa_train/materials/v28_physical_field.py",
+        "name": "configure_v28_phase",
+        "start": 174,
+        "end": 209
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestGenerateRunId.test_default_prefix",
+        "start": 74,
+        "end": 78
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "model_sha256",
+        "start": 514,
+        "end": 544
+      },
+      {
+        "path": "scripts/materials/train_nexamat_mace_guided_mechanism.py",
+        "name": "_freeze_chemistry",
+        "start": 91,
+        "end": 99
+      },
+      {
+        "path": "tests/nexa_sci/test_connections.py",
+        "name": "test_scoped_credentials_use_canonical_names_and_secure_mode",
+        "start": 71,
+        "end": 82
+      },
+      {
+        "path": "scripts/materials/inventory_nexamat_stability_sources.py",
+        "name": "_sources_from_prefix",
+        "start": 98,
+        "end": 110
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_b.py",
+        "name": "TestSecretManagerEnvBackend.test_get_with_prefix",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_model",
+        "start": 14,
+        "end": 92
+      },
+      {
+        "path": "nexa_train/scripts/post_train_toolproto.py",
+        "name": "main",
+        "start": 232,
+        "end": 354
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_vae_reconstruction_model",
+        "start": 95,
+        "end": 187
+      },
+      {
+        "path": "scripts/repo/validate_import_boundaries.py",
+        "name": "_is_forbidden",
+        "start": 231,
+        "end": 232
+      },
+      {
+        "path": "tests/nexa_sci/test_corpus_audit.py",
+        "name": "test_cap_reports_prefix_and_split_exclusions",
+        "start": 50,
+        "end": 56
+      },
+      {
+        "path": "nexa_train/materials/v35_routed_periodic.py",
+        "name": "configure_routed_periodic_phase",
+        "start": 190,
+        "end": 221
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle8_data.py",
+        "name": "test_prefix_failure_prevents_any_upload",
+        "start": 162,
+        "end": 166
+      }
+    ],
+    "selected": [
+      {
+        "path": "tests/security/test_priority_security_controls.py",
+        "name": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "start": 106,
+        "end": 109
+      },
+      {
+        "path": "nexa_infra/experiments/models.py",
+        "name": "SyncSpec.require_remote_prefix",
+        "start": 280,
+        "end": 283
+      },
+      {
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "name": "test_causality_backbone_initialization_gradients_and_prefix",
+        "start": 47,
+        "end": 68
+      }
+    ]
+  },
+  "declared_anchor_reachability": {
+    "discovery": true,
+    "verification_pool": true,
+    "eligible": true,
+    "selected": false
+  },
+  "diagnostic_stage": "declared_anchor_lost_during_selection"
+}

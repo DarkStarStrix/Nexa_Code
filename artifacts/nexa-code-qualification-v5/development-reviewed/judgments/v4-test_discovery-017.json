@@ -1,0 +1,197 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-test_discovery-017",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "literal_anchors": [
+              "def test_half_open_trial_limit(self):",
+              "cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0, half_open_max_calls=1)",
+              "cb.on_failure(Exception())"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d4a62786fe467ece37cd36e583bc8b55c5326707e1ff650dc7c6c3767a01ad73",
+            "symbols": [
+              {
+                "line_end": 379,
+                "line_start": 311,
+                "symbol": "TestCircuitBreaker"
+              },
+              {
+                "line_end": 374,
+                "line_start": 368,
+                "symbol": "test_half_open_trial_limit"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The test sets half_open_max_calls=1, consumes first before_call and checks second raises the trial-limit error.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "half_open_max_calls=1, first trial uses slot, second raises matching trial limit."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "f3c76451819246f57bc399ac9f976c1a50ae571c5b5d1c959137fbb831c923e9",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "575cf0cbcaf311c99b2dfb92962d74151fd14b269c7cb3828c4704ba6cdb9306",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "d4a62786fe467ece37cd36e583bc8b55c5326707e1ff650dc7c6c3767a01ad73",
+        "state": "pass"
+      },
+      "passage_sha256": "e0a5ae890e3bfc931ac0f605a3e9a15f1a0e3f2d9f2b03d9303c6dfe1fa6ff44",
+      "relevance": {
+        "reason": "The test sets half_open_max_calls=1, consumes first before_call and checks second raises the trial-limit error. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The test sets half_open_max_calls=1, consumes first before_call and checks second raises the trial-limit error.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 374,
+        "line_start": 368,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "68c56d4059c83743f1b2fa0c458eca1b0cac8fccec087166e63c4938ffef0fff",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

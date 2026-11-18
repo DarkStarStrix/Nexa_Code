@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+      "line_end": 109,
+      "line_start": 106,
+      "path": "tests/security/test_priority_security_controls.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False"
+    },
+    {
+      "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+      "line_end": 283,
+      "line_start": 280,
+      "path": "nexa_infra/experiments/models.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def require_remote_prefix(cls, value: str) -> str:\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"wasabi_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")"
+    },
+    {
+      "git_blob": "830b8c28a716b5c4512232bb6d2225d7ba512cbe",
+      "line_end": 68,
+      "line_start": 47,
+      "path": "tests/nexa_sci/test_memory_loops.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_causality_backbone_initialization_gradients_and_prefix(memory, loop):\n    torch.manual_seed(2026)\n    reference = MicroCausalLM(tiny())\n    torch.manual_seed(2026)\n    model = MicroCausalLM(tiny(memory=memory, loop_middle=loop))\n    for name, value in reference.state_dict().items():\n        torch.testing.assert_close(value, model.state_dict()[name], atol=0, rtol=0)\n    ids = torch.randint(31, (2, 12))\n    changed = ids.clone()\n    changed[:, 6:] = (changed[:, 6:] + 1) % 31\n    out = model(ids)\n    torch.testing.assert_close(out.logits[:, :6], model(changed).logits[:, :6])\n    torch.testing.assert_close(out.logits[:, :6], model(ids[:, :6]).logits)\n    causal_lm_loss(out, (ids + 1) % 31)[\"loss\"].backward()\n    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())\n    if memory:\n        assert model.memory_module.key.weight.grad.abs().sum() > 0\n        assert model.memory_module.tables[0].weight.grad.abs().sum() > 0\n    assert [(r.physical_layer, r.visit) for r in out.routing] == (\n        [(2, 1), (4, 1), (6, 1), (4, 2), (6, 2), (8, 1)] if loop else [(2, 1), (4, 1), (6, 1), (8, 1)]\n    )\n    assert all(r.metrics[\"assignments\"].sum() == ids.numel() * 2 for r in out.routing)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

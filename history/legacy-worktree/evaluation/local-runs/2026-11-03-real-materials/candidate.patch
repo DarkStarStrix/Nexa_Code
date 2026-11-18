@@ -1,0 +1,31 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -199,7 +199,7 @@
+ 
+ def registered_callback_guards(sources, path, src, test, topic):
+     """Cite a registered callable's required-key guard; runtime dispatch stays unverified."""
+-    if not topic & {"guard", "error", "requires", "missing", "reject", "exception"}:
++    if not topic & {"guard", "error", "requires", "missing", "reject", "rejected", "exception"}:
+         return
+     imports, stable, local = bindings(test, path)
+     if src[3].get("pytest") != "pytest" or "pytest" in local:
+@@ -237,6 +237,19 @@
+                        and fn.name == callback and fn.name in data[4] and not fn.decorator_list]
+                 if len(fns) != 1:
+                     continue
++                guard_functions = [fns[0]]
++                callback_local = bindings(fns[0], ip)[2]
++                called = {dotted(n.func) for n in local_nodes(fns[0]) if isinstance(n, ast.Call)}
++                guard_functions.extend(fn for fn in data[2].body if isinstance(fn, ast.FunctionDef)
++                                       and not fn.decorator_list and fn.name in called & data[4]
++                                       and fn.name not in callback_local and fn is not fns[0])
++                for guard in (node for fn in guard_functions for node in local_nodes(fn)):
++                    if (isinstance(guard, ast.Raise) and isinstance(guard.exc, ast.Call)
++                            and dotted(guard.exc.func) == exc and guard.exc.args
++                            and message in ast.unparse(guard.exc.args[0])):
++                        n = guard.lineno
++                        yield ((os.fsencode(path), src[0], "text", test.name, call.lineno, call.lineno, src[1][call.lineno-1]),
++                               (os.fsencode(ip), oid, "text", callback, n, n, lines[n-1]))
+                 for loop in local_nodes(fns[0]):
+                     if not (isinstance(loop, ast.For) and isinstance(loop.target, ast.Name)
+                             and isinstance(loop.iter, (ast.Tuple, ast.List))

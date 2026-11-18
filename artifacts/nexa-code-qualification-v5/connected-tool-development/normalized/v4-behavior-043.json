@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 114,
+      "line_start": 113,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def register_backend(self, backend: AlertBackend) -> None:\n        self._backends.append(backend)"
+    },
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 111,
+      "line_start": 105,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self) -> None:\n        self._backends: List[AlertBackend] = [LogBackend()]\n\n        # Configure Slack if webhook is present\n        slack_url = os.getenv(\"SLACK_WEBHOOK_URL\")\n        if slack_url:\n            self._backends.append(SlackBackend(slack_url))"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

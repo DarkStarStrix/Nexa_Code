@@ -1,0 +1,282 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 23,
+        "line_start": 19,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 51,
+        "line_start": 43,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-039",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 23,
+            "line_start": 19,
+            "literal_anchors": [
+              "class AlertSeverity(str, Enum):",
+              "INFO = \"INFO\"",
+              "WARNING = \"WARNING\""
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "1e0cea9b056870c61c2b5b91aba7895771c4ab379747185ae6fc457bc13a5343",
+            "symbols": [
+              {
+                "line_end": 23,
+                "line_start": 19,
+                "symbol": "AlertSeverity"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 43,
+            "literal_anchors": [
+              "class LogBackend(AlertBackend):",
+              "\"\"\"Simple backend that logs alerts.\"\"\"",
+              "def send(self, alert: Alert) -> None:"
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "4c278936b52f6022382b64fa792788e77e6e8632cb57af44b507347a4ee3dc63",
+            "symbols": [
+              {
+                "line_end": 51,
+                "line_start": 43,
+                "symbol": "LogBackend"
+              },
+              {
+                "line_end": 51,
+                "line_start": 46,
+                "symbol": "send"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "LogBackend.send directly converts severity.value through logging.getLevelName for LOGGER.log. Covered: Logging-level conversion Missing: Supported AlertSeverity enum values",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 23,
+            "line_start": 19,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 43,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need enum values and LOGGER.log(logging.getLevelName(alert.severity.value), message, asdict metadata)."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 23,
+        "line_start": 19,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 51,
+        "line_start": 43,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 23,
+        "line_start": 19,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 51,
+        "line_start": 43,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5b58791d260600dac2887baca9c220b5d1c90f64f2d3e7393fa0090e2f2b1ec0",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "90531a00a22e6e5dccaffe6e01af8be4c3fb7d20eb367c1f43fe699585c15399",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 46,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 23,
+            "line_start": 19,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 43,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 46,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 23,
+            "line_start": 19,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 43,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "bc00fd5b430d5186a28c44b500b02cea222c912602af13a7a55b576c409776f5",
+        "state": "pass"
+      },
+      "passage_sha256": "0bd37c13d8351716676bd45505a1bd08a0e11cdb0a0c3c5c690fdf1307d4d64b",
+      "relevance": {
+        "reason": "LogBackend.send directly converts severity.value through logging.getLevelName for LOGGER.log.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 46,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 23,
+            "line_start": 19,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 51,
+            "line_start": 43,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "LogBackend.send directly converts severity.value through logging.getLevelName for LOGGER.log.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 23,
+        "line_start": 19,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 51,
+        "line_start": 43,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "0cbb8f06cedcf58d1a632400efc59dbb2e63153a8f268bdab48fdf39d323fd0b",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 23,
+        "line_start": 19,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 51,
+        "line_start": 43,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

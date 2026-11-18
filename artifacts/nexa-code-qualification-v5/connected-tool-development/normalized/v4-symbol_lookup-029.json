@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 45,
+      "line_start": 41,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def load(cls, path: Path) -> RunManifest:\n        \"\"\"Load manifest from disk.\"\"\"\n        with path.open(\"r\", encoding=\"utf-8\") as f:\n            data = json.load(f)\n        return cls(**data)"
+    },
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 38,
+      "line_start": 32,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def save(self, runs_dir: Path) -> Path:\n        \"\"\"Save manifest to disk.\"\"\"\n        runs_dir.mkdir(parents=True, exist_ok=True)\n        path = runs_dir / f\"{self.run_id}.json\"\n        with path.open(\"w\", encoding=\"utf-8\") as f:\n            f.write(self.model_dump_json(indent=2))\n        return path"
+    },
+    {
+      "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+      "line_end": 115,
+      "line_start": 66,
+      "path": "nexa_data/adapters/materials/input_manifest.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def build_input_manifest(\n    *,\n    profile_set: Path,\n    source_jsonl: list[Path],\n    source_parquet: list[Path],\n    source_parquet_list: list[Path],\n    candidate_root: list[Path],\n    label_root: list[Path],\n    candidate_scores_jsonl: list[Path],\n    mattersim_singlepoint_jsonl: list[Path],\n    bounded_relaxability_summary_json: list[Path],\n    mattergen_metrics_json: list[Path],\n    max_rows: int,\n    allow_structure_only: bool,\n    source_name: str,\n    role_weights: dict[str, float],\n) -> dict[str, Any]:\n    source_parquets = [*_existing(source_parquet), *_paths_from_lists(source_parquet_list)]\n    candidate_scores = [*_existing(candidate_scores_jsonl), *_scan(candidate_root, \"candidate_scores.jsonl\")]\n    singlepoint = [*_existing(mattersim_singlepoint_jsonl), *_scan(label_root, \"*singlepoint*.jsonl\")]\n    relaxability = [\n        *_existing(bounded_relaxability_summary_json),\n        *_scan(label_root, \"bounded_relaxability_summary.json\"),\n    ]\n    mattergen = [\n        *_existing(mattergen_metrics_json),\n        *_scan(label_root, \"bounded_mattergen_metrics.json\"),\n        *_scan(label_root, \"*mattergen*metrics*.json\"),\n        *_scan(label_root, \"*hull*metrics*.json\"),\n    ]\n    manifest = {\n        \"schema\": SCHEMA,\n        \"profile_set\": str(Path(profile_set).expanduser()),\n        \"source_name\": source_name,\n        \"source_jsonl\": _dedup_str(_existing(source_jsonl)),\n        \"source_parquet\": _dedup_str(source_parquets),\n        \"candidate_scores_jsonl\": _dedup_str(candidate_scores),\n        \"mattersim_singlepoint_jsonl\": _dedup_str(singlepoint),\n        \"bounded_relaxability_summary_json\": _dedup_str(relaxability),\n        \"mattergen_metrics_json\": _dedup_str(mattergen),\n        \"max_rows\": int(max_rows),\n        \"allow_structure_only\": bool(allow_structure_only),\n        \"role_weights\": role_weights,\n    }\n    manifest[\"counts\"] = {\n        key: len(value)\n        for key, value in manifest.items()\n        if key.endswith(\"_jsonl\") or key.endswith(\"_parquet\") or key.endswith(\"_json\")\n    }\n    return manifest"
+    },
+    {
+      "git_blob": "74c61d4eed3b30b306bff17c82a030de07452580",
+      "line_end": 145,
+      "line_start": 115,
+      "path": "nexa_compute/data_runtime/readiness.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def build_dataset_manifest(\n    job: DataJobSpec,\n    partitions: list[PartitionManifest],\n    *,\n    workflow_id: str,\n    quality_summary_path: str,\n    quality_summary_digest: str,\n) -> DatasetManifest:\n    summary = build_quality_summary(job, partitions, workflow_id=workflow_id)\n    ordered = sorted(partitions, key=lambda item: item.partition_id)\n    dataset_name = summary.dataset_name\n    dataset_version = summary.dataset_version\n    digest = summary.input_manifest_digest\n    output_digest = hashlib.sha256(\n        json.dumps([item.model_dump(mode=\"json\") for item in ordered], sort_keys=True, separators=(\",\", \":\")).encode()\n    ).hexdigest()\n    return DatasetManifest(\n        dataset_name=dataset_name,\n        dataset_version=dataset_version,\n        job_name=job.name,\n        input_manifest_digest=digest,\n        output_digest=output_digest,\n        workflow_id=workflow_id,\n        partition_attempt_ids=[item.attempt_id for item in ordered],\n        partitions=ordered,\n        quality_summary_path=quality_summary_path,\n        quality_summary_digest=quality_summary_digest,\n        accepted_records=summary.accepted_records,\n        quarantined_records=summary.quarantined_records,\n        bytes_written=summary.bytes_written,\n    )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

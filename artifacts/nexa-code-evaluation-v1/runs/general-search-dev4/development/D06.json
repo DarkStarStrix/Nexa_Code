@@ -1,0 +1,112 @@
+{
+  "id": "D06",
+  "question": "How are optimizer and scheduler states loaded when training resumes?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "restore_training_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 366.828,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 389,
+        "end_line": 406,
+        "text": "    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",",
+        "anchor_line": 389,
+        "encoding": "utf-8",
+        "symbol": "restore_training_checkpoint",
+        "match_terms": [
+          "optimizer",
+          "scheduler",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 229,
+        "end_line": 236,
+        "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+        "anchor_line": 229,
+        "encoding": "utf-8",
+        "symbol": "TrainingContext.restore_checkpoint",
+        "match_terms": [
+          "optimizer",
+          "scheduler",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 95,
+        "end_line": 96,
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)",
+        "anchor_line": 95,
+        "encoding": "utf-8",
+        "symbol": "NativeOptimizerState.restore",
+        "match_terms": [
+          "optimizer",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 113,
+        "end_line": 114,
+        "text": "    def recovery_identity(self):\n        return {key: value for key, value in asdict(self).items() if key != \"collective_timeout_seconds\"}",
+        "anchor_line": 113,
+        "encoding": "utf-8",
+        "symbol": "DistributedTrainingSpec.recovery_identity",
+        "match_terms": [
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

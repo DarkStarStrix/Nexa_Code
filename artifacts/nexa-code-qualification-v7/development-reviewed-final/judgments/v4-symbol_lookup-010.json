@@ -1,0 +1,184 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-symbol_lookup-010",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "literal_anchors": [
+              "def project_root(current_file: Path) -> Path:",
+              "path = current_file.resolve()",
+              "for ancestor in (path, *path.parents):"
+            ],
+            "path": "nexa_compute/core/paths.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "021dbe6e2427efee3bacd859bcc99acae55c03d25882131ce72179c45f8175ae",
+            "symbols": [
+              {
+                "line_end": 11,
+                "line_start": 6,
+                "symbol": "project_root"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "project_root directly resolves ancestors and finds pyproject.toml; complete requested root-discovery location.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "project_root resolves the input path and searches it and its ancestors."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; project_root directly resolves ancestors and finds pyproject.toml; complete requested root-discovery location.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "99036f08f8332224ed54e317139b8802d73c589cb800f53d96c0a68caf02a128",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "6cdcfb07aed43aa440301268832d4c44ecfb2da7677771477e2e89aa4ef1217d",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: project_root directly resolves ancestors and finds pyproject.toml; complete requested root-discovery location.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: project_root directly resolves ancestors and finds pyproject.toml; complete requested root-discovery location.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "021dbe6e2427efee3bacd859bcc99acae55c03d25882131ce72179c45f8175ae",
+        "state": "pass"
+      },
+      "passage_sha256": "b7b023f3d01f9bd5eaf8dfbe2dd6924137a4d670460b15517d31c49d2cd6775c",
+      "relevance": {
+        "reason": "project_root directly resolves ancestors and finds pyproject.toml; complete requested root-discovery location. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "project_root directly resolves ancestors and finds pyproject.toml; complete requested root-discovery location.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "a0c18d25f8e68e3331eb8678b91729c0a3ee81ce6fead9bcc34ce680c6fff0f8",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

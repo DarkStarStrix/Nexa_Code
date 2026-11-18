@@ -1,0 +1,11 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -59,7 +59,7 @@
+                 mentions = inputs & question
+                 topic = tokens(test.name + " " + str(path)) & question
+                 diagnostic_terms = tokens(msg or "")
+-                diagnostic_requested = any(len(term) >= 3 and term not in {"the", "and", "for", "not"} and word.startswith(term)
++                diagnostic_requested = any(len(term) >= 3 and term not in {"the", "and", "for", "not"} and (word.startswith(term) or word in {prefix + term + suffix for prefix in ("over", "under") for suffix in ("", "d", "ed")})
+                                            for term in diagnostic_terms for word in question)
+                 repeat = duplicate_requested(question) and repeated_argument(call)
+                 named_method = isinstance(call.func, ast.Attribute) and call.func.attr in question

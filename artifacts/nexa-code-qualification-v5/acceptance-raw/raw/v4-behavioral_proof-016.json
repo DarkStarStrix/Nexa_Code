@@ -1,0 +1,62 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/nexa_sci/test_cycle7_data_extension.py\":74-88 (anchor 74, blob 16fdb90ee9375cdb298cf5a0d33fb1318974e357)\ndef test_append_matches_fresh_pack_including_parent_document_lookahead(stream, tmp_path):\n    db, parent, target, original = stream\n    before = {p.name: p.read_bytes() for p in parent.iterdir()}\n    summary = stream_extension.extend_stream(db, target, parent, predictions=10, sequence_length=2)\n    comparison = tmp_path / \"comparison\"\n    comparison.mkdir()\n    expected = write_stream(db, comparison, split=\"train\", predictions=10, sequence_length=2)\n    assert summary == expected\n    for name in (\"train.tokens.u32\", \"train.segments.jsonl\"):\n        assert (target / name).read_bytes() == (comparison / name).read_bytes()\n    assert {p.name: p.read_bytes() for p in parent.iterdir()} == before\n    publish_extension(parent, target, original, summary)\n    proof = verify_extension(target, parent / \"manifest.json\", digest_file(parent / \"manifest.json\"))\n    assert proof[\"verified_prefix_bytes\"] == 20\n    assert proof[\"validation_tokens_sha256\"] == digest_file(parent / \"val.tokens.u32\")\ntest \"tests/data/test_data_runtime.py\":147-169 (anchor 147, blob e5642c6d3acf2a2c52d8c5b08981726c3b17acaa)\ndef test_data_runtime_runs_partitions_then_blocks_for_human_decision(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    for _ in range(5):\n        receipt = kernel.advance()\n        if receipt.state == \"awaiting_human\":\n            break\n    assert receipt.state == \"awaiting_human\"\n    assert receipt.dataset_manifest is not None\n    assert receipt.quality_summary is not None\n    dataset = json.loads(Path(receipt.dataset_manifest).read_text(encoding=\"utf-8\"))\n    quality = json.loads(Path(receipt.quality_summary).read_text(encoding=\"utf-8\"))\n    assert dataset[\"complete\"] is True\n    assert len(dataset[\"partitions\"]) == 3\n    assert dataset[\"quality_summary_path\"] == receipt.quality_summary\n    assert (\n        dataset[\"quality_summary_digest\"]\n        == hashlib.sha256(json.dumps(quality, sort_keys=True, separators=(\",\", \":\")).encode()).hexdigest()\n    )\n    assert quality[\"validation_status\"] == \"complete\"\n    assert quality[\"partition_count\"] == 3\n    assert all(\"/attempts/partition-\" in item[\"artifacts\"][0][\"path\"] for item in dataset[\"partitions\"])\n    completed = kernel.promote(HumanDecision(reviewer=\"operator\", status=\"promote\", basis=[\"fixture proof\"]))\n    assert completed.state == \"completed\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 74,
+        "blob": "16fdb90ee9375cdb298cf5a0d33fb1318974e357",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 88,
+        "match_terms": [
+          "byte",
+          "digest"
+        ],
+        "operations": [],
+        "path": "tests/nexa_sci/test_cycle7_data_extension.py",
+        "role": "test",
+        "start_line": 74,
+        "symbol": "test_append_matches_fresh_pack_including_parent_document_lookahead",
+        "text": "def test_append_matches_fresh_pack_including_parent_document_lookahead(stream, tmp_path):\n    db, parent, target, original = stream\n    before = {p.name: p.read_bytes() for p in parent.iterdir()}\n    summary = stream_extension.extend_stream(db, target, parent, predictions=10, sequence_length=2)\n    comparison = tmp_path / \"comparison\"\n    comparison.mkdir()\n    expected = write_stream(db, comparison, split=\"train\", predictions=10, sequence_length=2)\n    assert summary == expected\n    for name in (\"train.tokens.u32\", \"train.segments.jsonl\"):\n        assert (target / name).read_bytes() == (comparison / name).read_bytes()\n    assert {p.name: p.read_bytes() for p in parent.iterdir()} == before\n    publish_extension(parent, target, original, summary)\n    proof = verify_extension(target, parent / \"manifest.json\", digest_file(parent / \"manifest.json\"))\n    assert proof[\"verified_prefix_bytes\"] == 20\n    assert proof[\"validation_tokens_sha256\"] == digest_file(parent / \"val.tokens.u32\")"
+      },
+      {
+        "anchor_line": 147,
+        "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 169,
+        "match_terms": [
+          "dataset",
+          "digest"
+        ],
+        "operations": [],
+        "path": "tests/data/test_data_runtime.py",
+        "role": "test",
+        "start_line": 147,
+        "symbol": "test_data_runtime_runs_partitions_then_blocks_for_human_decision",
+        "text": "def test_data_runtime_runs_partitions_then_blocks_for_human_decision(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    for _ in range(5):\n        receipt = kernel.advance()\n        if receipt.state == \"awaiting_human\":\n            break\n    assert receipt.state == \"awaiting_human\"\n    assert receipt.dataset_manifest is not None\n    assert receipt.quality_summary is not None\n    dataset = json.loads(Path(receipt.dataset_manifest).read_text(encoding=\"utf-8\"))\n    quality = json.loads(Path(receipt.quality_summary).read_text(encoding=\"utf-8\"))\n    assert dataset[\"complete\"] is True\n    assert len(dataset[\"partitions\"]) == 3\n    assert dataset[\"quality_summary_path\"] == receipt.quality_summary\n    assert (\n        dataset[\"quality_summary_digest\"]\n        == hashlib.sha256(json.dumps(quality, sort_keys=True, separators=(\",\", \":\")).encode()).hexdigest()\n    )\n    assert quality[\"validation_status\"] == \"complete\"\n    assert quality[\"partition_count\"] == 3\n    assert all(\"/attempts/partition-\" in item[\"artifacts\"][0][\"path\"] for item in dataset[\"partitions\"])\n    completed = kernel.promote(HumanDecision(reviewer=\"operator\", status=\"promote\", basis=[\"fixture proof\"]))\n    assert completed.state == \"completed\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

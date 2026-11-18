@@ -1,0 +1,192 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 29,
+        "line_start": 22,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-test_discovery-034",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "literal_anchors": [
+              "def test_evidence_rejects_duplicate_observations_and_nonfinite_measurements() -> None:",
+              "observation = ObservationRecord(\"o\", \"t\", 0, \"complete\")",
+              "with pytest.raises(ValueError):"
+            ],
+            "path": "tests/evals/test_protocol_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f05e45ae9e1f6d259721bb4b71b450645b2297fc6997780e69a1ad506668f742",
+            "symbols": [
+              {
+                "line_end": 29,
+                "line_start": 22,
+                "symbol": "test_evidence_rejects_duplicate_observations_and_nonfinite_measurements"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "EvidenceBundle test covers duplicate observations and measurement reference to an unknown observation, including explicit rejection assertions.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "EvidenceBundle duplicate validation and unknown observation branch both exercised; also NaN measurement."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 29,
+        "line_start": 22,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 29,
+        "line_start": 22,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "ed2dc3ed6ec1a8063509a0cab18156d4fd3893355b58ddb08d46d8c8834559f5",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "df60b8ac2213e62487660b91470deb6f7bc363b00137351eea5a5f97450ebc63",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          },
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          },
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "f05e45ae9e1f6d259721bb4b71b450645b2297fc6997780e69a1ad506668f742",
+        "state": "pass"
+      },
+      "passage_sha256": "b3df5ae3824778d8a8f1e04b55dbb356d42927baada53e67870979f9fb083afd",
+      "relevance": {
+        "reason": "EvidenceBundle test covers duplicate observations and measurement reference to an unknown observation, including explicit rejection assertions. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          },
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 29,
+            "line_start": 22,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "EvidenceBundle test covers duplicate observations and measurement reference to an unknown observation, including explicit rejection assertions.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 29,
+        "line_start": 22,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "17ded07134d8f908d3a577b3afd37946427c1b99ae72a7e3f260520ab01a0ce2",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

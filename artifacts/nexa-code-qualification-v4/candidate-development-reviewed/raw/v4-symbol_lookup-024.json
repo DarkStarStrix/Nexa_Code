@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":19-24 (anchor 19, blob eacb4d641b6609cec94340633f1c5f573e751998)\nclass PayloadRef:\n    uri: str\n    digest: str\n    bytes: int\n    schema: str\n    metadata: Mapping[str, Any] = field(default_factory=dict)\nimplementation \"nexa_compute/features/store.py\":16-21 (anchor 16, blob d15c9f81483dce915e16c927e0aa98acc0a96fda)\nclass FeatureType(str, Enum):\n    INT = \"int\"\n    FLOAT = \"float\"\n    STRING = \"string\"\n    BOOL = \"bool\"\n    VECTOR = \"vector\"\nimplementation \"nexa_compute/data/qa/schema.py\":18-22 (anchor 18, blob 1b54290551d48532d514409fae0ec422dc80d503)\nclass SchemaCheckResult:\n    \"\"\"Outcome of a schema validation.\"\"\"\n\n    passed: bool\n    messages: Sequence[str] = field(default_factory=tuple)\nimplementation \"nexa_compute/core/artifacts.py\":30-57 (anchor 30, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\nclass ArtifactMeta:\n    \"\"\"Metadata captured for every materialised artifact.\n\n    Parameters\n    ----------\n    kind:\n        High-level type of artifact (checkpoint, eval_report, dataset, index, model_card).\n    uri:\n        Canonical URI where the artifact is stored (local path, S3 URI, etc.).\n    hash:\n        Hash of the artifact contents (``sha256:<digest>``).\n    bytes:\n        Size of the artifact payload in bytes.\n    created_at:\n        ISO8601 timestamp.\n    inputs:\n        URIs for the input datasets or artifacts that produced this artifact.\n    labels:\n        Additional key-value metadata for downstream consumers.\n    \"\"\"\n\n    kind: str\n    uri: str\n    hash: str\n    bytes: int\n    created_at: str\n    inputs: Sequence[str] = field(default_factory=list)\n    labels: Mapping[str, str] = field(default_factory=dict)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 19,
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 24,
+        "match_terms": [
+          "byte",
+          "digest",
+          "payload",
+          "schema",
+          "uri"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/evidence.py",
+        "role": "implementation",
+        "start_line": 19,
+        "symbol": "PayloadRef",
+        "text": "class PayloadRef:\n    uri: str\n    digest: str\n    bytes: int\n    schema: str\n    metadata: Mapping[str, Any] = field(default_factory=dict)"
+      },
+      {
+        "anchor_line": 16,
+        "blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 21,
+        "match_terms": [
+          "store",
+          "type"
+        ],
+        "operations": [],
+        "path": "nexa_compute/features/store.py",
+        "role": "implementation",
+        "start_line": 16,
+        "symbol": "FeatureType",
+        "text": "class FeatureType(str, Enum):\n    INT = \"int\"\n    FLOAT = \"float\"\n    STRING = \"string\"\n    BOOL = \"bool\"\n    VECTOR = \"vector\""
+      },
+      {
+        "anchor_line": 18,
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 22,
+        "match_terms": [
+          "schema"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/qa/schema.py",
+        "role": "implementation",
+        "start_line": 18,
+        "symbol": "SchemaCheckResult",
+        "text": "class SchemaCheckResult:\n    \"\"\"Outcome of a schema validation.\"\"\"\n\n    passed: bool\n    messages: Sequence[str] = field(default_factory=tuple)"
+      },
+      {
+        "anchor_line": 30,
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 57,
+        "match_terms": [
+          "byte",
+          "uri"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/artifacts.py",
+        "role": "implementation",
+        "start_line": 30,
+        "symbol": "ArtifactMeta",
+        "text": "class ArtifactMeta:\n    \"\"\"Metadata captured for every materialised artifact.\n\n    Parameters\n    ----------\n    kind:\n        High-level type of artifact (checkpoint, eval_report, dataset, index, model_card).\n    uri:\n        Canonical URI where the artifact is stored (local path, S3 URI, etc.).\n    hash:\n        Hash of the artifact contents (``sha256:<digest>``).\n    bytes:\n        Size of the artifact payload in bytes.\n    created_at:\n        ISO8601 timestamp.\n    inputs:\n        URIs for the input datasets or artifacts that produced this artifact.\n    labels:\n        Additional key-value metadata for downstream consumers.\n    \"\"\"\n\n    kind: str\n    uri: str\n    hash: str\n    bytes: int\n    created_at: str\n    inputs: Sequence[str] = field(default_factory=list)\n    labels: Mapping[str, str] = field(default_factory=dict)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

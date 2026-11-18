@@ -1,0 +1,337 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-046",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "literal_anchors": [
+              "def to_json(self) -> str:",
+              "return json.dumps(",
+              "{"
+            ],
+            "path": "nexa_compute/data/lineage.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3eeb47e01373a1051af37684a5ab96bc02e33f20d4bafc8cd4b697d184ae6f99",
+            "symbols": [
+              {
+                "line_end": 102,
+                "line_start": 28,
+                "symbol": "LineageGraph"
+              },
+              {
+                "line_end": 87,
+                "line_start": 80,
+                "symbol": "to_json"
+              },
+              {
+                "line_end": 91,
+                "line_start": 89,
+                "symbol": "save"
+              },
+              {
+                "line_end": 102,
+                "line_start": 94,
+                "symbol": "load"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "add_node is ordinary graph mutation, not deserialization. to_json is the requested serializer and is relevant. Materials run-receipt writing is unrelated. Lineage JSON loading and metadata reconstruction are absent.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need to_json node/edge __dict__ lists, save, load LineageNode/LineageEdge reconstruction."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "4897eb8389db084b7273fa17bbaaf186fffca8215303b689be1aca980b76a4ec",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "e99f29db12a39c1c24049b5079d0ca726d27e6bdc2373448f115936656e943c6",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 37,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 37,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "567a6c08584155b9c36b3706c63c33cd94b03a438f03a436438a7d02cbac32fc",
+        "state": "pass"
+      },
+      "passage_sha256": "f06d09304cfbae27c1175c8269b28c69123745fc2a733789a4a253b8aa7683ba",
+      "relevance": {
+        "reason": "add_node is ordinary graph mutation, not deserialization. to_json is the requested serializer and is relevant. Materials run-receipt writing is unrelated. Lineage JSON loading and metadata reconstruction are absent. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 37,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 87,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 87,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "45b4cced6468d5eafa5c6460e1f62b13ce7a7bc83e318b04de1d9baf7cca135c",
+        "state": "pass"
+      },
+      "passage_sha256": "d9bcf0ee35ebcf7eeaa924eef49dc6a6fde6f576156199c5084b13bbfd56e866",
+      "relevance": {
+        "reason": "add_node is ordinary graph mutation, not deserialization. to_json is the requested serializer and is relevant. Materials run-receipt writing is unrelated. Lineage JSON loading and metadata reconstruction are absent. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 87,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "line_end": 1684,
+            "line_start": 1657,
+            "path": "nexa_train/materials/backend.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "line_end": 1684,
+            "line_start": 1657,
+            "path": "nexa_train/materials/backend.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "2e52578eb0618b79c30e039db276579f8ab27935f48253e1961037723b901cda",
+        "state": "pass"
+      },
+      "passage_sha256": "75540a854887f1d03a55e3d802fff7e5be7e1a9bde384c5e4288adb2964558e6",
+      "relevance": {
+        "reason": "add_node is ordinary graph mutation, not deserialization. to_json is the requested serializer and is relevant. Materials run-receipt writing is unrelated. Lineage JSON loading and metadata reconstruction are absent. Returned passage 2 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "line_end": 1684,
+            "line_start": 1657,
+            "path": "nexa_train/materials/backend.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "add_node is ordinary graph mutation, not deserialization. to_json is the requested serializer and is relevant. Materials run-receipt writing is unrelated. Lineage JSON loading and metadata reconstruction are absent.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "06bfc8491d5ee7cb338be4c15af5e4791df61842ee8cf769e4a20cdf5f45337e",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

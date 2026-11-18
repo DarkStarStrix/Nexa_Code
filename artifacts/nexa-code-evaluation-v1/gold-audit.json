@@ -1,0 +1,18 @@
+{
+  "original_freeze_preserved": true,
+  "case_findings": [
+    {
+      "id": "D17",
+      "classification": "incorrect_abstention_gold",
+      "evidence": "nexa_evals/llm/analyze.py:evaluate_checkpoint loads the checkpoint and calls model.load_state_dict within the requested scope. A source-search result is legitimate.",
+      "scoring": "Keep the original raw failure. Do not count it as a harmful source hit or silently change the frozen case."
+    },
+    {
+      "id": "D03",
+      "classification": "incomplete_positive_gold_alternatives",
+      "evidence": "nexa_data/scripts/stream_process_pipeline.py:write_checkpoint_atomic is a valid atomic checkpoint writer outside the initial gold alternatives.",
+      "scoring": "Keep the raw gold-span miss; any manual semantic acceptance must be reported separately."
+    }
+  ],
+  "independence_limit": "Question author, implementer and evaluator are the same agent. No claim of independent blind qualification."
+}

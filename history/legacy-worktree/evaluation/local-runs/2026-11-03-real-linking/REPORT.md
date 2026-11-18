@@ -1,0 +1,17 @@
+# Resolved-source topics and linking candidates — November 3, 2026
+
+The isolated candidate recovers the DAG implementation/test pair. Exposed V3 improves from 3/8 to 4/8 complete pairs, with all three controls empty. V3 MCP p95 is 180.4 ms. This is exposed development; independent qualification remains failed.
+
+Diagnosis: the direct detect_cycles import resolves correctly. Pair selection discarded it because the test shared only one topic word (cycle) with the question; DFS, gray neighbor and back edge were present in the resolved implementation. An uppercase-hint filter also required the test itself to repeat DFS. The candidate checks hints against both test and resolved source, and permits a weak test-topic match to use at least three question terms from the resolved source. It retains lexical test rows for linking rather than allocating the whole budget to reranked passages. No global ranking bonus is retained. An extra list copy makes ranking input ownership explicit; no aliasing defect is claimed because the existing concatenation already produced a separate list.
+
+The DAG result now contains tests/repo/test_validate_dag.py:5 and scripts/repo/validate_dag.py:100. The implementation anchor is on the adjacent conditional; its bounded excerpt includes the required append line. The static call relationship is not proof of semantic correctness or runtime execution. The broader topic admission can introduce false positives; all supplied controls and previous gold hits were replayed, but this does not qualify arbitrary questions.
+
+Selection changes exposed a negative-case gap: when two test excerpts were returned, the removal-action filter skipped both. Explicit removal claims now abstain when the first two candidates contain only tests and establish no implementation operation. This complements the prior object/operand check. It does not establish repository-wide absence. No removal operation was run.
+
+Final V1: 10/16, 3/3 controls, p95 191.2 ms. Final V2: 8/8, 3/3 controls, p95 72.6 ms. All final replays had zero tool/citation errors and zero unstable answers across three measured repeats after warm-up. V1 has 57 timed calls per arm; V2/V3 33. Full request/response envelopes are retained in candidate-v1-final.jsonl, candidate-v2-final-guard.jsonl and candidate-v3-final-guard.jsonl. Frozen fresh flags record original freeze only.
+
+Every previous gold hit and empty state is preserved in 81 scale-protocol and 76 whole/stress observations on the actual corpus, including 23/23 and 26/26. Scale-protocol p95 is 98.6 ms. Earlier unsupported-control failures remain failures. See regression-comparison.json. Intermediate failed or incomplete trials remain in the same evidence folder; final files are named above.
+
+Corpus: Nexa_Compute 0671b821283ee2303c9cfcb250e1c27a05a61495, 544,677 eligible lines and 2,859 files. No new synthetic runs, workloads, CI, PR, index rebuild or live server restart. Candidate source remains isolated, installed source and local work preserved.
+
+Next: resolve Pydantic split-validation contracts without substituting an unrelated Materials pair, then follow the reranker assertion into its private filter helper. Legacy-directory source navigation and documentation remain gaps. Preserve hydration's test-definition scoring limitation. Freeze a new disjoint set only after these exposed paths improve and all regressions pass; require 80% complete positives and all controls before adoption. The full active goal remains incomplete.

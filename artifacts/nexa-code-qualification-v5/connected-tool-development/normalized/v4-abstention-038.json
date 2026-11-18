@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+      "line_end": 26,
+      "line_start": 24,
+      "path": "nexa_compute/monitoring/cost_alerts.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self) -> None:\n        self.budgets: Dict[str, BudgetConfig] = {}\n        self.current_spend: Dict[str, float] = {}"
+    },
+    {
+      "git_blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+      "line_end": 70,
+      "line_start": 62,
+      "path": "nexa_compute/monitoring/cost_alerts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _alert(self, project_id: str, message: str, severity: AlertSeverity) -> None:\n        # Deduplicate alerts in production (e.g. only send once per day)\n        send_alert(\n            title=f\"Cost Alert: {project_id}\",\n            message=message,\n            severity=severity,\n            source=\"cost_monitor\",\n            metadata={\"project\": project_id, \"spend\": self.current_spend[project_id]},\n        )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

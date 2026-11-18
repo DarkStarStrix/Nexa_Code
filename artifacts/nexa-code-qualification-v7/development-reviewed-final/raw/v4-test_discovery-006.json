@@ -1,0 +1,81 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/runtime/test_runtime_correctness.py\":270-361 (anchor 270, blob d39ad2e8d95f03fa0df55974f58460b26746e4df)\ndef test_stop_failure_retains_allocation_until_actual_runtime_retry(\n    tmp_path, monkeypatch, initial_state, backend, probe_code, probe_error\n):\n    from nexa_compute.runtime.attempt_engine import AttemptEngine\n    from nexa_compute.runtime.attempts import AttemptResources, AttemptSpec\n    from nexa_compute.runtime.contracts import ExecutorMode, WorkloadKind\n    from nexa_compute.workflows.control_plane import HostInventory, ResourceBroker\n    from nexa_compute.workflows.scheduler import WorkflowScheduler\n    from nexa_compute.workflows.state import AttemptRecord, TaskRecord, TaskState, WorkflowReceipt\n    from nexa_compute.workflows.store import WorkflowStore\n\n    store = ReceiptStore(tmp_path / \"runtime\")\n    running = _running_receipt(store, _recipe(tmp_path / \"artifacts\"))\n    if backend == \"managed-container\":\n        store.update(\n            running.plan.run_id,\n            lambda receipt: setattr(\n                receipt, \"handle\", RuntimeHandle(backend=ExecutorMode.MANAGED_CONTAINER, process_id=4321)\n            ),\n        )\n    if initial_state is LifecycleState.FAILED:\n        store.update(running.plan.run_id, lambda receipt: receipt.transition(LifecycleState.FAILED, \"old stop failed\"))\n    statuses = [\"running\", \"exited\"]\n\n    class StopRunner(NoopRunner):\n        def run(self, args, **kwargs):\n            if statuses[0] == \"running\":\n                return CommandResult(tuple(args), probe_code, \"\", probe_error)\n            if list(args)[:2] == [\"docker\", \"inspect\"]:\n                return CommandResult(tuple(args), 0, '{\"Status\":\"exited\",\"ExitCode\":0}', \"\")\n            if list(args)[:2] == [\"kill\", \"-0\"]:\n                return CommandResult(tuple(args), 1, \"\", \"kill: (4321) - No such process\")\n            return CommandResult(tuple(args), 0, \"\", \"\")\n\n    monkeypatch.setattr(\"nexa_compute.runtime.service.HostRunner\", lambda target: StopRunner())\n    scheduler = object.__new__(WorkflowScheduler)\n    scheduler.owner = \"stop-test\"\n    scheduler.store = WorkflowStore(tmp_path / \"workflows\")\n    scheduler.engine = AttemptEngine(RuntimeService(store))\n    scheduler.broker = ResourceBroker(tmp_path / \"resources\")\n    inventory = HostInventory(host=\"local\", fingerprint=\"f\" * 64, cpu_total=1)\n    scheduler._inventory = lambda: inventory\n    attempt = AttemptSpec(\n        workflow_id=\"workflow-1\",\n        task_id=\"task-1\",\n        attempt_id=\"attempt-1\",\n        idempotency_key=\"a\" * 64,\n        adapter_name=\"shell\",\n        backend=ExecutorMode.DOCKER,\n        kind=WorkloadKind.TASK,\n        argv=[\"true\"],\n        resources=AttemptResources(cpu=1, gpus=0),\n    )\n    allocation = scheduler.broker.allocate(inventory, attempt)\n    assert allocation is not None\n    scheduler.store.create(\n        WorkflowReceipt(\n            workflow_id=\"workflow-1\",\n            project_name=\"p\",\n            workflow_name=\"w\",\n            project_digest=\"p\",\n            workflow_digest=\"w\",\n            tasks={\n                \"task-1\": TaskRecord(\n                    task_id=\"task-1\",\n                    state=TaskState.RUNNING,\n                    attempts=[\n                        AttemptRecord(\n                            attempt_id=\"attempt-1\",\n                            run_id=running.plan.run_id,\n                            idempotency_key=\"a\" * 64,\n                            state=\"running\",\n                            allocation=allocation.model_dump(mode=\"json\"),\n                        )\n                    ],\n                )\n            },\n        ),\n        project_toml=\"\",\n        workflow_toml=\"\",\n    )\n    with pytest.raises(RuntimeError, match=\"stop unconfirmed\"):\n        scheduler.cancel_active(\"workflow-1\", reason=\"sibling failed\")\n    assert len(scheduler.broker.active(inventory)) == 1\n    assert scheduler.broker.allocate(inventory, attempt) is None\n    assert scheduler.store.load(\"workflow-1\").tasks[\"task-1\"].state is TaskState.RUNNING\n    assert store.load(running.plan.run_id).state is LifecycleState.CLOSING\n    statuses[0] = \"exited\"\n    scheduler.cancel_active(\"workflow-1\", reason=\"sibling failed\")\n    assert scheduler.broker.active(inventory) == []\n    assert scheduler.broker.allocate(inventory, attempt) is not None\n    assert store.load(running.plan.run_id).state is LifecycleState.CANCELLED\ntest \"tests/pod/test_pod_ownership.py\":79-89 (anchor 79, blob 7f3376f0be67af33d012d3c195efbf58c132c6ae)\ndef test_default_quorum_two_cannot_reuse_one_worker_cached_success(tmp_path):\n    path = tmp_path / \"pod.db\"\n    first = JobDescriptor(payload={\"content\": \"same\"}, quorum=1)\n    scheduler = scheduler_at(path)\n    assert asyncio.run(scheduler.submit(first)).succeeded\n    stronger = JobDescriptor(payload=first.payload, quorum=2)\n    result = asyncio.run(scheduler.submit(stronger))\n    assert result.succeeded and result.job_id == stronger.job_id\n    assert len(result.node_ids) == 2\n    assert first.idempotency_key != stronger.idempotency_key\n    assert scheduler.store.stats()[\"jobs_total\"] == 2\ntest \"tests/coverage/test_coverage_boost_d.py\":427-440 (anchor 427, blob 6d2e3ca54c4a30461512c933ce6281658419b95c)\n    def test_run_info_populated_when_run_set(self, tmp_path):\n        from nexa_compute.training.wandb_callback import WandbCallback\n\n        cfg = _make_training_config_for_wandb(tmp_path)\n        cb = WandbCallback(cfg, run_dir=tmp_path, run_id=\"test-001\")\n        run_mock = MagicMock()\n        run_mock.url = \"https://wandb.ai/test\"\n        run_mock.id = \"run-abc123\"\n        run_mock.entity = \"my-org\"\n        run_mock.project = \"test-proj\"\n        cb._run = run_mock\n        info = cb.run_info\n        assert info[\"wandb_run_id\"] == \"run-abc123\"\n        assert info[\"wandb_url\"] == \"https://wandb.ai/test\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 270,
+        "blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 361,
+        "match_terms": [
+          "attempt",
+          "retry",
+          "run"
+        ],
+        "operations": [],
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "role": "test",
+        "start_line": 270,
+        "symbol": "test_stop_failure_retains_allocation_until_actual_runtime_retry",
+        "text": "def test_stop_failure_retains_allocation_until_actual_runtime_retry(\n    tmp_path, monkeypatch, initial_state, backend, probe_code, probe_error\n):\n    from nexa_compute.runtime.attempt_engine import AttemptEngine\n    from nexa_compute.runtime.attempts import AttemptResources, AttemptSpec\n    from nexa_compute.runtime.contracts import ExecutorMode, WorkloadKind\n    from nexa_compute.workflows.control_plane import HostInventory, ResourceBroker\n    from nexa_compute.workflows.scheduler import WorkflowScheduler\n    from nexa_compute.workflows.state import AttemptRecord, TaskRecord, TaskState, WorkflowReceipt\n    from nexa_compute.workflows.store import WorkflowStore\n\n    store = ReceiptStore(tmp_path / \"runtime\")\n    running = _running_receipt(store, _recipe(tmp_path / \"artifacts\"))\n    if backend == \"managed-container\":\n        store.update(\n            running.plan.run_id,\n            lambda receipt: setattr(\n                receipt, \"handle\", RuntimeHandle(backend=ExecutorMode.MANAGED_CONTAINER, process_id=4321)\n            ),\n        )\n    if initial_state is LifecycleState.FAILED:\n        store.update(running.plan.run_id, lambda receipt: receipt.transition(LifecycleState.FAILED, \"old stop failed\"))\n    statuses = [\"running\", \"exited\"]\n\n    class StopRunner(NoopRunner):\n        def run(self, args, **kwargs):\n            if statuses[0] == \"running\":\n                return CommandResult(tuple(args), probe_code, \"\", probe_error)\n            if list(args)[:2] == [\"docker\", \"inspect\"]:\n                return CommandResult(tuple(args), 0, '{\"Status\":\"exited\",\"ExitCode\":0}', \"\")\n            if list(args)[:2] == [\"kill\", \"-0\"]:\n                return CommandResult(tuple(args), 1, \"\", \"kill: (4321) - No such process\")\n            return CommandResult(tuple(args), 0, \"\", \"\")\n\n    monkeypatch.setattr(\"nexa_compute.runtime.service.HostRunner\", lambda target: StopRunner())\n    scheduler = object.__new__(WorkflowScheduler)\n    scheduler.owner = \"stop-test\"\n    scheduler.store = WorkflowStore(tmp_path / \"workflows\")\n    scheduler.engine = AttemptEngine(RuntimeService(store))\n    scheduler.broker = ResourceBroker(tmp_path / \"resources\")\n    inventory = HostInventory(host=\"local\", fingerprint=\"f\" * 64, cpu_total=1)\n    scheduler._inventory = lambda: inventory\n    attempt = AttemptSpec(\n        workflow_id=\"workflow-1\",\n        task_id=\"task-1\",\n        attempt_id=\"attempt-1\",\n        idempotency_key=\"a\" * 64,\n        adapter_name=\"shell\",\n        backend=ExecutorMode.DOCKER,\n        kind=WorkloadKind.TASK,\n        argv=[\"true\"],\n        resources=AttemptResources(cpu=1, gpus=0),\n    )\n    allocation = scheduler.broker.allocate(inventory, attempt)\n    assert allocation is not None\n    scheduler.store.create(\n        WorkflowReceipt(\n            workflow_id=\"workflow-1\",\n            project_name=\"p\",\n            workflow_name=\"w\",\n            project_digest=\"p\",\n            workflow_digest=\"w\",\n            tasks={\n                \"task-1\": TaskRecord(\n                    task_id=\"task-1\",\n                    state=TaskState.RUNNING,\n                    attempts=[\n                        AttemptRecord(\n                            attempt_id=\"attempt-1\",\n                            run_id=running.plan.run_id,\n                            idempotency_key=\"a\" * 64,\n                            state=\"running\",\n                            allocation=allocation.model_dump(mode=\"json\"),\n                        )\n                    ],\n                )\n            },\n        ),\n        project_toml=\"\",\n        workflow_toml=\"\",\n    )\n    with pytest.raises(RuntimeError, match=\"stop unconfirmed\"):\n        scheduler.cancel_active(\"workflow-1\", reason=\"sibling failed\")\n    assert len(scheduler.broker.active(inventory)) == 1\n    assert scheduler.broker.allocate(inventory, attempt) is None\n    assert scheduler.store.load(\"workflow-1\").tasks[\"task-1\"].state is TaskState.RUNNING\n    assert store.load(running.plan.run_id).state is LifecycleState.CLOSING\n    statuses[0] = \"exited\"\n    scheduler.cancel_active(\"workflow-1\", reason=\"sibling failed\")\n    assert scheduler.broker.active(inventory) == []\n    assert scheduler.broker.allocate(inventory, attempt) is not None\n    assert store.load(running.plan.run_id).state is LifecycleState.CANCELLED"
+      },
+      {
+        "anchor_line": 79,
+        "blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 89,
+        "match_terms": [
+          "one",
+          "run",
+          "two"
+        ],
+        "operations": [],
+        "path": "tests/pod/test_pod_ownership.py",
+        "role": "test",
+        "start_line": 79,
+        "symbol": "test_default_quorum_two_cannot_reuse_one_worker_cached_success",
+        "text": "def test_default_quorum_two_cannot_reuse_one_worker_cached_success(tmp_path):\n    path = tmp_path / \"pod.db\"\n    first = JobDescriptor(payload={\"content\": \"same\"}, quorum=1)\n    scheduler = scheduler_at(path)\n    assert asyncio.run(scheduler.submit(first)).succeeded\n    stronger = JobDescriptor(payload=first.payload, quorum=2)\n    result = asyncio.run(scheduler.submit(stronger))\n    assert result.succeeded and result.job_id == stronger.job_id\n    assert len(result.node_ids) == 2\n    assert first.idempotency_key != stronger.idempotency_key\n    assert scheduler.store.stats()[\"jobs_total\"] == 2"
+      },
+      {
+        "anchor_line": 427,
+        "blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 440,
+        "match_terms": [
+          "callback",
+          "run"
+        ],
+        "operations": [],
+        "path": "tests/coverage/test_coverage_boost_d.py",
+        "role": "test",
+        "start_line": 427,
+        "symbol": "TestWandbCallback.test_run_info_populated_when_run_set",
+        "text": "    def test_run_info_populated_when_run_set(self, tmp_path):\n        from nexa_compute.training.wandb_callback import WandbCallback\n\n        cfg = _make_training_config_for_wandb(tmp_path)\n        cb = WandbCallback(cfg, run_dir=tmp_path, run_id=\"test-001\")\n        run_mock = MagicMock()\n        run_mock.url = \"https://wandb.ai/test\"\n        run_mock.id = \"run-abc123\"\n        run_mock.entity = \"my-org\"\n        run_mock.project = \"test-proj\"\n        cb._run = run_mock\n        info = cb.run_info\n        assert info[\"wandb_run_id\"] == \"run-abc123\"\n        assert info[\"wandb_url\"] == \"https://wandb.ai/test\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

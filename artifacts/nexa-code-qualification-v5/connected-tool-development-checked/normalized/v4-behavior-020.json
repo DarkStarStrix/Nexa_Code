@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "4d413573c525f077763c289d87209985f8cc7b87",
+      "line_end": 44,
+      "line_start": 40,
+      "path": "nexa_train/adapters/llm/task_data.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def target_count(self, index: int) -> int:\n        if not 0 <= index < len(self):\n            raise IndexError(index)\n        offset = index * self.sequence_length\n        return int(self.masks[offset + 1 : offset + self.sequence_length + 1].sum())"
+    },
+    {
+      "git_blob": "395a03621b9ed9817e7de3e176e889fc75d4c200",
+      "line_end": 37,
+      "line_start": 35,
+      "path": "nexa_compute/data/catalog.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def load_dataset(self, name: str, version: str, target_path: Path) -> None:\n        \"\"\"Materialize a specific dataset version.\"\"\"\n        self.dvc.checkout(name, version, target_path)"
+    },
+    {
+      "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+      "line_end": 100,
+      "line_start": 86,
+      "path": "nexa_compute/data/versioning.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:\n        \"\"\"Restore a dataset version to a directory.\"\"\"\n        version = self._load_version_meta(name, version_hash)\n        target_dir = target_dir.resolve()\n        target_dir.mkdir(parents=True, exist_ok=True)\n\n        for rel_path, blob_hash in version.files.items():\n            blob_path = self._get_blob_path(blob_hash)\n            dest_path = target_dir / rel_path\n            dest_path.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copy2(blob_path, dest_path)\n\n        LOGGER.info(\n            \"dataset_checkout\", extra={\"dataset_name\": name, \"version\": version_hash, \"target\": str(target_dir)}\n        )"
+    },
+    {
+      "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+      "line_end": 111,
+      "line_start": 107,
+      "path": "nexa_data/core/datasets/dataset.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self) -> None:\n        self._builders: Dict[str, Callable[[DatasetBuildContext], Dataset]] = {\n            \"synthetic\": self._build_synthetic,\n            \"npz_classification\": self._build_npz_classification,\n        }"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

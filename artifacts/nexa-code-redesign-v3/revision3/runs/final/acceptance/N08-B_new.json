@@ -1,0 +1,78 @@
+{
+  "id": "N08",
+  "approach": "B_new",
+  "question": "Find restoration code for NumPy, PyTorch, Python and CUDA random state.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 283.25745800248114,
+  "warm_ms": [
+    292.45895900021424,
+    279.07308300200384
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 122,
+        "end_line": 136,
+        "text": "def _restore_rng(context, value):\n    torch.set_rng_state(value[\"torch\"].cpu())\n    if context.policy.device == \"cuda\":\n        torch.cuda.set_rng_state(value[\"cuda\"].cpu(), context.device)\n    random.setstate(value[\"python\"])\n    state = value[\"numpy\"]\n    np.random.set_state(\n        (\n            state[\"name\"],\n            state[\"state\"].cpu().numpy().astype(np.uint32),\n            state[\"position\"],\n            state[\"gaussian\"],\n            state[\"cached\"],\n        )\n    )",
+        "anchor_line": 122,
+        "encoding": "utf-8",
+        "symbol": "_restore_rng",
+        "match_terms": [
+          "cuda",
+          "py",
+          "python",
+          "random",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 95,
+        "end_line": 96,
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)",
+        "anchor_line": 95,
+        "encoding": "utf-8",
+        "symbol": "NativeOptimizerState.restore",
+        "match_terms": [
+          "py"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

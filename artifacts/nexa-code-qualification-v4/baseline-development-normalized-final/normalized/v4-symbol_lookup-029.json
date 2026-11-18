@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "74c61d4eed3b30b306bff17c82a030de07452580",
+      "line_end": 145,
+      "line_start": 115,
+      "path": "nexa_compute/data_runtime/readiness.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def build_dataset_manifest(\n    job: DataJobSpec,\n    partitions: list[PartitionManifest],\n    *,\n    workflow_id: str,\n    quality_summary_path: str,\n    quality_summary_digest: str,\n) -> DatasetManifest:\n    summary = build_quality_summary(job, partitions, workflow_id=workflow_id)\n    ordered = sorted(partitions, key=lambda item: item.partition_id)\n    dataset_name = summary.dataset_name\n    dataset_version = summary.dataset_version\n    digest = summary.input_manifest_digest\n    output_digest = hashlib.sha256(\n        json.dumps([item.model_dump(mode=\"json\") for item in ordered], sort_keys=True, separators=(\",\", \":\")).encode()\n    ).hexdigest()\n    return DatasetManifest(\n        dataset_name=dataset_name,\n        dataset_version=dataset_version,\n        job_name=job.name,\n        input_manifest_digest=digest,\n        output_digest=output_digest,\n        workflow_id=workflow_id,\n        partition_attempt_ids=[item.attempt_id for item in ordered],\n        partitions=ordered,\n        quality_summary_path=quality_summary_path,\n        quality_summary_digest=quality_summary_digest,\n        accepted_records=summary.accepted_records,\n        quarantined_records=summary.quarantined_records,\n        bytes_written=summary.bytes_written,\n    )"
+    },
+    {
+      "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+      "line_end": 1169,
+      "line_start": 1133,
+      "path": "nexa_data/materials/metastability_teacher_v2.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _write_nested_scaling_manifests(\n    connection: sqlite3.Connection,\n    *,\n    output_dir: Path,\n    levels: Sequence[ScalingLevel],\n    profiles: Sequence[str],\n    full_targets: Mapping[str, int],\n) -> dict[str, Any]:\n    root = output_dir / \"scaling_manifests\"\n    root.mkdir(parents=True, exist_ok=False)\n    receipts: dict[str, Any] = {}\n    previous_ids: dict[str, set[str]] = {surface: set() for surface in SURFACES}\n    for level in levels:\n        level_payload: dict[str, Any] = {\"name\": level.name, \"surfaces\": {}}\n        for surface, target in level.targets().items():\n            if target > int(full_targets[surface]):\n                continue\n            ids = _nested_surface_ids(\n                connection,\n                surface=surface,\n                target=target,\n                profiles=profiles,\n            )\n            if not previous_ids[surface].issubset(ids):\n                raise ValueError(f\"scaling_manifest_not_nested:{level.name}:{surface}\")\n            previous_ids[surface] = ids\n            id_path = root / f\"{level.name}_{surface}_ids.txt\"\n            _atomic_write_text(id_path, \"\".join(f\"{value}\\n\" for value in sorted(ids)))\n            level_payload[\"surfaces\"][surface] = {\n                \"rows\": len(ids),\n                \"membership\": _artifact_receipt(id_path, root=output_dir),\n            }\n            receipts[str(id_path.relative_to(output_dir))] = _artifact_receipt(id_path, root=output_dir)\n        manifest_path = root / f\"{level.name}.json\"\n        _atomic_write_json(manifest_path, level_payload)\n        receipts[str(manifest_path.relative_to(output_dir))] = _artifact_receipt(manifest_path, root=output_dir)\n    return receipts"
+    },
+    {
+      "git_blob": "c9a0007fa348061bee6de857181ae03fd8353822",
+      "line_end": 367,
+      "line_start": 352,
+      "path": "nexa_data/materials/vm_pipeline.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def merge_manifests(dataset_root: Path, *, output_json: Path | None = None) -> dict[str, Any]:\n    manifests = [\n        json.loads(path.read_text(encoding=\"utf-8\"))\n        for path in sorted(dataset_root.glob(\"canonical/train/*.manifest.json\"))\n    ]\n    payload = {\n        \"dataset\": \"Nexa_Mat\",\n        \"created_at_utc\": _now_utc(),\n        \"manifest_count\": len(manifests),\n        \"rows\": sum(int(item.get(\"rows\", 0)) for item in manifests),\n        \"byte_size\": sum(int(item.get(\"byte_size\", 0)) for item in manifests),\n        \"shards\": manifests,\n    }\n    target = output_json or dataset_root / \"manifests\" / \"dataset_manifest.json\"\n    _atomic_write_json(target, payload)\n    return payload"
+    },
+    {
+      "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+      "line_end": 1530,
+      "line_start": 1487,
+      "path": "nexa_data/msms/utils.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    dataset_hash = compute_dataset_hash(shard_manifests) if shard_manifests else \"\"\n    config_hash = compute_config_hash(cfg.config_path)\n    hdf5_hashes = compute_hdf5_hashes(cfg.canonical_hdf5)\n    hardware_info = get_hardware_info()\n\n    pipeline_version = \"1.0.0\"\n    metadata_version = f\"{cfg.schema_version}.{pipeline_version}\"\n\n    dataset_manifest = {\n        \"dataset\": dataset_name,\n        \"schema_version\": cfg.schema_version,\n        \"metadata_version\": metadata_version,\n        \"pipeline_version\": pipeline_version,\n        \"created_at\": datetime.utcnow().isoformat(),\n        \"config_file\": str(cfg.config_path) if cfg.config_path else None,\n        \"config_hash\": f\"sha256:{config_hash}\" if config_hash else None,\n        \"run_id\": run_id,\n        \"mode\": mode,\n        \"profile\": profile,\n        \"hardware\": hardware_info,\n        \"hdf5_hashes\": hdf5_hashes,\n        \"shards\": shard_manifests,\n        \"dataset_hash\": f\"sha256:{dataset_hash}\",\n        \"num_shards\": len(shard_manifests),\n        \"status\": \"complete\",\n        \"versioning\": {\n            \"schema_version\": cfg.schema_version,\n            \"metadata_version\": metadata_version,\n            \"pipeline_version\": pipeline_version,\n            \"compatibility\": {\n                \"min_schema_version\": cfg.schema_version,\n                \"max_schema_version\": cfg.schema_version,\n            },\n        },\n    }\n\n    if execution_metadata:\n        dataset_manifest.update(execution_metadata)\n\n    out = output_root / \"dataset_manifest.json\"\n    with open(out, \"w\") as f:\n        json.dump(dataset_manifest, f, indent=2, default=str)\n\n    print(f\"[OK] wrote dataset manifest to {out}\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

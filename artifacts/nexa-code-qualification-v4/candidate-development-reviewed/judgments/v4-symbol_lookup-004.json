@@ -1,0 +1,316 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-004",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "literal_anchors": [
+              "def _compute_delay(policy: RetryPolicy, attempt: int, retry_after: Optional[float] = None) -> float:",
+              "\"\"\"Compute exponential backoff delay with optional jitter.\"\"\"",
+              "delay = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "52eaa94834854f75b140397e356ed5d518fd161d857aef2a49665ebb01325b49",
+            "symbols": [
+              {
+                "line_end": 74,
+                "line_start": 66,
+                "symbol": "_compute_delay"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "_compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "_compute_delay caps exponential base delay, applies optional retry_after and random jitter."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 74,
+        "line_start": 66,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 74,
+        "line_start": 66,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "8eb31cc733fa6e117d11e1d2b45124057cfe8cd777afc0586e94f3e41f0e702c",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "97bb24077dac539494289c1875c9beadaf34df3ef3315123df4dc08eba9dee74",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "52eaa94834854f75b140397e356ed5d518fd161d857aef2a49665ebb01325b49",
+        "state": "pass"
+      },
+      "passage_sha256": "eecd178e704ee5d9ece4479d405f726ef0c6509d21f89b109f0d8048f6933c58",
+      "relevance": {
+        "reason": "_compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3c7b667450c8e67b932de10c18aae4d2beb215db9cb8e878f6c3114421a08edf",
+        "state": "pass"
+      },
+      "passage_sha256": "01fb1b10434bc454e4f6174cb023ea8fc53413fa0e1dd40db90d8c5e37e4b99b",
+      "relevance": {
+        "reason": "_compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "65756d401fe4cff8c7a10bdd721780edec1980a4",
+            "line_end": 59,
+            "line_start": 40,
+            "path": "nexa_data/distill/utils/openai_client.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+        "source_refs": [
+          {
+            "git_blob": "65756d401fe4cff8c7a10bdd721780edec1980a4",
+            "line_end": 59,
+            "line_start": 40,
+            "path": "nexa_data/distill/utils/openai_client.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "65756d401fe4cff8c7a10bdd721780edec1980a4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "61cf2e25e70cf4fcfe71c98c54ffe3d6906438590e633ad8478941c47ea8293c",
+        "state": "pass"
+      },
+      "passage_sha256": "11253d7771336a0c2b22cfe84fc457fac8617ee1adc3110fb4d39206eb4881d1",
+      "relevance": {
+        "reason": "_compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "65756d401fe4cff8c7a10bdd721780edec1980a4",
+            "line_end": 59,
+            "line_start": 40,
+            "path": "nexa_data/distill/utils/openai_client.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "_compute_delay directly calculates exponential delay/jitter. Async caller adds no needed calculation detail; OpenAI retry helper is a separate module and has no jitter.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 74,
+        "line_start": 66,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "66694fc9b77c11be2a8b7833d87101bbffcace9e4b4fbd162da2628e5bf5697b",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

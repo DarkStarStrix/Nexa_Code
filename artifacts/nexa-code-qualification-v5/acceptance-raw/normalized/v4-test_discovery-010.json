@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 231,
+      "line_start": 214,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_async_retries_on_error(self):\n        counter = {\"n\": 0}\n\n        async def flaky():\n            counter[\"n\"] += 1\n            if counter[\"n\"] < 2:\n                raise ValueError(\"not yet\")\n            return \"async_ok\"\n\n        async def run():\n            with patch(\"asyncio.sleep\", return_value=None):\n                return await async_retry_call(\n                    flaky,\n                    policy=RetryPolicy(max_attempts=3, base_delay=0.01),\n                )\n\n        result = asyncio.get_event_loop().run_until_complete(run())\n        assert result == \"async_ok\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

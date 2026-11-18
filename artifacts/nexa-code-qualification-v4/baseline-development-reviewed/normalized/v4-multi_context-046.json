@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 37,
+      "line_start": 35,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def add_node(self, node_id: str, type: str, name: str, metadata: Optional[Dict] = None) -> None:\n        if node_id not in self.nodes:\n            self.nodes[node_id] = LineageNode(node_id, type, name, metadata or {})"
+    },
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 87,
+      "line_start": 80,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def to_json(self) -> str:\n        return json.dumps(\n            {\n                \"nodes\": [node.__dict__ for node in self.nodes.values()],\n                \"edges\": [edge.__dict__ for edge in self.edges],\n            },\n            indent=2,\n        )"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 1232,
+      "line_start": 1228,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _persist_json(self, name: str, payload: dict[str, Any]) -> None:\n        if self._run_state_dir is None:\n            return\n        target = self._run_state_dir / name\n        target.write_text(json.dumps(payload, indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+      "line_end": 1684,
+      "line_start": 1657,
+      "path": "nexa_train/materials/backend.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    run_data_receipt = _write_run_data_receipt(\n        output_dir / \"run_data_receipt.json\",\n        dataset_root=dataset_root,\n        train_dataset=train_dataset,\n        val_dataset=val_dataset,\n        manifest=run_manifest,\n    )\n    run_manifest[\"run_data_receipt\"] = run_data_receipt\n    (output_dir / \"run_manifest.json\").write_text(json.dumps(run_manifest, indent=2, sort_keys=True) + \"\\n\")\n    wandb_run = _init_wandb(args=args, output_dir=output_dir, run_manifest=run_manifest)\n\n    if args.materials_dry_run:\n        first_batch = _move_batch(next(iter(train_loader)), device)\n        with torch.no_grad():\n            dry_outputs = model(first_batch)\n            _, dry_parts = material_vae_reconstruction_loss(\n                dry_outputs,\n                first_batch,\n                atom_weight=getattr(args, \"materials_vae_atom_weight\", 1.0),\n                coord_weight=getattr(args, \"materials_vae_coord_weight\", 5.0),\n                lattice_weight=getattr(args, \"materials_vae_lattice_weight\", 1.0),\n                kl_weight=getattr(args, \"materials_vae_kl_weight\", 1e-4),\n                F=F,\n            )\n        summary = {**_batch_summary(first_batch), **dry_parts, \"encoder_checkpoint_step\": checkpoint_step}\n        (output_dir / \"dry_run_vae_summary.json\").write_text(json.dumps(summary, indent=2, sort_keys=True) + \"\\n\")\n        print(f\"[nexa-train][materials] vae_dry_run_ok {json.dumps(summary, sort_keys=True)}\")\n        return"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

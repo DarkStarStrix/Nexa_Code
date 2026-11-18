@@ -1,0 +1,35 @@
+{
+  "id": "D10",
+  "question": "Where does ResourceBroker allocate GPU and CPU resources?",
+  "kind": "source",
+  "passed": true,
+  "status": "unlinked_candidates",
+  "matched_gold": [
+    "ResourceBroker.allocate"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 57.967,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "role": "candidate",
+        "anchor_line": 233,
+        "start_line": 230,
+        "end_line": 241,
+        "text": "            used_cpu = sum(lease.allocation.cpu for lease in leases)\n            used_memory = sum(lease.allocation.memory_bytes or 0 for lease in leases)\n            free_gpu = [gpu for gpu in inventory.gpu_ids if gpu not in used_gpu]\n            if len(free_gpu) < attempt.resources.gpus or inventory.cpu_total - used_cpu < attempt.resources.cpu:\n                return None\n            if inventory.memory_total_bytes is not None and inventory.memory_total_bytes - used_memory < (\n                requested_memory or 0\n            ):\n                return None\n            if (\n                inventory.scratch_free_bytes is not None\n                and attempt.resources.scratch\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

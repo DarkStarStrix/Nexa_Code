@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/lineage.py\":61-78 (anchor 61, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def get_downstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all downstream dependents (recursive).\"\"\"\n        downstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.source == current:\n                    downstream.add(edge.target)\n                    queue.append(edge.target)\n\n        return downstream\nimplementation \"nexa_compute/data/lineage.py\":42-59 (anchor 42, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def get_upstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all upstream dependencies (recursive).\"\"\"\n        upstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.target == current:\n                    upstream.add(edge.source)\n                    queue.append(edge.source)\n\n        return upstream\nimplementation \"nexa_evals/cli.py\":165-177 (anchor 165, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))\nimplementation \"nexa_data/feedback/feedback_loop.py\":11-20 (anchor 11, blob 9efea3f610ffa3f74f8f682f464c5b2f011e76e9)\ndef run_feedback_cycle(config_path: Path) -> Path:\n    \"\"\"Run feedback cycle to improve data based on evaluation weaknesses.\"\"\"\n    weaknesses = identify_weaknesses(config_path)\n    feedback_dataset = generate_feedback_dataset(weaknesses)\n    output_dir = Path(\"data/processed/evaluation/feedback\")\n    output_dir.mkdir(parents=True, exist_ok=True)\n    target = output_dir / \"feedback_dataset.json\"\n    target.write_text(feedback_dataset, encoding=\"utf-8\")\n    print(f\"[nexa-data] Feedback dataset materialised at {target}\")\n    return target",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 61,
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 78,
+        "match_terms": [
+          "downstream",
+          "recursive"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/lineage.py",
+        "role": "implementation",
+        "start_line": 61,
+        "symbol": "LineageGraph.get_downstream",
+        "text": "    def get_downstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all downstream dependents (recursive).\"\"\"\n        downstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.source == current:\n                    downstream.add(edge.target)\n                    queue.append(edge.target)\n\n        return downstream"
+      },
+      {
+        "anchor_line": 42,
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 59,
+        "match_terms": [
+          "recursive",
+          "upstream"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/lineage.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "LineageGraph.get_upstream",
+        "text": "    def get_upstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all upstream dependencies (recursive).\"\"\"\n        upstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.target == current:\n                    upstream.add(edge.source)\n                    queue.append(edge.source)\n\n        return upstream"
+      },
+      {
+        "anchor_line": 165,
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 177,
+        "match_terms": [
+          "compare"
+        ],
+        "operations": [],
+        "path": "nexa_evals/cli.py",
+        "role": "implementation",
+        "start_line": 165,
+        "symbol": "compare_results",
+        "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))"
+      },
+      {
+        "anchor_line": 11,
+        "blob": "9efea3f610ffa3f74f8f682f464c5b2f011e76e9",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 20,
+        "match_terms": [
+          "cycle"
+        ],
+        "operations": [],
+        "path": "nexa_data/feedback/feedback_loop.py",
+        "role": "implementation",
+        "start_line": 11,
+        "symbol": "run_feedback_cycle",
+        "text": "def run_feedback_cycle(config_path: Path) -> Path:\n    \"\"\"Run feedback cycle to improve data based on evaluation weaknesses.\"\"\"\n    weaknesses = identify_weaknesses(config_path)\n    feedback_dataset = generate_feedback_dataset(weaknesses)\n    output_dir = Path(\"data/processed/evaluation/feedback\")\n    output_dir.mkdir(parents=True, exist_ok=True)\n    target = output_dir / \"feedback_dataset.json\"\n    target.write_text(feedback_dataset, encoding=\"utf-8\")\n    print(f\"[nexa-data] Feedback dataset materialised at {target}\")\n    return target"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

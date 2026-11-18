@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/tool_protocol/select_prompts.py\":101-118 (anchor 101, blob c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0)\n    def select(self) -> pd.DataFrame:\n        \"\"\"Return a dataframe containing the chosen prompts.\"\"\"\n\n        tool_frames = []\n        for tool_name, ratio in self._config.tool_ratios.items():\n            target = int(round(self._config.target_total * ratio))\n            if target <= 0:\n                continue\n            tool_frame = self._df[self._df[\"tool_candidate\"] == tool_name]\n            if tool_frame.empty:\n                LOGGER.warning(\"No prompts matched tool category '%s'.\", tool_name)\n                continue\n            tool_frames.append(self._select_for_tool(tool_frame, tool_name, target))\n        if not tool_frames:\n            raise RuntimeError(\"No prompts selected; adjust configuration or patterns.\")\n        selection = pd.concat(tool_frames, ignore_index=True)\n        selection = selection.sort_values(\"det_score\").drop_duplicates(subset=[\"prompt\"])\n        return selection\nimplementation \"nexa_inference/materials/benchmark_candidates.py\":232-262 (anchor 232, blob 1371e315474ee9163d11809694aafaac1b2211ac)\ndef _score_batch_from_trajectories(\n    *,\n    batch_id: int,\n    args: argparse.Namespace,\n    batch: Any,\n    trajectories: list[tuple[int, list[dict[str, Any]]]],\n    batch_records: list[tuple[int, dict[str, Any]]],\n    first_sample_index: int,\n    allowed_numbers: set[int],\n    ssb_model: Any,\n) -> ScoredBatch:\n    started = time.perf_counter()\n    attempt_scores = [\n        _scores_from_batch(\n            args=args,\n            batch=batch,\n            trajectory=trajectory,\n            batch_records=batch_records,\n            first_sample_index=first_sample_index,\n            seed=attempt_seed,\n            allowed_numbers=allowed_numbers,\n            ssb_model=ssb_model,\n        )\n        for attempt_seed, trajectory in trajectories\n    ]\n    return ScoredBatch(\n        batch_id=batch_id,\n        first_sample_index=first_sample_index,\n        scores=_select_best_native_rollout_attempts(attempt_scores),\n        timing={\"cpu_scoring_seconds\": time.perf_counter() - started},\n    )\nimplementation \"nexa_compute/core/classification_metrics.py\":36-41 (anchor 36, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef auroc(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    probabilities = torch.softmax(outputs, dim=1).detach().cpu().numpy()\n    y_true = targets.cpu().numpy()\n    if probabilities.shape[1] == 2:\n        return float(sk_metrics.roc_auc_score(y_true, probabilities[:, 1]))\n    return float(sk_metrics.roc_auc_score(y_true, probabilities, multi_class=\"ovo\"))\nimplementation \"nexa_data/tool_protocol/select_prompts.py\":120-133 (anchor 120, blob c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0)\n    def _select_for_tool(self, frame: pd.DataFrame, tool_name: str, target: int) -> pd.DataFrame:\n        \"\"\"Select prompts for a single tool category respecting split weights.\"\"\"\n\n        selections = []\n        for split, weight in self._config.split_weights.items():\n            split_target = max(1, int(round(target * weight)))\n            candidates = frame[frame[\"split\"] == split].sort_values(\"det_score\")\n            if candidates.empty:\n                LOGGER.warning(\"No candidates for tool '%s' in split '%s'.\", tool_name, split)\n                continue\n            selections.append(candidates.head(split_target))\n        if selections:\n            return pd.concat(selections, ignore_index=True)\n        return frame.sort_values(\"det_score\").head(target)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/tool_protocol/select_prompts.py",
+        "blob": "c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0",
+        "start_line": 101,
+        "end_line": 118,
+        "text": "    def select(self) -> pd.DataFrame:\n        \"\"\"Return a dataframe containing the chosen prompts.\"\"\"\n\n        tool_frames = []\n        for tool_name, ratio in self._config.tool_ratios.items():\n            target = int(round(self._config.target_total * ratio))\n            if target <= 0:\n                continue\n            tool_frame = self._df[self._df[\"tool_candidate\"] == tool_name]\n            if tool_frame.empty:\n                LOGGER.warning(\"No prompts matched tool category '%s'.\", tool_name)\n                continue\n            tool_frames.append(self._select_for_tool(tool_frame, tool_name, target))\n        if not tool_frames:\n            raise RuntimeError(\"No prompts selected; adjust configuration or patterns.\")\n        selection = pd.concat(tool_frames, ignore_index=True)\n        selection = selection.sort_values(\"det_score\").drop_duplicates(subset=[\"prompt\"])\n        return selection",
+        "anchor_line": 101,
+        "encoding": "utf-8",
+        "symbol": "PromptSelector.select",
+        "match_terms": [
+          "score",
+          "select"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "start_line": 232,
+        "end_line": 262,
+        "text": "def _score_batch_from_trajectories(\n    *,\n    batch_id: int,\n    args: argparse.Namespace,\n    batch: Any,\n    trajectories: list[tuple[int, list[dict[str, Any]]]],\n    batch_records: list[tuple[int, dict[str, Any]]],\n    first_sample_index: int,\n    allowed_numbers: set[int],\n    ssb_model: Any,\n) -> ScoredBatch:\n    started = time.perf_counter()\n    attempt_scores = [\n        _scores_from_batch(\n            args=args,\n            batch=batch,\n            trajectory=trajectory,\n            batch_records=batch_records,\n            first_sample_index=first_sample_index,\n            seed=attempt_seed,\n            allowed_numbers=allowed_numbers,\n            ssb_model=ssb_model,\n        )\n        for attempt_seed, trajectory in trajectories\n    ]\n    return ScoredBatch(\n        batch_id=batch_id,\n        first_sample_index=first_sample_index,\n        scores=_select_best_native_rollout_attempts(attempt_scores),\n        timing={\"cpu_scoring_seconds\": time.perf_counter() - started},\n    )",
+        "anchor_line": 232,
+        "encoding": "utf-8",
+        "symbol": "_score_batch_from_trajectories",
+        "match_terms": [
+          "score",
+          "select"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 36,
+        "end_line": 41,
+        "text": "def auroc(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    probabilities = torch.softmax(outputs, dim=1).detach().cpu().numpy()\n    y_true = targets.cpu().numpy()\n    if probabilities.shape[1] == 2:\n        return float(sk_metrics.roc_auc_score(y_true, probabilities[:, 1]))\n    return float(sk_metrics.roc_auc_score(y_true, probabilities, multi_class=\"ovo\"))",
+        "anchor_line": 36,
+        "encoding": "utf-8",
+        "symbol": "auroc",
+        "match_terms": [
+          "auroc",
+          "score"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/tool_protocol/select_prompts.py",
+        "blob": "c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0",
+        "start_line": 120,
+        "end_line": 133,
+        "text": "    def _select_for_tool(self, frame: pd.DataFrame, tool_name: str, target: int) -> pd.DataFrame:\n        \"\"\"Select prompts for a single tool category respecting split weights.\"\"\"\n\n        selections = []\n        for split, weight in self._config.split_weights.items():\n            split_target = max(1, int(round(target * weight)))\n            candidates = frame[frame[\"split\"] == split].sort_values(\"det_score\")\n            if candidates.empty:\n                LOGGER.warning(\"No candidates for tool '%s' in split '%s'.\", tool_name, split)\n                continue\n            selections.append(candidates.head(split_target))\n        if selections:\n            return pd.concat(selections, ignore_index=True)\n        return frame.sort_values(\"det_score\").head(target)",
+        "anchor_line": 120,
+        "encoding": "utf-8",
+        "symbol": "PromptSelector._select_for_tool",
+        "match_terms": [
+          "score",
+          "select"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

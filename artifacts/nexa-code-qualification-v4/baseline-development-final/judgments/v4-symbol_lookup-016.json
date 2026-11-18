@@ -1,0 +1,384 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-016",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "literal_anchors": [
+              "def _get_blob_path(self, digest: str) -> Path:",
+              "return self.blob_store / digest[:2] / digest[2:]"
+            ],
+            "path": "nexa_compute/data/versioning.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "31e6ce5f3a0c9199abe15d01d110d081e17a40bf386a041d8913778335ddaed4",
+            "symbols": [
+              {
+                "line_end": 161,
+                "line_start": 31,
+                "symbol": "DataVersionControl"
+              },
+              {
+                "line_end": 126,
+                "line_start": 124,
+                "symbol": "_get_blob_path"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "DataVersionControl._get_blob_path returns blob_store / digest[:2] / digest[2:]."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 126,
+        "line_start": 124,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 126,
+        "line_start": 124,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "b85bb994dc00d58e9c40c11ca0276e515ec2c01bfcb7a01b347a3a5332c6778c",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "c20cad7df853f17ffc17ca408b163d95a608ca9c0f87e1808d1bb7ac45e7eac1",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "8d5b870b5ec53250dbd40a1d5307cfb1e61611d1",
+            "line_end": 117,
+            "line_start": 34,
+            "path": "nexa_data/adapters/nexa_sci/benchmark.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "8d5b870b5ec53250dbd40a1d5307cfb1e61611d1",
+            "line_end": 117,
+            "line_start": 34,
+            "path": "nexa_data/adapters/nexa_sci/benchmark.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8d5b870b5ec53250dbd40a1d5307cfb1e61611d1",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "617c56288fe310735c58da57526d51d72436fd065a27338c6d32ebf6190fefd2",
+        "state": "pass"
+      },
+      "passage_sha256": "157eb785dbfd369ab64d01cf0696688281441b39ba27d5a61abe7620039e4c35",
+      "relevance": {
+        "reason": "Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation. Passage 0 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "8d5b870b5ec53250dbd40a1d5307cfb1e61611d1",
+            "line_end": 117,
+            "line_start": 34,
+            "path": "nexa_data/adapters/nexa_sci/benchmark.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+            "line_end": 222,
+            "line_start": 190,
+            "path": "nexa_data/materials/finalizer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+            "line_end": 222,
+            "line_start": 190,
+            "path": "nexa_data/materials/finalizer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c97c75aa46e9a056925c60ec0a948051e32c056eef9afc57f0b36969f89df4d6",
+        "state": "pass"
+      },
+      "passage_sha256": "bf44fddf2c65fb696c3a7cdaeee57057d46b60e9d0a73471234669572f80741e",
+      "relevance": {
+        "reason": "Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+            "line_end": 222,
+            "line_start": 190,
+            "path": "nexa_data/materials/finalizer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+            "line_end": 131,
+            "line_start": 121,
+            "path": "nexa_data/msms/shard_writer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+            "line_end": 131,
+            "line_start": 121,
+            "path": "nexa_data/msms/shard_writer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "10d173a79f9e365c47f94433e0d5a1227a85d373797a362124ab44180f737706",
+        "state": "pass"
+      },
+      "passage_sha256": "592970aa6a05827bb4a88d7c85a54c7c6a0b6a69d8391b102f38ce83e8790a8f",
+      "relevance": {
+        "reason": "Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+            "line_end": 131,
+            "line_start": 121,
+            "path": "nexa_data/msms/shard_writer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+            "line_end": 117,
+            "line_start": 113,
+            "path": "nexa_data/materials/finalizer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+        "source_refs": [
+          {
+            "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+            "line_end": 117,
+            "line_start": 113,
+            "path": "nexa_data/materials/finalizer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1d79d30e6a1c9b18bc36585ac4642770b98109998d9760d62148a3de5a7f11f1",
+        "state": "pass"
+      },
+      "passage_sha256": "d1be079f541166335691c4310f0aa70f269e6245d822dfd8cc102c7837bd1ee7",
+      "relevance": {
+        "reason": "Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+            "line_end": 117,
+            "line_start": 113,
+            "path": "nexa_data/materials/finalizer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 124,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Token scaling benchmark, materials shard manifest, Parquet writer initialization and write_rows contain no digest[:2]/digest[2:] CAS path operation.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 126,
+        "line_start": 124,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "87f6b78128ffb9bd819563090939742da37f39a1d8126ac73d935c5c3bec2738",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

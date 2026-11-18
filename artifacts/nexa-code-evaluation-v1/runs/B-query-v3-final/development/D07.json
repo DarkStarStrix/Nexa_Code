@@ -1,0 +1,122 @@
+{
+  "id": "D07",
+  "question": "Where does the training pipeline reject a missing required resume checkpoint?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "TrainingPipeline._resolve_resume_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 200.506,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/pipeline.py",
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "start_line": 574,
+        "end_line": 578,
+        "text": "    def _load_checkpoint_payload(self, checkpoint_path: Path) -> Dict[str, Any]:\n        payload = load_checkpoint(checkpoint_path, map_location=\"cpu\")\n        if not isinstance(payload, dict) or not isinstance(payload.get(\"model_state\"), dict):\n            raise ValueError(f\"Checkpoint missing model_state: {checkpoint_path}\")\n        return payload",
+        "anchor_line": 574,
+        "encoding": "utf-8",
+        "symbol": "TrainingPipeline._load_checkpoint_payload",
+        "match_terms": [
+          "checkpoint",
+          "pipeline",
+          "train",
+          "training"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/pipeline.py",
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "start_line": 550,
+        "end_line": 572,
+        "text": "    def _resolve_resume_checkpoint(\n        self,\n        resume_flag: bool | str | Path | None,\n        run_dir: Path,\n    ) -> Optional[Path]:\n        configured = self.config.training.checkpoint.resume_from\n        if resume_flag is False and configured:\n            raise ValueError(\"explicit fresh training conflicts with configured required resume\")\n        if resume_flag is None:\n            resume_flag = configured\n        if not resume_flag:\n            return None\n        path: Optional[Path]\n        if resume_flag is True:\n            path = self._latest_checkpoint()\n        else:\n            candidate = Path(resume_flag)\n            if not candidate.is_absolute():\n                candidate = (run_dir / candidate).resolve()\n            path = candidate\n        if path is None or not path.is_file():\n            raise FileNotFoundError(f\"required resume checkpoint missing: {path}\")\n        return path",
+        "anchor_line": 550,
+        "encoding": "utf-8",
+        "symbol": "TrainingPipeline._resolve_resume_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "pipeline",
+          "train",
+          "training"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 229,
+        "end_line": 236,
+        "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+        "anchor_line": 229,
+        "encoding": "utf-8",
+        "symbol": "TrainingContext.restore_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "train",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 429,
+        "end_line": 495,
+        "text": "    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])",
+        "anchor_line": 429,
+        "encoding": "utf-8",
+        "symbol": "restore_training_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "train",
+          "training"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

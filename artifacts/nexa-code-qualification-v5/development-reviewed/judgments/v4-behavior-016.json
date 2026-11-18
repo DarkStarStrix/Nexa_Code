@@ -1,0 +1,258 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-016",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "literal_anchors": [
+              "def validate_jsonl_file(",
+              "path: Path,",
+              "*,"
+            ],
+            "path": "nexa_compute/data/qa/schema.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "ac8b29a90336e00f662f3a2907181c02d7de8aea61b73f5ec1bfebacf69326a9",
+            "symbols": [
+              {
+                "line_end": 73,
+                "line_start": 52,
+                "symbol": "validate_jsonl_file"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "JSONL validator skips stripped blank lines and enumerates physical lines before JSONDecodeError reporting. Supplemental physical-profile materialization neither parses these records nor reports JSON syntax lines.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Blank lines are skipped; enumerate counts physical lines and invalid JSON returns an immediate failing result."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "1f55bc22efb7eeccfd8b42ef1ffbd1812fd8dd377c79b5aea4ce8bb7d74f9d26",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "09e5338b51a2b3ae32ff68c72205c6932f00789a3a80bb13ce27f56be6342256",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ac8b29a90336e00f662f3a2907181c02d7de8aea61b73f5ec1bfebacf69326a9",
+        "state": "pass"
+      },
+      "passage_sha256": "f4f6252a221c1bd70b82a4dd49085b4fd52888e4cd8afa3535ae7ff89be29097",
+      "relevance": {
+        "reason": "JSONL validator skips stripped blank lines and enumerates physical lines before JSONDecodeError reporting. Supplemental physical-profile materialization neither parses these records nor reports JSON syntax lines. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+            "line_end": 246,
+            "line_start": 144,
+            "path": "nexa_data/materials/metastability_teacher_v2_prepare.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+            "line_end": 246,
+            "line_start": 144,
+            "path": "nexa_data/materials/metastability_teacher_v2_prepare.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "45351537000c7074730dfa5d5d886d34ab47c83c61734e03887e743b83df018f",
+        "state": "pass"
+      },
+      "passage_sha256": "698c2fdddaf06ec1725116dc7d4a78357774a83efce206000ec9117b87f96740",
+      "relevance": {
+        "reason": "JSONL validator skips stripped blank lines and enumerates physical lines before JSONDecodeError reporting. Supplemental physical-profile materialization neither parses these records nor reports JSON syntax lines. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+            "line_end": 246,
+            "line_start": 144,
+            "path": "nexa_data/materials/metastability_teacher_v2_prepare.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "JSONL validator skips stripped blank lines and enumerates physical lines before JSONDecodeError reporting. Supplemental physical-profile materialization neither parses these records nor reports JSON syntax lines.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "b6f89b0e8f6b8ae23abb9dba6b252c8cb9d835df2876df3e0e39032abf236b60",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

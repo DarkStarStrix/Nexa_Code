@@ -1,0 +1,43 @@
+{
+  "id": "R40",
+  "approach": "A",
+  "question": "Where is CircuitBreaker defined?",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 47.93137500018929,
+  "warm_ms": [
+    47.325874998932704,
+    46.88799999712501
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "nexa_compute/core",
+    "status": "definition",
+    "reason": "Exact definition in the selected committed snapshot; context may be truncated.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "start_line": 14,
+        "end_line": 38,
+        "text": "class CircuitBreaker:\n    failure_threshold: int = 5\n    recovery_timeout: float = 30.0\n    half_open_max_calls: int = 1\n\n    def __post_init__(self) -> None:\n        if self.failure_threshold < 1:\n            raise ValueError(\"failure_threshold must be >= 1\")\n        if self.half_open_max_calls < 1:\n            raise ValueError(\"half_open_max_calls must be >= 1\")\n        self._state = \"closed\"\n        self._failure_count = 0\n        self._last_failure_timestamp = 0.0\n        self._half_open_attempts = 0\n\n    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:",
+        "anchor_line": 14,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.core.circuit_breaker.CircuitBreaker"
+      }
+    ],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

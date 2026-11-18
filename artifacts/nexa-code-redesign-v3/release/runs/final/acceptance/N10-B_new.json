@@ -1,0 +1,55 @@
+{
+  "id": "N10",
+  "approach": "B_new",
+  "question": "Locate SlotPlan.gate using the recovery_window parameter.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 55.96587500258465,
+  "warm_ms": [
+    49.40970800089417,
+    48.83670799972606
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 12,
+        "end_line": 15,
+        "text": "    def gate(self, recovery_window):\n        if recovery_window < 0:\n            raise ValueError(\"negative time window\")\n        return recovery_window + 1",
+        "anchor_line": 12,
+        "encoding": "utf-8",
+        "symbol": "SlotPlan.gate",
+        "match_terms": [
+          "gate",
+          "plan",
+          "slot",
+          "window"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

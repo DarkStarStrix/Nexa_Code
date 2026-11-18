@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0",
+      "line_end": 165,
+      "line_start": 159,
+      "path": "nexa_data/tool_protocol/select_prompts.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _save_records(records: Iterable[Dict[str, object]], destination: Path) -> None:\n    \"\"\"Persist selected prompts to JSONL.\"\"\"\n\n    destination.parent.mkdir(parents=True, exist_ok=True)\n    with destination.open(\"w\", encoding=\"utf-8\") as handle:\n        for record in records:\n            handle.write(json.dumps(record, ensure_ascii=False) + \"\\n\")"
+    },
+    {
+      "git_blob": "ccfa2bce782dc7714c1b8ed0d514c09b40fbae11",
+      "line_end": 199,
+      "line_start": 194,
+      "path": "nexa_perf/core/evaluation.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

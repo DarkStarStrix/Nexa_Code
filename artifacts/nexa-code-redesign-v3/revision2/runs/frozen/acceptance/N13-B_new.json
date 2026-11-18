@@ -1,0 +1,54 @@
+{
+  "id": "N13",
+  "approach": "B_new",
+  "question": "Show the restore_catalog implementation together with the invalid-record test source.",
+  "passed": false,
+  "groups": [
+    true,
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 64.00629199924879,
+  "warm_ms": [
+    61.835166001401376,
+    61.52012500024284
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 26,
+        "end_line": 30,
+        "text": "def restore_catalog(target, record):\n    if not isinstance(record, dict) or \"entries\" not in record:\n        raise ValueError(\"invalid catalog\")\n    target.load_state_dict(record[\"entries\"])\n    return record.get(\"position\", 0)",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "restore_catalog",
+        "match_terms": [
+          "catalog",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.2",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source_and_tests",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

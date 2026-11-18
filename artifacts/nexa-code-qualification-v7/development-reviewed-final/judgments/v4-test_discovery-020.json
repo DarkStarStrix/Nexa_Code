@@ -1,0 +1,261 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-020",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "literal_anchors": [
+              "def test_raises_on_content_mismatch(self, tmp_path):",
+              "src = tmp_path / \"src.bin\"",
+              "dst = tmp_path / \"dst.bin\""
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f38cf09b6d20cf5348ce26ce229855a9428cfcf85a4f68138e51c872b895c46b",
+            "symbols": [
+              {
+                "line_end": 455,
+                "line_start": 427,
+                "symbol": "TestVerifyChecksum"
+              },
+              {
+                "line_end": 455,
+                "line_start": 449,
+                "symbol": "test_raises_on_content_mismatch"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Work-order payload creation is unrelated to checksum changes. The checksum test deliberately changes file size, so it cannot satisfy the explicitly same-size different-bytes request.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "aaa and bbb yield IOError checksum mismatch, distinct from size mismatch."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "e688c4185b5755836f142d0e392318f079d3984d214c56c6deacbba2d44feb23",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "f39d2ecf821e775b774a6496a49e028dcbba18e1ba1b4a6c375bf31775eb8630",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "d0554cff910c6bed615fce46e81f6c6471b2d81a",
+            "line_end": 51,
+            "line_start": 34,
+            "path": "tests/production/test_production_contracts.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d0554cff910c6bed615fce46e81f6c6471b2d81a",
+            "line_end": 51,
+            "line_start": 34,
+            "path": "tests/production/test_production_contracts.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d0554cff910c6bed615fce46e81f6c6471b2d81a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "aea2468decaadc4f1be08cb793decc4bf65093119b76c1a3bd1414e76ed4cd43",
+        "state": "pass"
+      },
+      "passage_sha256": "be17eb8f2b17590c42275dfa1707713b4e7f06034ce077b57c29e731ea966b57",
+      "relevance": {
+        "reason": "Work-order payload creation is unrelated to checksum changes. The checksum test deliberately changes file size, so it cannot satisfy the explicitly same-size different-bytes request. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "d0554cff910c6bed615fce46e81f6c6471b2d81a",
+            "line_end": 51,
+            "line_start": 34,
+            "path": "tests/production/test_production_contracts.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 447,
+            "line_start": 441,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 447,
+            "line_start": 441,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3fb5ec5d4c333b70d605de35a665beb9b03f3ee657fc52654da2eaa7111152bc",
+        "state": "pass"
+      },
+      "passage_sha256": "036664faf66ce9edbc45cbe156032312347599ef167052036a7016b9c61f3374",
+      "relevance": {
+        "reason": "Work-order payload creation is unrelated to checksum changes. The checksum test deliberately changes file size, so it cannot satisfy the explicitly same-size different-bytes request. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 447,
+            "line_start": 441,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Work-order payload creation is unrelated to checksum changes. The checksum test deliberately changes file size, so it cannot satisfy the explicitly same-size different-bytes request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "de4af5904b11ff88cf1cf70d540aa8c70b32c0a67c5c42d39c87432be62af150",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

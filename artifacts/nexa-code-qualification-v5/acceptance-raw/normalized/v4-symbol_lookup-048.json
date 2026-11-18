@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+      "line_end": 82,
+      "line_start": 57,
+      "path": "nexa_data/distill/utils/filters.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags"
+    },
+    {
+      "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+      "line_end": 94,
+      "line_start": 77,
+      "path": "nexa_data/distill/filter_pairs.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")"
+    },
+    {
+      "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+      "line_end": 120,
+      "line_start": 107,
+      "path": "nexa_data/materials/metastability_teacher_v2.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

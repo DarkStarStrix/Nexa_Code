@@ -1,0 +1,37 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+      "line_end": 37,
+      "line_start": 23,
+      "path": "nexa_compute/data/qa/dedup.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def minhash_deduplicate(\n    records: Iterable[Mapping[str, object]],\n    *,\n    key_fn: Callable[[Mapping[str, object]], str],\n    threshold: float = 0.9,\n) -> DeduplicationReport:\n    \"\"\"Placeholder implementation that flags no duplicates.\n\n    The MinHash implementation will be provided in a future revision. For now\n    the stub returns a report showing zero duplicates removed so that pipeline\n    steps can depend on a stable interface.\n    \"\"\"\n\n    total = sum(1 for _ in records)\n    return DeduplicationReport(total_records=total, duplicates_removed=0, duplicates=())"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

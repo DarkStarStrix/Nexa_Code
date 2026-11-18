@@ -1,0 +1,79 @@
+--- a/nexa_code/direct_proofs.py
++++ b/nexa_code/direct_proofs.py
+@@ -24,7 +24,7 @@
+ DIRECT_ERRORS = (
+     Contract(
+         r"(?:where is an override without an equals sign rejected, and which test checks the error|which test checks that an override without an equals sign raises (?:an error|valueerror))",
+-        'path : tests AND body : "key value"', "_parse_override", "ValueError",
++        'path : (tests AND config) AND body : "key value"', "_parse_override", "ValueError",
+         "must be in key=value format", '"=" not in override',
+         "The test calls the imported override parser without an equals sign and expects its format error.",
+     ),
+@@ -75,6 +75,32 @@
+     guard, line = candidates[0]
+     if contract.function == "_parse_override" and fn.body[:1] != [guard]:
+         return None
++    if contract.function == "_check_disk_space" and guard not in fn.body:
++        return None
++    if contract.function == "load_input_manifest":
++        shape = expression("""
++for artifact in manifest.artifacts:
++    candidate = Path(artifact.uri)
++    if candidate.is_absolute():
++        if not candidate.is_file():
++            CAP_MISSING
++        if candidate.stat().st_size != artifact.bytes:
++            CAP_SIZE
++        digest = _sha256_file(candidate)
++        if digest != artifact.sha256:
++            CAP_DIGEST
++""")[0]
++        # Compare the loop skeleton while retaining the actual raise nodes.
++        cap = {}
++        for parent in ast.walk(shape):
++            if isinstance(parent, ast.If):
++                body = parent.body
++                if len(body) == 1 and isinstance(body[0], ast.Expr):
++                    body[0] = body[0].value
++        # Match handles placeholders in statement positions as well.
++        if not any(match(shape, stmt, cap := {}) and cap["CAP_SIZE"][1] is guard.body[0]
++                   for stmt in fn.body):
++            return None
+     return line
+ 
+ 
+@@ -87,7 +113,8 @@
+             continue
+         for item in node.items:
+             ctx = item.context_expr
+-            if not isinstance(ctx, ast.Call) or dotted(ctx.func) != "pytest.raises" or len(ctx.args) != 1:
++            if (not isinstance(ctx, ast.Call) or dotted(ctx.func) != "pytest.raises"
++                    or len(ctx.args) != 1 or len(ctx.keywords) != 1 or len(node.items) != 1):
+                 continue
+             if dotted(ctx.args[0]) != contract.exception:
+                 continue
+@@ -108,10 +135,10 @@
+ """), test.body[:3], {}):
+             return False
+         return any(
+-            match(expression("""
++            isinstance(node, ast.With) and match(expression("""
+ with mock.patch("nexa_compute.core.storage.shutil.disk_usage", return_value=mock.Mock(free=128)):
+-    CAP_CHECK
+-""")[0], node, {})
++    pass
++""")[0].items, node.items, {})
+             and node.body == [check]
+             for node in test.body[3:]
+         ) and match(ast.parse("CAP_CALL(src, tmp_path)", mode="eval").body, call, {})
+@@ -194,9 +221,7 @@
+                     continue
+                 line = guard_line(target[3], contract, message)
+                 if line:
+-                    # Some callers ask about the mutated fixture, while the
+-                    # nearby call and raises assertion remain in its excerpt.
+-                    test_line = call.lineno if contract.function == "load_input_manifest" else check.lineno
++                    test_line = check.lineno
+                     proofs.append((target, test_line, line))
+         else:
+             result = override_value(test, resolve)

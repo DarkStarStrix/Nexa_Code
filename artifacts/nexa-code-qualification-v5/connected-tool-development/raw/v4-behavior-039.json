@@ -1,0 +1,91 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":50-54 (anchor 50, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0\nimplementation \"nexa_evals/core/ledger.py\":49-55 (anchor 49, blob 0e5f55b75440f3255be366e9ba364718076d8f77)\n    def acquire_epoch(self) -> int:\n        with self._locked():\n            state = self._load()\n            state[\"epoch\"] = int(state.get(\"epoch\", 0)) + 1\n            state[\"events\"].append({\"event\": \"epoch_acquired\", \"epoch\": state[\"epoch\"]})\n            self._save(state)\n            return int(state[\"epoch\"])\nimplementation \"nexa_train/core/pipeline.py\":592-599 (anchor 592, blob ba8b25dd68b17b995ace25a72cc7f4b3998126f3)\n    def _mlflow_settings(self) -> Optional[Dict[str, Any]]:\n        if not self._mlflow_enabled:\n            return None\n        logging_cfg = self.config.training.logging\n        return {\n            \"tracking_uri\": logging_cfg.mlflow_tracking_uri,\n            \"experiment\": logging_cfg.mlflow_experiment,\n        }\nimplementation \"nexa_train/core/training/callbacks.py\":39-40 (anchor 39, blob ac356c55c5d404e518bdb2dd4a8e9c2f7d077872)\n    def on_epoch_start(self, state: TrainerState, model: nn.Module) -> None:\n        pass",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 50,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 54,
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 50,
+        "symbol": "ResumableBatchSampler.set_epoch",
+        "text": "    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0"
+      },
+      {
+        "anchor_line": 49,
+        "blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 55,
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/ledger.py",
+        "role": "implementation",
+        "start_line": 49,
+        "symbol": "LocalLedger.acquire_epoch",
+        "text": "    def acquire_epoch(self) -> int:\n        with self._locked():\n            state = self._load()\n            state[\"epoch\"] = int(state.get(\"epoch\", 0)) + 1\n            state[\"events\"].append({\"event\": \"epoch_acquired\", \"epoch\": state[\"epoch\"]})\n            self._save(state)\n            return int(state[\"epoch\"])"
+      },
+      {
+        "anchor_line": 592,
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 599,
+        "match_terms": [
+          "setting"
+        ],
+        "operations": [],
+        "path": "nexa_train/core/pipeline.py",
+        "role": "implementation",
+        "start_line": 592,
+        "symbol": "TrainingPipeline._mlflow_settings",
+        "text": "    def _mlflow_settings(self) -> Optional[Dict[str, Any]]:\n        if not self._mlflow_enabled:\n            return None\n        logging_cfg = self.config.training.logging\n        return {\n            \"tracking_uri\": logging_cfg.mlflow_tracking_uri,\n            \"experiment\": logging_cfg.mlflow_experiment,\n        }"
+      },
+      {
+        "anchor_line": 39,
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 40,
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "path": "nexa_train/core/training/callbacks.py",
+        "role": "implementation",
+        "start_line": 39,
+        "symbol": "Callback.on_epoch_start",
+        "text": "    def on_epoch_start(self, state: TrainerState, model: nn.Module) -> None:\n        pass"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-049",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 59,
+            "literal_anchors": [
+              "if tiktoken is None:",
+              "approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR",
+              "stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)"
+            ],
+            "path": "nexa_data/distill/utils/texttools.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "698a3779ffdb779b6c1c3a543450a75c3ffc7edb99c59f2ea69017d307257fdb",
+            "symbols": [
+              {
+                "line_end": 74,
+                "line_start": 41,
+                "symbol": "chunk_text"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Both character and token branch clamp stride with max(1,...), progressing even if overlap>=chunk."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "behavior_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "normalized_result_sha256": "7c03b9972c1bdb03847d44bbb2e1441ac7a6053a868962396c6a7d5f16d1c9e1",
+  "observed_status": "source_evidence",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "identity_declaration": "commit_not_declared_but_bytes_verified_at_pin",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "53665a41b4fb93d2452e2660dbc849e8488838f9a6359b9c6c6361be168691a2",
+        "state": "pass"
+      },
+      "passage_sha256": "571a6bea0f7e150b9d83686097737d408a402b78ed6b911bde68498f41b2ebbf",
+      "relevance": {
+        "candidate_anchor_indices": [
+          0
+        ],
+        "fully_covered_anchor_indices": [
+          0
+        ],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [
+      0
+    ],
+    "fully_covered_anchor_indices": [
+      0
+    ],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "76df9b5dbfb926230078abc23c773773106564f9d8795986d6180ec5623cd00e",
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "unjudged"
+  }
+}

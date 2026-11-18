@@ -1,0 +1,335 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 62,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-024",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "literal_anchors": [
+              "def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:",
+              "if metric.reduction == \"paired_difference\":",
+              "return mean(numeric(left) - numeric(right) for left, right in draw)"
+            ],
+            "path": "nexa_evals/core/aggregate.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "45e7efb7f68f2d41b020dab3102842da7f7ccf0601def3d5d0b6e79b3b91a27e",
+            "symbols": [
+              {
+                "line_end": 103,
+                "line_start": 27,
+                "symbol": "aggregate"
+              },
+              {
+                "line_end": 79,
+                "line_start": 62,
+                "symbol": "reduce"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Weighted loss-term addition is not weighted_mean/rate denominator or missing-weight handling. Covered: Partial alternative weighted-mean zero-denominator implementations, explicitly different APIs Missing: Requested weighted_mean AND rate missing-weight defaults and zero-total policy together",
+        "source_refs": [
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Missing weight becomes 1.0; total zero raises ValueError; weighted values divided by total."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 62,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 62,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "eef1372a660cd07bb7e7904491315fcbedc80fba7f9bb7d51c48876a1032d8ee",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "1c7627a26c339a4d6bc0b0dc229ee4016175cb074eecc68aa436b3ab5efd3f9d",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+            "line_end": 1421,
+            "line_start": 1324,
+            "path": "nexa_train/objectives/materials.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+            "line_end": 1421,
+            "line_start": 1324,
+            "path": "nexa_train/objectives/materials.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8c15626916b589758b8c54103cf73b0529e92301e9d5ddb9c2278b7e2e38c0d2",
+        "state": "pass"
+      },
+      "passage_sha256": "6cc5582ad9f1da6e4dd27ffe6042986797c070607ec2b1b1c602fa7381044960",
+      "relevance": {
+        "reason": "Weighted loss-term addition is not weighted_mean/rate denominator or missing-weight handling.",
+        "source_refs": [
+          {
+            "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+            "line_end": 1421,
+            "line_start": 1324,
+            "path": "nexa_train/objectives/materials.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+            "line_end": 2994,
+            "line_start": 2992,
+            "path": "nexa_train/objectives/materials.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+            "line_end": 2994,
+            "line_start": 2992,
+            "path": "nexa_train/objectives/materials.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4715bf318f71f8116b8350598be23c1f56097757b8719465a1811cd6114da5b3",
+        "state": "pass"
+      },
+      "passage_sha256": "b60f60e240be5402e4ee7a29ffe2f2edfe03053ba382ce6f4f7e5477e683f453",
+      "relevance": {
+        "reason": "This independently named tensor weighted-mean helper is partial alternate source for zero-denominator behavior: explicit weights are required and sum is clamped; it does not establish protocol rate semantics.",
+        "source_refs": [
+          {
+            "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+            "line_end": 2994,
+            "line_start": 2992,
+            "path": "nexa_train/objectives/materials.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+            "line_end": 45,
+            "line_start": 41,
+            "path": "scripts/materials/audit_nexamat_v33_force_pathways.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+            "line_end": 45,
+            "line_start": 41,
+            "path": "scripts/materials/audit_nexamat_v33_force_pathways.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4ba685ef2e85a37919d89b3fdfe12045d3afec6e27715041d211bb9623506b61",
+        "state": "pass"
+      },
+      "passage_sha256": "2acc5f876c4b1d6be1d6fb69b8a149476fab9ee201861c70484c73905f8269f5",
+      "relevance": {
+        "reason": "This independently named row weighted-mean helper is partial alternate source: sites are required and the denominator is max(total,1); it does not establish missing protocol weights or rate reduction.",
+        "source_refs": [
+          {
+            "git_blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+            "line_end": 45,
+            "line_start": 41,
+            "path": "scripts/materials/audit_nexamat_v33_force_pathways.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 62,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Weighted loss-term addition is not weighted_mean/rate denominator or missing-weight handling.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 62,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "cd657ace9a9751cbcbe5e4e8787de6b5a81e9b215e3f226a0ef71d7e716b4f57",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 62,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

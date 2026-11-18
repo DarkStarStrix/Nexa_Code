@@ -1,0 +1,533 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 116,
+        "line_start": 112,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-038",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "literal_anchors": [
+              "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:",
+              "\"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.",
+              "The environment variable is a comma-separated list of exact model IDs. The wildcard"
+            ],
+            "path": "nexa_compute/security/hf_remote_code.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b062675ddc68b44eeb961f44adaa488b552b4e1cb1c14432584d860e2b6d9ff6",
+            "symbols": [
+              {
+                "line_end": 17,
+                "line_start": 8,
+                "symbol": "should_trust_remote_code"
+              }
+            ]
+          },
+          "covering_passages": [
+            3
+          ],
+          "state": "source_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "literal_anchors": [
+              "def test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:",
+              "monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")",
+              "assert should_trust_remote_code(\"trusted/model\") is True"
+            ],
+            "path": "tests/security/test_priority_security_controls.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "fde34655fd0d99650a0c6fac0507a93a7ec2fb9799828d039fc13c0af9432adf",
+            "symbols": [
+              {
+                "line_end": 116,
+                "line_start": 112,
+                "symbol": "test_hf_remote_code_helper_requires_exact_allowlist_match"
+              }
+            ]
+          },
+          "covering_passages": [
+            1
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Default-untrusted configuration is a separate test from the requested misleading prefix fixture and is not required to resolve that fixture. Covered: Exact trust implementation and requested prefix regression Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Need exact allowlist membership AND environment setup trusted/model vs trusted/model-extra assertions; test discovery is context for source behavior."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 116,
+        "line_start": 112,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 116,
+        "line_start": 112,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5467bc4c5687713aa18700cc0a5746e15a7f26b395d401a4c0c5c99a5e4bac62",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "6babb505654e1e31c3f655980284c70fc383e6469916e4395d64b50dcbfbf50d",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b41b75760bf48d93722769d45404e53efeba0f02a8b5df7f6dd4555b207ca5d9",
+        "state": "pass"
+      },
+      "passage_sha256": "faed2a50a827b7a6a39888a07ba666b5c4af830fd8c14b8b8f7d92d0703c3c07",
+      "relevance": {
+        "reason": "Default-untrusted configuration is a separate test from the requested misleading prefix fixture and is not required to resolve that fixture.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "fde34655fd0d99650a0c6fac0507a93a7ec2fb9799828d039fc13c0af9432adf",
+        "state": "pass"
+      },
+      "passage_sha256": "9070709a515785ce657744731c77c26a29830c0fe0ce3adc65cfb4cfb45bb329",
+      "relevance": {
+        "reason": "The exact prefix-extension test accepts trusted/model and rejects trusted/model-extra.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+            "line_end": 283,
+            "line_start": 280,
+            "path": "nexa_infra/experiments/models.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+            "line_end": 283,
+            "line_start": 280,
+            "path": "nexa_infra/experiments/models.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "91d6be7bda70e3460bab5e5c925efb0bb587d24bb03aaf428901e1882b2661a3",
+        "state": "pass"
+      },
+      "passage_sha256": "06ea945e5556685c94e25afa8321cec5964eb9b9952b9c8f99a482acda812a9f",
+      "relevance": {
+        "reason": "Wasabi remote object prefix validation is unrelated to model-ID allowlisting.",
+        "source_refs": [
+          {
+            "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+            "line_end": 283,
+            "line_start": 280,
+            "path": "nexa_infra/experiments/models.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b062675ddc68b44eeb961f44adaa488b552b4e1cb1c14432584d860e2b6d9ff6",
+        "state": "pass"
+      },
+      "passage_sha256": "994955de857861534952138c0fa214eb076b0e01c69945f5cd8b3b626316b2ac",
+      "relevance": {
+        "reason": "The trust helper uses stripped exact allowlist membership, supplying the requested implementation.",
+        "source_refs": [
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "path": "nexa_compute/security/hf_remote_code.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Default-untrusted configuration is a separate test from the requested misleading prefix fixture and is not required to resolve that fixture.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 116,
+        "line_start": 112,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "87e9f386f1922d271be6ac0a0fc51be92a97ff888012f76291762f15630c5f1d",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "line_end": 17,
+        "line_start": 8,
+        "path": "nexa_compute/security/hf_remote_code.py"
+      },
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 116,
+        "line_start": 112,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

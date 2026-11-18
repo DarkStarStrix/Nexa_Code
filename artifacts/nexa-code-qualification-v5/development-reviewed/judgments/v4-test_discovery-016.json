@@ -1,0 +1,263 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-016",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "literal_anchors": [
+              "def test_success_resets_failure_count(self):",
+              "cb = CircuitBreaker(failure_threshold=3)",
+              "cb.on_failure(Exception())"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "17a20d7a1c2ffd2964f0caad03f6c96b3640e5ef326ad3cd5a8dacb2de90bcf6",
+            "symbols": [
+              {
+                "line_end": 379,
+                "line_start": 311,
+                "symbol": "TestCircuitBreaker"
+              },
+              {
+                "line_end": 366,
+                "line_start": 360,
+                "symbol": "test_success_resets_failure_count"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The first test demonstrates two failures, success, then one failure leaves threshold3 breaker closed. Charge-neutral sampling does not test circuit-breaker reset.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Two failures, success, another failure with threshold three leaves closed."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "326bda729a2fafbaff8401a8a37f4d556b901955ac42ebebf6a05618d68ca4e0",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "412350f7ff03c736bf3c74c5965c74b668476e19cd93d6ee404bb80a08f7db08",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "17a20d7a1c2ffd2964f0caad03f6c96b3640e5ef326ad3cd5a8dacb2de90bcf6",
+        "state": "pass"
+      },
+      "passage_sha256": "1f197cd84690e6ab9f680b99309722f42e126cc6f8f28f2b00b907fbe907e4d1",
+      "relevance": {
+        "reason": "The first test demonstrates two failures, success, then one failure leaves threshold3 breaker closed. Charge-neutral sampling does not test circuit-breaker reset. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+            "line_end": 1699,
+            "line_start": 1669,
+            "path": "tests/materials/test_benchmark_candidates.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+            "line_end": 1699,
+            "line_start": 1669,
+            "path": "tests/materials/test_benchmark_candidates.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4d4e80cd27928b1532b6c2291361dc42b7353f578aa0a25b809837a37d1b4a4b",
+        "state": "pass"
+      },
+      "passage_sha256": "550b46581672e56221c9033e20ce8a89bfed18cff39ea661c07d3cf0258fba21",
+      "relevance": {
+        "reason": "The first test demonstrates two failures, success, then one failure leaves threshold3 breaker closed. Charge-neutral sampling does not test circuit-breaker reset. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+            "line_end": 1699,
+            "line_start": 1669,
+            "path": "tests/materials/test_benchmark_candidates.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The first test demonstrates two failures, success, then one failure leaves threshold3 breaker closed. Charge-neutral sampling does not test circuit-breaker reset.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "8c218b319193ae01186d0a0c25ecc3c9f2c4aa978b0bb906debf69a0d9146a6f",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

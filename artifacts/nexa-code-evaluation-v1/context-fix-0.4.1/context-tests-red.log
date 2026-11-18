@@ -1,0 +1,26 @@
+test_complete_operation_function_within_budget (test_source_context.SourceContextTests.test_complete_operation_function_within_budget) ... FAIL
+test_oversized_operation_keeps_whole_control_block (test_source_context.SourceContextTests.test_oversized_operation_keeps_whole_control_block) ... FAIL
+
+======================================================================
+FAIL: test_complete_operation_function_within_budget (test_source_context.SourceContextTests.test_complete_operation_function_within_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-code-context-fix/tests/test_source_context.py", line 35, in test_full
+    self.assertEqual(h['text'],body.rstrip('\n'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'def [713 chars]_13")' != 'def [713 chars]_13")\n    field_14 = document.get("field_14")[1448 chars]n"])'
+Diff is 2273 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_oversized_operation_keeps_whole_control_block (test_source_context.SourceContextTests.test_oversized_operation_keeps_whole_control_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/nexa-code-context-fix/tests/test_source_context.py", line 49, in test_large
+    self.assertIn('engine.restore(target, document)',h['text'])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'engine.restore(target, document)' not found in 'def recover_archive(target, reader, engine, *, exact=True):\n    document = reader.read_archive()\n    if document is None:\n        raise ValueError("missing archive")\n    field_0 = document.get("field_0")\n    field_1 = document.get("field_1")\n    field_2 = document.get("field_2")\n    field_3 = document.get("field_3")\n    field_4 = document.get("field_4")\n    field_5 = document.get("field_5")\n    field_6 = document.get("field_6")\n    field_7 = document.get("field_7")\n    field_8 = document.get("field_8")\n    field_9 = document.get("field_9")\n    field_10 = document.get("field_10")\n    field_11 = document.get("field_11")\n    field_12 = document.get("field_12")\n    field_13 = document.get("field_13")'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.313s
+
+FAILED (failures=2)

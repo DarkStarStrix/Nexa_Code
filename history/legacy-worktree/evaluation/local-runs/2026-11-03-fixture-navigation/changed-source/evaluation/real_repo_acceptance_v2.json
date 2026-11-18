@@ -1,0 +1,149 @@
+{
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "created_utc": "2026-11-04T00:31:50.078901+00:00",
+  "cases": [
+    {
+      "id": "checkpoint-replacement",
+      "kind": "pair",
+      "scope": "",
+      "q": "If serializing a replacement training checkpoint raises, which save path leaves the existing checkpoint readable, and which regression checks both its bytes and restored weight?",
+      "literal": "staged.replace",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_checkpoint_failure_paths.py",
+          "line": 19,
+          "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+          "text": "    assert path.read_bytes() == previous"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/core/training/checkpoint.py",
+          "line": 26,
+          "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+          "text": "        staged.replace(path)"
+        }
+      ]
+    },
+    {
+      "id": "image-removal",
+      "kind": "pair",
+      "scope": "",
+      "q": "When a project image asks to remove protected distributions or a malformed name, which validation rejects the recipe, and which parameterized regression exercises those inputs?",
+      "literal": "distribution removal",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_project_image_spec.py",
+          "line": 84,
+          "blob": "f8590499b00ee67d2712f9532c4087614e749538",
+          "text": "    with pytest.raises(ValueError, match=\"distribution removal\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/docker/project_spec.py",
+          "line": 54,
+          "blob": "603780848da40cf5fed36063da1cc7b3895634ea",
+          "text": "        raise ValueError(\"invalid or protected distribution removal\")"
+        }
+      ]
+    },
+    {
+      "id": "cache-expiry",
+      "kind": "pair",
+      "scope": "",
+      "q": "Where does the embedding cache discard an entry after its TTL has elapsed, and which test verifies that an expired cached vector cannot be retrieved?",
+      "literal": "self.ttl",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_inference_features.py",
+          "line": 65,
+          "blob": "3d07d4391815bf339e43b512486b0445e949240a",
+          "text": "    assert cache.get(\"b\") is None  # expired by TTL"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/caching.py",
+          "line": 24,
+          "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
+          "text": "        if time.time() - timestamp > self.ttl:"
+        }
+      ]
+    },
+    {
+      "id": "stream-readiness",
+      "kind": "pair",
+      "scope": "",
+      "q": "Before freezing scientific stream exclusions, where is an incomplete shard inventory refused, and which test supplies fewer shards than expected?",
+      "literal": "complete pinned inventory",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_stream_selection.py",
+          "line": 38,
+          "blob": "ea149b04bcecd3da7a97f4b8f7d4987d8040c66e",
+          "text": "    with pytest.raises(ValueError, match=\"complete\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/adapters/nexa_sci/stream_selection.py",
+          "line": 14,
+          "blob": "8e2cd44eb0843852e2a726c437dd2090e57feb4c",
+          "text": "        raise ValueError(\"complete pinned inventory required before freezing exclusions\")"
+        }
+      ]
+    },
+    {
+      "id": "cancel-ownership",
+      "kind": "pair",
+      "scope": "",
+      "q": "If stopping a running workflow cannot confirm that computation ended, where does cancellation retain ownership, and which regression verifies the resources remain allocated for a retry?",
+      "literal": "stop did not confirm",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/workflows/test_artifact_and_cancellation_integrity.py",
+          "line": 115,
+          "blob": "ffbf2c067e597a40d3daf255cf75789a79da50af",
+          "text": "    assert len(scheduler.broker.active(inventory)) == 1"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/scheduler.py",
+          "line": 158,
+          "blob": "c33c187bce103e646cdba00c5b2867ae342d061e",
+          "text": "                        raise RuntimeError(\"stop did not confirm workload cessation\")"
+        }
+      ]
+    },
+    {
+      "id": "foreign-cache",
+      "kind": "outside",
+      "scope": "nexa_models",
+      "q": "Within this package, where does the embedding cache discard entries whose TTL has elapsed?",
+      "literal": "self.ttl",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/caching.py",
+          "line": 24,
+          "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
+          "text": "        if time.time() - timestamp > self.ttl:"
+        }
+      ]
+    },
+    {
+      "id": "cache-sliding-expiry",
+      "kind": "absent",
+      "scope": "nexa_inference/spectral",
+      "q": "Which embedding cache get branch resets the insertion timestamp on every successful hit so its TTL starts again?",
+      "literal": "sliding expiration",
+      "gold": []
+    }
+  ],
+  "design": "Five previously unqueried behaviors across training, infrastructure, inference, data and workflow ownership. Gold pinned by direct Git inspection before retrieval. Two excerpts of up to 12 lines, 8192 bytes. Pass: at least 4/5 complete pairs, both controls empty, every prior gold retained. No tuning on this set before qualification.",
+  "negative_evidence": {
+    "cache-sliding-expiry": "EmbeddingCache.get reads the insertion timestamp, deletes expired values, then updates LRU order only. Only set writes (time.time(), embedding). This control tests a plausible but absent sliding-expiry contract, not a nonsensical request."
+  }
+}

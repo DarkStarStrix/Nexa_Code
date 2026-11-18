@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/coverage/test_coverage_boost_b.py\":455-459 (anchor 455, blob a7c06193056d405d4f8a7f2c2479514c02015db5)\n    def test_get_latest_nonexistent(self, tmp_path):\n        from nexa_compute.data.catalog import DataCatalog\n\n        catalog = DataCatalog(tmp_path / \"empty_root\")\n        assert catalog.get_latest_version(\"ghost\") is None\ntest \"tests/data/test_data_units.py\":257-261 (anchor 257, blob ad298f03e02d8918fc6603ea586f7d112cd64126)\ndef test_dvc_checkout_missing_version_raises(tmp_path):\n    storage = tmp_path / \"store\"\n    dvc = DataVersionControl(storage)\n    with pytest.raises(ValueError, match=\"not found\"):\n        dvc.checkout(\"ds\", \"a\" * 64, tmp_path / \"out\")\ntest \"tests/materials/test_materials_training_adapter.py\":357-372 (anchor 357, blob 296360056d5bef94cd16d3797f754afdd9b640ab)\ndef test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\"\ntest \"tests/materials/test_nexamat_metastable_contract.py\":1479-1523 (anchor 1479, blob 8051bf77cf3f8491040de3db88bbcbeae3069036)\ndef test_real_trajectory_pairs_cover_multiple_times_without_split_group_leakage() -> None:\n    frames = []\n    for index, scale in enumerate((1.0, 0.7, 0.4, 0.0)):\n        frames.append(\n            {\n                \"record_id\": f\"frame-{index}\",\n                \"source_name\": \"omat24\",\n                \"source_id\": f\"db_1-{index}\",\n                \"formula\": \"LiO\",\n                \"atomic_numbers\": [3, 8],\n                \"fractional_positions\": [[0.0, 0.0, 0.0], [0.5 + 0.02 * scale, 0.5, 0.5]],\n                \"cartesian_positions\": [],\n                \"lattice\": [[5.0 + 0.1 * scale, 0.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 5.0]],\n                \"energy_total_ev\": -4.0 - index * 0.2,\n                \"forces_ev_per_angstrom\": [[scale, 0.0, 0.0], [-scale, 0.0, 0.0]],\n                \"stress_gpa\": [[0.0] * 3 for _ in range(3)],\n                \"calculation_context\": {},\n                \"provenance_hash\": f\"hash-{index}\",\n            }\n        )\n\n    pairs, _ = _pairs_from_frames(\n        frames,\n        source_path=Path(\"omat24-00000.parquet\"),\n        group_index=7,\n        minimum_frames=3,\n        minimum_energy_drop_ev_per_atom=0.01,\n        minimum_force_contraction=0.10,\n        maximum_target_force=2.0,\n        maximum_pairs=3,\n    )\n\n    assert len(pairs) >= 2\n    assert len({row[\"trajectory_source_id\"] for row in pairs}) == 1\n    assert len({row[\"trajectory_t\"] for row in pairs}) >= 2\n    assert all(0.0 < row[\"trajectory_t\"] <= 1.0 for row in pairs)\n    assert any(\n        row[\"metadata\"][\"trajectory_target_frame_index\"] < row[\"metadata\"][\"trajectory_total_frames\"] - 1\n        for row in pairs\n    )\n    assert all(row[\"trajectory_target_kind\"] == \"local_descent_transition\" for row in pairs)\n    assert all(row[\"force_target_state\"] == \"intermediate_relaxation_target\" for row in pairs)\n    assert all(row[\"relaxation_converged\"] is None for row in pairs)\n    assert all(row[\"stable_manifold_role\"] == \"trajectory_transition\" for row in pairs)\n    assert all(row[\"trajectory_contract_version\"].endswith(\"_v4\") for row in pairs)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 455,
+        "blob": "a7c06193056d405d4f8a7f2c2479514c02015db5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 459,
+        "match_terms": [
+          "nonexistent",
+          "version"
+        ],
+        "operations": [],
+        "path": "tests/coverage/test_coverage_boost_b.py",
+        "role": "test",
+        "start_line": 455,
+        "symbol": "TestDataCatalog.test_get_latest_nonexistent",
+        "text": "    def test_get_latest_nonexistent(self, tmp_path):\n        from nexa_compute.data.catalog import DataCatalog\n\n        catalog = DataCatalog(tmp_path / \"empty_root\")\n        assert catalog.get_latest_version(\"ghost\") is None"
+      },
+      {
+        "anchor_line": 257,
+        "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 261,
+        "match_terms": [
+          "checkout",
+          "version"
+        ],
+        "operations": [],
+        "path": "tests/data/test_data_units.py",
+        "role": "test",
+        "start_line": 257,
+        "symbol": "test_dvc_checkout_missing_version_raises",
+        "text": "def test_dvc_checkout_missing_version_raises(tmp_path):\n    storage = tmp_path / \"store\"\n    dvc = DataVersionControl(storage)\n    with pytest.raises(ValueError, match=\"not found\"):\n        dvc.checkout(\"ds\", \"a\" * 64, tmp_path / \"out\")"
+      },
+      {
+        "anchor_line": 357,
+        "blob": "296360056d5bef94cd16d3797f754afdd9b640ab",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 372,
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "role": "test",
+        "start_line": 357,
+        "symbol": "test_material_shard_dataset_can_filter_source_keys_before_batching",
+        "text": "def test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\""
+      },
+      {
+        "anchor_line": 1479,
+        "blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1523,
+        "match_terms": [
+          "cover",
+          "version"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "role": "test",
+        "start_line": 1479,
+        "symbol": "test_real_trajectory_pairs_cover_multiple_times_without_split_group_leakage",
+        "text": "def test_real_trajectory_pairs_cover_multiple_times_without_split_group_leakage() -> None:\n    frames = []\n    for index, scale in enumerate((1.0, 0.7, 0.4, 0.0)):\n        frames.append(\n            {\n                \"record_id\": f\"frame-{index}\",\n                \"source_name\": \"omat24\",\n                \"source_id\": f\"db_1-{index}\",\n                \"formula\": \"LiO\",\n                \"atomic_numbers\": [3, 8],\n                \"fractional_positions\": [[0.0, 0.0, 0.0], [0.5 + 0.02 * scale, 0.5, 0.5]],\n                \"cartesian_positions\": [],\n                \"lattice\": [[5.0 + 0.1 * scale, 0.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 5.0]],\n                \"energy_total_ev\": -4.0 - index * 0.2,\n                \"forces_ev_per_angstrom\": [[scale, 0.0, 0.0], [-scale, 0.0, 0.0]],\n                \"stress_gpa\": [[0.0] * 3 for _ in range(3)],\n                \"calculation_context\": {},\n                \"provenance_hash\": f\"hash-{index}\",\n            }\n        )\n\n    pairs, _ = _pairs_from_frames(\n        frames,\n        source_path=Path(\"omat24-00000.parquet\"),\n        group_index=7,\n        minimum_frames=3,\n        minimum_energy_drop_ev_per_atom=0.01,\n        minimum_force_contraction=0.10,\n        maximum_target_force=2.0,\n        maximum_pairs=3,\n    )\n\n    assert len(pairs) >= 2\n    assert len({row[\"trajectory_source_id\"] for row in pairs}) == 1\n    assert len({row[\"trajectory_t\"] for row in pairs}) >= 2\n    assert all(0.0 < row[\"trajectory_t\"] <= 1.0 for row in pairs)\n    assert any(\n        row[\"metadata\"][\"trajectory_target_frame_index\"] < row[\"metadata\"][\"trajectory_total_frames\"] - 1\n        for row in pairs\n    )\n    assert all(row[\"trajectory_target_kind\"] == \"local_descent_transition\" for row in pairs)\n    assert all(row[\"force_target_state\"] == \"intermediate_relaxation_target\" for row in pairs)\n    assert all(row[\"relaxation_converged\"] is None for row in pairs)\n    assert all(row[\"stable_manifold_role\"] == \"trajectory_transition\" for row in pairs)\n    assert all(row[\"trajectory_contract_version\"].endswith(\"_v4\") for row in pairs)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

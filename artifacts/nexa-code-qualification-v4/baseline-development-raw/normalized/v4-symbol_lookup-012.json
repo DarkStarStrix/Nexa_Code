@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+      "line_end": 46,
+      "line_start": 25,
+      "path": "nexa_compute/data/qa/drift.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "def compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 1362,
+      "line_start": 1313,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def _score_results(\n        self,\n        question: str,\n        section: ReportSection,\n        plan: SearchPlan,\n        results: list[SearchResult],\n        *,\n        existing: list[SearchResult],\n    ) -> list[SearchResult]:\n        existing_domains = Counter(result.domain for result in existing if result.domain)\n        scored_results: list[SearchResult] = []\n        for result in results:\n            canonical_url = self._canonicalize_url(result.url)\n            domain = self._normalize_domain(canonical_url)\n            source_type = self._classify_source_type(domain)\n            authority_score = self._authority_score(source_type)\n            relevance_score = self._relevance_score(question, section, plan, result)\n            novelty_score = max(1.0, 5.0 - float(existing_domains[domain]) * 1.2)\n            freshness_score = self._freshness_score(result)\n            final_score = (\n                0.4 * relevance_score\n                + 0.2 * authority_score\n                + 0.15 * novelty_score\n                + 0.1 * freshness_score\n                + 0.15 * self._question_fit_score(question, section, result)\n            )\n            citation_grade = self._citation_grade(source_type, authority_score, relevance_score, final_score)\n            if citation_grade == \"reject\":\n                continue\n            source_id = self._source_id_for_url(canonical_url)\n            scored_results.append(\n                SearchResult(\n                    title=result.title,\n                    url=canonical_url,\n                    snippet=result.snippet,\n                    content=result.content,\n                    source_id=source_id,\n                    domain=domain,\n                    source_type=source_type,\n                    authority_score=authority_score,\n                    relevance_score=relevance_score,\n                    novelty_score=novelty_score,\n                    freshness_score=freshness_score,\n                    final_score=final_score,\n                    citation_grade=citation_grade,\n                    rationale=self._source_rationale(source_type, relevance_score, authority_score, final_score),\n                )\n            )\n        scored_results.sort(key=lambda item: item.final_score, reverse=True)\n        return scored_results"
+    },
+    {
+      "git_blob": "a5e94f727f1418001ba6bd03acac9d2e7ab7659e",
+      "line_end": 112,
+      "line_start": 101,
+      "path": "nexa_compute/monitoring/metrics.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "    def record_gpu_stats(stats: Dict[str, float], node_id: str = \"local\") -> None:\n        \"\"\"Record GPU utilization statistics.\"\"\"\n        # Expected format: {\"gpu_0_util\": 85.0, \"gpu_0_mem\": 4096.0}\n        for key, value in stats.items():\n            parts = key.split(\"_\")\n            if len(parts) >= 3 and parts[0] == \"gpu\":\n                device_id = parts[1]\n                metric_type = parts[2]  # util or mem\n                if metric_type.startswith(\"util\"):\n                    GPU_UTILIZATION.labels(device_id=device_id, node_id=node_id).set(value)\n                elif metric_type.startswith(\"mem\"):\n                    GPU_MEMORY_USED.labels(device_id=device_id, node_id=node_id).set(value)"
+    },
+    {
+      "git_blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+      "line_end": 70,
+      "line_start": 64,
+      "path": "nexa_compute/core/classification_metrics.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "    def compute(self, names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n        results: Dict[str, float] = {}\n        for name in names:\n            if name not in self._metrics:\n                raise KeyError(f\"Metric '{name}' not registered\")\n            results[name] = self._metrics[name](outputs, targets)\n        return results"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

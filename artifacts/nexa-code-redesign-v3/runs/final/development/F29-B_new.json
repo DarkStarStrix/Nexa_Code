@@ -1,0 +1,72 @@
+{
+  "id": "F29",
+  "approach": "B_new",
+  "question": "Find both restore_catalog implementation and test source for invalid records.",
+  "passed": true,
+  "groups": [
+    true,
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 90.75016700080596,
+  "warm_ms": [
+    88.87441700062482,
+    87.90195899928221
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 26,
+        "end_line": 30,
+        "text": "def restore_catalog(target, record):\n    if not isinstance(record, dict) or \"entries\" not in record:\n        raise ValueError(\"invalid catalog\")\n    target.load_state_dict(record[\"entries\"])\n    return record.get(\"position\", 0)",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "restore_catalog",
+        "match_terms": [
+          "catalog",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "catalog/tests/test_engine.py",
+        "blob": "ae544546c252ee259b201fb76e61187fb58b3884",
+        "start_line": 5,
+        "end_line": 8,
+        "text": "def test_invalid_record_keeps_target():\n    target = object()\n    with pytest.raises(ValueError):\n        apply_catalog(target, {})",
+        "anchor_line": 5,
+        "encoding": "utf-8",
+        "symbol": "test_invalid_record_keeps_target",
+        "match_terms": [
+          "catalog",
+          "record",
+          "test"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source_and_tests",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

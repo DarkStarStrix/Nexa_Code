@@ -1,0 +1,23 @@
+import pickle
+
+import pytest
+
+import torch
+
+from nexa_train.core.training.checkpoint import load_checkpoint, save_checkpoint
+
+class BrokenPayload:
+    def __reduce_ex__(self, protocol):
+        raise ValueError("serialization failed")
+
+def test_failed_replacement_preserves_readable_checkpoint(tmp_path):
+    path = save_checkpoint({"weight": torch.tensor(42)}, tmp_path)
+    previous = path.read_bytes()
+    with pytest.raises(ValueError, match="serialization failed"):
+        save_checkpoint({"weight": BrokenPayload()}, tmp_path)
+    assert path.read_bytes() == previous
+    assert load_checkpoint(path)["weight"].item() == 42
+    assert list(tmp_path.iterdir()) == [path]
+    assert save_checkpoint({"weight": torch.tensor(43)}, tmp_path) == path
+    assert load_checkpoint(path)["weight"].item() == 43
+

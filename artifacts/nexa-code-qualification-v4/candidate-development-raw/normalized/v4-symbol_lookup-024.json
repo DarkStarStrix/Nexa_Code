@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 24,
+      "line_start": 19,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class PayloadRef:\n    uri: str\n    digest: str\n    bytes: int\n    schema: str\n    metadata: Mapping[str, Any] = field(default_factory=dict)"
+    },
+    {
+      "git_blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+      "line_end": 21,
+      "line_start": 16,
+      "path": "nexa_compute/features/store.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class FeatureType(str, Enum):\n    INT = \"int\"\n    FLOAT = \"float\"\n    STRING = \"string\"\n    BOOL = \"bool\"\n    VECTOR = \"vector\""
+    },
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 22,
+      "line_start": 18,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class SchemaCheckResult:\n    \"\"\"Outcome of a schema validation.\"\"\"\n\n    passed: bool\n    messages: Sequence[str] = field(default_factory=tuple)"
+    },
+    {
+      "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+      "line_end": 57,
+      "line_start": 30,
+      "path": "nexa_compute/core/artifacts.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class ArtifactMeta:\n    \"\"\"Metadata captured for every materialised artifact.\n\n    Parameters\n    ----------\n    kind:\n        High-level type of artifact (checkpoint, eval_report, dataset, index, model_card).\n    uri:\n        Canonical URI where the artifact is stored (local path, S3 URI, etc.).\n    hash:\n        Hash of the artifact contents (``sha256:<digest>``).\n    bytes:\n        Size of the artifact payload in bytes.\n    created_at:\n        ISO8601 timestamp.\n    inputs:\n        URIs for the input datasets or artifacts that produced this artifact.\n    labels:\n        Additional key-value metadata for downstream consumers.\n    \"\"\"\n\n    kind: str\n    uri: str\n    hash: str\n    bytes: int\n    created_at: str\n    inputs: Sequence[str] = field(default_factory=list)\n    labels: Mapping[str, str] = field(default_factory=dict)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

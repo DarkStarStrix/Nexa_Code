@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+      "line_end": 81,
+      "line_start": 54,
+      "path": "nexa_data/core/datasets/dataset.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self, source_dir: Path, *, split: str) -> None:\n        split_map = {\"train\": \"train.npz\", \"validation\": \"validation.npz\", \"test\": \"test.npz\"}\n        filename = split_map.get(split)\n        if filename is None:\n            raise ValueError(f\"Unknown split '{split}' (expected train/validation/test)\")\n        path = (source_dir / filename).resolve()\n        if not path.exists():\n            raise FileNotFoundError(f\"Dataset split not found: {path}\")\n        with np.load(path) as payload:\n            x = payload[\"x\"]\n            y = payload[\"y\"]\n        if x.ndim != 2:\n            raise ValueError(f\"Expected x to be 2D [N, D] in {path}, got shape {x.shape}\")\n        if y.ndim != 1:\n            raise ValueError(f\"Expected y to be 1D [N] in {path}, got shape {y.shape}\")\n        if x.shape[0] != y.shape[0]:\n            raise ValueError(f\"x and y have mismatched sample counts in {path}: {x.shape[0]} vs {y.shape[0]}\")\n        if not np.isfinite(x).all():\n            raise ValueError(f\"NaN or Inf values found in features array from {path}\")\n        if (\n            y.dtype.kind not in \"biuf\"\n            or (y.dtype.kind == \"f\" and (not np.isfinite(y).all() or np.any(y != np.trunc(y))))\n            or np.any(y < 0)\n            or (y.dtype.kind in \"uf\" and np.any(y >= 2**63))\n        ):\n            raise ValueError(f\"Expected non-negative class labels representable as int64 in {path}\")\n        self.features = torch.from_numpy(x).to(torch.float32)\n        self.labels = torch.from_numpy(y.astype(np.int64, copy=False))"
+    },
+    {
+      "git_blob": "14f87b09eabd090d42b3be724de64dbc6e2ca7d9",
+      "line_end": 417,
+      "line_start": 357,
+      "path": "nexa_evals/adapters/materials/evidence_ingestion.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    evidence_rows.sort(key=lambda row: row[\"evidence_id\"])\n    quarantine.sort(key=lambda row: row[\"evidence_id\"])\n    source_manifest = [\n        {\n            \"path\": str(path),\n            \"bytes\": path.stat().st_size,\n            \"sha256\": _sha256_file(path),\n        }\n        for path in sorted(source_files)\n    ]\n    evidence_path = output_dir / \"metastability_teacher_v1.jsonl\"\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    evidence_path.write_text(\n        \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in evidence_rows),\n        encoding=\"utf-8\",\n    )\n    quarantine_path.write_text(\n        \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in quarantine),\n        encoding=\"utf-8\",\n    )\n    role_counts = Counter(row[\"metastability_role\"] for row in evidence_rows)\n    split_counts = Counter(row[\"split\"] for row in evidence_rows)\n    summary = {\n        \"schema\": \"nexamat.metastability_evidence_generation.v1\",\n        \"generation_id\": generation_id,\n        \"created_at_utc\": datetime.now(timezone.utc).isoformat(),\n        \"eval_roots\": [str(path.expanduser().resolve()) for path in eval_roots],\n        \"parent_campaign_lineage\": (str(parent_campaign_lineage) if parent_campaign_lineage is not None else None),\n        \"parent_campaign_lineage_sha256\": parent_lineage_sha256,\n        \"rows\": len(evidence_rows),\n        \"quarantine_rows\": len(quarantine),\n        \"role_counts\": dict(sorted(role_counts.items())),\n        \"split_counts\": dict(sorted(split_counts.items())),\n        \"near_hull_threshold_ev_per_atom\": NEAR_HULL_THRESHOLD,\n        \"metastable_threshold_ev_per_atom\": METASTABLE_THRESHOLD,\n        \"source_files\": source_manifest,\n        \"evidence_jsonl\": str(evidence_path),\n        \"evidence_sha256\": _sha256_file(evidence_path),\n        \"quarantine_jsonl\": str(quarantine_path),\n        \"quarantine_sha256\": _sha256_file(quarantine_path),\n    }\n    summary[\"generation_sha256\"] = _stable_hash(summary)\n    (output_dir / \"evidence_manifest.json\").write_text(\n        json.dumps(summary, indent=2, sort_keys=True) + \"\\n\",\n        encoding=\"utf-8\",\n    )\n    (output_dir / \"ingestion_receipt.json\").write_text(\n        json.dumps(\n            {\n                \"generation_id\": generation_id,\n                \"generation_sha256\": summary[\"generation_sha256\"],\n                \"evidence_sha256\": summary[\"evidence_sha256\"],\n                \"source_file_count\": len(source_manifest),\n                \"rows\": len(evidence_rows),\n            },\n            indent=2,\n            sort_keys=True,\n        )\n        + \"\\n\",\n        encoding=\"utf-8\",\n    )"
+    },
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 88,
+      "line_start": 74,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")"
+    },
+    {
+      "git_blob": "b7eaccc2a60cf722a3d5344a1d3e0763f78b2dcd",
+      "line_end": 29,
+      "line_start": 22,
+      "path": "nexa_compute/tools/units.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def convert(self, value: float | int, *, from_unit: str, to_unit: str) -> Dict[str, Any]:\n        \"\"\"Convert a quantity between units.\"\"\"\n        if not self._ureg:\n            raise ImportError(\"pint is required for unit conversions. Install it with `pip install pint`.\")\n\n        quantity = self._ureg.Quantity(value, from_unit)\n        converted = quantity.to(to_unit)\n        return {\"value\": converted.magnitude, \"unit\": str(converted.units)}"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

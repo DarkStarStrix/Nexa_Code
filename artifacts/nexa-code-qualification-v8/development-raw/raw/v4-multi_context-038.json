@@ -1,0 +1,82 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/security/test_priority_security_controls.py\":106-109 (anchor 106, blob ea6625ad0678107d9f989615a949f6efaea49c4c)\ndef test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False\nimplementation \"nexa_infra/experiments/models.py\":280-283 (anchor 280, blob 5901ef57bee0c21aac0a55515c6f49e5a72eb09b)\n    def require_remote_prefix(cls, value: str) -> str:\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"wasabi_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")\ntest \"tests/nexa_sci/test_memory_loops.py\":47-68 (anchor 47, blob 830b8c28a716b5c4512232bb6d2225d7ba512cbe)\ndef test_causality_backbone_initialization_gradients_and_prefix(memory, loop):\n    torch.manual_seed(2026)\n    reference = MicroCausalLM(tiny())\n    torch.manual_seed(2026)\n    model = MicroCausalLM(tiny(memory=memory, loop_middle=loop))\n    for name, value in reference.state_dict().items():\n        torch.testing.assert_close(value, model.state_dict()[name], atol=0, rtol=0)\n    ids = torch.randint(31, (2, 12))\n    changed = ids.clone()\n    changed[:, 6:] = (changed[:, 6:] + 1) % 31\n    out = model(ids)\n    torch.testing.assert_close(out.logits[:, :6], model(changed).logits[:, :6])\n    torch.testing.assert_close(out.logits[:, :6], model(ids[:, :6]).logits)\n    causal_lm_loss(out, (ids + 1) % 31)[\"loss\"].backward()\n    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())\n    if memory:\n        assert model.memory_module.key.weight.grad.abs().sum() > 0\n        assert model.memory_module.tables[0].weight.grad.abs().sum() > 0\n    assert [(r.physical_layer, r.visit) for r in out.routing] == (\n        [(2, 1), (4, 1), (6, 1), (4, 2), (6, 2), (8, 1)] if loop else [(2, 1), (4, 1), (6, 1), (8, 1)]\n    )\n    assert all(r.metrics[\"assignments\"].sum() == ids.numel() * 2 for r in out.routing)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 106,
+        "blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 109,
+        "match_terms": [
+          "model",
+          "remote",
+          "trust"
+        ],
+        "operations": [],
+        "path": "tests/security/test_priority_security_controls.py",
+        "role": "test",
+        "start_line": 106,
+        "symbol": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "text": "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False"
+      },
+      {
+        "anchor_line": 280,
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 283,
+        "match_terms": [
+          "model",
+          "prefix",
+          "remote"
+        ],
+        "operations": [],
+        "path": "nexa_infra/experiments/models.py",
+        "role": "implementation",
+        "start_line": 280,
+        "symbol": "SyncSpec.require_remote_prefix",
+        "text": "    def require_remote_prefix(cls, value: str) -> str:\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"wasabi_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")"
+      },
+      {
+        "anchor_line": 47,
+        "blob": "830b8c28a716b5c4512232bb6d2225d7ba512cbe",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 68,
+        "match_terms": [
+          "model",
+          "name",
+          "prefix"
+        ],
+        "operations": [],
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "role": "test",
+        "start_line": 47,
+        "symbol": "test_causality_backbone_initialization_gradients_and_prefix",
+        "text": "def test_causality_backbone_initialization_gradients_and_prefix(memory, loop):\n    torch.manual_seed(2026)\n    reference = MicroCausalLM(tiny())\n    torch.manual_seed(2026)\n    model = MicroCausalLM(tiny(memory=memory, loop_middle=loop))\n    for name, value in reference.state_dict().items():\n        torch.testing.assert_close(value, model.state_dict()[name], atol=0, rtol=0)\n    ids = torch.randint(31, (2, 12))\n    changed = ids.clone()\n    changed[:, 6:] = (changed[:, 6:] + 1) % 31\n    out = model(ids)\n    torch.testing.assert_close(out.logits[:, :6], model(changed).logits[:, :6])\n    torch.testing.assert_close(out.logits[:, :6], model(ids[:, :6]).logits)\n    causal_lm_loss(out, (ids + 1) % 31)[\"loss\"].backward()\n    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())\n    if memory:\n        assert model.memory_module.key.weight.grad.abs().sum() > 0\n        assert model.memory_module.tables[0].weight.grad.abs().sum() > 0\n    assert [(r.physical_layer, r.visit) for r in out.routing] == (\n        [(2, 1), (4, 1), (6, 1), (4, 2), (6, 2), (8, 1)] if loop else [(2, 1), (4, 1), (6, 1), (8, 1)]\n    )\n    assert all(r.metrics[\"assignments\"].sum() == ids.numel() * 2 for r in out.routing)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source_and_tests",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

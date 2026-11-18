@@ -1,0 +1,107 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_inference/spectral/embedding.py\":121-137 (anchor 121, blob f2038f264344c61c636e07d6fa92506f9156edb7)\n    def embed_batch(self, spectrum_tensors: torch.Tensor, batch_size: int = 32) -> torch.Tensor:\n        \"\"\"Generate embeddings for a batch of spectra.\n\n        Args:\n            spectrum_tensors: Tensor of shape (B, N, D)\n            batch_size: Batch size for processing\n\n        Returns:\n            Embedding tensor of shape (B, embedding_dim)\n        \"\"\"\n        embeddings = []\n        for i in range(0, len(spectrum_tensors), batch_size):\n            batch = spectrum_tensors[i : i + batch_size]\n            batch_embeddings = self.embed(batch)\n            embeddings.append(batch_embeddings)\n\n        return torch.cat(embeddings, dim=0)\nimplementation \"nexa_inference/spectral/embedding.py\":21-40 (anchor 21, blob f2038f264344c61c636e07d6fa92506f9156edb7)\n    def __init__(\n        self,\n        checkpoint_path: Path,\n        config_path: Optional[Path] = None,\n        device: Optional[str] = None,\n        embedding_dim: int = 768,\n    ):\n        \"\"\"Initialize embedding engine with trained model.\n\n        Args:\n            checkpoint_path: Path to model checkpoint\n            config_path: Optional path to model config\n            device: Device to run inference on (cuda/cpu)\n            embedding_dim: Expected embedding dimension\n        \"\"\"\n        self.device = torch.device(device or (\"cuda\" if torch.cuda.is_available() else \"cpu\"))\n        self.embedding_dim = embedding_dim\n        self.model = self._load_model(checkpoint_path, config_path)\n        self.model.eval()\n        LOGGER.info(f\"Embedding engine initialized on {self.device}\")\nimplementation \"nexa_train/backends/msms.py\":2140-2170 (anchor 2140, blob dbc2cff8cee098d904f445b3f7a17fc69018b1b4)\n    def _embedding_sanity(model: nn.Module, loader: DataLoader, device: torch.device) -> dict[str, float]:\n        model.eval()\n        with torch.no_grad():\n            batch = next(iter(loader))\n            device_batch = _move_batch(batch, device)\n            outputs = model(device_batch)\n            embeddings = outputs[0] if isinstance(outputs, tuple) else outputs\n            emb_std = float(embeddings.std().item())\n            mean_norm = float(embeddings.norm(dim=-1).mean().item())\n            cosine = embeddings @ embeddings.T\n            off_diag = cosine[~torch.eye(cosine.size(0), dtype=torch.bool, device=cosine.device)]\n            metrics = {\n                \"embedding_std\": emb_std,\n                \"embedding_mean_norm\": mean_norm,\n                \"embedding_offdiag_mean_cosine\": float(off_diag.mean().item()) if off_diag.numel() else 0.0,\n            }\n            inchikeys = batch[\"inchikey\"]\n            same_vals: list[float] = []\n            diff_vals: list[float] = []\n            for i in range(len(inchikeys)):\n                for j in range(i + 1, len(inchikeys)):\n                    score = float(cosine[i, j].item())\n                    if inchikeys[i] and inchikeys[i] == inchikeys[j]:\n                        same_vals.append(score)\n                    else:\n                        diff_vals.append(score)\n            if same_vals:\n                metrics[\"same_inchikey_mean_cosine\"] = float(sum(same_vals) / len(same_vals))\n            if diff_vals:\n                metrics[\"different_inchikey_mean_cosine\"] = float(sum(diff_vals) / len(diff_vals))\n            return metrics\nimplementation \"nexa_inference/spectral/caching.py\":15-18 (anchor 15, blob 85210cb04f3d4c6add467b1202e5a20357cf7395)\n    def __init__(self, capacity: int = 1024, ttl_seconds: int = 3600) -> None:\n        self.capacity = capacity\n        self.ttl = ttl_seconds\n        self._store: OrderedDict[str, tuple[float, np.ndarray]] = OrderedDict()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 121,
+        "blob": "f2038f264344c61c636e07d6fa92506f9156edb7",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 137,
+        "match_terms": [
+          "embed",
+          "embedd",
+          "embedding",
+          "i"
+        ],
+        "operations": [],
+        "path": "nexa_inference/spectral/embedding.py",
+        "role": "implementation",
+        "start_line": 121,
+        "symbol": "EmbeddingEngine.embed_batch",
+        "text": "    def embed_batch(self, spectrum_tensors: torch.Tensor, batch_size: int = 32) -> torch.Tensor:\n        \"\"\"Generate embeddings for a batch of spectra.\n\n        Args:\n            spectrum_tensors: Tensor of shape (B, N, D)\n            batch_size: Batch size for processing\n\n        Returns:\n            Embedding tensor of shape (B, embedding_dim)\n        \"\"\"\n        embeddings = []\n        for i in range(0, len(spectrum_tensors), batch_size):\n            batch = spectrum_tensors[i : i + batch_size]\n            batch_embeddings = self.embed(batch)\n            embeddings.append(batch_embeddings)\n\n        return torch.cat(embeddings, dim=0)"
+      },
+      {
+        "anchor_line": 21,
+        "blob": "f2038f264344c61c636e07d6fa92506f9156edb7",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 40,
+        "match_terms": [
+          "embed",
+          "embedd",
+          "embedding"
+        ],
+        "operations": [],
+        "path": "nexa_inference/spectral/embedding.py",
+        "role": "implementation",
+        "start_line": 21,
+        "symbol": "EmbeddingEngine.__init__",
+        "text": "    def __init__(\n        self,\n        checkpoint_path: Path,\n        config_path: Optional[Path] = None,\n        device: Optional[str] = None,\n        embedding_dim: int = 768,\n    ):\n        \"\"\"Initialize embedding engine with trained model.\n\n        Args:\n            checkpoint_path: Path to model checkpoint\n            config_path: Optional path to model config\n            device: Device to run inference on (cuda/cpu)\n            embedding_dim: Expected embedding dimension\n        \"\"\"\n        self.device = torch.device(device or (\"cuda\" if torch.cuda.is_available() else \"cpu\"))\n        self.embedding_dim = embedding_dim\n        self.model = self._load_model(checkpoint_path, config_path)\n        self.model.eval()\n        LOGGER.info(f\"Embedding engine initialized on {self.device}\")"
+      },
+      {
+        "anchor_line": 2140,
+        "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 2170,
+        "match_terms": [
+          "embed",
+          "embedd",
+          "embedding",
+          "i",
+          "mean",
+          "metric"
+        ],
+        "operations": [],
+        "path": "nexa_train/backends/msms.py",
+        "role": "implementation",
+        "start_line": 2140,
+        "symbol": "run_msms_backend._embedding_sanity",
+        "text": "    def _embedding_sanity(model: nn.Module, loader: DataLoader, device: torch.device) -> dict[str, float]:\n        model.eval()\n        with torch.no_grad():\n            batch = next(iter(loader))\n            device_batch = _move_batch(batch, device)\n            outputs = model(device_batch)\n            embeddings = outputs[0] if isinstance(outputs, tuple) else outputs\n            emb_std = float(embeddings.std().item())\n            mean_norm = float(embeddings.norm(dim=-1).mean().item())\n            cosine = embeddings @ embeddings.T\n            off_diag = cosine[~torch.eye(cosine.size(0), dtype=torch.bool, device=cosine.device)]\n            metrics = {\n                \"embedding_std\": emb_std,\n                \"embedding_mean_norm\": mean_norm,\n                \"embedding_offdiag_mean_cosine\": float(off_diag.mean().item()) if off_diag.numel() else 0.0,\n            }\n            inchikeys = batch[\"inchikey\"]\n            same_vals: list[float] = []\n            diff_vals: list[float] = []\n            for i in range(len(inchikeys)):\n                for j in range(i + 1, len(inchikeys)):\n                    score = float(cosine[i, j].item())\n                    if inchikeys[i] and inchikeys[i] == inchikeys[j]:\n                        same_vals.append(score)\n                    else:\n                        diff_vals.append(score)\n            if same_vals:\n                metrics[\"same_inchikey_mean_cosine\"] = float(sum(same_vals) / len(same_vals))\n            if diff_vals:\n                metrics[\"different_inchikey_mean_cosine\"] = float(sum(diff_vals) / len(diff_vals))\n            return metrics"
+      },
+      {
+        "anchor_line": 15,
+        "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 18,
+        "match_terms": [
+          "cache",
+          "embed",
+          "embedd",
+          "embedding"
+        ],
+        "operations": [],
+        "path": "nexa_inference/spectral/caching.py",
+        "role": "implementation",
+        "start_line": 15,
+        "symbol": "EmbeddingCache.__init__",
+        "text": "    def __init__(self, capacity: int = 1024, ttl_seconds: int = 3600) -> None:\n        self.capacity = capacity\n        self.ttl = ttl_seconds\n        self._store: OrderedDict[str, tuple[float, np.ndarray]] = OrderedDict()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": [
+      "embedd"
+    ]
+  }
+}

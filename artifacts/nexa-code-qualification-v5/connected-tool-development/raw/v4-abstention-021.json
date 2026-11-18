@@ -1,0 +1,69 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":42-45 (anchor 42, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()\nimplementation \"nexa_evals/core/protocol.py\":42-45 (anchor 42, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 42,
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 45,
+        "match_terms": [
+          "identity",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/protocol.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "Protocol.identity",
+        "text": "    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()"
+      },
+      {
+        "anchor_line": 42,
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 45,
+        "match_terms": [
+          "identity",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/protocol.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "nexa_evals.core.protocol.Protocol.identity",
+        "text": "    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": [
+      "signer"
+    ]
+  }
+}

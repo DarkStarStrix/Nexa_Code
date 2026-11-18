@@ -1,0 +1,243 @@
+{
+  "schema": "nexa.real_workflows.v8",
+  "created_utc": "2026-11-04T03:35:32.107413+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "policy": {
+    "gate": "At least 7/8 complete pairs and all 3 controls; no source edits after freeze",
+    "selection": "Eight real obligations across artifact snapshot integrity, metric accumulation and numerical-control provenance; three test file families; not whole-repository population coverage",
+    "exposure": "Exact anchors checked against canonical and prior workflow manifests; file families and patterns may be familiar",
+    "negative_basis": "Snapshot verification failure raises; telemetry preserves nonfinite values; nonzero numerical differences raise despite passed flag"
+  },
+  "cases": [
+    {
+      "id": "snapshot-checksum",
+      "group": "runtime",
+      "q": "Where does artifact snapshot upload fail when remote checksum verification fails, and which regression simulates a checksum mismatch?",
+      "literal": "artifact snapshot",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/runtime/test_artifact_snapshot.py",
+          "blob": "5479246c71fe46df58ab48912bb1cad362e85b48",
+          "line": 73,
+          "text": "        runner.upload_snapshot(root, \"fixture:artifacts/run\")"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/runtime/closeout.py",
+          "blob": "6a75f9b3b49d700f01672e24be31a59effab05f1",
+          "line": 109,
+          "text": "                raise RuntimeError(f\"artifact snapshot {operation} failed: {result.stderr.strip()}\")"
+        }
+      ]
+    },
+    {
+      "id": "snapshot-copy-check",
+      "group": "runtime",
+      "q": "Where does snapshot publication run copy followed by a one-way check, and which regression verifies both operations?",
+      "literal": "one-way",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/runtime/test_artifact_snapshot.py",
+          "blob": "5479246c71fe46df58ab48912bb1cad362e85b48",
+          "line": 36,
+          "text": "    assert [command[1] for command in calls] == [\"copy\", \"check\"]"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/runtime/closeout.py",
+          "blob": "6a75f9b3b49d700f01672e24be31a59effab05f1",
+          "line": 106,
+          "text": "        for operation, options in ((\"copy\", [\"--transfers\", \"2\"]), (\"check\", [\"--one-way\"])):"
+        }
+      ]
+    },
+    {
+      "id": "telemetry-detach",
+      "group": "training",
+      "q": "Where does metric accumulation detach loss tensors before storing them, and which regression verifies the accumulated total retains no autograd graph?",
+      "literal": "detach",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_telemetry.py",
+          "blob": "86dba9f7b07e1200e6a48ceb4f97ca3f22c9e893",
+          "line": 30,
+          "text": "    assert not accumulator._total.requires_grad"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/llm/telemetry.py",
+          "blob": "ed3299b2279763cd414b14d31dc23bf90d33ea2e",
+          "line": 21,
+          "text": "        values = {name: value.detach() for name, value in losses.items()}"
+        }
+      ]
+    },
+    {
+      "id": "telemetry-schema",
+      "group": "training",
+      "q": "Where does metric accumulation reject changing metric keys during an optimizer update, and which regression changes loss to ce?",
+      "literal": "metric schema changed",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_telemetry.py",
+          "blob": "86dba9f7b07e1200e6a48ceb4f97ca3f22c9e893",
+          "line": 32,
+          "text": "        accumulator.add({\"ce\": loss}, ())"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/llm/telemetry.py",
+          "blob": "ed3299b2279763cd414b14d31dc23bf90d33ea2e",
+          "line": 32,
+          "text": "            raise ValueError(\"metric schema changed within optimizer update\")"
+        }
+      ]
+    },
+    {
+      "id": "telemetry-nan",
+      "group": "training",
+      "q": "Where does the batched metric snapshot expose accumulated values without sanitizing NaN, and which regression checks a NaN loss remains NaN?",
+      "literal": "snapshot",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_telemetry.py",
+          "blob": "86dba9f7b07e1200e6a48ceb4f97ca3f22c9e893",
+          "line": 39,
+          "text": "    assert torch.isnan(torch.tensor(accumulator.snapshot()[\"loss\"]))"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/llm/telemetry.py",
+          "blob": "ed3299b2279763cd414b14d31dc23bf90d33ea2e",
+          "line": 46,
+          "text": "        return dict(zip(self._keys, self._total.cpu().tolist(), strict=True))"
+        }
+      ]
+    },
+    {
+      "id": "control-code",
+      "group": "project",
+      "q": "Where does NexaSci telemetry numerical-control verification reject changed model source, and which regression changes model.py before verification?",
+      "literal": "code changed",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_telemetry_control.py",
+          "blob": "63288f36c83e5344ba0f416aa8c34a53bb595642",
+          "line": 132,
+          "text": "        verify(root, path)"
+        },
+        {
+          "role": "implementation",
+          "path": "projects/nexa_sci/tools/benchmark_telemetry.py",
+          "blob": "f3eab173df698b58e7ffd480abf46e16fd3cd8a6",
+          "line": 86,
+          "text": "            raise ValueError(\"numerical control model/objective/telemetry code changed\")"
+        }
+      ]
+    },
+    {
+      "id": "control-nonzero",
+      "group": "project",
+      "q": "Where does NexaSci telemetry numerical-control verification reject a nonzero deterministic gradient difference even when the artifact says passed, and which regression injects that difference?",
+      "literal": "exactly equal",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_telemetry_control.py",
+          "blob": "63288f36c83e5344ba0f416aa8c34a53bb595642",
+          "line": 107,
+          "text": "        verify(*fixture(tmp_path, alter))"
+        },
+        {
+          "role": "implementation",
+          "path": "projects/nexa_sci/tools/benchmark_telemetry.py",
+          "blob": "f3eab173df698b58e7ffd480abf46e16fd3cd8a6",
+          "line": 121,
+          "text": "                raise ValueError(\"deterministic numerical control is not exactly equal\")"
+        }
+      ]
+    },
+    {
+      "id": "control-default-parity",
+      "group": "project",
+      "q": "Where does accepted NexaSci telemetry control explicitly decline default-backend bitwise reproducibility, and which regression verifies this limit?",
+      "literal": "default_backend_bitwise_reproducible",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_telemetry_control.py",
+          "blob": "63288f36c83e5344ba0f416aa8c34a53bb595642",
+          "line": 90,
+          "text": "    assert result[\"default_backend_bitwise_reproducible\"] is False"
+        },
+        {
+          "role": "implementation",
+          "path": "projects/nexa_sci/tools/benchmark_telemetry.py",
+          "blob": "f3eab173df698b58e7ffd480abf46e16fd3cd8a6",
+          "line": 130,
+          "text": "        \"default_backend_bitwise_reproducible\": False,"
+        }
+      ]
+    },
+    {
+      "id": "snapshot-ignore-checksum",
+      "group": "runtime",
+      "q": "Where does artifact snapshot upload automatically ignore a failed remote checksum check and mark the upload verified anyway?",
+      "literal": "ignore checksum",
+      "kind": "unsupported",
+      "scope": "nexa_compute/runtime",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "telemetry-repair-nan",
+      "group": "training",
+      "q": "Where does metric accumulation automatically replace NaN losses with zero before returning a valid snapshot?",
+      "literal": "replace NaN",
+      "kind": "unsupported",
+      "scope": "nexa_train/adapters/llm",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "control-trust-passed",
+      "group": "project",
+      "q": "Where does NexaSci telemetry numerical-control verification accept nonzero deterministic gradient differences solely because the artifact is marked passed?",
+      "literal": "accept nonzero",
+      "kind": "unsupported",
+      "scope": "projects/nexa_sci/tools",
+      "fresh": true,
+      "gold": []
+    }
+  ]
+}

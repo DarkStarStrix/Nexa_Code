@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":160-178 (anchor 160, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\n    def sync_run_to_durable(self, run_id: str) -> None:\n        \"\"\"Sync entire run directory from scratch to durable.\"\"\"\n        scratch_run = self.run_dir_scratch(run_id)\n        durable_run = self.run_dir_durable(run_id)\n\n        if not scratch_run.exists():\n            return\n\n        durable_run.mkdir(parents=True, exist_ok=True)\n        _check_disk_space(scratch_run, durable_run)\n\n        # Copy all files\n        for item in scratch_run.iterdir():\n            dest = durable_run / item.name\n            if item.is_file():\n                dest.parent.mkdir(parents=True, exist_ok=True)\n                _copy_file_with_retry(item, dest)\n            elif item.is_dir():\n                _copy_directory_with_retry(item, dest)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 160,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 178,
+        "match_terms": [
+          "core",
+          "durable",
+          "nexa",
+          "not",
+          "py",
+          "run",
+          "scratch",
+          "storage",
+          "sync"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 160,
+        "symbol": "StoragePaths.sync_run_to_durable",
+        "text": "    def sync_run_to_durable(self, run_id: str) -> None:\n        \"\"\"Sync entire run directory from scratch to durable.\"\"\"\n        scratch_run = self.run_dir_scratch(run_id)\n        durable_run = self.run_dir_durable(run_id)\n\n        if not scratch_run.exists():\n            return\n\n        durable_run.mkdir(parents=True, exist_ok=True)\n        _check_disk_space(scratch_run, durable_run)\n\n        # Copy all files\n        for item in scratch_run.iterdir():\n            dest = durable_run / item.name\n            if item.is_file():\n                dest.parent.mkdir(parents=True, exist_ok=True)\n                _copy_file_with_retry(item, dest)\n            elif item.is_dir():\n                _copy_directory_with_retry(item, dest)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

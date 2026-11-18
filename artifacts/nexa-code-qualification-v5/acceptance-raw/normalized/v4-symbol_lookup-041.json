@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 25,
+      "line_start": 22,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class LineageEdge:\n    source: str\n    target: str\n    type: str  # generated_by, trained_on, derived_from"
+    },
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 18,
+      "line_start": 14,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class LineageNode:\n    id: str\n    type: str  # dataset, model, job\n    name: str\n    metadata: Dict[str, str] = field(default_factory=dict)"
+    },
+    {
+      "git_blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+      "line_end": 24,
+      "line_start": 14,
+      "path": "nexa_compute/config/project_registry.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class ProjectRecord:\n    slug: str\n    display_name: str\n    lifecycle: str\n    executable_root: str\n    documentation_root: str\n    entrypoints: tuple[str, ...]\n    test_roots: tuple[str, ...]\n    archive_receipt: str\n    reopen_contract: str\n    provenance_record: str"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

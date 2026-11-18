@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_materials_production.py\":787-797 (anchor 787, blob 8ccae810f971213dd0e3a566635f6807a08d8c9a)\ndef test_scale_runner_balances_real_input_paths_by_size(tmp_path: Path) -> None:\n    paths = []\n    for index, size in enumerate([10, 9, 2, 1]):\n        path = tmp_path / f\"source-{index}.aselmdb\"\n        path.write_bytes(b\"x\" * size)\n        paths.append(path)\n\n    groups = _balanced_path_groups(paths, shard_count=2)\n    group_sizes = sorted(sum(path.stat().st_size for path in group) for group in groups)\n\n    assert group_sizes == [11, 11]\ntest \"tests/core/test_core_units.py\":441-447 (anchor 441, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_raises_on_size_mismatch(self, tmp_path):\n        src = tmp_path / \"src.bin\"\n        dst = tmp_path / \"dst.bin\"\n        src.write_bytes(b\"abc\")\n        dst.write_bytes(b\"ab\")\n        with pytest.raises(IOError, match=\"size mismatch\"):\n            _verify_checksum(src, dst)\ntest \"tests/infra/test_experiment_mirror_scan_cache.py\":53-61 (anchor 53, blob 29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd)\ndef test_equal_size_content_change_with_restored_mtime_is_detected(tmp_path):\n    worker, source, transport = mirror(tmp_path)\n    worker.scan_and_process()\n    before = source.stat()\n    source.write_bytes(b\"changed! checkpoint!\")\n    assert source.stat().st_size == before.st_size\n    os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))\n    worker.scan_and_process()\n    assert len(transport.uploads) == 2\ntest \"tests/msms/test_msms_frontend.py\":298-339 (anchor 298, blob 65c3c28cf09a9e1b0ff01272e57bbff97cbb0100)\ndef test_select_hdf5_files_respects_file_and_byte_caps(monkeypatch):\n    monkeypatch.setattr(\n        \"huggingface_hub.list_repo_files\",\n        lambda repo_id, repo_type, token: [\n            \"data/GeMS_A.hdf5\",\n            \"data/GeMS_B.hdf5\",\n            \"data/GeMS_C.hdf5\",\n        ],\n    )\n\n    class _Sibling:\n        def __init__(self, name, size):\n            self.rfilename = name\n            self.size = size\n\n    class _Info:\n        siblings = [\n            _Sibling(\"data/GeMS_A.hdf5\", 10),\n            _Sibling(\"data/GeMS_B.hdf5\", 15),\n            _Sibling(\"data/GeMS_C.hdf5\", 20),\n        ]\n\n    class _Api:\n        def __init__(self, token=None):\n            self.token = token\n\n        def dataset_info(self, repo_id, files_metadata=True):\n            return _Info()\n\n    monkeypatch.setattr(\"huggingface_hub.HfApi\", _Api)\n\n    selected, sizes = spp.select_hdf5_files(\n        dataset_id=\"roman-bushuiev/GeMS\",\n        data_dir=\"data\",\n        hf_token=None,\n        max_files=2,\n        max_bytes=25,\n    )\n\n    assert selected == [\"data/GeMS_A.hdf5\", \"data/GeMS_B.hdf5\"]\n    assert sizes[\"data/GeMS_A.hdf5\"] == 10\n    assert sizes[\"data/GeMS_B.hdf5\"] == 15",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 787,
+        "blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 797,
+        "match_terms": [
+          "byte",
+          "size"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_materials_production.py",
+        "role": "test",
+        "start_line": 787,
+        "symbol": "test_scale_runner_balances_real_input_paths_by_size",
+        "text": "def test_scale_runner_balances_real_input_paths_by_size(tmp_path: Path) -> None:\n    paths = []\n    for index, size in enumerate([10, 9, 2, 1]):\n        path = tmp_path / f\"source-{index}.aselmdb\"\n        path.write_bytes(b\"x\" * size)\n        paths.append(path)\n\n    groups = _balanced_path_groups(paths, shard_count=2)\n    group_sizes = sorted(sum(path.stat().st_size for path in group) for group in groups)\n\n    assert group_sizes == [11, 11]"
+      },
+      {
+        "anchor_line": 441,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 447,
+        "match_terms": [
+          "byte",
+          "checksum",
+          "size"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 441,
+        "symbol": "TestVerifyChecksum.test_raises_on_size_mismatch",
+        "text": "    def test_raises_on_size_mismatch(self, tmp_path):\n        src = tmp_path / \"src.bin\"\n        dst = tmp_path / \"dst.bin\"\n        src.write_bytes(b\"abc\")\n        dst.write_bytes(b\"ab\")\n        with pytest.raises(IOError, match=\"size mismatch\"):\n            _verify_checksum(src, dst)"
+      },
+      {
+        "anchor_line": 53,
+        "blob": "29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 61,
+        "match_terms": [
+          "byte",
+          "size"
+        ],
+        "operations": [],
+        "path": "tests/infra/test_experiment_mirror_scan_cache.py",
+        "role": "test",
+        "start_line": 53,
+        "symbol": "test_equal_size_content_change_with_restored_mtime_is_detected",
+        "text": "def test_equal_size_content_change_with_restored_mtime_is_detected(tmp_path):\n    worker, source, transport = mirror(tmp_path)\n    worker.scan_and_process()\n    before = source.stat()\n    source.write_bytes(b\"changed! checkpoint!\")\n    assert source.stat().st_size == before.st_size\n    os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))\n    worker.scan_and_process()\n    assert len(transport.uploads) == 2"
+      },
+      {
+        "anchor_line": 298,
+        "blob": "65c3c28cf09a9e1b0ff01272e57bbff97cbb0100",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 339,
+        "match_terms": [
+          "byte",
+          "size"
+        ],
+        "operations": [],
+        "path": "tests/msms/test_msms_frontend.py",
+        "role": "test",
+        "start_line": 298,
+        "symbol": "test_select_hdf5_files_respects_file_and_byte_caps",
+        "text": "def test_select_hdf5_files_respects_file_and_byte_caps(monkeypatch):\n    monkeypatch.setattr(\n        \"huggingface_hub.list_repo_files\",\n        lambda repo_id, repo_type, token: [\n            \"data/GeMS_A.hdf5\",\n            \"data/GeMS_B.hdf5\",\n            \"data/GeMS_C.hdf5\",\n        ],\n    )\n\n    class _Sibling:\n        def __init__(self, name, size):\n            self.rfilename = name\n            self.size = size\n\n    class _Info:\n        siblings = [\n            _Sibling(\"data/GeMS_A.hdf5\", 10),\n            _Sibling(\"data/GeMS_B.hdf5\", 15),\n            _Sibling(\"data/GeMS_C.hdf5\", 20),\n        ]\n\n    class _Api:\n        def __init__(self, token=None):\n            self.token = token\n\n        def dataset_info(self, repo_id, files_metadata=True):\n            return _Info()\n\n    monkeypatch.setattr(\"huggingface_hub.HfApi\", _Api)\n\n    selected, sizes = spp.select_hdf5_files(\n        dataset_id=\"roman-bushuiev/GeMS\",\n        data_dir=\"data\",\n        hf_token=None,\n        max_files=2,\n        max_bytes=25,\n    )\n\n    assert selected == [\"data/GeMS_A.hdf5\", \"data/GeMS_B.hdf5\"]\n    assert sizes[\"data/GeMS_A.hdf5\"] == 10\n    assert sizes[\"data/GeMS_B.hdf5\"] == 15"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

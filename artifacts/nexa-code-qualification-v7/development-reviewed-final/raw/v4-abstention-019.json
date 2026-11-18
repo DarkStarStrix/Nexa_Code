@@ -1,0 +1,86 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/compare.py\":29-53 (anchor 29, blob 09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3)\ndef compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:\n    reasons: list[str] = []\n    if len(results) < 2:\n        return Comparison(\n            spec, \"insufficient_evidence\", (\"at least two results are required\",), tuple(r.result_id for r in results)\n        )\n    if not spec.required_protocol:\n        reasons.append(\"comparison requires required_protocol\")\n    if not spec.required_population:\n        reasons.append(\"comparison requires required_population\")\n    if spec.paired and not spec.metadata.get(\"pairing_key\"):\n        reasons.append(\"paired comparison requires pairing_key\")\n    for result in results:\n        if result.status != \"sealed\":\n            reasons.append(f\"{result.result_id} is not sealed\")\n        if spec.required_protocol and result.protocol_id != spec.required_protocol:\n            reasons.append(f\"{result.result_id} has a different protocol\")\n        if spec.required_population and result.population_id != spec.required_population:\n            reasons.append(f\"{result.result_id} has a different population\")\n        missing = set(spec.required_metrics) - set(result.estimates)\n        if missing:\n            reasons.append(f\"{result.result_id} is missing metrics: {sorted(missing)}\")\n    return Comparison(\n        spec, \"eligible\" if not reasons else \"incompatible\", tuple(reasons), tuple(r.result_id for r in results)\n    )\nimplementation \"nexa_compute/research/core/report.py\":118-130 (anchor 118, blob 3df88b5900a999d29ba99d5800793f2a1dbb6f63)\n    def _referenced_source_ids(self) -> set[str]:\n        source_ids: set[str] = set()\n        for section in self.sections:\n            section_text = \"\\n\".join(\n                [\n                    section.body,\n                    section.research.latest_summary,\n                    \" \".join(section.review.supporting_source_ids),\n                ]\n            )\n            source_ids.update(_SOURCE_ID_RE.findall(section_text))\n            source_ids.update(source_id for source_id in section.review.supporting_source_ids if source_id)\n        return source_ids\nimplementation \"nexa_data/adapters/materials/trajectory.py\":10-43 (anchor 10, blob c1a3ae90385028458489cc43f9800c80ac2fd13b)\ndef _load_paired_rows(path: Path, *, max_rows: int) -> list[dict[str, Any]]:\n    from nexa_data.adapters.materials.batches import MaterialJsonlDataset\n\n    buckets: dict[str, list[tuple[str, dict[str, Any]]]] = {}\n    for row in MaterialJsonlDataset(\n        [path],\n        shuffle_files=False,\n        require_trajectory_pairs=True,\n    ):\n        profile = str(row.get(\"stable_manifold_profile\") or \"unknown\")\n        identity = row.get(\"trajectory_source_id\") or row.get(\"record_id\") or row.get(\"formula\")\n        order = hashlib.sha256(f\"{profile}:{identity}\".encode()).hexdigest()\n        buckets.setdefault(profile, []).append((order, row))\n    for rows in buckets.values():\n        rows.sort(key=lambda item: item[0])\n    selected: list[dict[str, Any]] = []\n    profile_names = sorted(buckets)\n    offsets = {profile: 0 for profile in profile_names}\n    target = max(int(max_rows), 1)\n    while len(selected) < target:\n        emitted = False\n        for profile in profile_names:\n            offset = offsets[profile]\n            rows = buckets[profile]\n            if offset >= len(rows):\n                continue\n            selected.append(rows[offset][1])\n            offsets[profile] = offset + 1\n            emitted = True\n            if len(selected) >= target:\n                break\n        if not emitted:\n            break\n    return selected",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 29,
+        "blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 53,
+        "match_terms": [
+          "compare",
+          "paired"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_evals/core/compare.py",
+        "role": "implementation",
+        "start_line": 29,
+        "symbol": "compare",
+        "text": "def compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:\n    reasons: list[str] = []\n    if len(results) < 2:\n        return Comparison(\n            spec, \"insufficient_evidence\", (\"at least two results are required\",), tuple(r.result_id for r in results)\n        )\n    if not spec.required_protocol:\n        reasons.append(\"comparison requires required_protocol\")\n    if not spec.required_population:\n        reasons.append(\"comparison requires required_population\")\n    if spec.paired and not spec.metadata.get(\"pairing_key\"):\n        reasons.append(\"paired comparison requires pairing_key\")\n    for result in results:\n        if result.status != \"sealed\":\n            reasons.append(f\"{result.result_id} is not sealed\")\n        if spec.required_protocol and result.protocol_id != spec.required_protocol:\n            reasons.append(f\"{result.result_id} has a different protocol\")\n        if spec.required_population and result.population_id != spec.required_population:\n            reasons.append(f\"{result.result_id} has a different population\")\n        missing = set(spec.required_metrics) - set(result.estimates)\n        if missing:\n            reasons.append(f\"{result.result_id} is missing metrics: {sorted(missing)}\")\n    return Comparison(\n        spec, \"eligible\" if not reasons else \"incompatible\", tuple(reasons), tuple(r.result_id for r in results)\n    )"
+      },
+      {
+        "anchor_line": 118,
+        "blob": "3df88b5900a999d29ba99d5800793f2a1dbb6f63",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 130,
+        "match_terms": [
+          "ids"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_compute/research/core/report.py",
+        "role": "implementation",
+        "start_line": 118,
+        "symbol": "ResearchReport._referenced_source_ids",
+        "text": "    def _referenced_source_ids(self) -> set[str]:\n        source_ids: set[str] = set()\n        for section in self.sections:\n            section_text = \"\\n\".join(\n                [\n                    section.body,\n                    section.research.latest_summary,\n                    \" \".join(section.review.supporting_source_ids),\n                ]\n            )\n            source_ids.update(_SOURCE_ID_RE.findall(section_text))\n            source_ids.update(source_id for source_id in section.review.supporting_source_ids if source_id)\n        return source_ids"
+      },
+      {
+        "anchor_line": 10,
+        "blob": "c1a3ae90385028458489cc43f9800c80ac2fd13b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 43,
+        "match_terms": [
+          "paired",
+          "true"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_data/adapters/materials/trajectory.py",
+        "role": "implementation",
+        "start_line": 10,
+        "symbol": "_load_paired_rows",
+        "text": "def _load_paired_rows(path: Path, *, max_rows: int) -> list[dict[str, Any]]:\n    from nexa_data.adapters.materials.batches import MaterialJsonlDataset\n\n    buckets: dict[str, list[tuple[str, dict[str, Any]]]] = {}\n    for row in MaterialJsonlDataset(\n        [path],\n        shuffle_files=False,\n        require_trajectory_pairs=True,\n    ):\n        profile = str(row.get(\"stable_manifold_profile\") or \"unknown\")\n        identity = row.get(\"trajectory_source_id\") or row.get(\"record_id\") or row.get(\"formula\")\n        order = hashlib.sha256(f\"{profile}:{identity}\".encode()).hexdigest()\n        buckets.setdefault(profile, []).append((order, row))\n    for rows in buckets.values():\n        rows.sort(key=lambda item: item[0])\n    selected: list[dict[str, Any]] = []\n    profile_names = sorted(buckets)\n    offsets = {profile: 0 for profile in profile_names}\n    target = max(int(max_rows), 1)\n    while len(selected) < target:\n        emitted = False\n        for profile in profile_names:\n            offset = offsets[profile]\n            rows = buckets[profile]\n            if offset >= len(rows):\n                continue\n            selected.append(rows[offset][1])\n            offsets[profile] = offset + 1\n            emitted = True\n            if len(selected) >= target:\n                break\n        if not emitted:\n            break\n    return selected"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "mutate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

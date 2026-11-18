@@ -1,0 +1,17 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -397,9 +397,14 @@
+     scoped_subject = re.search(r"\bwhere\s+(?:does|do)\s+(.+?)\s+(?:reject\w*|enforc\w*|validat\w*|load\w*|stor\w*|return\w*|preserv\w*)\b", query.lower())
+     required_subject = (tokens(scoped_subject[1]) - {"the", "this", "that", "selected", "local", "shared", "its"}) if scoped_subject else set()
+ 
++    requirement = re.search(r"\bwhere\s+(?:does|do)\s+(.+?)\s+requir\w*\b", query.lower())
++    requirement_subject = tokens(requirement[1]) - {"the", "this", "that", "selected", "local", "shared", "its"} if requirement else set()
++    requirement_head = tokens(requirement[1].split()[-1]) if requirement else set()
+     for row in rows[:2]:
+         source = row[6] + " " + row[3] + " " + os.fsdecode(row[0])
+         content = tokens(source)
++        if requirement_subject and (not requirement_head <= content or len(requirement_subject & content) < min(2,len(requirement_subject))):
++            continue
+         if required_subject and not required_subject <= content:
+             continue
+         if hints and not hints.issubset(set(re.findall(r"[^\W_]+", source.lower()))):

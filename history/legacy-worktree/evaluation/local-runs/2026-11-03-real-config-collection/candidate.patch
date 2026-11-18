@@ -1,0 +1,58 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -1135,6 +1135,44 @@
+                 if target.is_absolute() or ".." in target.parts or target.suffix not in {".yml",".yaml"}:
+                     continue
+                 loaded[stmt.targets[0].id]=target
++            assignments = {stmt.targets[0].id: stmt.value for stmt in test.body
++                           if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name)
++                           and stmt.targets[0].id in stable}
++            def loaded_dependencies(expr, seen=frozenset()):
++                names = {node.id for node in ast.walk(expr) if isinstance(node,ast.Name)}
++                found = names & loaded.keys()
++                if len(seen) >= 8:
++                    return found
++                for name in names - seen - loaded.keys():
++                    if name in assignments:
++                        found |= loaded_dependencies(assignments[name],seen | {name})
++                return found
++            for check in test.body:
++                if not isinstance(check,ast.Assert):
++                    continue
++                calls=[node for node in ast.walk(check.test) if isinstance(node,ast.Call)
++                       and isinstance(node.func,ast.Attribute) and node.func.attr=="startswith"
++                       and len(node.args)==1 and isinstance(node.args[0],ast.Constant)
++                       and isinstance(node.args[0].value,str) and node.args[0].value]
++                deps=loaded_dependencies(check.test)
++                if len(calls)!=1 or len(deps)!=1:
++                    continue
++                target=loaded[next(iter(deps))];literal=calls[0].args[0].value
++                spans=sources.db.execute("""SELECT v.oid,s.start,s.body FROM variants v JOIN members m ON m.variant=v.id
++                    JOIN spans s ON s.key=v.key JOIN blobs b ON b.key=v.key
++                    WHERE m.snapshot=? AND substr(v.path,1,length(?))=? AND v.path=? AND s.kind='text' AND b.state='ok'""",
++                    (*sources.params,os.fsencode(target))).fetchall()
++                hits={}
++                for oid,start,body in spans:
++                    for offset,line in enumerate(body.splitlines()):
++                        if literal in line:
++                            hits[(oid,start+offset,line)]=len((tokens(line)-tokens(literal)) & topic)
++                ordered=sorted(hits,key=hits.get,reverse=True)
++                if not ordered or hits[ordered[0]]==0 or len(ordered)>1 and hits[ordered[0]]==hits[ordered[1]]:
++                    continue
++                oid,line,text=ordered[0]
++                pairs.add(((row[0],src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
++                           (os.fsencode(target),oid,"text","",line,line,text)))
+             for check in test.body:
+                 if not (isinstance(check,ast.Assert) and isinstance(check.test,ast.Compare) and len(check.test.ops)==1
+                         and isinstance(check.test.ops[0],ast.Eq) and isinstance(check.test.comparators[0],ast.Constant)
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -474,7 +474,7 @@
+                 if not early:
+                     early = declared_mapping_candidate(sources, primary[0], tokens(query))
+                     if early:
+-                        route_reason = "The test explicitly loads this indexed configuration path and asserts a matching scalar key/value. Nested YAML semantics and runtime execution are unverified; these are unlinked candidates."
++                        route_reason = "The test explicitly loads this indexed configuration path and asserts a matching scalar or prefix through local references. Nested YAML and collection semantics and runtime execution are unverified; these are unlinked candidates."
+                 if not early:
+                     early = declared_script_candidate(sources, primary[0], tokens(query))
+                     if early:

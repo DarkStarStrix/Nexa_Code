@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+      "line_end": 2994,
+      "line_start": 2992,
+      "path": "nexa_train/objectives/materials.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _weighted_mean(values: Any, weights: Any) -> Any:\n    weights = weights.to(values.dtype)\n    return (values * weights).sum() / weights.sum().clamp(min=1e-8)"
+    },
+    {
+      "git_blob": "1f6655a6b20c3ca269d3ea4f25168a0a8a8739d7",
+      "line_end": 228,
+      "line_start": 203,
+      "path": "scripts/materials/train_nexamat_v33_preconditioned_energy.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    if not rows:\n        return {}\n    keys = set.intersection(*(set(row) for row in rows)) - {\"_rows\"}\n    actionable_weights = {\n        \"coordinate_contraction\": \"coordinate_actionable_fraction\",\n        \"lattice_contraction\": \"lattice_actionable_fraction\",\n        \"pair_distance_contraction\": \"pair_distance_actionable_fraction\",\n    }\n    result: dict[str, float] = {}\n    for key in sorted(keys):\n        weighted_rows = []\n        for row in rows:\n            value = float(row[key])\n            if not math.isfinite(value):\n                continue\n            weight = float(row[\"_rows\"])\n            actionable_key = actionable_weights.get(key)\n            if actionable_key is not None:\n                weight *= max(0.0, min(float(row.get(actionable_key, 0.0)), 1.0))\n            if weight > 0.0:\n                weighted_rows.append((value, weight))\n        if weighted_rows:\n            total_weight = sum(weight for _, weight in weighted_rows)\n            result[key] = sum(value * weight for value, weight in weighted_rows) / total_weight\n    return result"
+    },
+    {
+      "git_blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+      "line_end": 45,
+      "line_start": 41,
+      "path": "scripts/materials/audit_nexamat_v33_force_pathways.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    total = sum(row[\"sites\"] for row in rows)\n    return {\n        key: sum(row[key] * row[\"sites\"] for row in rows) / max(total, 1.0) for key in (\"force_mae\", \"force_cosine\")\n    } | {\"sites\": total}"
+    },
+    {
+      "git_blob": "99f54554a22b9eea39c2a9c5171f4e744211b911",
+      "line_end": 123,
+      "line_start": 118,
+      "path": "scripts/materials/train_nexamat_v34_mace_representation.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    if not rows:\n        return {}\n    total_rows = sum(row[\"_rows\"] for row in rows)\n    keys = set.intersection(*(set(row) for row in rows)) - {\"_rows\"}\n    return {name: sum(row[name] * row[\"_rows\"] for row in rows) / total_rows for name in sorted(keys)}"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

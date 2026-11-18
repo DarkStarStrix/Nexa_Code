@@ -1,0 +1,522 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      },
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-032",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "literal_anchors": [
+              "TaskKind = Literal[\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"]",
+              "BackendKind = Literal[\"hf_runtime\", \"vllm\", \"auto\"]"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c06f3109911721cb0954d85de518f8c832e9d49ba42090a3a9e7a6f4ef7819d7",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "literal_anchors": [
+              "if reference is not None:",
+              "return ModelCapabilities(model_name=reference, task=\"generation\", backend=\"vllm\")",
+              "raise ValueError(\"Provide checkpoint_path, config_path, or reference\")"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "79f4c27b440b2a42188404f7bec9154b8cbf6c2310d12930b8d11356b54bd849",
+            "symbols": [
+              {
+                "line_end": 89,
+                "line_start": 43,
+                "symbol": "load_capabilities"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "MSMS training backend initialization is not reference-only inference serving. Covered: No requested reference-only fallback or literal declarations Missing: Reference->generation/vllm and legal task/backend literals",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need literals and reference->generation/vllm; no reference error."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      },
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      },
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "6bacd88f027333cfaf5adf011b293b10da69d6b48c3a27922f68bdf04cc1c46a",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "b4bbdf5242cfd8d03529c0a1fe26bb00709d3e244a8f37c56acca9e6e40c25e7",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 219,
+            "line_start": 121,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 219,
+            "line_start": 121,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0db4ba3327de5d8a8777f94ebe79030a932de69befbb268b4a4147947667314f",
+        "state": "pass"
+      },
+      "passage_sha256": "aa27523c7d604d459f59100e70384badb06ddaa276a1f5df9e71388d0273b108",
+      "relevance": {
+        "reason": "MSMS training backend initialization is not reference-only inference serving.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 219,
+            "line_start": 121,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9636a226f7450104dbf2db4a29764a091e19dba93774e5c9516b556e20ea486e",
+        "state": "pass"
+      },
+      "passage_sha256": "ac6e5afe65cd60f86646218538f541eb027beb607fd35d8ed6e2a76a960263c4",
+      "relevance": {
+        "reason": "Checkpoint task inference lists task strings but is not the legal TaskKind/BackendKind aliases or reference-only branch.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2387,
+            "line_start": 2386,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2387,
+            "line_start": 2386,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "734ee925a552e00636d678685345f2c50d8ac0438bc892692f538af7d24a089e",
+        "state": "pass"
+      },
+      "passage_sha256": "99e701bce1fa0918fc818f83d7201edec1d9d2909fa691a87225d190c5ea4c32",
+      "relevance": {
+        "reason": "Chemistry target backend selection is unrelated to serving backends.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2387,
+            "line_start": 2386,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+            "line_end": 100,
+            "line_start": 90,
+            "path": "nexa_evals/adapters/llm/tasks.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+            "line_end": 100,
+            "line_start": 90,
+            "path": "nexa_evals/adapters/llm/tasks.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8fcb71a7cfda6aa792ae564f1e3b86b8e557a190432470fea9337af416543cb4",
+        "state": "pass"
+      },
+      "passage_sha256": "958fa33c3f21db23aec909d39b6456420d0bdbb87666da19a6b529ace34a362c",
+      "relevance": {
+        "reason": "LLM evaluation task registration is unrelated to serving manifest fallback.",
+        "source_refs": [
+          {
+            "git_blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+            "line_end": 100,
+            "line_start": 90,
+            "path": "nexa_evals/adapters/llm/tasks.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "MSMS training backend initialization is not reference-only inference serving.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      },
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "df2c1cb7fcdc843baf080800d63752204129c8638fdcc2d1be003d2e977c6025",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      },
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

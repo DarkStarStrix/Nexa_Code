@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":74-88 (anchor 74, blob eacb4d641b6609cec94340633f1c5f573e751998)\n    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")\nimplementation \"nexa_evals/core/protocol.py\":28-40 (anchor 28, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")\nimplementation \"nexa_compute/data/quality.py\":26-66 (anchor 26, blob 2001a0fade2cb3b71dafe24ec730c417be1a5cfd)\n    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )\nimplementation \"nexa_evals/cli.py\":94-99 (anchor 94, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/evidence.py",
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "start_line": 74,
+        "end_line": 88,
+        "text": "    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")",
+        "anchor_line": 74,
+        "encoding": "utf-8",
+        "symbol": "EvidenceBundle.validate",
+        "match_terms": [
+          "evidence",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/protocol.py",
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "start_line": 28,
+        "end_line": 40,
+        "text": "    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")",
+        "anchor_line": 28,
+        "encoding": "utf-8",
+        "symbol": "Protocol.validate",
+        "match_terms": [
+          "one",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/quality.py",
+        "blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "start_line": 26,
+        "end_line": 66,
+        "text": "    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "DataValidator.validate_schema",
+        "match_terms": [
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 94,
+        "end_line": 99,
+        "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))",
+        "anchor_line": 94,
+        "encoding": "utf-8",
+        "symbol": "validate_protocol",
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "tools": [
+      {
+        "annotations": {
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Search the codebase with a natural-language question. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the configured default repository and its current HEAD unless repo or a full commit sha is supplied. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "max_bytes": {
+              "maximum": 65536,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            "question": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "repo": {
+              "description": "Optional registered repository name",
+              "minLength": 1,
+              "type": "string"
+            },
+            "scope": {
+              "description": "Optional repository-relative directory",
+              "type": "string"
+            },
+            "sha": {
+              "description": "Optional full commit SHA; defaults to HEAD resolved once per call",
+              "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "type": "object"
+        },
+        "name": "read_evidence"
+      }
+    ]
+  }
+]

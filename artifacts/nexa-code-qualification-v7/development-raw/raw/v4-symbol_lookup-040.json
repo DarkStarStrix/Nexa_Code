@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/monitoring/cost_alerts.py\":41-60 (anchor 41, blob 7f59ee2039d01ef0bb7877bbf98d41770e39a1f0)\n    def _check_budget(self, project_id: str) -> None:\n        if project_id not in self.budgets:\n            return\n\n        budget = self.budgets[project_id]\n        spend = self.current_spend[project_id]\n        percent = (spend / budget.monthly_limit_usd) * 100\n\n        if percent >= 100:\n            self._alert(\n                project_id,\n                f\"Budget Exceeded: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.CRITICAL,\n            )\n        elif percent >= budget.alert_threshold_percent:\n            self._alert(\n                project_id,\n                f\"Budget Warning: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.WARNING,\n            )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 41,
+        "blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 60,
+        "match_terms": [
+          "budget",
+          "cost",
+          "monitor",
+          "project"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/cost_alerts.py",
+        "role": "implementation",
+        "start_line": 41,
+        "symbol": "CostMonitor._check_budget",
+        "text": "    def _check_budget(self, project_id: str) -> None:\n        if project_id not in self.budgets:\n            return\n\n        budget = self.budgets[project_id]\n        spend = self.current_spend[project_id]\n        percent = (spend / budget.monthly_limit_usd) * 100\n\n        if percent >= 100:\n            self._alert(\n                project_id,\n                f\"Budget Exceeded: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.CRITICAL,\n            )\n        elif percent >= budget.alert_threshold_percent:\n            self._alert(\n                project_id,\n                f\"Budget Warning: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.WARNING,\n            )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

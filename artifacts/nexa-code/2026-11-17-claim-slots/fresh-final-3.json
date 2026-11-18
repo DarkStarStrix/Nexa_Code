@@ -1,0 +1,1296 @@
+{
+  "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+  "initialization": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "Nexa_Code",
+        "title": "Nexa_Code",
+        "version": "0.2.2"
+      },
+      "instructions": "Nexa_Code: start a code question with read_evidence(compact=true) for up to two pinned excerpts in one call. Use search_code for literal search and read_code for additional lines. From a known call, assertion or history question, use follow_symbol, trace_value or explain_change directly. Search, retrieve, map, reindex local snapshots, append notes, and export an Obsidian view. Code retrieval stays local."
+    }
+  },
+  "discovery": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "evidence_workflow",
+          "description": "Search a question and follow one static candidate call if supported. Returns candidate code and test excerpts and, when requested, a documentation excerpt at the same SHA, within one byte budget. Verify relevance and runtime behavior.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "question": {
+                "type": "string"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 2048,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "follow_symbol",
+          "description": "From a known Python call, follow its static binding to the definition or implementation. References finds bounded, statically resolvable calls in scope. Dynamic or ambiguous bindings can be unresolved.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              },
+              "symbol": {
+                "type": "string",
+                "description": "Disambiguate calls on one line"
+              },
+              "relation": {
+                "enum": [
+                  "definition",
+                  "implementation",
+                  "references"
+                ]
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "trace_value",
+          "description": "From a Python assertion, cite one static return, local binding, field write or expected mock arguments. Runtime execution is unverified.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "explain_change",
+          "description": "Find one first-parent change at this path using local history. Supply exactly one line or Python symbol. Stops at introductions, unavailable history or the 32-commit limit.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              },
+              "symbol": {
+                "type": "string",
+                "description": "Python name or class.method"
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_evidence",
+          "description": "Start an evidence question here. One call ranks, traces and returns up to two Git-verified excerpts at the requested SHA. Judge whether the lines support the claim. An assertion match is a candidate route. An empty result means this search found insufficient evidence.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "question": {
+                "type": "string"
+              },
+              "compact": {
+                "type": "boolean",
+                "description": "Use concise cited text for agent reading. The full structured result stays available."
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536,
+                "description": "Maximum compact structured result size in bytes (default 8192)."
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_code",
+          "description": "Read cited lines from an eligible committed file, up to 200 lines and 64 KiB.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "find_symbol",
+          "description": "Find indexed Python definitions, including ambiguous candidates.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "name": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "retrieve_context",
+          "description": "Rank cited spans by words in paths, definitions, docs and code.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_code",
+          "title": "Search code at a commit",
+          "description": "Find case-sensitive literal matches in eligible tracked text at a local commit. Returns relative paths and one-based line numbers. Check truncated before claiming completeness.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered source name of kind repository"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full Git commit object ID"
+              },
+              "query": {
+                "type": "string",
+                "description": "Single-line literal text"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "query"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_knowledge",
+          "title": "Search Lab Knowledge",
+          "description": "Search local indexed lab knowledge with provenance.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 10
+              },
+              "filters": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_source",
+          "title": "Read Source",
+          "description": "Read indexed source chunks by source id.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "integer"
+              },
+              "chunk_start": {
+                "type": "integer"
+              },
+              "chunk_end": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "source_id"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "map_topic",
+          "title": "Map Topic",
+          "description": "Build a local graph around a topic.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "depth": {
+                "type": "integer",
+                "default": 1
+              },
+              "limit": {
+                "type": "integer",
+                "default": 80
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_sources",
+          "title": "List Sources",
+          "description": "List indexed local sources.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "filters": {
+                "type": "object"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "reindex",
+          "title": "Reindex",
+          "description": "Reindex configured local roots or one allowlisted local scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "append_note",
+          "title": "Append Note",
+          "description": "Append an agent/user note without modifying source truth.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "author": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "export_obsidian",
+          "title": "Export Obsidian",
+          "description": "Generate a disposable Obsidian vault view from local graph data.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "output_path": {
+                "type": "string"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_registered_sources",
+          "title": "List Registered Sources",
+          "description": "List named local/NAS sources with health and index status.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "source_health",
+          "title": "Source Health",
+          "description": "Inspect one named source: mount state, file counts, index counts, and manifest state.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "index_source",
+          "title": "Index Source",
+          "description": "Reindex one named allowlisted source.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "write_source_manifest",
+          "title": "Write Source Manifest",
+          "description": "Write a .labmanifest.json file into a named source path.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_nodes",
+          "title": "List Nodes",
+          "description": "List configured private lab machines and storage nodes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "node_health",
+          "title": "Node Health",
+          "description": "Inspect one configured node and mount availability.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "management_status",
+          "title": "Management Status",
+          "description": "Summarize local store, sources, nodes, storage, NAS, lifecycle, and the V3 foundation.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "storage_status",
+          "title": "Storage Status",
+          "description": "Inspect local index storage, DB size, and Obsidian export paths for the V3 hybrid storage model.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "nas_status",
+          "title": "NAS Status",
+          "description": "Inspect configured NAS mount status, writability, free space, and recommended LabMemory layout.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "lifecycle_status",
+          "title": "Lifecycle Status",
+          "description": "Summarize default lifecycle policies, protected sources, and archival posture for V3.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "v3_spec",
+          "title": "V3 Spec",
+          "description": "Return the structured V3 production specification and current implementation milestones.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "recent_activity",
+          "title": "Recent Activity",
+          "description": "Show recent local index events, appended notes, and ingest errors.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "default": 20
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "batch": "storage",
+      "question": "Which test checks that low destination disk space raises StorageError?",
+      "expected": [
+        [
+          "nexa_compute/core/storage.py",
+          52
+        ],
+        [
+          "tests/core/test_storage_disk_guard.py",
+          18
+        ]
+      ],
+      "complete": true,
+      "ms": 29.149457999665174,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test supplies low free space and checks the error raised by the resolved headroom guard.\ntest \"tests/core/test_storage_disk_guard.py\":15-26 (anchor 18, blob 7c811d66b148ad6a71424a90b3d4454c037f86a8)\n        \"nexa_compute.core.storage.shutil.disk_usage\",\n        return_value=mock.Mock(free=128),  # far less than source + 10%\n    ):\n        with pytest.raises(StorageError, match=\"Insufficient disk space\"):\n            _check_disk_space(src, tmp_path)\n\n\ndef test_storage_error_is_not_oserror():\n    \"\"\"AC: StorageError is distinct from OSError so the copy retry policy\n    (which retries transient OSError) does not retry a disk-full precondition.\"\"\"\n    assert not issubclass(StorageError, OSError)\n\n\nimplementation \"nexa_compute/core/storage.py\":49-60 (anchor 52, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\n    except (OSError, PermissionError):\n        return  # non-fatal: cannot stat, skip check\n    if free < required * 1.1:\n        raise StorageError(\n            f\"Insufficient disk space at {dst_parent}: \"\n            f\"{free // (1024**2)} MB free, need at least \"\n            f\"{int(required * 1.1) // (1024**2)} MB \"\n            f\"(source {required // (1024**2)} MB + 10% headroom)\"\n        )\n\n\ndef _resolve_root(value: Optional[str | Path], env_key: str, fallback: str) -> Path:\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/core/test_storage_disk_guard.py",
+                "blob": "7c811d66b148ad6a71424a90b3d4454c037f86a8",
+                "role": "test",
+                "anchor_line": 18,
+                "start_line": 15,
+                "end_line": 26,
+                "text": "        \"nexa_compute.core.storage.shutil.disk_usage\",\n        return_value=mock.Mock(free=128),  # far less than source + 10%\n    ):\n        with pytest.raises(StorageError, match=\"Insufficient disk space\"):\n            _check_disk_space(src, tmp_path)\n\n\ndef test_storage_error_is_not_oserror():\n    \"\"\"AC: StorageError is distinct from OSError so the copy retry policy\n    (which retries transient OSError) does not retry a disk-full precondition.\"\"\"\n    assert not issubclass(StorageError, OSError)\n\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_compute/core/storage.py",
+                "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+                "role": "implementation",
+                "anchor_line": 52,
+                "start_line": 49,
+                "end_line": 60,
+                "text": "    except (OSError, PermissionError):\n        return  # non-fatal: cannot stat, skip check\n    if free < required * 1.1:\n        raise StorageError(\n            f\"Insufficient disk space at {dst_parent}: \"\n            f\"{free // (1024**2)} MB free, need at least \"\n            f\"{int(required * 1.1) // (1024**2)} MB \"\n            f\"(source {required // (1024**2)} MB + 10% headroom)\"\n        )\n\n\ndef _resolve_root(value: Optional[str | Path], env_key: str, fallback: str) -> Path:\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "low_destination_space",
+              "test_path": "tests/core/test_storage_disk_guard.py",
+              "assertion_line": 18,
+              "target_path": "nexa_compute/core/storage.py",
+              "guard_line": 52,
+              "explanation": "The test supplies low free space and checks the error raised by the resolved headroom guard."
+            },
+            "reason": "The test supplies low free space and checks the error raised by the resolved headroom guard."
+          }
+        }
+      }
+    },
+    {
+      "batch": "data",
+      "question": "Which test checks that a local input artifact with a changed size is rejected?",
+      "expected": [
+        [
+          "nexa_compute/data_runtime/planner.py",
+          34
+        ],
+        [
+          "tests/data/test_data_runtime.py",
+          134
+        ]
+      ],
+      "complete": true,
+      "ms": 27.81462500024645,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test changes the local artifact and reloads its manifest, expecting the size-mismatch error.\ntest \"tests/data/test_data_runtime.py\":131-142 (anchor 134, blob e5642c6d3acf2a2c52d8c5b08981726c3b17acaa)\n    assert [item.ordinal for item in first] == [0, 1, 2]\n    assert all(\"{attempt_id}\" in item.output_manifest for item in first)\n    Path(manifest.artifacts[0].uri).write_bytes(b\"changed\")\n    with pytest.raises(ValueError, match=\"size changed\"):\n        load_input_manifest(tmp_path / \"input.json\")\n\n\ndef test_data_runtime_rejects_manifest_paths_that_escape_staging(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    kernel.job = kernel.job.model_copy(update={\"input_manifest\": \"../escaped.json\"})\n\n    with pytest.raises(ValueError, match=\"contained by the job staging directory\"):\n\nimplementation \"nexa_compute/data_runtime/planner.py\":31-42 (anchor 34, blob a0394d84bd9b4318b0b44ba0624e3d2efb720a04)\n            if not candidate.is_file():\n                raise ValueError(f\"local input artifact is missing: {candidate}\")\n            if candidate.stat().st_size != artifact.bytes:\n                raise ValueError(f\"local input artifact size changed: {candidate}\")\n            digest = _sha256_file(candidate)\n            if digest != artifact.sha256:\n                raise ValueError(f\"local input artifact digest changed: {candidate}\")\n    return manifest\n\n\ndef input_manifest_digest(manifest: InputManifest) -> str:\n    return canonical_json_digest(manifest.model_dump(mode=\"json\"))\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/data/test_data_runtime.py",
+                "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+                "role": "test",
+                "anchor_line": 134,
+                "start_line": 131,
+                "end_line": 142,
+                "text": "    assert [item.ordinal for item in first] == [0, 1, 2]\n    assert all(\"{attempt_id}\" in item.output_manifest for item in first)\n    Path(manifest.artifacts[0].uri).write_bytes(b\"changed\")\n    with pytest.raises(ValueError, match=\"size changed\"):\n        load_input_manifest(tmp_path / \"input.json\")\n\n\ndef test_data_runtime_rejects_manifest_paths_that_escape_staging(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    kernel.job = kernel.job.model_copy(update={\"input_manifest\": \"../escaped.json\"})\n\n    with pytest.raises(ValueError, match=\"contained by the job staging directory\"):\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_compute/data_runtime/planner.py",
+                "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04",
+                "role": "implementation",
+                "anchor_line": 34,
+                "start_line": 31,
+                "end_line": 42,
+                "text": "            if not candidate.is_file():\n                raise ValueError(f\"local input artifact is missing: {candidate}\")\n            if candidate.stat().st_size != artifact.bytes:\n                raise ValueError(f\"local input artifact size changed: {candidate}\")\n            digest = _sha256_file(candidate)\n            if digest != artifact.sha256:\n                raise ValueError(f\"local input artifact digest changed: {candidate}\")\n    return manifest\n\n\ndef input_manifest_digest(manifest: InputManifest) -> str:\n    return canonical_json_digest(manifest.model_dump(mode=\"json\"))\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "changed_local_artifact_size",
+              "test_path": "tests/data/test_data_runtime.py",
+              "assertion_line": 134,
+              "target_path": "nexa_compute/data_runtime/planner.py",
+              "guard_line": 34,
+              "explanation": "The test changes the local artifact and reloads its manifest, expecting the size-mismatch error."
+            },
+            "reason": "The test changes the local artifact and reloads its manifest, expecting the size-mismatch error."
+          }
+        }
+      }
+    },
+    {
+      "batch": "models",
+      "question": "Which test checks that the spectral loader raises for an unregistered model architecture?",
+      "expected": [
+        [
+          "nexa_models/reference/base.py",
+          23
+        ],
+        [
+          "tests/inference/test_shared_model_registry.py",
+          32
+        ]
+      ],
+      "complete": true,
+      "ms": 24.962416999187553,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test passes the unknown checkpoint model name through the spectral constructor to the shared registry, where the membership guard raises KeyError.\ntest \"tests/inference/test_shared_model_registry.py\":22-33 (anchor 32, blob f719cc830fc46e930087a98237b9fb358f4ba3ce)\n    torch.save({\"model_config\": config, \"model_state_dict\": original.state_dict()}, checkpoint)\n    loaded = EmbeddingEngine(checkpoint, device=\"cpu\", embedding_dim=2)\n    inputs = torch.randn(2, 3, 4)\n    torch.testing.assert_close(loaded.model(inputs), original(inputs), rtol=0, atol=0)\n    assert tuple(loaded.embed(inputs).shape) == (2, 2)\n\n\ndef test_unknown_architecture_fails_explicitly(tmp_path) -> None:\n    checkpoint = tmp_path / \"model.pt\"\n    torch.save({\"model_config\": {\"name\": \"unknown\"}, \"state_dict\": {}}, checkpoint)\n    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):\n        EmbeddingEngine(checkpoint, device=\"cpu\")\n\nimplementation \"nexa_models/reference/base.py\":19-30 (anchor 23, blob c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a)\n        self._builders[name] = builder\n\n    def build(self, config: ModelConfig) -> nn.Module:\n        if config.name not in self._builders:\n            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")\n        return self._builders[config.name](config)\n\n    def available(self) -> Dict[str, ModelBuilder]:\n        return dict(self._builders)\n\n\nDEFAULT_MODEL_REGISTRY = ModelRegistry()\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/inference/test_shared_model_registry.py",
+                "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce",
+                "role": "test",
+                "anchor_line": 32,
+                "start_line": 22,
+                "end_line": 33,
+                "text": "    torch.save({\"model_config\": config, \"model_state_dict\": original.state_dict()}, checkpoint)\n    loaded = EmbeddingEngine(checkpoint, device=\"cpu\", embedding_dim=2)\n    inputs = torch.randn(2, 3, 4)\n    torch.testing.assert_close(loaded.model(inputs), original(inputs), rtol=0, atol=0)\n    assert tuple(loaded.embed(inputs).shape) == (2, 2)\n\n\ndef test_unknown_architecture_fails_explicitly(tmp_path) -> None:\n    checkpoint = tmp_path / \"model.pt\"\n    torch.save({\"model_config\": {\"name\": \"unknown\"}, \"state_dict\": {}}, checkpoint)\n    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):\n        EmbeddingEngine(checkpoint, device=\"cpu\")\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_models/reference/base.py",
+                "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a",
+                "role": "implementation",
+                "anchor_line": 23,
+                "start_line": 19,
+                "end_line": 30,
+                "text": "        self._builders[name] = builder\n\n    def build(self, config: ModelConfig) -> nn.Module:\n        if config.name not in self._builders:\n            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")\n        return self._builders[config.name](config)\n\n    def available(self) -> Dict[str, ModelBuilder]:\n        return dict(self._builders)\n\n\nDEFAULT_MODEL_REGISTRY = ModelRegistry()\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "unknown_spectral_architecture",
+              "test_path": "tests/inference/test_shared_model_registry.py",
+              "assertion_line": 32,
+              "target_path": "nexa_models/reference/base.py",
+              "guard_line": 23,
+              "explanation": "The test passes the unknown checkpoint model name through the spectral constructor to the shared registry, where the membership guard raises KeyError."
+            },
+            "reason": "The test passes the unknown checkpoint model name through the spectral constructor to the shared registry, where the membership guard raises KeyError."
+          }
+        }
+      }
+    },
+    {
+      "batch": "workflows",
+      "question": "Which test shows that an unknown lease ID leaves the reservation active?",
+      "expected": [
+        [
+          "nexa_compute/workflows/control_plane.py",
+          266
+        ],
+        [
+          "tests/workflows/test_resource_lease_ownership.py",
+          140
+        ]
+      ],
+      "complete": false,
+      "ms": 56.823582999641076,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "boundary",
+      "question": "Which test checks that low destination disk space raises StorageError on Windows?",
+      "expected": null,
+      "complete": true,
+      "ms": 58.48120800146717,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "boundary",
+      "question": "Which test checks that an override without an equals sign raises TypeError?",
+      "expected": null,
+      "complete": true,
+      "ms": 60.965791999478824,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "boundary",
+      "question": "Which test verifies that extra equals signs stay in an override key?",
+      "expected": null,
+      "complete": true,
+      "ms": 50.31429199880222,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "boundary",
+      "question": "Which test checks that a local input artifact with a changed size is accepted?",
+      "expected": null,
+      "complete": true,
+      "ms": 98.20454200053064,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "config",
+      "question": "Which test checks that an override without an equals sign raises an error?",
+      "expected": [
+        [
+          "nexa_compute/config/loader.py",
+          66
+        ],
+        [
+          "tests/config/test_config_units.py",
+          170
+        ]
+      ],
+      "complete": true,
+      "ms": 28.152041999419453,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test calls the imported override parser without an equals sign and expects its format error.\ntest \"tests/config/test_config_units.py\":167-178 (anchor 170, blob 1175c598037746f2796ddb6336eb946e6330c6ad)\n\n\ndef test_parse_override_missing_equals_raises():\n    with pytest.raises(ValueError, match=\"key=value\"):\n        _parse_override(\"training.optimizer.lr\")\n\n\ndef test_parse_override_list_json():\n    result = _parse_override('evaluation.metrics=[\"accuracy\"]')\n    assert result[\"evaluation\"][\"metrics\"] == [\"accuracy\"]\n\n\n\nimplementation \"nexa_compute/config/loader.py\":63-74 (anchor 66, blob df638286904f59755ef73bee0333c0a91f1ebbaa)\n\ndef _parse_override(override: str) -> Dict[str, Any]:\n    if \"=\" not in override:\n        raise ValueError(f\"Override '{override}' must be in key=value format\")\n    key, raw_value = override.split(\"=\", 1)\n    # Try to interpret JSON so we can support numbers, lists, bools\n    try:\n        value = json.loads(raw_value)\n    except json.JSONDecodeError:\n        value = raw_value\n    nested_keys = key.split(\".\")\n    _validate_override_path(nested_keys)\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/config/test_config_units.py",
+                "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+                "role": "test",
+                "anchor_line": 170,
+                "start_line": 167,
+                "end_line": 178,
+                "text": "\n\ndef test_parse_override_missing_equals_raises():\n    with pytest.raises(ValueError, match=\"key=value\"):\n        _parse_override(\"training.optimizer.lr\")\n\n\ndef test_parse_override_list_json():\n    result = _parse_override('evaluation.metrics=[\"accuracy\"]')\n    assert result[\"evaluation\"][\"metrics\"] == [\"accuracy\"]\n\n\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_compute/config/loader.py",
+                "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+                "role": "implementation",
+                "anchor_line": 66,
+                "start_line": 63,
+                "end_line": 74,
+                "text": "\ndef _parse_override(override: str) -> Dict[str, Any]:\n    if \"=\" not in override:\n        raise ValueError(f\"Override '{override}' must be in key=value format\")\n    key, raw_value = override.split(\"=\", 1)\n    # Try to interpret JSON so we can support numbers, lists, bools\n    try:\n        value = json.loads(raw_value)\n    except json.JSONDecodeError:\n        value = raw_value\n    nested_keys = key.split(\".\")\n    _validate_override_path(nested_keys)\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "missing_override_separator",
+              "test_path": "tests/config/test_config_units.py",
+              "assertion_line": 170,
+              "target_path": "nexa_compute/config/loader.py",
+              "guard_line": 66,
+              "explanation": "The test calls the imported override parser without an equals sign and expects its format error."
+            },
+            "reason": "The test calls the imported override parser without an equals sign and expects its format error."
+          }
+        }
+      }
+    },
+    {
+      "batch": "config",
+      "question": "Which test verifies that extra equals signs stay in an override value?",
+      "expected": [
+        [
+          "nexa_compute/config/loader.py",
+          67
+        ],
+        [
+          "tests/config/test_config_units.py",
+          161
+        ]
+      ],
+      "complete": true,
+      "ms": 25.32245799920929,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | supported_relationship\nThe test asserts that the parsed value keeps the extra equals sign.\ntest \"tests/config/test_config_units.py\":158-169 (anchor 161, blob 1175c598037746f2796ddb6336eb946e6330c6ad)\ndef test_parse_override_value_with_equals_sign():\n    # value itself contains '=' \u2014 only the first '=' is the separator\n    result = _parse_override(\"experiment.notes=a=b\")\n    assert result[\"experiment\"][\"notes\"] == \"a=b\"\n\n\ndef test_parse_override_bool_json():\n    result = _parse_override(\"data.shuffle=false\")\n    assert result[\"data\"][\"shuffle\"] is False\n\n\ndef test_parse_override_missing_equals_raises():\n\nimplementation \"nexa_compute/config/loader.py\":64-75 (anchor 67, blob df638286904f59755ef73bee0333c0a91f1ebbaa)\ndef _parse_override(override: str) -> Dict[str, Any]:\n    if \"=\" not in override:\n        raise ValueError(f\"Override '{override}' must be in key=value format\")\n    key, raw_value = override.split(\"=\", 1)\n    # Try to interpret JSON so we can support numbers, lists, bools\n    try:\n        value = json.loads(raw_value)\n    except json.JSONDecodeError:\n        value = raw_value\n    nested_keys = key.split(\".\")\n    _validate_override_path(nested_keys)\n    current: Dict[str, Any] = {}\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/config/test_config_units.py",
+                "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+                "role": "test",
+                "anchor_line": 161,
+                "start_line": 158,
+                "end_line": 169,
+                "text": "def test_parse_override_value_with_equals_sign():\n    # value itself contains '=' \u2014 only the first '=' is the separator\n    result = _parse_override(\"experiment.notes=a=b\")\n    assert result[\"experiment\"][\"notes\"] == \"a=b\"\n\n\ndef test_parse_override_bool_json():\n    result = _parse_override(\"data.shuffle=false\")\n    assert result[\"data\"][\"shuffle\"] is False\n\n\ndef test_parse_override_missing_equals_raises():\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "nexa_compute/config/loader.py",
+                "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+                "role": "implementation",
+                "anchor_line": 67,
+                "start_line": 64,
+                "end_line": 75,
+                "text": "def _parse_override(override: str) -> Dict[str, Any]:\n    if \"=\" not in override:\n        raise ValueError(f\"Override '{override}' must be in key=value format\")\n    key, raw_value = override.split(\"=\", 1)\n    # Try to interpret JSON so we can support numbers, lists, bools\n    try:\n        value = json.loads(raw_value)\n    except json.JSONDecodeError:\n        value = raw_value\n    nested_keys = key.split(\".\")\n    _validate_override_path(nested_keys)\n    current: Dict[str, Any] = {}\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "supported_relationship",
+            "link": null,
+            "behavior_proof": {
+              "kind": "extra_equals_in_value",
+              "test_path": "tests/config/test_config_units.py",
+              "assertion_line": 161,
+              "target_path": "nexa_compute/config/loader.py",
+              "guard_line": 67,
+              "explanation": "The test asserts that the parsed value keeps the extra equals sign."
+            },
+            "reason": "The test asserts that the parsed value keeps the extra equals sign."
+          }
+        }
+      }
+    }
+  ]
+}

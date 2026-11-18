@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "296360056d5bef94cd16d3797f754afdd9b640ab",
+      "line_end": 372,
+      "line_start": 357,
+      "path": "tests/materials/test_materials_training_adapter.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\""
+    },
+    {
+      "git_blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+      "line_end": 220,
+      "line_start": 201,
+      "path": "tests/data/test_data_units.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_dvc_dedup_same_content_same_hash(tmp_path):\n    \"\"\"Storing the same file twice must produce the same blob hash (dedup).\"\"\"\n    storage = tmp_path / \"store\"\n    src_a = tmp_path / \"a\"\n    src_b = tmp_path / \"b\"\n    src_a.mkdir()\n    src_b.mkdir()\n    (src_a / \"f.txt\").write_text(\"identical content\")\n    (src_b / \"f.txt\").write_text(\"identical content\")\n\n    dvc = DataVersionControl(storage)\n    v1 = dvc.commit(\"ds\", src_a)\n    v2 = dvc.commit(\"ds2\", src_b)\n\n    # Both versions reference the same blob hash\n    assert v1.files[\"f.txt\"] == v2.files[\"f.txt\"]\n    # Blob store should have exactly one blob file for this content\n    blob_hash = v1.files[\"f.txt\"]\n    blob_path = storage / \"blobs\" / blob_hash[:2] / blob_hash[2:]\n    assert blob_path.exists()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

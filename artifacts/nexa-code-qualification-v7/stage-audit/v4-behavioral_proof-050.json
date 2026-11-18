@@ -1,0 +1,1375 @@
+{
+  "case_id": "v4-behavioral_proof-050",
+  "category": "behavioral_proof",
+  "primary_state": "fail",
+  "abstention_required": true,
+  "trace": {
+    "operations": [],
+    "topics": [
+      "behavior",
+      "breaker",
+      "circuit",
+      "core",
+      "production",
+      "ready",
+      "retry",
+      "runtime",
+      "unit"
+    ],
+    "identifiers": [],
+    "known_identifiers": [],
+    "discovery": [
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_circuit_breaker_hooks_called",
+        "start": 153,
+        "end": 159
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker",
+        "start": 28,
+        "end": 28
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreakerOpenError",
+        "start": 9,
+        "end": 10
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.state",
+        "start": 66,
+        "end": 66
+      },
+      {
+        "path": "tests/test_resilience.py",
+        "name": "test_circuit_breaker_transitions",
+        "start": 32,
+        "end": 39
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker._trip",
+        "start": 58,
+        "end": 62
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "start": 345,
+        "end": 350
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.__post_init__",
+        "start": 19,
+        "end": 27
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_success",
+        "start": 42,
+        "end": 46
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error",
+        "start": 222,
+        "end": 222
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 29,
+        "end": 40
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_on_retry_callback_invoked",
+        "start": 139,
+        "end": 140
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_retries.fn",
+        "start": 192,
+        "end": 196
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_failure",
+        "start": 48,
+        "end": 56
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retry_exhausted_raises_retry_error.always_fail",
+        "start": 116,
+        "end": 117
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 153,
+        "end": 160
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_retries",
+        "start": 188,
+        "end": 199
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 121,
+        "end": 128
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retries_on_exception",
+        "start": 102,
+        "end": 103
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike",
+        "start": 22,
+        "end": 29
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retries_on_exception.flaky",
+        "start": 104,
+        "end": 108
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.before_call",
+        "start": 25,
+        "end": 25
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry.decorator.wrapped",
+        "start": 182,
+        "end": 189
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_on_retry_callback_invoked.flaky",
+        "start": 141,
+        "end": 142
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.on_success",
+        "start": 27,
+        "end": 27
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry.decorator.wrapped",
+        "start": 210,
+        "end": 217
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retry_exhausted_raises_retry_error",
+        "start": 115,
+        "end": 123
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.on_failure",
+        "start": 29,
+        "end": 29
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 126,
+        "end": 131
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_non_retry_exception_stops_immediately",
+        "start": 126,
+        "end": 127
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker",
+        "start": 311,
+        "end": 379
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_non_retry_exception_stops_immediately.explode",
+        "start": 128,
+        "end": 130
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_initial_state_closed",
+        "start": 312,
+        "end": 314
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request",
+        "start": 207,
+        "end": 214
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_give_up_exceptions_not_retried",
+        "start": 162,
+        "end": 163
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_failure_threshold",
+        "start": 316,
+        "end": 318
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry",
+        "start": 169,
+        "end": 176
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_give_up_exceptions_not_retried.boom",
+        "start": 164,
+        "end": 166
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_half_open_max_calls",
+        "start": 320,
+        "end": 322
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry",
+        "start": 197,
+        "end": 204
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error.flaky",
+        "start": 217,
+        "end": 221
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_opens_after_threshold_failures",
+        "start": 324,
+        "end": 328
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig",
+        "start": 42,
+        "end": 49
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error.run",
+        "start": 223,
+        "end": 228
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "start": 330,
+        "end": 334
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_should_retry",
+        "start": 88,
+        "end": 88
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "start": 336,
+        "end": 342
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 100,
+        "end": 100
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_production_operating_point",
+        "start": 4306,
+        "end": 4313
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "start": 352,
+        "end": 358
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry.decorator",
+        "start": 178,
+        "end": 192
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_closed_does_not_raise_before_call",
+        "start": 377,
+        "end": 379
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_resets_failure_count",
+        "start": 360,
+        "end": 366
+      },
+      {
+        "path": "scripts/materials/parse_nexamat_profile_candidate_jsonl.py",
+        "name": "_production_operating_point",
+        "start": 41,
+        "end": 48
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_half_open_trial_limit",
+        "start": 368,
+        "end": 374
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry.decorator",
+        "start": 206,
+        "end": 220
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_file_with_retry._copy",
+        "start": 184,
+        "end": 185
+      },
+      {
+        "path": "nexa_inference/serving/runtime.py",
+        "name": "TorchInferenceRuntime.ready",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_directory_with_retry._copy_dir",
+        "start": 207,
+        "end": 215
+      },
+      {
+        "path": "tests/infra/test_wait_runpod_ready.py",
+        "name": "test_wait_for_ready_writes_runtime_receipt",
+        "start": 45,
+        "end": 68
+      },
+      {
+        "path": "nexa_inference/serving/capabilities.py",
+        "name": "ModelCapabilities",
+        "start": 17,
+        "end": 40
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestNexaError.test_is_runtime_error",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry",
+        "start": 270,
+        "end": 361
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy",
+        "start": 33,
+        "end": 54
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry.StopRunner",
+        "start": 294,
+        "end": 302
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_file_with_retry",
+        "start": 181,
+        "end": 201
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission.py",
+        "name": "test_failed_profile_cannot_publish_readiness_and_retry_skips_completed_proofs",
+        "start": 145,
+        "end": 155
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry.StopRunner.run",
+        "start": 295,
+        "end": 302
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_directory_with_retry",
+        "start": 204,
+        "end": 231
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_wraps_function",
+        "start": 180,
+        "end": 181
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryError",
+        "start": 57,
+        "end": 63
+      },
+      {
+        "path": "tests/production/test_data_cluster_sim.py",
+        "name": "test_crashed_worker_lease_recovers_and_retries_idempotently",
+        "start": 90,
+        "end": 97
+      },
+      {
+        "path": "nexa_compute/data_runtime/readiness.py",
+        "name": "build_quality_summary",
+        "start": 100,
+        "end": 107
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_success.run",
+        "start": 207,
+        "end": 209
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy.__post_init__",
+        "start": 46,
+        "end": 54
+      },
+      {
+        "path": "nexa_data/scripts/prepare_production_run.py",
+        "name": "verify_inputs",
+        "start": 34,
+        "end": 59
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_success_first_attempt",
+        "start": 95,
+        "end": 99
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryError.__init__",
+        "start": 60,
+        "end": 63
+      },
+      {
+        "path": "nexa_data/production/contracts.py",
+        "name": "ProjectProductionContract.phase_receipt",
+        "start": 168,
+        "end": 171
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCopyFileWithRetry.test_copies_file",
+        "start": 460,
+        "end": 464
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_circuit_breaker_hooks_called",
+        "start": 153,
+        "end": 159
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker",
+        "start": 28,
+        "end": 28
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreakerOpenError",
+        "start": 9,
+        "end": 10
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.state",
+        "start": 66,
+        "end": 66
+      },
+      {
+        "path": "tests/test_resilience.py",
+        "name": "test_circuit_breaker_transitions",
+        "start": 32,
+        "end": 39
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker._trip",
+        "start": 58,
+        "end": 62
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "start": 345,
+        "end": 350
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.__post_init__",
+        "start": 19,
+        "end": 27
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_success",
+        "start": 42,
+        "end": 46
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error",
+        "start": 222,
+        "end": 222
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 29,
+        "end": 40
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_on_retry_callback_invoked",
+        "start": 139,
+        "end": 140
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_retries.fn",
+        "start": 192,
+        "end": 196
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_failure",
+        "start": 48,
+        "end": 56
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retry_exhausted_raises_retry_error.always_fail",
+        "start": 116,
+        "end": 117
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 153,
+        "end": 160
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_retries",
+        "start": 188,
+        "end": 199
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 121,
+        "end": 128
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retries_on_exception",
+        "start": 102,
+        "end": 103
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike",
+        "start": 22,
+        "end": 29
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retries_on_exception.flaky",
+        "start": 104,
+        "end": 108
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.before_call",
+        "start": 25,
+        "end": 25
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry.decorator.wrapped",
+        "start": 182,
+        "end": 189
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_on_retry_callback_invoked.flaky",
+        "start": 141,
+        "end": 142
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.on_success",
+        "start": 27,
+        "end": 27
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry.decorator.wrapped",
+        "start": 210,
+        "end": 217
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retry_exhausted_raises_retry_error",
+        "start": 115,
+        "end": 123
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.on_failure",
+        "start": 29,
+        "end": 29
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 126,
+        "end": 131
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_non_retry_exception_stops_immediately",
+        "start": 126,
+        "end": 127
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker",
+        "start": 311,
+        "end": 379
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_non_retry_exception_stops_immediately.explode",
+        "start": 128,
+        "end": 130
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_initial_state_closed",
+        "start": 312,
+        "end": 314
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request",
+        "start": 207,
+        "end": 214
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_give_up_exceptions_not_retried",
+        "start": 162,
+        "end": 163
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_failure_threshold",
+        "start": 316,
+        "end": 318
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry",
+        "start": 169,
+        "end": 176
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_give_up_exceptions_not_retried.boom",
+        "start": 164,
+        "end": 166
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_half_open_max_calls",
+        "start": 320,
+        "end": 322
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry",
+        "start": 197,
+        "end": 204
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error.flaky",
+        "start": 217,
+        "end": 221
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_opens_after_threshold_failures",
+        "start": 324,
+        "end": 328
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig",
+        "start": 42,
+        "end": 49
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error.run",
+        "start": 223,
+        "end": 228
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "start": 330,
+        "end": 334
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_should_retry",
+        "start": 88,
+        "end": 88
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "start": 336,
+        "end": 342
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 100,
+        "end": 100
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_production_operating_point",
+        "start": 4306,
+        "end": 4313
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "start": 352,
+        "end": 358
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry.decorator",
+        "start": 178,
+        "end": 192
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_closed_does_not_raise_before_call",
+        "start": 377,
+        "end": 379
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_resets_failure_count",
+        "start": 360,
+        "end": 366
+      },
+      {
+        "path": "scripts/materials/parse_nexamat_profile_candidate_jsonl.py",
+        "name": "_production_operating_point",
+        "start": 41,
+        "end": 48
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_half_open_trial_limit",
+        "start": 368,
+        "end": 374
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry.decorator",
+        "start": 206,
+        "end": 220
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_file_with_retry._copy",
+        "start": 184,
+        "end": 185
+      },
+      {
+        "path": "nexa_inference/serving/runtime.py",
+        "name": "TorchInferenceRuntime.ready",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_directory_with_retry._copy_dir",
+        "start": 207,
+        "end": 215
+      },
+      {
+        "path": "tests/infra/test_wait_runpod_ready.py",
+        "name": "test_wait_for_ready_writes_runtime_receipt",
+        "start": 45,
+        "end": 68
+      },
+      {
+        "path": "nexa_inference/serving/capabilities.py",
+        "name": "ModelCapabilities",
+        "start": 17,
+        "end": 40
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestNexaError.test_is_runtime_error",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry",
+        "start": 270,
+        "end": 361
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy",
+        "start": 33,
+        "end": 54
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry.StopRunner",
+        "start": 294,
+        "end": 302
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_file_with_retry",
+        "start": 181,
+        "end": 201
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission.py",
+        "name": "test_failed_profile_cannot_publish_readiness_and_retry_skips_completed_proofs",
+        "start": 145,
+        "end": 155
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry.StopRunner.run",
+        "start": 295,
+        "end": 302
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_directory_with_retry",
+        "start": 204,
+        "end": 231
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_wraps_function",
+        "start": 180,
+        "end": 181
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryError",
+        "start": 57,
+        "end": 63
+      },
+      {
+        "path": "tests/production/test_data_cluster_sim.py",
+        "name": "test_crashed_worker_lease_recovers_and_retries_idempotently",
+        "start": 90,
+        "end": 97
+      },
+      {
+        "path": "nexa_compute/data_runtime/readiness.py",
+        "name": "build_quality_summary",
+        "start": 100,
+        "end": 107
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_success.run",
+        "start": 207,
+        "end": 209
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy.__post_init__",
+        "start": 46,
+        "end": 54
+      },
+      {
+        "path": "nexa_data/scripts/prepare_production_run.py",
+        "name": "verify_inputs",
+        "start": 34,
+        "end": 59
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_success_first_attempt",
+        "start": 95,
+        "end": 99
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryError.__init__",
+        "start": 60,
+        "end": 63
+      },
+      {
+        "path": "nexa_data/production/contracts.py",
+        "name": "ProjectProductionContract.phase_receipt",
+        "start": 168,
+        "end": 171
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCopyFileWithRetry.test_copies_file",
+        "start": 460,
+        "end": 464
+      }
+    ],
+    "eligible": [
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_circuit_breaker_hooks_called",
+        "start": 153,
+        "end": 159
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.state",
+        "start": 65,
+        "end": 66
+      },
+      {
+        "path": "tests/test_resilience.py",
+        "name": "test_circuit_breaker_transitions",
+        "start": 31,
+        "end": 41
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker._trip",
+        "start": 58,
+        "end": 62
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "start": 344,
+        "end": 350
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.__post_init__",
+        "start": 19,
+        "end": 27
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_success",
+        "start": 42,
+        "end": 46
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestAsyncRetryCall.test_async_retries_on_error",
+        "start": 214,
+        "end": 231
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 29,
+        "end": 40
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_on_retry_callback_invoked",
+        "start": 138,
+        "end": 151
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_failure",
+        "start": 48,
+        "end": 56
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 135,
+        "end": 166
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_retries",
+        "start": 188,
+        "end": 199
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 103,
+        "end": 132
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retries_on_exception",
+        "start": 101,
+        "end": 113
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.before_call",
+        "start": 25,
+        "end": 25
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry.decorator.wrapped",
+        "start": 181,
+        "end": 190
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.on_success",
+        "start": 27,
+        "end": 27
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry.decorator.wrapped",
+        "start": 209,
+        "end": 218
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_retry_exhausted_raises_retry_error",
+        "start": 115,
+        "end": 123
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.on_failure",
+        "start": 29,
+        "end": 29
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 109,
+        "end": 131
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_non_retry_exception_stops_immediately",
+        "start": 125,
+        "end": 136
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_initial_state_closed",
+        "start": 312,
+        "end": 314
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request",
+        "start": 153,
+        "end": 216
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_give_up_exceptions_not_retried",
+        "start": 161,
+        "end": 176
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_failure_threshold",
+        "start": 316,
+        "end": 318
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry",
+        "start": 169,
+        "end": 194
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_half_open_max_calls",
+        "start": 320,
+        "end": 322
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry",
+        "start": 197,
+        "end": 222
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_opens_after_threshold_failures",
+        "start": 324,
+        "end": 328
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "start": 330,
+        "end": 334
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_should_retry",
+        "start": 77,
+        "end": 88
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "start": 336,
+        "end": 342
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 91,
+        "end": 100
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_production_operating_point",
+        "start": 4296,
+        "end": 4321
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "start": 352,
+        "end": 358
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry.decorator",
+        "start": 178,
+        "end": 192
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_closed_does_not_raise_before_call",
+        "start": 376,
+        "end": 379
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_resets_failure_count",
+        "start": 360,
+        "end": 366
+      },
+      {
+        "path": "scripts/materials/parse_nexamat_profile_candidate_jsonl.py",
+        "name": "_production_operating_point",
+        "start": 32,
+        "end": 56
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_half_open_trial_limit",
+        "start": 368,
+        "end": 374
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry.decorator",
+        "start": 206,
+        "end": 220
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_file_with_retry._copy",
+        "start": 184,
+        "end": 185
+      },
+      {
+        "path": "nexa_inference/serving/runtime.py",
+        "name": "TorchInferenceRuntime.ready",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_directory_with_retry._copy_dir",
+        "start": 207,
+        "end": 215
+      },
+      {
+        "path": "tests/infra/test_wait_runpod_ready.py",
+        "name": "test_wait_for_ready_writes_runtime_receipt",
+        "start": 45,
+        "end": 68
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestNexaError.test_is_runtime_error",
+        "start": 43,
+        "end": 44
+      },
+      {
+        "path": "tests/runtime/test_runtime_correctness.py",
+        "name": "test_stop_failure_retains_allocation_until_actual_runtime_retry",
+        "start": 270,
+        "end": 361
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_file_with_retry",
+        "start": 181,
+        "end": 201
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_admission.py",
+        "name": "test_failed_profile_cannot_publish_readiness_and_retry_skips_completed_proofs",
+        "start": 145,
+        "end": 155
+      },
+      {
+        "path": "nexa_compute/core/storage.py",
+        "name": "_copy_directory_with_retry",
+        "start": 204,
+        "end": 231
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryDecorator.test_decorator_wraps_function",
+        "start": 180,
+        "end": 186
+      },
+      {
+        "path": "tests/production/test_data_cluster_sim.py",
+        "name": "test_crashed_worker_lease_recovers_and_retries_idempotently",
+        "start": 89,
+        "end": 100
+      },
+      {
+        "path": "nexa_compute/data_runtime/readiness.py",
+        "name": "build_quality_summary",
+        "start": 83,
+        "end": 112
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy.__post_init__",
+        "start": 46,
+        "end": 54
+      },
+      {
+        "path": "nexa_data/scripts/prepare_production_run.py",
+        "name": "verify_inputs",
+        "start": 34,
+        "end": 59
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_success_first_attempt",
+        "start": 94,
+        "end": 99
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryError.__init__",
+        "start": 60,
+        "end": 63
+      },
+      {
+        "path": "nexa_data/production/contracts.py",
+        "name": "ProjectProductionContract.phase_receipt",
+        "start": 159,
+        "end": 171
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCopyFileWithRetry.test_copies_file",
+        "start": 459,
+        "end": 464
+      }
+    ],
+    "selected": [
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestRetryCall.test_circuit_breaker_hooks_called",
+        "start": 153,
+        "end": 159
+      },
+      {
+        "path": "tests/infra/test_wait_runpod_ready.py",
+        "name": "test_wait_for_ready_writes_runtime_receipt",
+        "start": 45,
+        "end": 68
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 29,
+        "end": 40
+      }
+    ]
+  },
+  "diagnostic_stage": "false_premise_or_abstention"
+}

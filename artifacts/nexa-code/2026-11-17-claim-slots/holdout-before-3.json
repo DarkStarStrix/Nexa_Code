@@ -1,0 +1,1113 @@
+{
+  "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+  "initialization": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "Nexa_Code",
+        "title": "Nexa_Code",
+        "version": "0.2.2"
+      },
+      "instructions": "Nexa_Code: start a code question with read_evidence(compact=true) for up to two pinned excerpts in one call. Use search_code for literal search and read_code for additional lines. From a known call, assertion or history question, use follow_symbol, trace_value or explain_change directly. Search, retrieve, map, reindex local snapshots, append notes, and export an Obsidian view. Code retrieval stays local."
+    }
+  },
+  "discovery": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "evidence_workflow",
+          "description": "Search a question and follow one static candidate call if supported. Returns candidate code and test excerpts and, when requested, a documentation excerpt at the same SHA, within one byte budget. Verify relevance and runtime behavior.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "question": {
+                "type": "string"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 2048,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "follow_symbol",
+          "description": "From a known Python call, follow its static binding to the definition or implementation. References finds bounded, statically resolvable calls in scope. Dynamic or ambiguous bindings can be unresolved.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              },
+              "symbol": {
+                "type": "string",
+                "description": "Disambiguate calls on one line"
+              },
+              "relation": {
+                "enum": [
+                  "definition",
+                  "implementation",
+                  "references"
+                ]
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "trace_value",
+          "description": "From a Python assertion, cite one static return, local binding, field write or expected mock arguments. Runtime execution is unverified.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "explain_change",
+          "description": "Find one first-parent change at this path using local history. Supply exactly one line or Python symbol. Stops at introductions, unavailable history or the 32-commit limit.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative source file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based source line"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              },
+              "symbol": {
+                "type": "string",
+                "description": "Python name or class.method"
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_evidence",
+          "description": "Start an evidence question here. One call ranks, traces and returns up to two Git-verified excerpts at the requested SHA. Judge whether the lines support the claim. An assertion match is a candidate route. An empty result means this search found insufficient evidence.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "question": {
+                "type": "string"
+              },
+              "compact": {
+                "type": "boolean",
+                "description": "Use concise cited text for agent reading. The full structured result stays available."
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536,
+                "description": "Maximum compact structured result size in bytes (default 8192)."
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_code",
+          "description": "Read cited lines from an eligible committed file, up to 200 lines and 64 KiB.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "find_symbol",
+          "description": "Find indexed Python definitions, including ambiguous candidates.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "name": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "retrieve_context",
+          "description": "Rank cited spans by words in paths, definitions, docs and code.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full local commit SHA"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "query"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_code",
+          "title": "Search code at a commit",
+          "description": "Find case-sensitive literal matches in eligible tracked text at a local commit. Returns relative paths and one-based line numbers. Check truncated before claiming completeness.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repo": {
+                "type": "string",
+                "description": "Registered source name of kind repository"
+              },
+              "sha": {
+                "type": "string",
+                "description": "Full Git commit object ID"
+              },
+              "query": {
+                "type": "string",
+                "description": "Single-line literal text"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50
+              }
+            },
+            "required": [
+              "repo",
+              "sha",
+              "query"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_knowledge",
+          "title": "Search Lab Knowledge",
+          "description": "Search local indexed lab knowledge with provenance.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 10
+              },
+              "filters": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "read_source",
+          "title": "Read Source",
+          "description": "Read indexed source chunks by source id.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "integer"
+              },
+              "chunk_start": {
+                "type": "integer"
+              },
+              "chunk_end": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "source_id"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "map_topic",
+          "title": "Map Topic",
+          "description": "Build a local graph around a topic.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "depth": {
+                "type": "integer",
+                "default": 1
+              },
+              "limit": {
+                "type": "integer",
+                "default": 80
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_sources",
+          "title": "List Sources",
+          "description": "List indexed local sources.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "filters": {
+                "type": "object"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "reindex",
+          "title": "Reindex",
+          "description": "Reindex configured local roots or one allowlisted local scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "append_note",
+          "title": "Append Note",
+          "description": "Append an agent/user note without modifying source truth.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "author": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "body"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "export_obsidian",
+          "title": "Export Obsidian",
+          "description": "Generate a disposable Obsidian vault view from local graph data.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "output_path": {
+                "type": "string"
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_registered_sources",
+          "title": "List Registered Sources",
+          "description": "List named local/NAS sources with health and index status.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "source_health",
+          "title": "Source Health",
+          "description": "Inspect one named source: mount state, file counts, index counts, and manifest state.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "index_source",
+          "title": "Index Source",
+          "description": "Reindex one named allowlisted source.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "write_source_manifest",
+          "title": "Write Source Manifest",
+          "description": "Write a .labmanifest.json file into a named source path.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "list_nodes",
+          "title": "List Nodes",
+          "description": "List configured private lab machines and storage nodes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "node_health",
+          "title": "Node Health",
+          "description": "Inspect one configured node and mount availability.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "management_status",
+          "title": "Management Status",
+          "description": "Summarize local store, sources, nodes, storage, NAS, lifecycle, and the V3 foundation.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "storage_status",
+          "title": "Storage Status",
+          "description": "Inspect local index storage, DB size, and Obsidian export paths for the V3 hybrid storage model.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "nas_status",
+          "title": "NAS Status",
+          "description": "Inspect configured NAS mount status, writability, free space, and recommended LabMemory layout.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "lifecycle_status",
+          "title": "Lifecycle Status",
+          "description": "Summarize default lifecycle policies, protected sources, and archival posture for V3.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "v3_spec",
+          "title": "V3 Spec",
+          "description": "Return the structured V3 production specification and current implementation milestones.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "recent_activity",
+          "title": "Recent Activity",
+          "description": "Show recent local index events, appended notes, and ingest errors.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "default": 20
+              }
+            }
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "batch": "storage",
+      "question": "Find the regression that models a shortage of free disk space and expects a storage error.",
+      "expected": [
+        [
+          "nexa_compute/core/storage.py",
+          52
+        ],
+        [
+          "tests/core/test_storage_disk_guard.py",
+          18
+        ]
+      ],
+      "complete": false,
+      "ms": 62.335917000382324,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "data",
+      "question": "Which test checks that a local artifact with a different byte count is rejected when its manifest is loaded?",
+      "expected": [
+        [
+          "nexa_compute/data_runtime/planner.py",
+          34
+        ],
+        [
+          "tests/data/test_data_runtime.py",
+          134
+        ]
+      ],
+      "complete": false,
+      "ms": 126.09733399949619,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "models",
+      "question": "Where does the shared registry reject an unrecognized model architecture, and which test checks spectral loading fails?",
+      "expected": [
+        [
+          "nexa_models/reference/base.py",
+          23
+        ],
+        [
+          "tests/inference/test_shared_model_registry.py",
+          32
+        ]
+      ],
+      "complete": false,
+      "ms": 62.2944999995525,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "batch": "negative",
+      "question": "Which test checks that the override parser supplies a default when the equals delimiter is missing?",
+      "expected": null,
+      "complete": true,
+      "ms": 39.698292001048685,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "negative",
+      "question": "Which test checks that the loader accepts a local artifact whose byte count changed?",
+      "expected": null,
+      "complete": true,
+      "ms": 74.76825000048848,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "negative",
+      "question": "Show the test for rejecting an override that lacks the equals delimiter only on Windows.",
+      "expected": null,
+      "complete": true,
+      "ms": 70.7563329997356,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "negative",
+      "question": "Which test checks that low free disk space raises StorageError within 10 milliseconds?",
+      "expected": null,
+      "complete": true,
+      "ms": 52.576957999917795,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "config",
+      "question": "Show the test for rejecting an override that lacks the equals delimiter.",
+      "expected": [
+        [
+          "nexa_compute/config/loader.py",
+          66
+        ],
+        [
+          "tests/config/test_config_units.py",
+          170
+        ]
+      ],
+      "complete": false,
+      "ms": 53.2754579999164,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "batch": "config",
+      "question": "Which assertion shows that additional equals characters are kept in the override value?",
+      "expected": [
+        [
+          "nexa_compute/config/loader.py",
+          67
+        ],
+        [
+          "tests/config/test_config_units.py",
+          161
+        ]
+      ],
+      "complete": false,
+      "ms": 32.20424999926763,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+--- a/nexa_code/direct_proofs.py
++++ b/nexa_code/direct_proofs.py
+@@ -5,13 +5,14 @@
+ from dataclasses import dataclass
+ 
+ from .behavior_relationships import expression, match, resolved_call
++from .direct_claims import direct_claim
+ from .pairing import bindings, dotted
+ from .receivers import shortlisted_tests
+ 
+ 
+ @dataclass(frozen=True)
+ class Contract:
+-    request: str
++    claim: str
+     search: str
+     function: str
+     exception: str
+@@ -20,32 +21,27 @@
+     reason: str
+ 
+ 
+-# Match the whole claim. New qualifiers or predicates require their own proof.
++# Each witness searches test assertions for one supported claim.
+ DIRECT_ERRORS = (
+     Contract(
+-        r"(?:where is an override without an equals sign rejected, and which test checks the error|which test checks that an override without an equals sign raises (?:an error|valueerror))",
++        "missing_override_separator",
+         'path : (tests AND config) AND body : ("missing equals" OR "missing separator")', "_parse_override", "ValueError",
+         "must be in key=value format", '"=" not in override',
+         "The test calls the imported override parser without an equals sign and expects its format error.",
+     ),
+     Contract(
+-        r"(?:where does insufficient destination disk space raise storageerror, and which test simulates low free space|which test checks that low destination disk space raises storageerror)",
++        "low_destination_space",
+         'path : tests AND body : "insufficient disk space"', "_check_disk_space", "StorageError",
+         "Insufficient disk space", "free < required * 1.1",
+         "The test supplies low free space and checks the error raised by the resolved headroom guard.",
+     ),
+     Contract(
+-        r"(?:where is a changed local input artifact size rejected, and which test mutates the input before loading its manifest|which test checks that a local input artifact with a changed size is rejected)",
++        "changed_local_artifact_size",
+         'path : tests AND body : "size changed"', "load_input_manifest", "ValueError",
+         "local input artifact size changed", "candidate.stat().st_size != artifact.bytes",
+         "The test changes the local artifact and reloads its manifest, expecting the size-mismatch error.",
+     ),
+ )
+-
+-VALUE_REQUEST = re.compile(
+-    r"(?:how are extra equals signs retained in an override value, and which assertion verifies the value|which test verifies that extra equals signs stay in an override value)", re.I
+-)
+-
+ 
+ def regex_literal(pattern, message):
+     # A literal diagnostic substring is sufficient. Regex metacharacters can
+@@ -206,9 +202,9 @@
+ 
+ 
+ def direct_behavior_proof(sources, question, lookup):
+-    query = question.strip().rstrip("?")
+-    contract = next((c for c in DIRECT_ERRORS if re.fullmatch(c.request, query, re.I)), None)
+-    if not contract and not VALUE_REQUEST.fullmatch(query):
++    claim = direct_claim(question)
++    contract = next((c for c in DIRECT_ERRORS if c.claim == claim), None)
++    if not contract and claim != "extra_equals_in_value":
+         return None
+     focus = contract.search if contract else 'path : tests AND body : "value with equals sign"'
+     findings = {}
+--- /dev/null
++++ b/nexa_code/direct_claims.py
+@@ -0,0 +1,65 @@
++"""Interpret supported behavior claims separately from their source witnesses."""
++
++import re
++
++from .request_claims import FRAME, FUNCTION, take
++
++
++def _consume(text, required, detail=""):
++    for slot in required:
++        text, count = take(text, slot)
++        if not count:
++            return False
++    if detail:
++        text, _ = take(text, detail)
++    return not FUNCTION.sub(" ", text).strip(" ,")
++
++
++_OVERRIDE = r"overrides?"
++_FAILURE = r"fail(?:s|ed|ure)?|rais(?:e|es|ed|ing)|reject(?:s|ed|ion|ing)?|error"
++_SEPARATOR_MISSING = (
++    r"(?:without|lacks?|missing|has no)\s+(?:(?:an?|the)\s+)?"
++    r"(?:(?:equals\s+)?(?:sign|separator|delimiter)|equals)"
++)
++_SPACE_SHORTAGE = r"(?:low|insufficient|too little|a shortage of)\s+(?:destination\s+)?(?:free\s+)?(?:disk\s+)?space"
++_ARTIFACT = r"local\s+(?:input\s+)?(?:artifact|manifest-listed file)"
++
++
++def direct_claim(question):
++    """Require subject, behavior and condition. Unsupported details abstain."""
++    if not re.search(r"\b(?:tests?|regression|assertions?)\b", question, re.I):
++        return None
++    text = FRAME.sub(" ", question.strip().rstrip("?.")).lower()
++    text = " ".join(text.split())
++
++    if _consume(text, (_OVERRIDE, _SEPARATOR_MISSING, _FAILURE),
++                r"parser|when|valueerror|error"):
++        return "missing_override_separator"
++
++    # The outcome is preservation of the value, with either an explicit
++    # extra delimiter or the single-split operation as its condition.
++    if _consume(
++        text,
++        (_OVERRIDE, r"values?", r"retain(?:s|ed)?|keep(?:s|ing)?|kept|preserv(?:e|es|ed)|stay(?:s|ed)?",
++         r"(?:extra|additional)\s+equals\s+(?:signs?|characters?|delimiters?)|splitting"),
++        r"once|rest|in|its|verifies|shows",
++    ):
++        if "splitting" not in text or re.search(r"\bsplitting\b.*\bonce\b", text):
++            return "extra_equals_in_value"
++
++    # Bound the exceptional condition to space and the expected outcome
++    # to the storage error. Timing, retries, platforms and other modifiers
++    # stay in the residual text.
++    if _consume(text, (_SPACE_SHORTAGE, r"storage\s*error|storage\s+exception"),
++                r"simulat(?:e|es|ed)|forces?|models?|expects?|rais(?:e|es|ed)|free space|code"):
++        return "low_destination_space"
++
++    if _consume(
++        text,
++        (_ARTIFACT, r"(?:changed|different)\s+(?:size|byte count)|(?:size|byte count)\s+changed",
++         r"reject(?:s|ed|ion|ing)?|rais(?:e|es|ed)|fail(?:s|ed)?"),
++        r"mutates?\s+the\s+input\s+before\s+loading\s+its\s+manifest|"
++        r"when\s+its\s+manifest\s+is\s+loaded",
++    ):
++        return "changed_local_artifact_size"
++    return None

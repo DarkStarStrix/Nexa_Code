@@ -1,0 +1,533 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 29,
+        "line_start": 11,
+        "path": "nexa_data/distill/utils/filters.py"
+      },
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 82,
+        "line_start": 43,
+        "path": "nexa_data/distill/utils/filters.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-050",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "literal_anchors": [
+              "ACTION_VERBS = {",
+              "\"analyze\",",
+              "\"assess\","
+            ],
+            "path": "nexa_data/distill/utils/filters.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "19e5c7d103770c4e79ab2c374db0465cde469ddd49399200cafda510aff9acfa",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "literal_anchors": [
+              "def has_action_verbs(text: str, verbs: Iterable[str] | None = None) -> bool:",
+              "\"\"\"Return ``True`` if any action verb is present in ``text``.\"\"\"",
+              "verbs_to_use = set(v.lower() for v in (verbs or ACTION_VERBS))"
+            ],
+            "path": "nexa_data/distill/utils/filters.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "9776245f563236a08540895962b0cc9ce3704d88537c44ecd53f34fe53cab868",
+            "symbols": [
+              {
+                "line_end": 48,
+                "line_start": 43,
+                "symbol": "has_action_verbs"
+              },
+              {
+                "line_end": 54,
+                "line_start": 51,
+                "symbol": "contains_citation_markers"
+              },
+              {
+                "line_end": 82,
+                "line_start": 57,
+                "symbol": "basic_filters"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Metastability teacher setup does not invoke text action-verb/citation filters. Covered: No requested text heuristic/filter operations Missing: basic_filters plus whole-word action verbs and citation marker checks",
+        "source_refs": [
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need default verbs/pattern context and whole-word case-insensitive match, citation regex, flags and passes_all all()."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 29,
+        "line_start": 11,
+        "path": "nexa_data/distill/utils/filters.py"
+      },
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 82,
+        "line_start": 43,
+        "path": "nexa_data/distill/utils/filters.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 29,
+        "line_start": 11,
+        "path": "nexa_data/distill/utils/filters.py"
+      },
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 82,
+        "line_start": 43,
+        "path": "nexa_data/distill/utils/filters.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5f635df803b39db11f66a31fbfd4f29642dcd7209d341426647456dbd92616e4",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "27b112fda11f6abbfa3ec07c41bc9b70c78a15b2849b8e1b321e09d722478e02",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 120,
+            "line_start": 102,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 120,
+            "line_start": 102,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "cd78f8002628eca58a51408daf6ac9443a5282134d604d2750ae37d9f54cff0c",
+        "state": "pass"
+      },
+      "passage_sha256": "a69e9cfcee7655eed0b1aa95032a0f82e90f17a75d7b73ecd8ab87ea5f462ad8",
+      "relevance": {
+        "reason": "Metastability teacher setup does not invoke text action-verb/citation filters.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 120,
+            "line_start": 102,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 145,
+            "line_start": 142,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 145,
+            "line_start": 142,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a390b4ed534612d8b85ec324e66cf06c680090b36e6ac18b3c41b0bd9ec5d793",
+        "state": "pass"
+      },
+      "passage_sha256": "3ab092068ae9097594fa0be9752cfabccf5f3e6d8ab114cc3c6ecbfcc17d4bb0",
+      "relevance": {
+        "reason": "Hexadecimal SHA256 validation is unrelated to teacher-output text heuristics.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 145,
+            "line_start": 142,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+            "line_end": 89,
+            "line_start": 43,
+            "path": "nexa_compute/workflows/readiness.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+            "line_end": 89,
+            "line_start": 43,
+            "path": "nexa_compute/workflows/readiness.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "407e194c363a2cdb1ea43766a4f7b5084197b3046125857d9242049738a6b857",
+        "state": "pass"
+      },
+      "passage_sha256": "157adcc25cb3c7f1db12819fb21b1115e8bed6f2c3ebed1a7411e5a9e03604b3",
+      "relevance": {
+        "reason": "Workflow output manifest validation does not test action verbs or citation markers.",
+        "source_refs": [
+          {
+            "git_blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+            "line_end": 89,
+            "line_start": 43,
+            "path": "nexa_compute/workflows/readiness.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "15c341b40e101033ed62072ea13652419a398954",
+            "line_end": 267,
+            "line_start": 225,
+            "path": "nexa_data/adapters/materials/teacher.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "15c341b40e101033ed62072ea13652419a398954",
+            "line_end": 267,
+            "line_start": 225,
+            "path": "nexa_data/adapters/materials/teacher.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "15c341b40e101033ed62072ea13652419a398954",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ca0a7c3088b41f5255ca8d6e8b24dcef62526d7951f7d1b30119f995b2a99020",
+        "state": "pass"
+      },
+      "passage_sha256": "8b4eb87c7115498b096bc8d6de0218a6a2caa6aa10a0d858a1873b1912516e1e",
+      "relevance": {
+        "reason": "Materials teacher dataset summary/output does not implement the requested text filters.",
+        "source_refs": [
+          {
+            "git_blob": "15c341b40e101033ed62072ea13652419a398954",
+            "line_end": 267,
+            "line_start": 225,
+            "path": "nexa_data/adapters/materials/teacher.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 29,
+            "line_start": 11,
+            "path": "nexa_data/distill/utils/filters.py"
+          },
+          {
+            "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+            "line_end": 82,
+            "line_start": 43,
+            "path": "nexa_data/distill/utils/filters.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Metastability teacher setup does not invoke text action-verb/citation filters.",
+    "source_refs": [
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 29,
+        "line_start": 11,
+        "path": "nexa_data/distill/utils/filters.py"
+      },
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 82,
+        "line_start": 43,
+        "path": "nexa_data/distill/utils/filters.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "8054a51eb406cf58f3b1af9bb1f37b6e94105cb26dbfecfc55517fa18a9fa7ec",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 29,
+        "line_start": 11,
+        "path": "nexa_data/distill/utils/filters.py"
+      },
+      {
+        "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "line_end": 82,
+        "line_start": 43,
+        "path": "nexa_data/distill/utils/filters.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

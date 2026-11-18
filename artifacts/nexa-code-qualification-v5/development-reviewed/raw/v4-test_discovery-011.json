@@ -1,0 +1,83 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":243-248 (anchor 243, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_delays_grow_exponentially_without_jitter(self):\n        p = RetryPolicy(base_delay=1.0, max_delay=100.0, jitter=0.0)\n        delays = list(make_linearized_delays(p, 3))\n        assert delays[0] == pytest.approx(1.0)\n        assert delays[1] == pytest.approx(2.0)\n        assert delays[2] == pytest.approx(4.0)\ntest \"tests/infra/test_experiment_sync_optimization.py\":53-75 (anchor 53, blob e357ae7c057bfa3567996252c9afb97e13795166)\ndef test_two_workers_overlap_with_one_journal_writer(tmp_path, monkeypatch):\n    outbox, paths = queued(tmp_path)\n    barrier = threading.Barrier(2)\n    writer = threading.get_ident()\n    calls = []\n    original = outbox._append\n\n    def append(event):\n        assert threading.get_ident() == writer\n        original(event)\n\n    monkeypatch.setattr(outbox, \"_append\", append)\n\n    class Parallel(Transport):\n        def upload_and_verify(self, *args):\n            calls.append(threading.get_ident())\n            barrier.wait(timeout=3)\n            super().upload_and_verify(*args)\n\n    assert outbox.process(Parallel(), workers=2, base_delay_seconds=0)[\"verified\"] == 4\n    assert len(set(calls)) == 2\n    assert outbox.current_artifact_verification(tmp_path)[\"passed\"]\n    assert all(path.exists() for path in paths)\ntest \"tests/materials/test_nexamat_metastable_contract.py\":3319-3339 (anchor 3319, blob 8051bf77cf3f8491040de3db88bbcbeae3069036)\ndef test_v19_four_step_rollout_is_deterministic() -> None:\n    torch = pytest.importorskip(\"torch\")\n    batch = collate_material_records([_four_step_trajectory_row()])\n    model = build_material_stable_crystal_generator(\n        hidden_dim=16,\n        latent_dim=8,\n        timesteps=101,\n        max_atomic_number=32,\n        graph_layers=2,\n        radial_basis=8,\n        architecture_name=\"metastable_manifold_v19\",\n    ).eval()\n\n    with torch.no_grad():\n        first = rollout_stable_basin(model, batch, steps=4)\n        second = rollout_stable_basin(model, batch, steps=4)\n\n    assert len(first[\"step_outputs\"]) == 4\n    assert torch.equal(first[\"atomic_numbers\"], batch.diffusion_noisy_atomic_numbers)\n    assert torch.allclose(first[\"fractional_positions\"], second[\"fractional_positions\"])\n    assert torch.allclose(first[\"lattice\"], second[\"lattice\"])",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 243,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 248,
+        "match_terms": [
+          "delay",
+          "grow",
+          "jitter",
+          "retry"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 243,
+        "symbol": "TestMakeLinearizedDelays.test_delays_grow_exponentially_without_jitter",
+        "text": "    def test_delays_grow_exponentially_without_jitter(self):\n        p = RetryPolicy(base_delay=1.0, max_delay=100.0, jitter=0.0)\n        delays = list(make_linearized_delays(p, 3))\n        assert delays[0] == pytest.approx(1.0)\n        assert delays[1] == pytest.approx(2.0)\n        assert delays[2] == pytest.approx(4.0)"
+      },
+      {
+        "anchor_line": 53,
+        "blob": "e357ae7c057bfa3567996252c9afb97e13795166",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 75,
+        "match_terms": [
+          "delay",
+          "one",
+          "second",
+          "two"
+        ],
+        "operations": [],
+        "path": "tests/infra/test_experiment_sync_optimization.py",
+        "role": "test",
+        "start_line": 53,
+        "symbol": "test_two_workers_overlap_with_one_journal_writer",
+        "text": "def test_two_workers_overlap_with_one_journal_writer(tmp_path, monkeypatch):\n    outbox, paths = queued(tmp_path)\n    barrier = threading.Barrier(2)\n    writer = threading.get_ident()\n    calls = []\n    original = outbox._append\n\n    def append(event):\n        assert threading.get_ident() == writer\n        original(event)\n\n    monkeypatch.setattr(outbox, \"_append\", append)\n\n    class Parallel(Transport):\n        def upload_and_verify(self, *args):\n            calls.append(threading.get_ident())\n            barrier.wait(timeout=3)\n            super().upload_and_verify(*args)\n\n    assert outbox.process(Parallel(), workers=2, base_delay_seconds=0)[\"verified\"] == 4\n    assert len(set(calls)) == 2\n    assert outbox.current_artifact_verification(tmp_path)[\"passed\"]\n    assert all(path.exists() for path in paths)"
+      },
+      {
+        "anchor_line": 3319,
+        "blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 3339,
+        "match_terms": [
+          "four",
+          "second"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "role": "test",
+        "start_line": 3319,
+        "symbol": "test_v19_four_step_rollout_is_deterministic",
+        "text": "def test_v19_four_step_rollout_is_deterministic() -> None:\n    torch = pytest.importorskip(\"torch\")\n    batch = collate_material_records([_four_step_trajectory_row()])\n    model = build_material_stable_crystal_generator(\n        hidden_dim=16,\n        latent_dim=8,\n        timesteps=101,\n        max_atomic_number=32,\n        graph_layers=2,\n        radial_basis=8,\n        architecture_name=\"metastable_manifold_v19\",\n    ).eval()\n\n    with torch.no_grad():\n        first = rollout_stable_basin(model, batch, steps=4)\n        second = rollout_stable_basin(model, batch, steps=4)\n\n    assert len(first[\"step_outputs\"]) == 4\n    assert torch.equal(first[\"atomic_numbers\"], batch.diffusion_noisy_atomic_numbers)\n    assert torch.allclose(first[\"fractional_positions\"], second[\"fractional_positions\"])\n    assert torch.allclose(first[\"lattice\"], second[\"lattice\"])"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

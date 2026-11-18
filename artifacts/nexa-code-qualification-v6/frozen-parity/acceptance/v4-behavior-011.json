@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/classification_metrics.py\":44-47 (anchor 44, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef rmse(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.squeeze().detach().cpu().numpy()\n    y_true = targets.squeeze().detach().cpu().numpy()\n    return float(sk_metrics.mean_squared_error(y_true, preds) ** 0.5)\nimplementation \"nexa_evals/llm/generate.py\":26-30 (anchor 26, blob dd4d0f2d6cf4555e9e3ef8671788a1df97fa1ae9)\ndef generate_predictions(\n    config_path: Path,\n    checkpoint: Optional[Path] = None,\n) -> Tuple[List[List[float]], List[int]]:\n    return _generate_predictions(config_path, checkpoint)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 44,
+        "end_line": 47,
+        "text": "def rmse(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.squeeze().detach().cpu().numpy()\n    y_true = targets.squeeze().detach().cpu().numpy()\n    return float(sk_metrics.mean_squared_error(y_true, preds) ** 0.5)",
+        "anchor_line": 44,
+        "encoding": "utf-8",
+        "symbol": "rmse",
+        "match_terms": [
+          "classification",
+          "rmse"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/generate.py",
+        "blob": "dd4d0f2d6cf4555e9e3ef8671788a1df97fa1ae9",
+        "start_line": 26,
+        "end_line": 30,
+        "text": "def generate_predictions(\n    config_path: Path,\n    checkpoint: Optional[Path] = None,\n) -> Tuple[List[List[float]], List[int]]:\n    return _generate_predictions(config_path, checkpoint)",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "generate_predictions",
+        "match_terms": [
+          "prediction"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

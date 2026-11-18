@@ -1,0 +1,11 @@
+# V5 selection-preservation trial: no coverage gain
+
+This isolated trial is not adopted. Complete V5 pairs remain 1/8 and controls remain 3/3. Static-pair outputs missing the required evidence decrease from two to one, because the regenerated-row question now returns its actual distillation files with an unlinked status. Warm p95 is 93.0 ms; this is not a controlled speed improvement claim.
+
+The trial prefers the first lexical source/test pair when they share a directory owner and subsequent selection chooses other files. It does not turn lexical proximity into semantic proof. The shared-directory condition is a heuristic, not a sufficient architecture contract, and must not be promoted merely for changing files.
+
+Actual results isolate another failure: regenerated-row excerpts are test lines 153-164 and source lines 28-39, excluding required lines 166 and 42. Signed-flux source is lines 10-21, excluding the formula at line 23, while its test is present. Both required source spans were available in lexical retrieval. evidence.git_window anchors unlinked results at the passage start and limits the returned text to 12 lines; lexical passages can cover more than that. Correct candidate membership therefore does not guarantee an evidence-bearing excerpt.
+
+The 76-observation actual whole/stress replay retained every earlier gold hit and empty state. Other workflow sets and the 81-observation protocol were not rerun for this unsuccessful trial. The first regression command failed before retrieval because cumulative staging symlinks exceeded the OS link-resolution limit; the new stage's scale link was replaced with a direct link to the existing index, then the same replay completed. The original error log is retained. No index rebuild or source-checkout changes occurred.
+
+Corpus SHA 0671b821283ee2303c9cfcb250e1c27a05a61495, real 544,677-line corpus only. Candidate remains isolated. Next investigate statement-level excerpt anchors for leading source/test passages, with semantic obligations and the original 12-line budget preserved. Do not add a universal first-two lexical rule as a substitute for relevance verification. Retain the failed independent V5 result. The full goal remains unmet.

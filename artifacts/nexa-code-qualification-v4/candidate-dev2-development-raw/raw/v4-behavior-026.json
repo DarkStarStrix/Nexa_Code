@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/cli.py\":165-177 (anchor 165, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))\nimplementation \"nexa_infra/pod/store.py\":127-136 (anchor 127, blob 3f0c8c140e4dfba2f833e41b4b793878a607b01d)\n    def _existing_job_result(self, row: sqlite3.Row, job: JobDescriptor) -> JobResult:\n        canonical = JobDescriptor.from_payload(json.loads(row[\"descriptor_json\"]))\n        if canonical.dedup_fingerprint() != job.dedup_fingerprint():\n            raise ValueError(\"idempotency key conflict: workload or execution policy differs\")\n        if row[\"result_json\"]:\n            return JobResult.from_payload(json.loads(row[\"result_json\"]))\n        status = JobStatus(row[\"status\"])\n        if status not in {JobStatus.PENDING, JobStatus.RUNNING}:\n            raise RuntimeError(\"terminal job has no persisted result\")\n        return JobResult(job_id=canonical.job_id, status=status, quorum_decision=\"in_progress\")\nimplementation \"nexa_compute/cli/main.py\":121-129 (anchor 121, blob 4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff)\ndef experiment_status_command(\n    experiment_id: str,\n    catalog: Path | None = typer.Option(None, \"--catalog\", exists=True, dir_okay=False, readable=True),\n) -> None:\n    \"\"\"Read status for a catalog experiment from its pinned runtime.\"\"\"\n    try:\n        _emit(experiment_status(_experiment_catalog(catalog), experiment_id, repo_root=REPO_ROOT))\n    except (OSError, RuntimeError, ValueError, ValidationError) as exc:\n        _fail(exc)\nimplementation \"nexa_compute/cli/main.py\":652-661 (anchor 652, blob 4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff)\ndef monitoring_stack_status(\n    host: str = typer.Option(\"local\", \"--host\", help=\"local, user@host, or ssh://user@host\"),\n    gpu: bool = typer.Option(True, \"--gpu/--cpu\", help=\"Expect NVIDIA DCGM telemetry\"),\n) -> None:\n    \"\"\"Inspect every managed monitoring service without changing it.\"\"\"\n\n    try:\n        _emit(monitoring_status(HostRunner(host), gpu=gpu))\n    except (RuntimeError, OSError) as exc:\n        _fail(exc)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 165,
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 177,
+        "match_terms": [
+          "comparison",
+          "result",
+          "statu"
+        ],
+        "operations": [],
+        "path": "nexa_evals/cli.py",
+        "role": "implementation",
+        "start_line": 165,
+        "symbol": "compare_results",
+        "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))"
+      },
+      {
+        "anchor_line": 127,
+        "blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 136,
+        "match_terms": [
+          "result",
+          "statu"
+        ],
+        "operations": [],
+        "path": "nexa_infra/pod/store.py",
+        "role": "implementation",
+        "start_line": 127,
+        "symbol": "PodStateStore._existing_job_result",
+        "text": "    def _existing_job_result(self, row: sqlite3.Row, job: JobDescriptor) -> JobResult:\n        canonical = JobDescriptor.from_payload(json.loads(row[\"descriptor_json\"]))\n        if canonical.dedup_fingerprint() != job.dedup_fingerprint():\n            raise ValueError(\"idempotency key conflict: workload or execution policy differs\")\n        if row[\"result_json\"]:\n            return JobResult.from_payload(json.loads(row[\"result_json\"]))\n        status = JobStatus(row[\"status\"])\n        if status not in {JobStatus.PENDING, JobStatus.RUNNING}:\n            raise RuntimeError(\"terminal job has no persisted result\")\n        return JobResult(job_id=canonical.job_id, status=status, quorum_decision=\"in_progress\")"
+      },
+      {
+        "anchor_line": 121,
+        "blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 129,
+        "match_terms": [
+          "statu"
+        ],
+        "operations": [],
+        "path": "nexa_compute/cli/main.py",
+        "role": "implementation",
+        "start_line": 121,
+        "symbol": "experiment_status_command",
+        "text": "def experiment_status_command(\n    experiment_id: str,\n    catalog: Path | None = typer.Option(None, \"--catalog\", exists=True, dir_okay=False, readable=True),\n) -> None:\n    \"\"\"Read status for a catalog experiment from its pinned runtime.\"\"\"\n    try:\n        _emit(experiment_status(_experiment_catalog(catalog), experiment_id, repo_root=REPO_ROOT))\n    except (OSError, RuntimeError, ValueError, ValidationError) as exc:\n        _fail(exc)"
+      },
+      {
+        "anchor_line": 652,
+        "blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 661,
+        "match_terms": [
+          "statu"
+        ],
+        "operations": [],
+        "path": "nexa_compute/cli/main.py",
+        "role": "implementation",
+        "start_line": 652,
+        "symbol": "monitoring_stack_status",
+        "text": "def monitoring_stack_status(\n    host: str = typer.Option(\"local\", \"--host\", help=\"local, user@host, or ssh://user@host\"),\n    gpu: bool = typer.Option(True, \"--gpu/--cpu\", help=\"Expect NVIDIA DCGM telemetry\"),\n) -> None:\n    \"\"\"Inspect every managed monitoring service without changing it.\"\"\"\n\n    try:\n        _emit(monitoring_status(HostRunner(host), gpu=gpu))\n    except (RuntimeError, OSError) as exc:\n        _fail(exc)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

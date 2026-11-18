@@ -1,0 +1,50 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/registry.py\":227-245 (anchor 227, blob 3732d891383eb7d2c5f61b22c147f888622a05ed)\n    def promote(self, name: str, version: str, tag: str) -> None:\n        \"\"\"Promote an existing version to a new tag.\"\"\"\n\n        tag = tag.strip()\n        if not tag:\n            raise RegistryError(\"tag must not be empty\")\n\n        with _connect(self.db_path) as conn, conn:\n            if not _version_exists(conn, name, version):\n                raise RegistryError(f\"model {name} version {version} is not registered\")\n\n            conn.execute(\n                \"\"\"\n                INSERT INTO model_tags (name, tag, version, updated_at)\n                VALUES (?, ?, ?, ?)\n                ON CONFLICT(name, tag) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at\n                \"\"\",\n                (name, tag, version, _utcnow()),\n            )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 227,
+        "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 245,
+        "match_terms": [
+          "core",
+          "model",
+          "nexa",
+          "promote",
+          "py",
+          "registry",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/registry.py",
+        "role": "implementation",
+        "start_line": 227,
+        "symbol": "ModelRegistry.promote",
+        "text": "    def promote(self, name: str, version: str, tag: str) -> None:\n        \"\"\"Promote an existing version to a new tag.\"\"\"\n\n        tag = tag.strip()\n        if not tag:\n            raise RegistryError(\"tag must not be empty\")\n\n        with _connect(self.db_path) as conn, conn:\n            if not _version_exists(conn, name, version):\n                raise RegistryError(f\"model {name} version {version} is not registered\")\n\n            conn.execute(\n                \"\"\"\n                INSERT INTO model_tags (name, tag, version, updated_at)\n                VALUES (?, ?, ?, ?)\n                ON CONFLICT(name, tag) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at\n                \"\"\",\n                (name, tag, version, _utcnow()),\n            )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

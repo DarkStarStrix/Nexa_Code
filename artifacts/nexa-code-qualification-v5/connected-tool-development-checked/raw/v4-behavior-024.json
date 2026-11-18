@@ -1,0 +1,100 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/objectives/materials.py\":2992-2994 (anchor 2992, blob 3acb02d6430389c9b07e0e9f9016714fa935a4d4)\ndef _weighted_mean(values: Any, weights: Any) -> Any:\n    weights = weights.to(values.dtype)\n    return (values * weights).sum() / weights.sum().clamp(min=1e-8)\nimplementation \"scripts/materials/train_nexamat_v33_preconditioned_energy.py\":203-228 (anchor 203, blob 1f6655a6b20c3ca269d3ea4f25168a0a8a8739d7)\ndef _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    if not rows:\n        return {}\n    keys = set.intersection(*(set(row) for row in rows)) - {\"_rows\"}\n    actionable_weights = {\n        \"coordinate_contraction\": \"coordinate_actionable_fraction\",\n        \"lattice_contraction\": \"lattice_actionable_fraction\",\n        \"pair_distance_contraction\": \"pair_distance_actionable_fraction\",\n    }\n    result: dict[str, float] = {}\n    for key in sorted(keys):\n        weighted_rows = []\n        for row in rows:\n            value = float(row[key])\n            if not math.isfinite(value):\n                continue\n            weight = float(row[\"_rows\"])\n            actionable_key = actionable_weights.get(key)\n            if actionable_key is not None:\n                weight *= max(0.0, min(float(row.get(actionable_key, 0.0)), 1.0))\n            if weight > 0.0:\n                weighted_rows.append((value, weight))\n        if weighted_rows:\n            total_weight = sum(weight for _, weight in weighted_rows)\n            result[key] = sum(value * weight for value, weight in weighted_rows) / total_weight\n    return result\nimplementation \"scripts/materials/audit_nexamat_v33_force_pathways.py\":41-45 (anchor 41, blob 5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e)\ndef _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    total = sum(row[\"sites\"] for row in rows)\n    return {\n        key: sum(row[key] * row[\"sites\"] for row in rows) / max(total, 1.0) for key in (\"force_mae\", \"force_cosine\")\n    } | {\"sites\": total}\nimplementation \"scripts/materials/train_nexamat_v34_mace_representation.py\":118-123 (anchor 118, blob 99f54554a22b9eea39c2a9c5171f4e744211b911)\ndef _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    if not rows:\n        return {}\n    total_rows = sum(row[\"_rows\"] for row in rows)\n    keys = set.intersection(*(set(row) for row in rows)) - {\"_rows\"}\n    return {name: sum(row[name] * row[\"_rows\"] for row in rows) / total_rows for name in sorted(keys)}",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 2992,
+        "blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 2994,
+        "match_terms": [
+          "mean",
+          "weight",
+          "weighted"
+        ],
+        "operations": [],
+        "path": "nexa_train/objectives/materials.py",
+        "role": "implementation",
+        "start_line": 2992,
+        "symbol": "_weighted_mean",
+        "text": "def _weighted_mean(values: Any, weights: Any) -> Any:\n    weights = weights.to(values.dtype)\n    return (values * weights).sum() / weights.sum().clamp(min=1e-8)"
+      },
+      {
+        "anchor_line": 203,
+        "blob": "1f6655a6b20c3ca269d3ea4f25168a0a8a8739d7",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 228,
+        "match_terms": [
+          "mean",
+          "total",
+          "weight",
+          "weighted"
+        ],
+        "operations": [],
+        "path": "scripts/materials/train_nexamat_v33_preconditioned_energy.py",
+        "role": "implementation",
+        "start_line": 203,
+        "symbol": "_weighted_mean",
+        "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    if not rows:\n        return {}\n    keys = set.intersection(*(set(row) for row in rows)) - {\"_rows\"}\n    actionable_weights = {\n        \"coordinate_contraction\": \"coordinate_actionable_fraction\",\n        \"lattice_contraction\": \"lattice_actionable_fraction\",\n        \"pair_distance_contraction\": \"pair_distance_actionable_fraction\",\n    }\n    result: dict[str, float] = {}\n    for key in sorted(keys):\n        weighted_rows = []\n        for row in rows:\n            value = float(row[key])\n            if not math.isfinite(value):\n                continue\n            weight = float(row[\"_rows\"])\n            actionable_key = actionable_weights.get(key)\n            if actionable_key is not None:\n                weight *= max(0.0, min(float(row.get(actionable_key, 0.0)), 1.0))\n            if weight > 0.0:\n                weighted_rows.append((value, weight))\n        if weighted_rows:\n            total_weight = sum(weight for _, weight in weighted_rows)\n            result[key] = sum(value * weight for value, weight in weighted_rows) / total_weight\n    return result"
+      },
+      {
+        "anchor_line": 41,
+        "blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 45,
+        "match_terms": [
+          "mean",
+          "total",
+          "weighted"
+        ],
+        "operations": [],
+        "path": "scripts/materials/audit_nexamat_v33_force_pathways.py",
+        "role": "implementation",
+        "start_line": 41,
+        "symbol": "_weighted_mean",
+        "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    total = sum(row[\"sites\"] for row in rows)\n    return {\n        key: sum(row[key] * row[\"sites\"] for row in rows) / max(total, 1.0) for key in (\"force_mae\", \"force_cosine\")\n    } | {\"sites\": total}"
+      },
+      {
+        "anchor_line": 118,
+        "blob": "99f54554a22b9eea39c2a9c5171f4e744211b911",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 123,
+        "match_terms": [
+          "mean",
+          "total",
+          "weighted"
+        ],
+        "operations": [],
+        "path": "scripts/materials/train_nexamat_v34_mace_representation.py",
+        "role": "implementation",
+        "start_line": 118,
+        "symbol": "_weighted_mean",
+        "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    if not rows:\n        return {}\n    total_rows = sum(row[\"_rows\"] for row in rows)\n    keys = set.intersection(*(set(row) for row in rows)) - {\"_rows\"}\n    return {name: sum(row[name] * row[\"_rows\"] for row in rows) / total_rows for name in sorted(keys)}"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

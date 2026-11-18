@@ -1,0 +1,79 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/clients/openrouter.py\":109-131 (anchor 109, blob 81a12ebfa50097ad61616fd50cea88bd69654723)\n    def __init__(self, config: OpenRouterConfig) -> None:\n        self._config = config\n        self._session = requests.Session()\n        self._session.headers.update(\n            {\n                \"Authorization\": f\"Bearer {self._config.resolved_api_key()}\",\n                \"Content-Type\": \"application/json\",\n            }\n        )\n        self._session.headers.update(config.headers)\n        self._retry_policy = RetryPolicy(\n            max_attempts=max(1, config.max_retries),\n            base_delay=max(0.1, config.retry_backoff),\n            max_delay=max(0.1, config.retry_backoff * 8),\n            jitter=min(max(config.retry_jitter, 0.0), 1.0),\n            retry_exceptions=(requests.RequestException, OpenRouterTransientError),\n            non_retry_exceptions=(OpenRouterFatalError,),\n        )\n        self._breaker = CircuitBreaker(\n            failure_threshold=config.circuit_breaker_failure_threshold,\n            recovery_timeout=config.circuit_breaker_recovery_seconds,\n            half_open_max_calls=config.circuit_breaker_half_open_max_calls,\n        )\nimplementation \"scripts/materials/build_nexamat_v27_force_comparison_benchmark.py\":205-234 (anchor 205, blob 1daef0e58852c8832de023d2243c2f006169d294)\ndef build_v28_force_comparison_bridge(\n    *,\n    omat_train_rows: list[dict[str, Any]],\n    omat_validation_rows: list[dict[str, Any]],\n    mptrj_trajectory_train_rows: list[dict[str, Any]],\n    mptrj_trajectory_validation_rows: list[dict[str, Any]],\n    rows_per_source_profile: int = 128,\n    required_profiles: tuple[str, ...] = V27_REQUIRED_PROFILES,\n) -> tuple[list[dict[str, Any]], dict[str, Any]]:\n    \"\"\"Build V28's force bridge from static OMat and physical MPTrj frames.\"\"\"\n\n    rows, manifest = build_force_comparison_benchmark(\n        surfaces={\n            \"omat_force\": (\"omat_force\", omat_train_rows, omat_validation_rows),\n            \"mptrj_trajectory_force\": (\n                \"mptrj_trajectory\",\n                mptrj_trajectory_train_rows,\n                mptrj_trajectory_validation_rows,\n            ),\n        },\n        rows_per_source_profile=rows_per_source_profile,\n        required_profiles=required_profiles,\n    )\n    for row in rows:\n        if row[\"force_comparison_source\"] == \"mptrj_trajectory_force\":\n            row[\"force_state_kind\"] = \"trajectory_frame\"\n            row[\"force_supervision\"] = True\n    manifest[\"contract_id\"] = _contract_id(rows, rows_per_source_profile=rows_per_source_profile)\n    manifest[\"physical_state_contract\"] = \"static_physical_plus_trajectory_frame_v1\"\n    return rows, manifest\nimplementation \"nexa_train/adapters/llm/distributed.py\":26-35 (anchor 26, blob 1d141b721f7abd4795228f5f8641c7674ae0fd03)\n    def accumulation(self, microbatch: int) -> int:\n        if (\n            type(microbatch) is not int\n            or microbatch < 1\n            or self.world_size not in (1, 2)\n            or not 0 <= self.rank < self.world_size\n            or 64 % (microbatch * self.world_size)\n        ):\n            raise ValueError(\"per-rank microbatch times world size must divide 64; supported ranks: one or two\")\n        return 64 // (microbatch * self.world_size)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 109,
+        "blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 131,
+        "match_terms": [
+          "half",
+          "open",
+          "threshold"
+        ],
+        "operations": [],
+        "path": "nexa_compute/clients/openrouter.py",
+        "role": "implementation",
+        "start_line": 109,
+        "symbol": "OpenRouterClient.__init__",
+        "text": "    def __init__(self, config: OpenRouterConfig) -> None:\n        self._config = config\n        self._session = requests.Session()\n        self._session.headers.update(\n            {\n                \"Authorization\": f\"Bearer {self._config.resolved_api_key()}\",\n                \"Content-Type\": \"application/json\",\n            }\n        )\n        self._session.headers.update(config.headers)\n        self._retry_policy = RetryPolicy(\n            max_attempts=max(1, config.max_retries),\n            base_delay=max(0.1, config.retry_backoff),\n            max_delay=max(0.1, config.retry_backoff * 8),\n            jitter=min(max(config.retry_jitter, 0.0), 1.0),\n            retry_exceptions=(requests.RequestException, OpenRouterTransientError),\n            non_retry_exceptions=(OpenRouterFatalError,),\n        )\n        self._breaker = CircuitBreaker(\n            failure_threshold=config.circuit_breaker_failure_threshold,\n            recovery_timeout=config.circuit_breaker_recovery_seconds,\n            half_open_max_calls=config.circuit_breaker_half_open_max_calls,\n        )"
+      },
+      {
+        "anchor_line": 205,
+        "blob": "1daef0e58852c8832de023d2243c2f006169d294",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 234,
+        "match_terms": [
+          "comparison",
+          "plus"
+        ],
+        "operations": [],
+        "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+        "role": "implementation",
+        "start_line": 205,
+        "symbol": "build_v28_force_comparison_bridge",
+        "text": "def build_v28_force_comparison_bridge(\n    *,\n    omat_train_rows: list[dict[str, Any]],\n    omat_validation_rows: list[dict[str, Any]],\n    mptrj_trajectory_train_rows: list[dict[str, Any]],\n    mptrj_trajectory_validation_rows: list[dict[str, Any]],\n    rows_per_source_profile: int = 128,\n    required_profiles: tuple[str, ...] = V27_REQUIRED_PROFILES,\n) -> tuple[list[dict[str, Any]], dict[str, Any]]:\n    \"\"\"Build V28's force bridge from static OMat and physical MPTrj frames.\"\"\"\n\n    rows, manifest = build_force_comparison_benchmark(\n        surfaces={\n            \"omat_force\": (\"omat_force\", omat_train_rows, omat_validation_rows),\n            \"mptrj_trajectory_force\": (\n                \"mptrj_trajectory\",\n                mptrj_trajectory_train_rows,\n                mptrj_trajectory_validation_rows,\n            ),\n        },\n        rows_per_source_profile=rows_per_source_profile,\n        required_profiles=required_profiles,\n    )\n    for row in rows:\n        if row[\"force_comparison_source\"] == \"mptrj_trajectory_force\":\n            row[\"force_state_kind\"] = \"trajectory_frame\"\n            row[\"force_supervision\"] = True\n    manifest[\"contract_id\"] = _contract_id(rows, rows_per_source_profile=rows_per_source_profile)\n    manifest[\"physical_state_contract\"] = \"static_physical_plus_trajectory_frame_v1\"\n    return rows, manifest"
+      },
+      {
+        "anchor_line": 26,
+        "blob": "1d141b721f7abd4795228f5f8641c7674ae0fd03",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 35,
+        "match_terms": [
+          "accumulation"
+        ],
+        "operations": [],
+        "path": "nexa_train/adapters/llm/distributed.py",
+        "role": "implementation",
+        "start_line": 26,
+        "symbol": "Rank.accumulation",
+        "text": "    def accumulation(self, microbatch: int) -> int:\n        if (\n            type(microbatch) is not int\n            or microbatch < 1\n            or self.world_size not in (1, 2)\n            or not 0 <= self.rank < self.world_size\n            or 64 % (microbatch * self.world_size)\n        ):\n            raise ValueError(\"per-rank microbatch times world size must divide 64; supported ranks: one or two\")\n        return 64 // (microbatch * self.world_size)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

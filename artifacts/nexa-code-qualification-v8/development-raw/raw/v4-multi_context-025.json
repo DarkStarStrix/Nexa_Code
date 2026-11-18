@@ -1,0 +1,87 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_infra/experiments/models.py\":221-227 (anchor 221, blob 5901ef57bee0c21aac0a55515c6f49e5a72eb09b)\n    def validate_wandb_reference_path(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = PurePosixPath(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"stage W&B reference path must be relative to the run root\")\n        return value\nimplementation \"nexa_evals/cli.py\":94-99 (anchor 94, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))\nimplementation \"nexa_data/msms/utils.py\":1185-1296 (anchor 1185, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\ndef validate_shards(shards_dir: Path, full: bool = False, run_id: Optional[str] = None) -> Dict:\n    \"\"\"Validate shards for integrity and training readiness.\"\"\"\n    shards = []\n    for split in [\"train\", \"val\", \"test\"]:\n        split_dir = shards_dir / split\n        if split_dir.exists():\n            all_shards = sorted(glob.glob(str(split_dir / \"*.parquet\")))\n            if run_id:\n                filtered = []\n                for shard_path in all_shards:\n                    manifest_path = Path(shard_path).with_suffix(\".manifest.json\")\n                    if manifest_path.exists():\n                        with open(manifest_path) as f:\n                            manifest = json.load(f)\n                            if manifest.get(\"run_id\") == run_id:\n                                filtered.append(shard_path)\n                    elif run_id in Path(shard_path).name:\n                        filtered.append(shard_path)\n                shards.extend(filtered)\n            else:\n                shards.extend(all_shards)\n\n    if not shards:\n        return {\n            \"shards_checked\": 0,\n            \"samples_checked\": 0,\n            \"schema_mismatches\": 0,\n            \"duplicates\": [],\n            \"checksum_failures\": 0,\n            \"sample_validation_failures\": 0,\n            \"training_readiness_failures\": 0,\n            \"inf_batches\": 0,\n            \"loader_failures\": 0,\n        }\n\n    results = {\n        \"shards_checked\": len(shards),\n        \"samples_checked\": 0,\n        \"schema_mismatches\": 0,\n        \"duplicates\": [],\n        \"checksum_failures\": 0,\n        \"sample_validation_failures\": 0,\n        \"training_readiness_failures\": 0,\n        \"inf_batches\": 0,\n        \"loader_failures\": 0,\n    }\n\n    reference_schema = None\n    all_sample_ids = []\n\n    for shard_path in shards:\n        table = pq.read_table(shard_path)\n        if reference_schema is None:\n            reference_schema = table.schema\n        else:\n            if table.schema != reference_schema:\n                results[\"schema_mismatches\"] += 1\n\n        required = [\"sample_id\", \"mzs\", \"ints\", \"precursor_mz\"]\n        for r in required:\n            if r not in table.column_names:\n                raise ValueError(f\"Missing required field {r} in {shard_path}\")\n\n        manifest_path = Path(shard_path).with_suffix(\".manifest.json\")\n        if manifest_path.exists():\n            with open(manifest_path) as f:\n                manifest = json.load(f)\n            expected_checksum = manifest.get(\"checksum\", \"\").replace(\"sha256:\", \"\")\n            _, sha256_of_file = _get_shard_writer()\n            actual_checksum = sha256_of_file(shard_path)\n            if expected_checksum != actual_checksum:\n                results[\"checksum_failures\"] += 1\n            all_sample_ids.extend(manifest.get(\"sample_ids\", []))\n\n        batch_size = len(table) if full else min(100, len(table))\n        batch = table.to_pylist()[:batch_size]\n        results[\"samples_checked\"] += len(batch)\n\n        for row in batch:\n            try:\n                mzs = np.array(row[\"mzs\"], dtype=np.float32)\n                ints = np.array(row[\"ints\"], dtype=np.float32)\n                if len(mzs) != len(ints):\n                    results[\"sample_validation_failures\"] += 1\n                    continue\n                if not np.isfinite(mzs).all() or not np.isfinite(ints).all():\n                    results[\"sample_validation_failures\"] += 1\n                    continue\n                if (mzs <= 0).any():\n                    results[\"sample_validation_failures\"] += 1\n                    continue\n                if TORCH_AVAILABLE:\n                    try:\n                        mzs_tensor = torch.tensor(mzs, dtype=torch.float32)\n                        ints_tensor = torch.tensor(ints, dtype=torch.float32)\n                        if torch.isnan(mzs_tensor).any() or torch.isnan(ints_tensor).any():\n                            results[\"training_readiness_failures\"] += 1\n                            continue\n                        if torch.isinf(mzs_tensor).any() or torch.isinf(ints_tensor).any():\n                            results[\"training_readiness_failures\"] += 1\n                            results[\"inf_batches\"] += 1\n                            continue\n                    except Exception:\n                        results[\"loader_failures\"] += 1\n            except Exception:\n                results[\"sample_validation_failures\"] += 1\n\n    # Check for duplicates\n    id_counts = Counter(all_sample_ids)\n    results[\"duplicates\"] = [sid for sid, count in id_counts.items() if count > 1]\n\n    return results",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 221,
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 227,
+        "match_terms": [
+          "field",
+          "reference"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_infra/experiments/models.py",
+        "role": "implementation",
+        "start_line": 221,
+        "symbol": "StageSpec.validate_wandb_reference_path",
+        "text": "    def validate_wandb_reference_path(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = PurePosixPath(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"stage W&B reference path must be relative to the run root\")\n        return value"
+      },
+      {
+        "anchor_line": 94,
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 99,
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/cli.py",
+        "role": "implementation",
+        "start_line": 94,
+        "symbol": "validate_protocol",
+        "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+      },
+      {
+        "anchor_line": 1185,
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1296,
+        "match_terms": [
+          "field",
+          "full",
+          "reference"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/msms/utils.py",
+        "role": "implementation",
+        "start_line": 1185,
+        "symbol": "validate_shards",
+        "text": "def validate_shards(shards_dir: Path, full: bool = False, run_id: Optional[str] = None) -> Dict:\n    \"\"\"Validate shards for integrity and training readiness.\"\"\"\n    shards = []\n    for split in [\"train\", \"val\", \"test\"]:\n        split_dir = shards_dir / split\n        if split_dir.exists():\n            all_shards = sorted(glob.glob(str(split_dir / \"*.parquet\")))\n            if run_id:\n                filtered = []\n                for shard_path in all_shards:\n                    manifest_path = Path(shard_path).with_suffix(\".manifest.json\")\n                    if manifest_path.exists():\n                        with open(manifest_path) as f:\n                            manifest = json.load(f)\n                            if manifest.get(\"run_id\") == run_id:\n                                filtered.append(shard_path)\n                    elif run_id in Path(shard_path).name:\n                        filtered.append(shard_path)\n                shards.extend(filtered)\n            else:\n                shards.extend(all_shards)\n\n    if not shards:\n        return {\n            \"shards_checked\": 0,\n            \"samples_checked\": 0,\n            \"schema_mismatches\": 0,\n            \"duplicates\": [],\n            \"checksum_failures\": 0,\n            \"sample_validation_failures\": 0,\n            \"training_readiness_failures\": 0,\n            \"inf_batches\": 0,\n            \"loader_failures\": 0,\n        }\n\n    results = {\n        \"shards_checked\": len(shards),\n        \"samples_checked\": 0,\n        \"schema_mismatches\": 0,\n        \"duplicates\": [],\n        \"checksum_failures\": 0,\n        \"sample_validation_failures\": 0,\n        \"training_readiness_failures\": 0,\n        \"inf_batches\": 0,\n        \"loader_failures\": 0,\n    }\n\n    reference_schema = None\n    all_sample_ids = []\n\n    for shard_path in shards:\n        table = pq.read_table(shard_path)\n        if reference_schema is None:\n            reference_schema = table.schema\n        else:\n            if table.schema != reference_schema:\n                results[\"schema_mismatches\"] += 1\n\n        required = [\"sample_id\", \"mzs\", \"ints\", \"precursor_mz\"]\n        for r in required:\n            if r not in table.column_names:\n                raise ValueError(f\"Missing required field {r} in {shard_path}\")\n\n        manifest_path = Path(shard_path).with_suffix(\".manifest.json\")\n        if manifest_path.exists():\n            with open(manifest_path) as f:\n                manifest = json.load(f)\n            expected_checksum = manifest.get(\"checksum\", \"\").replace(\"sha256:\", \"\")\n            _, sha256_of_file = _get_shard_writer()\n            actual_checksum = sha256_of_file(shard_path)\n            if expected_checksum != actual_checksum:\n                results[\"checksum_failures\"] += 1\n            all_sample_ids.extend(manifest.get(\"sample_ids\", []))\n\n        batch_size = len(table) if full else min(100, len(table))\n        batch = table.to_pylist()[:batch_size]\n        results[\"samples_checked\"] += len(batch)\n\n        for row in batch:\n            try:\n                mzs = np.array(row[\"mzs\"], dtype=np.float32)\n                ints = np.array(row[\"ints\"], dtype=np.float32)\n                if len(mzs) != len(ints):\n                    results[\"sample_validation_failures\"] += 1\n                    continue\n                if not np.isfinite(mzs).all() or not np.isfinite(ints).all():\n                    results[\"sample_validation_failures\"] += 1\n                    continue\n                if (mzs <= 0).any():\n                    results[\"sample_validation_failures\"] += 1\n                    continue\n                if TORCH_AVAILABLE:\n                    try:\n                        mzs_tensor = torch.tensor(mzs, dtype=torch.float32)\n                        ints_tensor = torch.tensor(ints, dtype=torch.float32)\n                        if torch.isnan(mzs_tensor).any() or torch.isnan(ints_tensor).any():\n                            results[\"training_readiness_failures\"] += 1\n                            continue\n                        if torch.isinf(mzs_tensor).any() or torch.isinf(ints_tensor).any():\n                            results[\"training_readiness_failures\"] += 1\n                            results[\"inf_batches\"] += 1\n                            continue\n                    except Exception:\n                        results[\"loader_failures\"] += 1\n            except Exception:\n                results[\"sample_validation_failures\"] += 1\n\n    # Check for duplicates\n    id_counts = Counter(all_sample_ids)\n    results[\"duplicates\"] = [sid for sid, count in id_counts.items() if count > 1]\n\n    return results"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

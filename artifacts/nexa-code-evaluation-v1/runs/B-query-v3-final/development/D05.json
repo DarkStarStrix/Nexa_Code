@@ -1,0 +1,79 @@
+{
+  "id": "D05",
+  "question": "How does resume_from_checkpoint restore the training step?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "TorchTrainer.resume_from_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 87.03,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 336,
+        "end_line": 366,
+        "text": "    def resume_from_checkpoint(self, model: nn.Module, payload: Dict[str, Any], *, strict: bool = True) -> None:\n        \"\"\"Restore model weights and trainer state from checkpoint payload.\n\n        By default (`reset_optimizer_on_resume=True`) the optimizer and\n        scheduler are NOT restored \u2014 each resume starts with a fresh optimizer.\n        This is the designed behaviour for the foundational and refinement\n        training phases: a clean momentum state forces the model to prove its\n        representations are robust without relying on accumulated gradients.\n\n        Set `reset_optimizer_on_resume=False` in CheckpointConfig for the\n        polish phase, where the model is already settled and continuity of the\n        optimisation trajectory is preferable over the hard-reset pressure.\n        \"\"\"\n        state_dict = payload.get(\"model_state\")\n        if state_dict is not None:\n            model.load_state_dict(state_dict, strict=strict)\n        trainer_state = payload.get(\"trainer_state\") or {}\n        last_epoch = trainer_state.get(\"epoch\", -1)\n        self.state.epoch = max(0, last_epoch + 1)\n        self.state.global_step = trainer_state.get(\"global_step\", 0)\n        self.state.best_metric = trainer_state.get(\"best_metric\")\n        self.state.should_stop = False\n        rng_state = payload.get(\"rng_state\")\n        if rng_state is not None:\n            torch.set_rng_state(rng_state)\n        cuda_rng_state = payload.get(\"cuda_rng_state\")\n        if cuda_rng_state is not None and torch.cuda.is_available():\n            torch.cuda.set_rng_state_all(cuda_rng_state)\n        if not self.config.training.checkpoint.reset_optimizer_on_resume:\n            self._stashed_optimizer_state = payload.get(\"optimizer_state\")\n            self._stashed_scheduler_state = payload.get(\"scheduler_state\")",
+        "anchor_line": 336,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.resume_from_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "step",
+          "train",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 83,
+        "end_line": 136,
+        "text": "    def fit(\n        self,\n        model: nn.Module,\n        train_loader: DataLoader,\n        val_loader: Optional[DataLoader] = None,\n        *,\n        resume=None,\n        identity=None,\n        checkpoint_dir=None,\n        parent_identity=None,\n        attempt_id=None,\n    ) -> TrainerState:\n        if self.training_context is not None:\n            from .shared import fit_shared\n\n            return fit_shared(\n                self,\n                model,\n                train_loader,\n                val_loader,\n                resume=resume,\n                identity=identity,\n                checkpoint_dir=checkpoint_dir,\n                parent_identity=parent_identity,\n                attempt_id=attempt_id,\n            )\n        if any(value is not None for value in (resume, identity, checkpoint_dir, parent_identity, attempt_id)):\n            raise ValueError(\"shared checkpoint options require a shared TrainingContext\")\n        warnings.filterwarnings(\n            \"ignore\",\n            message=\"Detected call of `lr_scheduler.step\\\\(\\\\)` before `optimizer.step\\\\(\\\\)`\",\n        )\n        model.to(self.device)\n        optimizer = self._build_optimizer(model)\n        if self._stashed_optimizer_state is not None:\n            optimizer.load_state_dict(self._stashed_optimizer_state)\n        scheduler = self._build_scheduler(optimizer)\n        if self._stashed_scheduler_state is not None and scheduler is not None:\n            scheduler.load_state_dict(self._stashed_scheduler_state)\n        self.callbacks.set_optimizer(optimizer, scheduler)\n        use_cuda_amp = self.mixed_precision and self.device.type == \"cuda\" and torch.cuda.is_available()\n        # Use new torch.amp API to avoid deprecation warning\n        if use_cuda_amp:\n            scaler = torch.amp.GradScaler(\"cuda\", enabled=True)\n        else:\n            scaler = None\n\n        # Ensure every training run has a stable correlation ID for log correlation.\n        if not get_correlation_id():\n            set_correlation_id(__import__(\"uuid\").uuid4().hex)\n        run_id = get_correlation_id()\n        LOGGER.info(\"training_run_start\", extra={\"extra_context\": {\"run_id\": run_id}})\n\n        timeout_seconds = self.config.training.timeout_seconds",
+        "anchor_line": 83,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.fit",
+        "match_terms": [
+          "checkpoint",
+          "step",
+          "train",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true,
+        "relationship_hint": "same_class_field_use; execution order and dispatch unverified"
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

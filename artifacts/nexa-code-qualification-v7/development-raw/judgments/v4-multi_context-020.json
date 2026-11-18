@@ -1,0 +1,229 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-020",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 18,
+            "line_start": 11,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class ComparisonSpec:",
+              "claim: str"
+            ],
+            "path": "nexa_evals/core/compare.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3b7dc67329ea79694be9c6f4749c8fc26792ae911c706d73bd018361175a2e5e",
+            "symbols": [
+              {
+                "line_end": 18,
+                "line_start": 12,
+                "symbol": "ComparisonSpec"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 53,
+            "line_start": 29,
+            "literal_anchors": [
+              "def compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:",
+              "reasons: list[str] = []",
+              "if len(results) < 2:"
+            ],
+            "path": "nexa_evals/core/compare.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c816df003a57ab16216d10e789123f49963cece7164220e47b77b21aebaf9e2f",
+            "symbols": [
+              {
+                "line_end": 53,
+                "line_start": 29,
+                "symbol": "compare"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Need required protocol/population/metrics/paired metadata AND reasons for missing requirements/mismatches/missing metrics/sealing."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "multi_context_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "4698664431671e32636c269bf652e7221dbdbdb942f66fa5a105e48409cebb43",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "de87946e25355787cda4aad165e74879288744884c62220b66456eb429055883",
+        "state": "pass"
+      },
+      "passage_sha256": "3494a18762c395d13b835fb27699cd18165374c5ef599ec0ca2b75c981b42b6c",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1daef0e58852c8832de023d2243c2f006169d294",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "818368e8eb4c74f43eb0f432dce160acb239d6709422b9a1fd31e19e5d39faf3",
+        "state": "pass"
+      },
+      "passage_sha256": "f8fbdb2b4ea95e9ad1ae532acd753a921eced7936defadcff47da5f618de1d5f",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "756c296ce8e5099477104c01210f462603483d25",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "af3a681fcbe1a04c3889baf26571d25b37c852b18ceab74380e3cf1bfc090831",
+        "state": "pass"
+      },
+      "passage_sha256": "bc69c2c9191abdac5799922885de5f6d81ee8377ae5ce9ba2727888efbe5341d",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "89ab950b296ed473089be628a84a8ad471493913",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "168a9cb0e706db08523a1f458fb9ed98bf1d31110105e20b327c559fe1e442f3",
+        "state": "pass"
+      },
+      "passage_sha256": "f28c206bf291949c892dea73841c0fecdb06f0159a194d4f3167a5ab6908db34",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [],
+    "fully_covered_anchor_indices": [],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "12c7596c226a86c58205f12d80a1e7ec27523730079a3c3f2c3c1ec0e6d331c5",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

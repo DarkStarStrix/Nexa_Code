@@ -1,0 +1,92 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/callbacks.py\":123-124 (anchor 123, blob ac356c55c5d404e518bdb2dd4a8e9c2f7d077872)\n    def on_epoch_start(self, state: TrainerState, model: nn.Module) -> None:\n        self._epoch_started = True\nimplementation \"nexa_train/core/training/trainer.py\":499-502 (anchor 499, blob d375fb39b5cb1425ceba922bc8b3f47b39046f8a)\n    def _set_epoch(self, loader: DataLoader, epoch: int) -> None:\n        sampler = getattr(loader, \"sampler\", None)\n        if sampler is not None and hasattr(sampler, \"set_epoch\"):\n            sampler.set_epoch(epoch)\nimplementation \"nexa_data/core/datasets/sampling.py\":50-54 (anchor 50, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0\nimplementation \"nexa_evals/core/ledger.py\":49-55 (anchor 49, blob 0e5f55b75440f3255be366e9ba364718076d8f77)\n    def acquire_epoch(self) -> int:\n        with self._locked():\n            state = self._load()\n            state[\"epoch\"] = int(state.get(\"epoch\", 0)) + 1\n            state[\"events\"].append({\"event\": \"epoch_acquired\", \"epoch\": state[\"epoch\"]})\n            self._save(state)\n            return int(state[\"epoch\"])"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/callbacks.py",
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "start_line": 123,
+        "end_line": 124,
+        "text": "    def on_epoch_start(self, state: TrainerState, model: nn.Module) -> None:\n        self._epoch_started = True",
+        "anchor_line": 123,
+        "encoding": "utf-8",
+        "symbol": "CheckpointSaver.on_epoch_start",
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 499,
+        "end_line": 502,
+        "text": "    def _set_epoch(self, loader: DataLoader, epoch: int) -> None:\n        sampler = getattr(loader, \"sampler\", None)\n        if sampler is not None and hasattr(sampler, \"set_epoch\"):\n            sampler.set_epoch(epoch)",
+        "anchor_line": 499,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer._set_epoch",
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 50,
+        "end_line": 54,
+        "text": "    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0",
+        "anchor_line": 50,
+        "encoding": "utf-8",
+        "symbol": "ResumableBatchSampler.set_epoch",
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/ledger.py",
+        "blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+        "start_line": 49,
+        "end_line": 55,
+        "text": "    def acquire_epoch(self) -> int:\n        with self._locked():\n            state = self._load()\n            state[\"epoch\"] = int(state.get(\"epoch\", 0)) + 1\n            state[\"events\"].append({\"event\": \"epoch_acquired\", \"epoch\": state[\"epoch\"]})\n            self._save(state)\n            return int(state[\"epoch\"])",
+        "anchor_line": 49,
+        "encoding": "utf-8",
+        "symbol": "LocalLedger.acquire_epoch",
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

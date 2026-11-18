@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/materials/backend.py\":2664-2675 (anchor 2664, blob ddafbfa51c78873a258808467394d8282c8c3415)\n    progress = _maybe_progress(\n        range(remaining_steps),\n        total=remaining_steps,\n        args=args,\n        desc=\"nexa_mat_diffusion\",\n        position=0,\n        leave=True,\n    )\n    progress_active = _progress_is_active(progress)\n    progress_iter = iter(progress)\n    train_iter = iter(train_loader)\n    train_epoch = 0\nimplementation \"nexa_train/core/training/shared.py\":48-143 (anchor 48, blob d1a2f2872793fe987c281040f7da374e07f3859e)\n    sampler = train_loader.batch_sampler\n    if (\n        train_loader.num_workers != 0\n        or type(sampler) is not ResumableBatchSampler\n        or train_loader.collate_fn is not default_collate\n        or train_loader.generator is None\n        or train_loader.generator is torch.default_generator\n    ):\n        raise ValueError(\"shared native training requires a qualified resumable data loader\")\n    if dataset_identity(train_loader.dataset) != sampler.identity:\n        raise ValueError(\"training dataset changed after sampler admission\")\n    if not isinstance(identity, dict) or not identity or checkpoint_dir is None:\n        raise ValueError(\"shared native training requires identity and checkpoint directory\")\n    if (\n        sampler.rank != context.rank\n        or sampler.world_size != context.world_size\n        or sampler.batch_size != context.batch.microbatch_size\n    ):\n        raise ValueError(\"data layout differs from shared execution policy\")\n    if sampler.total_batches == 0:\n        raise ValueError(\"training dataset does not contain a complete global microbatch\")\n    directory = Path(checkpoint_dir).resolve()\n    proposed = [attempt_id or uuid.uuid4().hex if context.primary else None]\n    if context.is_distributed:\n        dist.broadcast_object_list(proposed, src=0)\n    if attempt_id is not None and attempt_id != proposed[0]:\n        raise ValueError(\"ranks disagree on checkpoint attempt identity\")\n    attempt_id = proposed[0]\n    if (\n        not isinstance(attempt_id, str)\n        or not attempt_id\n        or any(c not in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_\" for c in attempt_id)\n    ):\n        raise ValueError(\"invalid shared checkpoint attempt identity\")\n    model.to(context.device)\n    optimizer = trainer._build_optimizer(model)\n    scheduler = trainer._build_scheduler(optimizer)\n    scaler = torch.amp.GradScaler(\"cuda\") if context.policy.compute_dtype == \"float16\" else None\n    callbacks = trainer.callbacks\n    callback_state = CallbackSnapshot(callbacks)\n    loop = LoopSnapshot(trainer)\n    contributors = {\"loop\": loop, \"data\": sampler, \"callbacks\": callback_state}\n    callbacks.set_optimizer(optimizer, scheduler)\n    callbacks.on_init(trainer.state, model)\n    callbacks.dispatch(\"on_train_start\", trainer.state, model)\n    if resume is not None:\n        restored = context.restore_checkpoint(\n            resume,\n            model,\n            optimizer,\n            identity=identity,\n            scheduler=scheduler,\n            scaler=scaler,\n            contributors=contributors,\n            parent_identity=parent_identity,\n        )\n        if restored[\"mode\"] == \"exact\" and (\n            restored[\"cursor\"] != loop.cursor or restored[\"step\"] != trainer.state.global_step\n        ):\n            raise ValueError(\"checkpoint loop metadata and contributor progress disagree\")\n    trainer.last_checkpoint = None\n    trainer.shared_cursor = loop.cursor\n    sequence = 0\n\n    def save_requested():\n        nonlocal sequence\n        requested = False\n        for callback in callbacks.callbacks:\n            take = getattr(callback, \"take_checkpoint_request\", None)\n            if take is not None:\n                requested |= bool(take())\n        if not _any(context, requested):\n            return\n        sequence += 1\n        artifact = context.save_checkpoint(\n            directory / f\"{attempt_id}-{sequence:06d}.pt\",\n            model,\n            optimizer,\n            step=trainer.state.global_step,\n            cursor=loop.cursor,\n            identity=identity,\n            scheduler=scheduler,\n            scaler=scaler,\n            contributors=contributors,\n        )\n        if context.primary:\n            receipt = {\n                \"schema\": \"nexa.native_committed_reference.v1\",\n                \"artifact\": asdict(artifact),\n                \"identity\": identity,\n            }\n            write_json(Path(artifact.path + \".json\"), receipt)\n            write_json(directory / \"latest_committed.json\", receipt)\n        if context.is_distributed:\n            dist.barrier()\n        trainer.last_checkpoint = artifact",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 2664,
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 2675,
+        "match_terms": [
+          "epoch",
+          "iteration",
+          "order",
+          "position",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_train/materials/backend.py",
+        "role": "implementation",
+        "start_line": 2664,
+        "symbol": "_run_materials_diffusion_generation_phase",
+        "text": "    progress = _maybe_progress(\n        range(remaining_steps),\n        total=remaining_steps,\n        args=args,\n        desc=\"nexa_mat_diffusion\",\n        position=0,\n        leave=True,\n    )\n    progress_active = _progress_is_active(progress)\n    progress_iter = iter(progress)\n    train_iter = iter(train_loader)\n    train_epoch = 0"
+      },
+      {
+        "anchor_line": 48,
+        "blob": "d1a2f2872793fe987c281040f7da374e07f3859e",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 143,
+        "match_terms": [
+          "committed",
+          "epoch",
+          "position",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_train/core/training/shared.py",
+        "role": "implementation",
+        "start_line": 48,
+        "symbol": "fit_shared",
+        "text": "    sampler = train_loader.batch_sampler\n    if (\n        train_loader.num_workers != 0\n        or type(sampler) is not ResumableBatchSampler\n        or train_loader.collate_fn is not default_collate\n        or train_loader.generator is None\n        or train_loader.generator is torch.default_generator\n    ):\n        raise ValueError(\"shared native training requires a qualified resumable data loader\")\n    if dataset_identity(train_loader.dataset) != sampler.identity:\n        raise ValueError(\"training dataset changed after sampler admission\")\n    if not isinstance(identity, dict) or not identity or checkpoint_dir is None:\n        raise ValueError(\"shared native training requires identity and checkpoint directory\")\n    if (\n        sampler.rank != context.rank\n        or sampler.world_size != context.world_size\n        or sampler.batch_size != context.batch.microbatch_size\n    ):\n        raise ValueError(\"data layout differs from shared execution policy\")\n    if sampler.total_batches == 0:\n        raise ValueError(\"training dataset does not contain a complete global microbatch\")\n    directory = Path(checkpoint_dir).resolve()\n    proposed = [attempt_id or uuid.uuid4().hex if context.primary else None]\n    if context.is_distributed:\n        dist.broadcast_object_list(proposed, src=0)\n    if attempt_id is not None and attempt_id != proposed[0]:\n        raise ValueError(\"ranks disagree on checkpoint attempt identity\")\n    attempt_id = proposed[0]\n    if (\n        not isinstance(attempt_id, str)\n        or not attempt_id\n        or any(c not in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_\" for c in attempt_id)\n    ):\n        raise ValueError(\"invalid shared checkpoint attempt identity\")\n    model.to(context.device)\n    optimizer = trainer._build_optimizer(model)\n    scheduler = trainer._build_scheduler(optimizer)\n    scaler = torch.amp.GradScaler(\"cuda\") if context.policy.compute_dtype == \"float16\" else None\n    callbacks = trainer.callbacks\n    callback_state = CallbackSnapshot(callbacks)\n    loop = LoopSnapshot(trainer)\n    contributors = {\"loop\": loop, \"data\": sampler, \"callbacks\": callback_state}\n    callbacks.set_optimizer(optimizer, scheduler)\n    callbacks.on_init(trainer.state, model)\n    callbacks.dispatch(\"on_train_start\", trainer.state, model)\n    if resume is not None:\n        restored = context.restore_checkpoint(\n            resume,\n            model,\n            optimizer,\n            identity=identity,\n            scheduler=scheduler,\n            scaler=scaler,\n            contributors=contributors,\n            parent_identity=parent_identity,\n        )\n        if restored[\"mode\"] == \"exact\" and (\n            restored[\"cursor\"] != loop.cursor or restored[\"step\"] != trainer.state.global_step\n        ):\n            raise ValueError(\"checkpoint loop metadata and contributor progress disagree\")\n    trainer.last_checkpoint = None\n    trainer.shared_cursor = loop.cursor\n    sequence = 0\n\n    def save_requested():\n        nonlocal sequence\n        requested = False\n        for callback in callbacks.callbacks:\n            take = getattr(callback, \"take_checkpoint_request\", None)\n            if take is not None:\n                requested |= bool(take())\n        if not _any(context, requested):\n            return\n        sequence += 1\n        artifact = context.save_checkpoint(\n            directory / f\"{attempt_id}-{sequence:06d}.pt\",\n            model,\n            optimizer,\n            step=trainer.state.global_step,\n            cursor=loop.cursor,\n            identity=identity,\n            scheduler=scheduler,\n            scaler=scaler,\n            contributors=contributors,\n        )\n        if context.primary:\n            receipt = {\n                \"schema\": \"nexa.native_committed_reference.v1\",\n                \"artifact\": asdict(artifact),\n                \"identity\": identity,\n            }\n            write_json(Path(artifact.path + \".json\"), receipt)\n            write_json(directory / \"latest_committed.json\", receipt)\n        if context.is_distributed:\n            dist.barrier()\n        trainer.last_checkpoint = artifact"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

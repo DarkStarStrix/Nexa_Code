@@ -1,0 +1,197 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-test_discovery-044",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "literal_anchors": [
+              "def test_invalid_direction_rejected(self) -> None:",
+              "with pytest.raises(ValueError, match=\"direction\"):",
+              "Rubric(\"accuracy\", 0.9, direction=\"sideways\")"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "0f62126d6278bbcbe798a6099d63733b918c4928e1ea2de2a3918b0467e5d582",
+            "symbols": [
+              {
+                "line_end": 41,
+                "line_start": 27,
+                "symbol": "TestJudge"
+              },
+              {
+                "line_end": 41,
+                "line_start": 39,
+                "symbol": "test_invalid_direction_rejected"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The test directly rejects Rubric direction sideways under matching ValueError.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Rubric direction sideways raises ValueError matching direction."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "525027b56c1791fbbd6b85430505a1037a2c7ecd146a483ef14c7fd08e9fa0f8",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "2abb2ecbb9df557e41ccf2f5a7e30ce3b35aae6ca0fb837d27b4fd76b9224377",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0f62126d6278bbcbe798a6099d63733b918c4928e1ea2de2a3918b0467e5d582",
+        "state": "pass"
+      },
+      "passage_sha256": "5d856e158872cb996761dc46812bc2f07999261f555217e07b604f45e9e5084f",
+      "relevance": {
+        "reason": "The test directly rejects Rubric direction sideways under matching ValueError. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The test directly rejects Rubric direction sideways under matching ValueError.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "3ebe2c0c56e10139c2f7f952326b331e4811abd835c0bd8a57e9ae78671f4e13",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

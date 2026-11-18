@@ -1,0 +1,85 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/pipeline.py\":495-504 (anchor 495, blob ba8b25dd68b17b995ace25a72cc7f4b3998126f3)\n    def _evaluate_holdout(self, model: nn.Module, *, split: str, device: str | None = None) -> Dict[str, float]:\n        try:\n            holdout_pipeline = DataPipeline(self.config.data, registry=self.dataset_registry)\n            holdout_loader = holdout_pipeline.dataloader(split, batch_size=self.config.evaluation.batch_size)\n        except Exception:\n            return {}\n        evaluator = Evaluator(self.config.evaluation, device=device)\n        eval_model = TorchTrainer._unwrap_model(model)\n        eval_model.to(evaluator.device)\n        return evaluator.evaluate(eval_model, holdout_loader)\nimplementation \"nexa_perf/core/evaluation.py\":194-199 (anchor 194, blob ccfa2bce782dc7714c1b8ed0d514c09b40fbae11)\n    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )\nimplementation \"nexa_train/core/training/hf_runner.py\":384-500 (anchor 384, blob 25e0ddd0e4c258bc711116858554cd6d3c3d3aa2)\n    effective_batch = cfg.batch_size * world_size * cfg.grad_accumulation\n    steps_per_epoch = math.ceil(train_size / max(1, effective_batch))\n    total_steps = steps_per_epoch * cfg.epochs\n    warmup_steps = int(total_steps * cfg.warmup_ratio)\n\n    loss_tracker = LossTracker(smoothing_method=\"ema\", alpha=0.95)\n\n    if cfg.no_wandb:\n        os.environ.setdefault(\"WANDB_MODE\", \"disabled\")\n\n    wandb_run = None\n    if not cfg.no_wandb:\n        wandb_run = wandb.init(\n            project=cfg.wandb_project,\n            name=cfg.wandb_run_name or f\"{run_id}-{model_name}\",\n            tags=cfg.tags,\n            config={\n                \"run_id\": run_id,\n                \"model\": model_name,\n                \"dataset\": dataset_info[0],\n                \"dataset_config\": dataset_info[1],\n                \"num_labels\": num_labels,\n                \"train_samples\": train_size,\n                \"eval_samples\": eval_size,\n                \"epochs\": cfg.epochs,\n                \"batch_size\": cfg.batch_size,\n                \"grad_accumulation\": cfg.grad_accumulation,\n                \"learning_rate\": cfg.learning_rate,\n                \"warmup_steps\": warmup_steps,\n                \"warmup_ratio\": cfg.warmup_ratio,\n                \"weight_decay\": cfg.weight_decay,\n                \"max_grad_norm\": cfg.max_grad_norm,\n                \"gpu_info\": gpu_info,\n            },\n        )\n\n    training_args = TrainingArguments(\n        output_dir=str(scratch_ckpt_dir),\n        num_train_epochs=cfg.epochs,\n        per_device_train_batch_size=cfg.batch_size,\n        per_device_eval_batch_size=cfg.eval_batch_size,\n        learning_rate=cfg.learning_rate,\n        warmup_steps=warmup_steps,\n        warmup_ratio=cfg.warmup_ratio,\n        weight_decay=cfg.weight_decay,\n        max_grad_norm=cfg.max_grad_norm,\n        gradient_accumulation_steps=cfg.grad_accumulation,\n        logging_dir=str(scratch_log_dir),\n        logging_steps=cfg.logging_steps,\n        logging_first_step=True,\n        eval_strategy=\"steps\" if eval_ds is not None else \"no\",\n        eval_steps=cfg.eval_steps,\n        save_strategy=\"steps\",\n        save_steps=cfg.save_steps,\n        save_total_limit=cfg.save_total_limit,\n        load_best_model_at_end=eval_ds is not None,\n        metric_for_best_model=\"eval_loss\" if eval_ds is not None else None,\n        greater_is_better=False,\n        report_to=([] if cfg.no_wandb else [\"wandb\"]),\n        fp16=cfg.fp16 and torch.cuda.is_available(),\n        bf16=cfg.bf16 and torch.cuda.is_available(),\n        dataloader_num_workers=cfg.num_workers,\n        dataloader_pin_memory=True,\n        remove_unused_columns=False,\n        gradient_checkpointing=cfg.gradient_checkpointing,\n        ddp_find_unused_parameters=False,\n    )\n\n    data_collator = DataCollatorWithPadding(tokenizer=tokenizer)\n    callbacks = [LossSmoothingCallback(loss_tracker), GpuTelemetryCallback(cfg.telemetry_interval)]\n\n    trainer = Trainer(\n        model=model,\n        args=training_args,\n        train_dataset=train_ds,\n        eval_dataset=eval_ds,\n        tokenizer=tokenizer,\n        data_collator=data_collator,\n        callbacks=callbacks,\n    )\n\n    print(\"\\n Training configuration:\")\n    print(f\"   Epochs: {cfg.epochs}\")\n    print(f\"   Batch size (per device): {cfg.batch_size}\")\n    print(f\"   Effective batch size: {effective_batch}\")\n    print(f\"   Total steps: ~{total_steps} (warmup: {warmup_steps})\")\n    print(f\"   Eval every {cfg.eval_steps} steps | Save every {cfg.save_steps} steps\")\n\n    print(\"\\n Starting training...\")\n    print(f\"   Train samples: {train_size}\")\n    if eval_ds is not None:\n        print(f\"   Eval samples: {eval_size}\")\n\n    gpu_util_before = _snapshot_gpu_utilisation()\n    train_result = trainer.train()\n    gpu_util_after = _snapshot_gpu_utilisation()\n\n    final_stats = loss_tracker.get_stats()\n    print(\"\\n Final loss statistics:\")\n    for key, value in final_stats.items():\n        if value is None:\n            print(f\"   {key}: N/A\")\n        else:\n            print(f\"   {key}: {value:.6f}\")\n\n    eval_metrics = None\n    if eval_ds is not None:\n        print(\"\\n Evaluating best model...\")\n        eval_metrics = trainer.evaluate()\n        print(f\"   Eval metrics: {json.dumps(eval_metrics, indent=2)}\")\n        if wandb_run is not None:\n            wandb.log(\n                {\n                    **{f\"final/{k}\": v for k, v in final_stats.items() if v is not None},\n                    **{f\"eval/{k}\": v for k, v in eval_metrics.items()},\n                }\n            )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 495,
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 504,
+        "match_terms": [
+          "batch",
+          "training"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_train/core/pipeline.py",
+        "role": "implementation",
+        "start_line": 495,
+        "symbol": "TrainingPipeline._evaluate_holdout",
+        "text": "    def _evaluate_holdout(self, model: nn.Module, *, split: str, device: str | None = None) -> Dict[str, float]:\n        try:\n            holdout_pipeline = DataPipeline(self.config.data, registry=self.dataset_registry)\n            holdout_loader = holdout_pipeline.dataloader(split, batch_size=self.config.evaluation.batch_size)\n        except Exception:\n            return {}\n        evaluator = Evaluator(self.config.evaluation, device=device)\n        eval_model = TorchTrainer._unwrap_model(model)\n        eval_model.to(evaluator.device)\n        return evaluator.evaluate(eval_model, holdout_loader)"
+      },
+      {
+        "anchor_line": 194,
+        "blob": "ccfa2bce782dc7714c1b8ed0d514c09b40fbae11",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 199,
+        "match_terms": [
+          "batch"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_perf/core/evaluation.py",
+        "role": "implementation",
+        "start_line": 194,
+        "symbol": "ObservationBatch.evaluate",
+        "text": "    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )"
+      },
+      {
+        "anchor_line": 384,
+        "blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 500,
+        "match_terms": [
+          "batch",
+          "training"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_train/core/training/hf_runner.py",
+        "role": "implementation",
+        "start_line": 384,
+        "symbol": "run_training",
+        "text": "    effective_batch = cfg.batch_size * world_size * cfg.grad_accumulation\n    steps_per_epoch = math.ceil(train_size / max(1, effective_batch))\n    total_steps = steps_per_epoch * cfg.epochs\n    warmup_steps = int(total_steps * cfg.warmup_ratio)\n\n    loss_tracker = LossTracker(smoothing_method=\"ema\", alpha=0.95)\n\n    if cfg.no_wandb:\n        os.environ.setdefault(\"WANDB_MODE\", \"disabled\")\n\n    wandb_run = None\n    if not cfg.no_wandb:\n        wandb_run = wandb.init(\n            project=cfg.wandb_project,\n            name=cfg.wandb_run_name or f\"{run_id}-{model_name}\",\n            tags=cfg.tags,\n            config={\n                \"run_id\": run_id,\n                \"model\": model_name,\n                \"dataset\": dataset_info[0],\n                \"dataset_config\": dataset_info[1],\n                \"num_labels\": num_labels,\n                \"train_samples\": train_size,\n                \"eval_samples\": eval_size,\n                \"epochs\": cfg.epochs,\n                \"batch_size\": cfg.batch_size,\n                \"grad_accumulation\": cfg.grad_accumulation,\n                \"learning_rate\": cfg.learning_rate,\n                \"warmup_steps\": warmup_steps,\n                \"warmup_ratio\": cfg.warmup_ratio,\n                \"weight_decay\": cfg.weight_decay,\n                \"max_grad_norm\": cfg.max_grad_norm,\n                \"gpu_info\": gpu_info,\n            },\n        )\n\n    training_args = TrainingArguments(\n        output_dir=str(scratch_ckpt_dir),\n        num_train_epochs=cfg.epochs,\n        per_device_train_batch_size=cfg.batch_size,\n        per_device_eval_batch_size=cfg.eval_batch_size,\n        learning_rate=cfg.learning_rate,\n        warmup_steps=warmup_steps,\n        warmup_ratio=cfg.warmup_ratio,\n        weight_decay=cfg.weight_decay,\n        max_grad_norm=cfg.max_grad_norm,\n        gradient_accumulation_steps=cfg.grad_accumulation,\n        logging_dir=str(scratch_log_dir),\n        logging_steps=cfg.logging_steps,\n        logging_first_step=True,\n        eval_strategy=\"steps\" if eval_ds is not None else \"no\",\n        eval_steps=cfg.eval_steps,\n        save_strategy=\"steps\",\n        save_steps=cfg.save_steps,\n        save_total_limit=cfg.save_total_limit,\n        load_best_model_at_end=eval_ds is not None,\n        metric_for_best_model=\"eval_loss\" if eval_ds is not None else None,\n        greater_is_better=False,\n        report_to=([] if cfg.no_wandb else [\"wandb\"]),\n        fp16=cfg.fp16 and torch.cuda.is_available(),\n        bf16=cfg.bf16 and torch.cuda.is_available(),\n        dataloader_num_workers=cfg.num_workers,\n        dataloader_pin_memory=True,\n        remove_unused_columns=False,\n        gradient_checkpointing=cfg.gradient_checkpointing,\n        ddp_find_unused_parameters=False,\n    )\n\n    data_collator = DataCollatorWithPadding(tokenizer=tokenizer)\n    callbacks = [LossSmoothingCallback(loss_tracker), GpuTelemetryCallback(cfg.telemetry_interval)]\n\n    trainer = Trainer(\n        model=model,\n        args=training_args,\n        train_dataset=train_ds,\n        eval_dataset=eval_ds,\n        tokenizer=tokenizer,\n        data_collator=data_collator,\n        callbacks=callbacks,\n    )\n\n    print(\"\\n Training configuration:\")\n    print(f\"   Epochs: {cfg.epochs}\")\n    print(f\"   Batch size (per device): {cfg.batch_size}\")\n    print(f\"   Effective batch size: {effective_batch}\")\n    print(f\"   Total steps: ~{total_steps} (warmup: {warmup_steps})\")\n    print(f\"   Eval every {cfg.eval_steps} steps | Save every {cfg.save_steps} steps\")\n\n    print(\"\\n Starting training...\")\n    print(f\"   Train samples: {train_size}\")\n    if eval_ds is not None:\n        print(f\"   Eval samples: {eval_size}\")\n\n    gpu_util_before = _snapshot_gpu_utilisation()\n    train_result = trainer.train()\n    gpu_util_after = _snapshot_gpu_utilisation()\n\n    final_stats = loss_tracker.get_stats()\n    print(\"\\n Final loss statistics:\")\n    for key, value in final_stats.items():\n        if value is None:\n            print(f\"   {key}: N/A\")\n        else:\n            print(f\"   {key}: {value:.6f}\")\n\n    eval_metrics = None\n    if eval_ds is not None:\n        print(\"\\n Evaluating best model...\")\n        eval_metrics = trainer.evaluate()\n        print(f\"   Eval metrics: {json.dumps(eval_metrics, indent=2)}\")\n        if wandb_run is not None:\n            wandb.log(\n                {\n                    **{f\"final/{k}\": v for k, v in final_stats.items() if v is not None},\n                    **{f\"eval/{k}\": v for k, v in eval_metrics.items()},\n                }\n            )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "compute"
+    ],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

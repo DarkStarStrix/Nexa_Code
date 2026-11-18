@@ -1,0 +1,93 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/compare.py\":29-53 (anchor 29, blob 09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3)\ndef compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:\n    reasons: list[str] = []\n    if len(results) < 2:\n        return Comparison(\n            spec, \"insufficient_evidence\", (\"at least two results are required\",), tuple(r.result_id for r in results)\n        )\n    if not spec.required_protocol:\n        reasons.append(\"comparison requires required_protocol\")\n    if not spec.required_population:\n        reasons.append(\"comparison requires required_population\")\n    if spec.paired and not spec.metadata.get(\"pairing_key\"):\n        reasons.append(\"paired comparison requires pairing_key\")\n    for result in results:\n        if result.status != \"sealed\":\n            reasons.append(f\"{result.result_id} is not sealed\")\n        if spec.required_protocol and result.protocol_id != spec.required_protocol:\n            reasons.append(f\"{result.result_id} has a different protocol\")\n        if spec.required_population and result.population_id != spec.required_population:\n            reasons.append(f\"{result.result_id} has a different population\")\n        missing = set(spec.required_metrics) - set(result.estimates)\n        if missing:\n            reasons.append(f\"{result.result_id} is missing metrics: {sorted(missing)}\")\n    return Comparison(\n        spec, \"eligible\" if not reasons else \"incompatible\", tuple(reasons), tuple(r.result_id for r in results)\n    )\nimplementation \"nexa_compute/data/lineage.py\":61-78 (anchor 61, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def get_downstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all downstream dependents (recursive).\"\"\"\n        downstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.source == current:\n                    downstream.add(edge.target)\n                    queue.append(edge.target)\n\n        return downstream\nimplementation \"nexa_compute/data/lineage.py\":42-59 (anchor 42, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def get_upstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all upstream dependencies (recursive).\"\"\"\n        upstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.target == current:\n                    upstream.add(edge.source)\n                    queue.append(edge.source)\n\n        return upstream\nimplementation \"nexa_compute/models/registry.py\":90-106 (anchor 90, blob d5b68fdce45cbc822ce6225aa214c1a2b3c33ae9)\n    def compare_versions(self, name: str, v1: str, v2: str) -> Dict[str, Any]:\n        \"\"\"Compare two versions of a model.\"\"\"\n        m1 = self.get_version(name, v1)\n        m2 = self.get_version(name, v2)\n\n        if not m1 or not m2:\n            raise RegistryError(\"One or both versions not found\")\n\n        return {\n            \"architecture_match\": m1.architecture == m2.architecture,\n            \"hyperparameters_diff\": self._diff_dicts(m1.hyperparameters, m2.hyperparameters),\n            \"metrics_diff\": self._diff_dicts(m1.metrics, m2.metrics),\n            \"dataset_changes\": {\n                \"added\": list(set(m2.dataset_versions) - set(m1.dataset_versions)),\n                \"removed\": list(set(m1.dataset_versions) - set(m2.dataset_versions)),\n            },\n        }",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 29,
+        "blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 53,
+        "match_terms": [
+          "compare"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/compare.py",
+        "role": "implementation",
+        "start_line": 29,
+        "symbol": "compare",
+        "text": "def compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:\n    reasons: list[str] = []\n    if len(results) < 2:\n        return Comparison(\n            spec, \"insufficient_evidence\", (\"at least two results are required\",), tuple(r.result_id for r in results)\n        )\n    if not spec.required_protocol:\n        reasons.append(\"comparison requires required_protocol\")\n    if not spec.required_population:\n        reasons.append(\"comparison requires required_population\")\n    if spec.paired and not spec.metadata.get(\"pairing_key\"):\n        reasons.append(\"paired comparison requires pairing_key\")\n    for result in results:\n        if result.status != \"sealed\":\n            reasons.append(f\"{result.result_id} is not sealed\")\n        if spec.required_protocol and result.protocol_id != spec.required_protocol:\n            reasons.append(f\"{result.result_id} has a different protocol\")\n        if spec.required_population and result.population_id != spec.required_population:\n            reasons.append(f\"{result.result_id} has a different population\")\n        missing = set(spec.required_metrics) - set(result.estimates)\n        if missing:\n            reasons.append(f\"{result.result_id} is missing metrics: {sorted(missing)}\")\n    return Comparison(\n        spec, \"eligible\" if not reasons else \"incompatible\", tuple(reasons), tuple(r.result_id for r in results)\n    )"
+      },
+      {
+        "anchor_line": 61,
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 78,
+        "match_terms": [
+          "downstream",
+          "recursive"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/lineage.py",
+        "role": "implementation",
+        "start_line": 61,
+        "symbol": "LineageGraph.get_downstream",
+        "text": "    def get_downstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all downstream dependents (recursive).\"\"\"\n        downstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.source == current:\n                    downstream.add(edge.target)\n                    queue.append(edge.target)\n\n        return downstream"
+      },
+      {
+        "anchor_line": 42,
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 59,
+        "match_terms": [
+          "recursive",
+          "upstream"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/lineage.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "LineageGraph.get_upstream",
+        "text": "    def get_upstream(self, node_id: str) -> Set[str]:\n        \"\"\"Find all upstream dependencies (recursive).\"\"\"\n        upstream = set()\n        queue = [node_id]\n        visited = set()\n\n        while queue:\n            current = queue.pop(0)\n            if current in visited:\n                continue\n            visited.add(current)\n\n            for edge in self.edges:\n                if edge.target == current:\n                    upstream.add(edge.source)\n                    queue.append(edge.source)\n\n        return upstream"
+      },
+      {
+        "anchor_line": 90,
+        "blob": "d5b68fdce45cbc822ce6225aa214c1a2b3c33ae9",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 106,
+        "match_terms": [
+          "compare"
+        ],
+        "operations": [],
+        "path": "nexa_compute/models/registry.py",
+        "role": "implementation",
+        "start_line": 90,
+        "symbol": "EnhancedModelRegistry.compare_versions",
+        "text": "    def compare_versions(self, name: str, v1: str, v2: str) -> Dict[str, Any]:\n        \"\"\"Compare two versions of a model.\"\"\"\n        m1 = self.get_version(name, v1)\n        m2 = self.get_version(name, v2)\n\n        if not m1 or not m2:\n            raise RegistryError(\"One or both versions not found\")\n\n        return {\n            \"architecture_match\": m1.architecture == m2.architecture,\n            \"hyperparameters_diff\": self._diff_dicts(m1.hyperparameters, m2.hyperparameters),\n            \"metrics_diff\": self._diff_dicts(m1.metrics, m2.metrics),\n            \"dataset_changes\": {\n                \"added\": list(set(m2.dataset_versions) - set(m1.dataset_versions)),\n                \"removed\": list(set(m1.dataset_versions) - set(m2.dataset_versions)),\n            },\n        }"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

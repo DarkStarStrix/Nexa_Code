@@ -1,0 +1,19 @@
+{
+  "test": "test_file_effect_follows_same_literal_and_directory",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where does saving create the report and which test checks the report file exists?",
+      "status": "insufficient_evidence",
+      "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_file_effect_follows_same_literal_and_directory (test_nexa_code.SnapshotTests.test_file_effect_follows_same_literal_and_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 646, in test_file_effect_follows_same_literal_and_directory\n    self.assertIn(\"filename used\", result[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'filename used' not found in 'No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.'\n\n----------------------------------------------------------------------\nRan 1 test in 0.145s\n\nFAILED (failures=1)\n",
+  "category": "Unresolved proof coverage",
+  "audit_evidence": "The fixture has a same-directory write and an is_file assertion, but the final relevance/relationship publisher rejects it. This is a useful recall case, not permission to publish lexical proximity.",
+  "smallest_defensible_followup": "Add general file-path argument identity proof; keep the different-directory mutation.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

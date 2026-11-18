@@ -1,0 +1,287 @@
+{
+  "abstention": {
+    "reason": "Requested source result is supported at the pin and the response does not abstain.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 23,
+        "line_start": 12,
+        "path": "nexa_evals/core/metrics.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 46,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-019",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 12,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class MetricDefinition:",
+              "name: str"
+            ],
+            "path": "nexa_evals/core/metrics.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "128c68704ebf58f68bea3a797bfea6961dee71e5cf9d5c657e054e21d2c4037e",
+            "symbols": [
+              {
+                "line_end": 23,
+                "line_start": 13,
+                "symbol": "MetricDefinition"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 46,
+            "literal_anchors": [
+              "def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:",
+              "groups: dict[str, list[MeasurementRecord]] = {}",
+              "for row in rows:"
+            ],
+            "path": "nexa_evals/core/aggregate.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "1afa3506fd7df5e78df7ac6547f55bf8bb40f7e4c87f2f73474a14d71bc336c7",
+            "symbols": [
+              {
+                "line_end": 103,
+                "line_start": 27,
+                "symbol": "aggregate"
+              },
+              {
+                "line_end": 50,
+                "line_start": 46,
+                "symbol": "grouped"
+              },
+              {
+                "line_end": 79,
+                "line_start": 62,
+                "symbol": "reduce"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The declaration is returned, but none of the requested aggregation branches interpreting statistical_unit/reduction is present. This remains incomplete despite improved primary relevance.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 12,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 46,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need declaration defaults and grouped/paired/observation units plus reductions; definition alone insufficient."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Inspected full raw response: source_evidence, coverage_complete=false, runtime_verified=false, test_relationship_verified=false, and reason explicitly disclaims complete behavioral answer/test proof. No stronger proof claim.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 23,
+        "line_start": 12,
+        "path": "nexa_evals/core/metrics.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 46,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Response uses source_search_v3/source navigation, consistent with a source behavior or multiple-source-context request; semantic relevance is separate.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 23,
+        "line_start": 12,
+        "path": "nexa_evals/core/metrics.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 46,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "717eae6a0ab385161eb780191a9280bbd1a89f41c8c4f6e12d33a356f8210f3a",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "3a201b1a7d964164748e81e172c39a4690b6ff608fa84126805cf9b5ea248ecb",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "No explicit forbidden path or inverse-operation constraint is violated; irrelevant record declarations remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 13,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 12,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 46,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Source bytes verified in requested repository/commit; question imposes no literal file path restriction. Requested operation relevance is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 13,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 12,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 46,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "f97d782c29ed7729f1ad6a96d4b6975f53fab0df4163790cda666b84edc15269",
+        "state": "pass"
+      },
+      "passage_sha256": "a3d98d50a187dc42447f38dc2782af61f9ef4404b41211e8309604b877532272",
+      "relevance": {
+        "reason": "MetricDefinition directly declares the requested reduction and statistical_unit fields/default, so it is relevant partial context.",
+        "source_refs": [
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 13,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 23,
+            "line_start": 12,
+            "path": "nexa_evals/core/metrics.py"
+          },
+          {
+            "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+            "line_end": 79,
+            "line_start": 46,
+            "path": "nexa_evals/core/aggregate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "MetricDefinition directly declares the requested reduction and statistical_unit fields/default, so it is relevant partial context.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 23,
+        "line_start": 12,
+        "path": "nexa_evals/core/metrics.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 46,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "45fd02c3461383b05da2e5d0d1f5aeb9bca3babc46f6e39b64819433c835d379",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "source_evidence maps to the requested source_supported class; completeness and relevance remain separate.",
+    "source_refs": [
+      {
+        "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "line_end": 23,
+        "line_start": 12,
+        "path": "nexa_evals/core/metrics.py"
+      },
+      {
+        "git_blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "line_end": 79,
+        "line_start": 46,
+        "path": "nexa_evals/core/aggregate.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

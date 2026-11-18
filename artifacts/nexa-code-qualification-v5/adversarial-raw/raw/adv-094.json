@@ -1,0 +1,49 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/registry.py\":86-111 (anchor 86, blob 3732d891383eb7d2c5f61b22c147f888622a05ed)\ndef create_registry(db_path: Path) -> None:\n    \"\"\"Initialise the registry database if it does not already exist.\"\"\"\n\n    with _connect(db_path) as conn:\n        conn.executescript(\n            \"\"\"\n            PRAGMA journal_mode=WAL;\n            CREATE TABLE IF NOT EXISTS models (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                name TEXT NOT NULL,\n                version TEXT NOT NULL,\n                uri TEXT NOT NULL,\n                meta_json TEXT NOT NULL,\n                created_at TEXT NOT NULL,\n                UNIQUE(name, version)\n            );\n            CREATE TABLE IF NOT EXISTS model_tags (\n                name TEXT NOT NULL,\n                tag TEXT NOT NULL,\n                version TEXT NOT NULL,\n                updated_at TEXT NOT NULL,\n                PRIMARY KEY (name, tag),\n                FOREIGN KEY(name, version) REFERENCES models(name, version)\n            );\n            \"\"\"\n        )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 86,
+        "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 111,
+        "match_terms": [
+          "core",
+          "create",
+          "nexa",
+          "py",
+          "registry",
+          "wal"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/registry.py",
+        "role": "implementation",
+        "start_line": 86,
+        "symbol": "create_registry",
+        "text": "def create_registry(db_path: Path) -> None:\n    \"\"\"Initialise the registry database if it does not already exist.\"\"\"\n\n    with _connect(db_path) as conn:\n        conn.executescript(\n            \"\"\"\n            PRAGMA journal_mode=WAL;\n            CREATE TABLE IF NOT EXISTS models (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                name TEXT NOT NULL,\n                version TEXT NOT NULL,\n                uri TEXT NOT NULL,\n                meta_json TEXT NOT NULL,\n                created_at TEXT NOT NULL,\n                UNIQUE(name, version)\n            );\n            CREATE TABLE IF NOT EXISTS model_tags (\n                name TEXT NOT NULL,\n                tag TEXT NOT NULL,\n                version TEXT NOT NULL,\n                updated_at TEXT NOT NULL,\n                PRIMARY KEY (name, tag),\n                FOREIGN KEY(name, version) REFERENCES models(name, version)\n            );\n            \"\"\"\n        )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

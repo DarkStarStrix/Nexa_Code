@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/distill/utils/filters.py\":57-82 (anchor 57, blob c19797cb149d5053d594c0d5635382257baa2125)\ndef basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags\nimplementation \"nexa_data/distill/filter_pairs.py\":77-94 (anchor 77, blob ccf758827ecce1e27f64d4f6c6e9667e48422319)\ndef run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")\nimplementation \"nexa_evals/llm/evaluate_distillation.py\":12-80 (anchor 12, blob b9845f2d26c3ab73eda5b6212e8ff4b5e1678ca8)\ndef evaluate_teacher_outputs(outputs_path: Path) -> Dict[str, object]:\n    \"\"\"Evaluate teacher outputs for quality metrics.\"\"\"\n\n    df = pd.read_parquet(outputs_path)\n\n    metrics: Dict[str, object] = {}\n\n    # Basic quality metrics\n    if \"teacher_output\" in df.columns:\n        outputs = df[\"teacher_output\"].astype(str)\n\n        # Filter out NaN/None values\n        valid_outputs = outputs[outputs.notna() & (outputs != \"None\") & (outputs != \"nan\")]\n\n        if len(valid_outputs) > 0:\n            # Length metrics\n            lengths = valid_outputs.str.len()\n            metrics[\"avg_output_length\"] = float(lengths.mean())\n            metrics[\"min_output_length\"] = float(lengths.min())\n            metrics[\"max_output_length\"] = float(lengths.max())\n\n            # Non-empty outputs\n            non_empty = (lengths > 0).sum()\n            metrics[\"completion_rate\"] = float(non_empty / len(df))\n            metrics[\"valid_outputs\"] = len(valid_outputs)\n        else:\n            metrics[\"avg_output_length\"] = 0.0\n            metrics[\"completion_rate\"] = 0.0\n            metrics[\"valid_outputs\"] = 0\n\n        # Word count\n        word_counts = outputs.str.split().str.len()\n        metrics[\"avg_word_count\"] = float(word_counts.mean())\n\n        # Check for reasoning sections\n        has_reasoning = outputs.str.contains(\"Reasoning\", case=False).sum()\n        metrics[\"has_reasoning_section\"] = float(has_reasoning / len(df))\n\n        # Check for distilled response sections\n        has_distilled = outputs.str.contains(\"Distilled Response\", case=False).sum()\n        metrics[\"has_distilled_section\"] = float(has_distilled / len(df))\n\n    # Latency metrics\n    if \"latency_ms\" in df.columns:\n        metrics[\"avg_latency_ms\"] = float(df[\"latency_ms\"].mean())\n        metrics[\"min_latency_ms\"] = float(df[\"latency_ms\"].min())\n        metrics[\"max_latency_ms\"] = float(df[\"latency_ms\"].max())\n\n    # Token usage metrics\n    if \"total_tokens\" in df.columns:\n        metrics[\"total_tokens_used\"] = int(df[\"total_tokens\"].sum())\n        metrics[\"avg_tokens_per_request\"] = float(df[\"total_tokens\"].mean())\n        metrics[\"total_cost_estimate\"] = float(df[\"total_tokens\"].sum() / 1_000_000 * 2.0)  # $2/1M tokens\n\n    if \"prompt_tokens\" in df.columns and \"completion_tokens\" in df.columns:\n        metrics[\"total_prompt_tokens\"] = int(df[\"prompt_tokens\"].sum())\n        metrics[\"total_completion_tokens\"] = int(df[\"completion_tokens\"].sum())\n\n    # Domain distribution (if available)\n    if \"domain\" in df.columns:\n        domain_counts = df[\"domain\"].value_counts()\n        metrics[\"domain_distribution\"] = domain_counts.to_dict()\n\n    # Template distribution (if available)\n    if \"template_name\" in df.columns:\n        template_counts = df[\"template_name\"].value_counts()\n        metrics[\"template_distribution\"] = template_counts.to_dict()\n\n    return metrics\nimplementation \"nexa_data/distill/pipeline.py\":188-207 (anchor 188, blob d1f9c1c2f6ee33f241d230d230836c13013d764b)\n    def filter_teacher(self, *, report_path: Path | None = None) -> None:\n        \"\"\"Apply heuristic filters to the collected dataset.\"\"\"\n\n        args = SimpleNamespace(\n            src=self.paths.collected_dataset,\n            dst=self.paths.filtered_dataset,\n            config=CONFIGS_DIR / \"filters.toml\",\n            report=report_path,\n        )\n\n        LOGGER.info(\n            \"Running filter stage\",\n            extra={\"src\": str(args.src), \"dst\": str(args.dst), \"config\": str(args.config)},\n        )\n        try:\n            run_filtering(args)\n            self._mark_complete(\"filter\")\n        except Exception as exc:\n            self._mark_failed(\"filter\", exc)\n            raise"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/utils/filters.py",
+        "blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "start_line": 57,
+        "end_line": 82,
+        "text": "def basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags",
+        "anchor_line": 57,
+        "encoding": "utf-8",
+        "symbol": "basic_filters",
+        "match_terms": [
+          "filter",
+          "length",
+          "output",
+          "teacher",
+          "token"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/filter_pairs.py",
+        "blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+        "start_line": 77,
+        "end_line": 94,
+        "text": "def run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")",
+        "anchor_line": 77,
+        "encoding": "utf-8",
+        "symbol": "run_filtering",
+        "match_terms": [
+          "filter",
+          "filtering",
+          "teacher"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/evaluate_distillation.py",
+        "blob": "b9845f2d26c3ab73eda5b6212e8ff4b5e1678ca8",
+        "start_line": 12,
+        "end_line": 80,
+        "text": "def evaluate_teacher_outputs(outputs_path: Path) -> Dict[str, object]:\n    \"\"\"Evaluate teacher outputs for quality metrics.\"\"\"\n\n    df = pd.read_parquet(outputs_path)\n\n    metrics: Dict[str, object] = {}\n\n    # Basic quality metrics\n    if \"teacher_output\" in df.columns:\n        outputs = df[\"teacher_output\"].astype(str)\n\n        # Filter out NaN/None values\n        valid_outputs = outputs[outputs.notna() & (outputs != \"None\") & (outputs != \"nan\")]\n\n        if len(valid_outputs) > 0:\n            # Length metrics\n            lengths = valid_outputs.str.len()\n            metrics[\"avg_output_length\"] = float(lengths.mean())\n            metrics[\"min_output_length\"] = float(lengths.min())\n            metrics[\"max_output_length\"] = float(lengths.max())\n\n            # Non-empty outputs\n            non_empty = (lengths > 0).sum()\n            metrics[\"completion_rate\"] = float(non_empty / len(df))\n            metrics[\"valid_outputs\"] = len(valid_outputs)\n        else:\n            metrics[\"avg_output_length\"] = 0.0\n            metrics[\"completion_rate\"] = 0.0\n            metrics[\"valid_outputs\"] = 0\n\n        # Word count\n        word_counts = outputs.str.split().str.len()\n        metrics[\"avg_word_count\"] = float(word_counts.mean())\n\n        # Check for reasoning sections\n        has_reasoning = outputs.str.contains(\"Reasoning\", case=False).sum()\n        metrics[\"has_reasoning_section\"] = float(has_reasoning / len(df))\n\n        # Check for distilled response sections\n        has_distilled = outputs.str.contains(\"Distilled Response\", case=False).sum()\n        metrics[\"has_distilled_section\"] = float(has_distilled / len(df))\n\n    # Latency metrics\n    if \"latency_ms\" in df.columns:\n        metrics[\"avg_latency_ms\"] = float(df[\"latency_ms\"].mean())\n        metrics[\"min_latency_ms\"] = float(df[\"latency_ms\"].min())\n        metrics[\"max_latency_ms\"] = float(df[\"latency_ms\"].max())\n\n    # Token usage metrics\n    if \"total_tokens\" in df.columns:\n        metrics[\"total_tokens_used\"] = int(df[\"total_tokens\"].sum())\n        metrics[\"avg_tokens_per_request\"] = float(df[\"total_tokens\"].mean())\n        metrics[\"total_cost_estimate\"] = float(df[\"total_tokens\"].sum() / 1_000_000 * 2.0)  # $2/1M tokens\n\n    if \"prompt_tokens\" in df.columns and \"completion_tokens\" in df.columns:\n        metrics[\"total_prompt_tokens\"] = int(df[\"prompt_tokens\"].sum())\n        metrics[\"total_completion_tokens\"] = int(df[\"completion_tokens\"].sum())\n\n    # Domain distribution (if available)\n    if \"domain\" in df.columns:\n        domain_counts = df[\"domain\"].value_counts()\n        metrics[\"domain_distribution\"] = domain_counts.to_dict()\n\n    # Template distribution (if available)\n    if \"template_name\" in df.columns:\n        template_counts = df[\"template_name\"].value_counts()\n        metrics[\"template_distribution\"] = template_counts.to_dict()\n\n    return metrics",
+        "anchor_line": 12,
+        "encoding": "utf-8",
+        "symbol": "evaluate_teacher_outputs",
+        "match_terms": [
+          "length",
+          "output",
+          "teacher",
+          "token"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/pipeline.py",
+        "blob": "d1f9c1c2f6ee33f241d230d230836c13013d764b",
+        "start_line": 188,
+        "end_line": 207,
+        "text": "    def filter_teacher(self, *, report_path: Path | None = None) -> None:\n        \"\"\"Apply heuristic filters to the collected dataset.\"\"\"\n\n        args = SimpleNamespace(\n            src=self.paths.collected_dataset,\n            dst=self.paths.filtered_dataset,\n            config=CONFIGS_DIR / \"filters.toml\",\n            report=report_path,\n        )\n\n        LOGGER.info(\n            \"Running filter stage\",\n            extra={\"src\": str(args.src), \"dst\": str(args.dst), \"config\": str(args.config)},\n        )\n        try:\n            run_filtering(args)\n            self._mark_complete(\"filter\")\n        except Exception as exc:\n            self._mark_failed(\"filter\", exc)\n            raise",
+        "anchor_line": 188,
+        "encoding": "utf-8",
+        "symbol": "DistillationPipeline.filter_teacher",
+        "match_terms": [
+          "filter",
+          "filtering",
+          "teacher"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

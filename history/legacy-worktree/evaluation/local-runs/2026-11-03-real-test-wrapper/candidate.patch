@@ -1,0 +1,20 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -66,6 +66,17 @@
+                 if len(topic) + named_method < 2 or not (diagnostic_requested or mentions or repeat or named_method):
+                     continue
+                 target = called_definition(sources, src, path, test, local, call)
++                if not target and isinstance(call.func,ast.Name) and call.func.id in src[4] and call.func.id not in local:
++                    wrappers = [node for node in src[2].body if isinstance(node,ast.FunctionDef)
++                                and node.name == call.func.id and not node.decorator_list]
++                    if len(wrappers)==1:
++                        wrapper=wrappers[0]
++                        statements=wrapper.body[1:] if ast.get_docstring(wrapper) else wrapper.body
++                        if len(statements)==1 and isinstance(statements[0],ast.Return) and isinstance(statements[0].value,ast.Call):
++                            forwarded=statements[0].value
++                            if (isinstance(forwarded.func,ast.Name) and forwarded.func.id in src[3]
++                                    and forwarded.func.id not in bindings(wrapper,path)[2]):
++                                target=from_module(sources,src[3][forwarded.func.id])
+                 if not target:
+                     continue
+                 ip, data, fn = target

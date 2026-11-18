@@ -1,0 +1,403 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-046",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "literal_anchors": [
+              "def normalize_whitespace(text: str) -> str:",
+              "\"\"\"Collapse repeated whitespace for consistent downstream handling.\"\"\"",
+              "return re.sub(r\"\\s+\", \" \", text).strip()"
+            ],
+            "path": "nexa_data/distill/utils/texttools.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "20a4e943bcb37c269ab708c962cec1a52d1c43d30413d6161ff2d01f6b5970c2",
+            "symbols": [
+              {
+                "line_end": 22,
+                "line_start": 19,
+                "symbol": "normalize_whitespace"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+            "line_end": 22,
+            "line_start": 22,
+            "path": "nexa_compute/research/services/exa_client.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "normalize_whitespace uses re.sub(r\"\\s+\", \" \", text).strip()."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 22,
+        "line_start": 19,
+        "path": "nexa_data/distill/utils/texttools.py"
+      },
+      {
+        "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+        "line_end": 22,
+        "line_start": 22,
+        "path": "nexa_compute/research/services/exa_client.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 22,
+        "line_start": 19,
+        "path": "nexa_data/distill/utils/texttools.py"
+      },
+      {
+        "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+        "line_end": 22,
+        "line_start": 22,
+        "path": "nexa_compute/research/services/exa_client.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "6d58cb1395e2c1c22cc79fe3c150516f6e5515811ed5ca5683a2aed3cef5ddd8",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "67f06f6f4a5ed6c402419cd34e2751a9a8d79b435d24ee16c5c4da774cdbda12",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+            "line_end": 38,
+            "line_start": 37,
+            "path": "nexa_compute/research/services/exa_client.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+            "line_end": 38,
+            "line_start": 37,
+            "path": "nexa_compute/research/services/exa_client.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b7931b5aba286f4c44e2a352352a83697ef4eb906ceef667d34c03f0d39b72e0",
+        "state": "pass"
+      },
+      "passage_sha256": "af8c6b30fbf19a03867e4aa386bbc1e84c6b3754ca05e92d3ab78c1f0dbed0a0",
+      "relevance": {
+        "reason": "Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+            "line_end": 38,
+            "line_start": 37,
+            "path": "nexa_compute/research/services/exa_client.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+            "line_end": 166,
+            "line_start": 136,
+            "path": "nexa_data/materials/supervised_collapse.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+            "line_end": 166,
+            "line_start": 136,
+            "path": "nexa_data/materials/supervised_collapse.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1e635509efbba3695bb56c89130afdd1f53690d6c89d4f12fa39aa56899603c2",
+        "state": "pass"
+      },
+      "passage_sha256": "69f61fddd653d06dcaec984cf8d5ee873a71fbf308c7b80a59c8a496947e295a",
+      "relevance": {
+        "reason": "Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+            "line_end": 166,
+            "line_start": 136,
+            "path": "nexa_data/materials/supervised_collapse.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+            "line_end": 64,
+            "line_start": 49,
+            "path": "nexa_data/distill/to_sft.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+            "line_end": 64,
+            "line_start": 49,
+            "path": "nexa_data/distill/to_sft.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b763c2500a24c85a41fc550ef098a00f7e675976ba4a2c84ab1e3753bd68623b",
+        "state": "pass"
+      },
+      "passage_sha256": "987d1a8eb75bbc74c9d8548b18663c28259f48cfc88fd31095dbc42a533ded09",
+      "relevance": {
+        "reason": "Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+            "line_end": 64,
+            "line_start": 49,
+            "path": "nexa_data/distill/to_sft.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 41,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 41,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "53665a41b4fb93d2452e2660dbc849e8488838f9a6359b9c6c6361be168691a2",
+        "state": "pass"
+      },
+      "passage_sha256": "5f5a09f8e0da8397efd36679b7c8994ad79e6732127a92b8b988744a562263a3",
+      "relevance": {
+        "reason": "Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 41,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 22,
+            "line_start": 19,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Accepted non-gold alternative: Exa _collapse_whitespace substitutes compiled whitespace regex then strips; pinned line22 independently confirms re.compile(r\"\\s+\"). Materials collapse and SFT/chunk callers do not themselves implement requested normalization.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 22,
+        "line_start": 19,
+        "path": "nexa_data/distill/utils/texttools.py"
+      },
+      {
+        "git_blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+        "line_end": 22,
+        "line_start": 22,
+        "path": "nexa_compute/research/services/exa_client.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "78b7add8a200e014126d5324d3e4b007134beaa1728812d482e4dc808fc8e22e",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit with frozen commit, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

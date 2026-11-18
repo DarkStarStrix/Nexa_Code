@@ -1,0 +1,94 @@
+[
+  {
+    "query": "Where does the documentation project registry automatically create missing scaffold manifests while refreshing project directories?",
+    "response": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "nexa_compute/core",
+      "parser_failure_count": 0,
+      "excerpts": [
+        {
+          "path": "nexa_compute/core/registry.py",
+          "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+          "role": "candidate",
+          "anchor_line": 151,
+          "start_line": 148,
+          "end_line": 159,
+          "text": "\n    def __init__(self, db_path: Path) -> None:\n        self.db_path = db_path.resolve()\n        create_registry(self.db_path)\n\n    def register(\n        self,\n        name: str,\n        uri: str,\n        meta: Mapping[str, object],\n        *,\n        version: Optional[str] = None,\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "status": "unlinked_candidates",
+      "link": null,
+      "reason": "No unique static test-to-implementation link established for these candidates."
+    }
+  },
+  {
+    "query": "Where does the model registry automatically create its database during initialization?",
+    "response": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "nexa_compute/core",
+      "parser_failure_count": 0,
+      "excerpts": [
+        {
+          "path": "nexa_compute/core/registry.py",
+          "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+          "role": "candidate",
+          "anchor_line": 151,
+          "start_line": 148,
+          "end_line": 159,
+          "text": "\n    def __init__(self, db_path: Path) -> None:\n        self.db_path = db_path.resolve()\n        create_registry(self.db_path)\n\n    def register(\n        self,\n        name: str,\n        uri: str,\n        meta: Mapping[str, object],\n        *,\n        version: Optional[str] = None,\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_compute/core/registry.py",
+          "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+          "role": "candidate",
+          "anchor_line": 151,
+          "start_line": 148,
+          "end_line": 159,
+          "text": "\n    def __init__(self, db_path: Path) -> None:\n        self.db_path = db_path.resolve()\n        create_registry(self.db_path)\n\n    def register(\n        self,\n        name: str,\n        uri: str,\n        meta: Mapping[str, object],\n        *,\n        version: Optional[str] = None,\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "status": "unlinked_candidates",
+      "link": null,
+      "reason": "No unique static test-to-implementation link established for these candidates."
+    }
+  },
+  {
+    "query": "Where does the documentation project registry skip directories without a scaffold manifest?",
+    "response": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "nexa_compute/core",
+      "parser_failure_count": 0,
+      "excerpts": [
+        {
+          "path": "nexa_compute/core/project_registry.py",
+          "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+          "role": "candidate",
+          "anchor_line": 141,
+          "start_line": 138,
+          "end_line": 149,
+          "text": "        self.get(slug)\n\n    def _load_metadata(self, project_dir: Path) -> Optional[ProjectMetadata]:\n        manifest_path = project_dir / \"manifests\" / \"project_manifest.json\"\n        if not manifest_path.exists():\n            # Documentation projects existed before the scaffold contract. The\n            # lifecycle registry owns their status; this legacy registry owns\n            # only directories that opt into the scaffold manifest.\n            return None\n        data = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n        slug = data.get(\"project_slug\")\n        if not isinstance(slug, str):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_compute/core/project_registry.py",
+          "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+          "role": "candidate",
+          "anchor_line": 52,
+          "start_line": 49,
+          "end_line": 60,
+          "text": "        return self.root / \"pipelines\"\n\n    def _path_from_manifest(self, key: str) -> Path:\n        paths = self.manifest.get(\"paths\", {})\n        relative = paths.get(key) if isinstance(paths, dict) else None\n        if not isinstance(relative, str) or not relative:\n            raise ProjectRegistryError(f\"Manifest for '{self.slug}' missing paths['{key}'].\")\n        if relative.startswith(\"external://\"):\n            raise ProjectRegistryError(\n                f\"Manifest path '{key}' for '{self.slug}' is external and has no local directory.\"\n            )\n        return (_REPO_ROOT / relative).resolve()\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "status": "unlinked_candidates",
+      "link": null,
+      "reason": "No unique static test-to-implementation link established for these candidates."
+    }
+  }
+]

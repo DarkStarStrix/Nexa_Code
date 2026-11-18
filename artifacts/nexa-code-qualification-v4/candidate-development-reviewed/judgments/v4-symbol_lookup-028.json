@@ -1,0 +1,380 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-028",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "literal_anchors": [
+              "class ModelCapabilities(BaseModel):",
+              "\"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"",
+              "model_name: str"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "30e75633e16569c22b068a4849b3d2749d11b8223854be935e5a959aea87d3b4",
+            "symbols": [
+              {
+                "line_end": 40,
+                "line_start": 17,
+                "symbol": "ModelCapabilities"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "ModelCapabilities.generation_kwargs is a per-instance dict; architecture_kwargs is a distinct field."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Fresh full raw response inspected: explicit source-only/insufficient status with false verification flags, or bare AttributeError, makes no positive behavioral-proof claim.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 33,
+        "line_start": 17,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested source/proof route checked from fresh result; RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 33,
+        "line_start": 17,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "1db4b8714648b8313fda3afff1985b4217b57ab64100e7d354f131bacd8b6536",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "693bc37f8eab8d654c59aba82ffb2aae296504e89f799280f10de687d82e3a12",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 30,
+            "line_start": 13,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 30,
+            "line_start": 13,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7da4f08ca731cdf0141eef79e17c1b6245e481335ef63f1d72ac04c1f6867744",
+        "state": "pass"
+      },
+      "passage_sha256": "08c31057c066bd51057a47fb7a8ea6513735601e9fae904e64055a4fff0af8ac",
+      "relevance": {
+        "reason": "RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership. Passage 0 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 30,
+            "line_start": 13,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 187,
+            "line_start": 170,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 187,
+            "line_start": 170,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1615a20de545d500a3ee02631223a417a3cac144921a698bd82812f10224feec",
+        "state": "pass"
+      },
+      "passage_sha256": "650b5d833c4c71b4f902a77680b5c7d0526efb83ae66f627b653dde39b6708ad",
+      "relevance": {
+        "reason": "RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership. Passage 1 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 187,
+            "line_start": 170,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 167,
+            "line_start": 148,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 167,
+            "line_start": 148,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0d5438bbea0444f9b13d9fbc2ee57e491f717b248749af95ae54a8e3300a030e",
+        "state": "pass"
+      },
+      "passage_sha256": "b8a30f8f7e18f2ed4807257d0ccde0dc8784fbc3fd5268b477c530c1a554a9df",
+      "relevance": {
+        "reason": "RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership. Passage 2 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+            "line_end": 167,
+            "line_start": 148,
+            "path": "nexa_compute/data_runtime/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+            "line_end": 52,
+            "line_start": 43,
+            "path": "nexa_compute/clients/local_api.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+            "line_end": 52,
+            "line_start": 43,
+            "path": "nexa_compute/clients/local_api.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "f1c3b7c14ae8c73ce692de536fb83c5461cde001d7eab1aeb473dc777d72abd7",
+        "state": "pass"
+      },
+      "passage_sha256": "bd91050f2d324e7807c40f173b5ebc7d0474bae7222b03e86d61fa318a7cdd2e",
+      "relevance": {
+        "reason": "RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership. Passage 3 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+            "line_end": 52,
+            "line_start": 43,
+            "path": "nexa_compute/clients/local_api.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "RunManifest,DatasetManifest,PartitionManifest and LocalGenerationResponse are different schemas; none declares serving generation_kwargs. Broad class navigation does not establish generation-specific argument ownership.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 33,
+        "line_start": 17,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "5f0fcb1fcc1b65da0b80f92f0821a0da4f527529e54b163bea274ccf297c20b0",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

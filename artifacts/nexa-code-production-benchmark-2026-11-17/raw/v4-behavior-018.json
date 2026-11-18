@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/materials/v28_physical_field.py\":216-246 (anchor 216, blob 1ac155e723479d19ea62876e1afcc776a54d2b6c)\ndef validate_v28_force_state_rows(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:\n    \"\"\"Fail closed when force labels and time/noise state semantics disagree.\"\"\"\n\n    counts: dict[str, int] = {kind: 0 for kind in sorted(V28_FORCE_STATE_KINDS)}\n    failures: list[dict[str, Any]] = []\n    checked = 0\n    for index, row in enumerate(rows):\n        if not bool(row.get(\"force_supervision\", row.get(\"trajectory_pair\", False))):\n            continue\n        checked += 1\n        kind = str(row.get(\"force_state_kind\") or \"\")\n        if kind not in V28_FORCE_STATE_KINDS:\n            failures.append({\"index\": index, \"reason\": \"missing_or_unknown_force_state_kind\"})\n            continue\n        counts[kind] += 1\n        t = float(row.get(\"trajectory_t\") or 0.0)\n        coord_sigma = float(row.get(\"trajectory_coord_sigma\") or 0.0)\n        lattice_sigma = float(row.get(\"trajectory_lattice_sigma\") or 0.0)\n        noisy_matches = (\n            _same_structure(row.get(\"atomic_numbers\"), row.get(\"diffusion_noisy_atomic_numbers\"))\n            and _same_structure(row.get(\"fractional_positions\"), row.get(\"diffusion_noisy_fractional_positions\"))\n            and _same_structure(row.get(\"lattice\"), row.get(\"diffusion_noisy_lattice\"))\n        )\n        if kind == \"static_physical\":\n            if abs(t) > 1e-12 or abs(coord_sigma) > 1e-12 or abs(lattice_sigma) > 1e-12:\n                failures.append({\"index\": index, \"reason\": \"static_physical_has_nonzero_time_or_sigma\"})\n            if not noisy_matches:\n                failures.append({\"index\": index, \"reason\": \"static_physical_input_state_mismatch\"})\n        elif (abs(t) > 1e-12 or abs(coord_sigma) > 1e-12 or abs(lattice_sigma) > 1e-12) and noisy_matches:\n            failures.append({\"index\": index, \"reason\": \"nonzero_time_or_sigma_without_distinct_input_state\"})\n    return {\"checked_rows\": checked, \"counts\": counts, \"failures\": failures, \"passed\": not failures}\nimplementation \"nexa_data/adapters/nexa_sci/evidence.py\":16-18 (anchor 16, blob 9630a04e42d712c65c3cb37c9db2299a4ff04d0c)\ndef validate_fields(value: Any, required: set[str]) -> None:\n    if not isinstance(value, dict) or set(value) != required:\n        raise ValueError(\"invalid fields\")\nimplementation \"nexa_infra/experiments/core/controller.py\":21-37 (anchor 21, blob 3058a207f3f8a6e480b89f2c9c88ec56b5ab4eb5)\ndef _verify_lineage_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:\n    errors: list[str] = []\n    previous_hash: str | None = None\n    for index, event in enumerate(rows, start=1):\n        recorded = event.get(\"event_sha256\")\n        unsigned = {key: value for key, value in event.items() if key != \"event_sha256\"}\n        calculated = hashlib.sha256(\n            json.dumps(unsigned, sort_keys=True, separators=(\",\", \":\")).encode(\"utf-8\")\n        ).hexdigest()\n        if event.get(\"sequence\") != index:\n            errors.append(f\"event {index} has invalid sequence\")\n        if event.get(\"previous_event_sha256\") != previous_hash:\n            errors.append(f\"event {index} has invalid previous hash\")\n        if recorded != calculated:\n            errors.append(f\"event {index} has invalid content hash\")\n        previous_hash = str(recorded)\n    return {\"valid\": not errors, \"event_count\": len(rows), \"errors\": errors}\nimplementation \"nexa_models/adapters/materials/foundation_residual_field.py\":281-281 (anchor 281, blob 1f20deeb861b1f0b19755a6ff7c70e89ae647d8e)\n        return _Field()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/v28_physical_field.py",
+        "blob": "1ac155e723479d19ea62876e1afcc776a54d2b6c",
+        "start_line": 216,
+        "end_line": 246,
+        "text": "def validate_v28_force_state_rows(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:\n    \"\"\"Fail closed when force labels and time/noise state semantics disagree.\"\"\"\n\n    counts: dict[str, int] = {kind: 0 for kind in sorted(V28_FORCE_STATE_KINDS)}\n    failures: list[dict[str, Any]] = []\n    checked = 0\n    for index, row in enumerate(rows):\n        if not bool(row.get(\"force_supervision\", row.get(\"trajectory_pair\", False))):\n            continue\n        checked += 1\n        kind = str(row.get(\"force_state_kind\") or \"\")\n        if kind not in V28_FORCE_STATE_KINDS:\n            failures.append({\"index\": index, \"reason\": \"missing_or_unknown_force_state_kind\"})\n            continue\n        counts[kind] += 1\n        t = float(row.get(\"trajectory_t\") or 0.0)\n        coord_sigma = float(row.get(\"trajectory_coord_sigma\") or 0.0)\n        lattice_sigma = float(row.get(\"trajectory_lattice_sigma\") or 0.0)\n        noisy_matches = (\n            _same_structure(row.get(\"atomic_numbers\"), row.get(\"diffusion_noisy_atomic_numbers\"))\n            and _same_structure(row.get(\"fractional_positions\"), row.get(\"diffusion_noisy_fractional_positions\"))\n            and _same_structure(row.get(\"lattice\"), row.get(\"diffusion_noisy_lattice\"))\n        )\n        if kind == \"static_physical\":\n            if abs(t) > 1e-12 or abs(coord_sigma) > 1e-12 or abs(lattice_sigma) > 1e-12:\n                failures.append({\"index\": index, \"reason\": \"static_physical_has_nonzero_time_or_sigma\"})\n            if not noisy_matches:\n                failures.append({\"index\": index, \"reason\": \"static_physical_input_state_mismatch\"})\n        elif (abs(t) > 1e-12 or abs(coord_sigma) > 1e-12 or abs(lattice_sigma) > 1e-12) and noisy_matches:\n            failures.append({\"index\": index, \"reason\": \"nonzero_time_or_sigma_without_distinct_input_state\"})\n    return {\"checked_rows\": checked, \"counts\": counts, \"failures\": failures, \"passed\": not failures}",
+        "anchor_line": 216,
+        "encoding": "utf-8",
+        "symbol": "validate_v28_force_state_rows",
+        "match_terms": [
+          "field",
+          "row",
+          "rows"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/nexa_sci/evidence.py",
+        "blob": "9630a04e42d712c65c3cb37c9db2299a4ff04d0c",
+        "start_line": 16,
+        "end_line": 18,
+        "text": "def validate_fields(value: Any, required: set[str]) -> None:\n    if not isinstance(value, dict) or set(value) != required:\n        raise ValueError(\"invalid fields\")",
+        "anchor_line": 16,
+        "encoding": "utf-8",
+        "symbol": "validate_fields",
+        "match_terms": [
+          "field"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/core/controller.py",
+        "blob": "3058a207f3f8a6e480b89f2c9c88ec56b5ab4eb5",
+        "start_line": 21,
+        "end_line": 37,
+        "text": "def _verify_lineage_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:\n    errors: list[str] = []\n    previous_hash: str | None = None\n    for index, event in enumerate(rows, start=1):\n        recorded = event.get(\"event_sha256\")\n        unsigned = {key: value for key, value in event.items() if key != \"event_sha256\"}\n        calculated = hashlib.sha256(\n            json.dumps(unsigned, sort_keys=True, separators=(\",\", \":\")).encode(\"utf-8\")\n        ).hexdigest()\n        if event.get(\"sequence\") != index:\n            errors.append(f\"event {index} has invalid sequence\")\n        if event.get(\"previous_event_sha256\") != previous_hash:\n            errors.append(f\"event {index} has invalid previous hash\")\n        if recorded != calculated:\n            errors.append(f\"event {index} has invalid content hash\")\n        previous_hash = str(recorded)\n    return {\"valid\": not errors, \"event_count\": len(rows), \"errors\": errors}",
+        "anchor_line": 21,
+        "encoding": "utf-8",
+        "symbol": "_verify_lineage_rows",
+        "match_terms": [
+          "rows"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "blob": "1f20deeb861b1f0b19755a6ff7c70e89ae647d8e",
+        "start_line": 281,
+        "end_line": 281,
+        "text": "        return _Field()",
+        "anchor_line": 281,
+        "encoding": "utf-8",
+        "symbol": "FoundationResidualField.build",
+        "match_terms": [
+          "field"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

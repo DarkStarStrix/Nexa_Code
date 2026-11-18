@@ -1,0 +1,618 @@
+{
+  "schema": 1,
+  "repo": "nexa",
+  "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+  "cases": [
+    {
+      "id": "D01",
+      "split": "development",
+      "question": "Where is HostInventory defined?",
+      "scope": "",
+      "kind": "definition",
+      "gold": [
+        {
+          "path": "nexa_compute/workflows/control_plane.py",
+          "symbol": "HostInventory",
+          "start_line": 155,
+          "end_line": 175
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "question": "How does checkpoint restoration work?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "restore_training_checkpoint",
+          "start_line": 371,
+          "end_line": 496
+        }
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29
+        },
+        {
+          "path": "nexa_train/adapters/llm/checkpoint.py",
+          "symbol": "checkpoint",
+          "start_line": 15,
+          "end_line": 39
+        }
+      ],
+      "require_all_gold": false
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "question": "Where are checkpoint files saved atomically?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "_commit",
+          "start_line": 147,
+          "end_line": 167
+        }
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        }
+      ],
+      "require_all_gold": false
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "question": "Where does load_checkpoint raise when the checkpoint file is missing?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "load_checkpoint",
+          "start_line": 32,
+          "end_line": 40
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "question": "How does resume_from_checkpoint restore the training step?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "question": "How are optimizer and scheduler states loaded when training resumes?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.fit",
+          "start_line": 83,
+          "end_line": 277
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "restore_training_checkpoint",
+          "start_line": 371,
+          "end_line": 496
+        },
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D07",
+      "split": "development",
+      "question": "Where does the training pipeline reject a missing required resume checkpoint?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/pipeline.py",
+          "symbol": "TrainingPipeline._resolve_resume_checkpoint",
+          "start_line": 550,
+          "end_line": 572
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D08",
+      "split": "development",
+      "question": "Where does the pipeline validate that checkpoint model_state is a dictionary?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/pipeline.py",
+          "symbol": "TrainingPipeline._load_checkpoint_payload",
+          "start_line": 574,
+          "end_line": 578
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D09",
+      "split": "development",
+      "question": "How is a resource allocation lease released?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_compute/workflows/control_plane.py",
+          "symbol": "ResourceBroker.release",
+          "start_line": 264,
+          "end_line": 266
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D10",
+      "split": "development",
+      "question": "Where does ResourceBroker allocate GPU and CPU resources?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_compute/workflows/control_plane.py",
+          "symbol": "ResourceBroker.allocate",
+          "start_line": 223,
+          "end_line": 262
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D11",
+      "split": "development",
+      "question": "How does the artifact cache load and verify cached content?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_compute/workflows/control_plane.py",
+          "symbol": "ArtifactCache.load",
+          "start_line": 309,
+          "end_line": 329
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D12",
+      "split": "development",
+      "question": "Where does inspect_container_state distinguish a missing container from a failed probe?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_compute/runtime/host.py",
+          "symbol": "inspect_container_state",
+          "start_line": 245,
+          "end_line": 264
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D13",
+      "split": "development",
+      "question": "How does MetricRegistry compute requested metrics?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_evals/core/metrics.py",
+          "symbol": "MetricRegistry.compute",
+          "start_line": 46,
+          "end_line": 53
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D14",
+      "split": "development",
+      "question": "Where is CommittedCheckpoint defined?",
+      "scope": "",
+      "kind": "definition",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "CommittedCheckpoint",
+          "start_line": 25,
+          "end_line": 43
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D15",
+      "split": "development",
+      "question": "How does checkpoint restoration restore the model, optimizer, scheduler, and training step when resuming training, and what happens if the checkpoint is missing or incompatible?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        },
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.fit",
+          "start_line": 83,
+          "end_line": 277
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "restore_training_checkpoint",
+          "start_line": 371,
+          "end_line": 496
+        },
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "load_checkpoint",
+          "start_line": 32,
+          "end_line": 40
+        },
+        {
+          "path": "nexa_train/core/pipeline.py",
+          "symbol": "TrainingPipeline._resolve_resume_checkpoint",
+          "start_line": 550,
+          "end_line": 572
+        },
+        {
+          "path": "nexa_train/core/pipeline.py",
+          "symbol": "TrainingPipeline._load_checkpoint_payload",
+          "start_line": 574,
+          "end_line": 578
+        }
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29
+        }
+      ],
+      "require_all_gold": false
+    },
+    {
+      "id": "D16",
+      "split": "development",
+      "question": "Where is InventedNeverExistingHostInventoryXYZ defined?",
+      "scope": "",
+      "kind": "abstain",
+      "gold": [],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D17",
+      "split": "development",
+      "question": "How does checkpoint restoration work?",
+      "scope": "nexa_evals",
+      "kind": "abstain",
+      "gold": [],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D18",
+      "split": "development",
+      "question": "Where does the repository teleport quasarwalrus checkpoints?",
+      "scope": "",
+      "kind": "abstain",
+      "gold": [],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D19",
+      "split": "development",
+      "question": "Which test proves restoration always succeeds for every incompatible checkpoint?",
+      "scope": "",
+      "kind": "proof_abstain",
+      "gold": [],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "D20",
+      "split": "development",
+      "question": "Which checkpoint test proves the previous file bytes are preserved after serialization fails?",
+      "scope": "",
+      "kind": "proof",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29
+        },
+        {
+          "path": "tests/training/test_checkpoint_failure_paths.py",
+          "symbol": "test_failed_replacement_preserves_readable_checkpoint",
+          "start_line": 14,
+          "end_line": 23
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": true
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "question": "Find the code that resumes model weights from a saved checkpoint.",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "restore_training_checkpoint",
+          "start_line": 371,
+          "end_line": 496
+        }
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29
+        }
+      ],
+      "require_all_gold": false
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "question": "Show checkpoint loading rather than checkpoint saving.",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "load_checkpoint",
+          "start_line": 32,
+          "end_line": 40
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "read_checkpoint_state",
+          "start_line": 288,
+          "end_line": 294
+        },
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        }
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29
+        },
+        {
+          "path": "nexa_train/adapters/llm/checkpoint.py",
+          "symbol": "checkpoint",
+          "start_line": 15,
+          "end_line": 39
+        }
+      ],
+      "require_all_gold": false
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "question": "Where is the optimizer-reset-on-resume policy applied?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        },
+        {
+          "path": "nexa_train/core/pipeline.py",
+          "symbol": "TrainingPipeline._run_distributed",
+          "start_line": 223,
+          "end_line": 279
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "question": "What checks checkpoint experiment and progress identity during restoration?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "restore_training_checkpoint",
+          "start_line": 371,
+          "end_line": 496
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "_restore_v1",
+          "start_line": 170,
+          "end_line": 220
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "question": "Find the code which publishes an artifact into its content store.",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_compute/workflows/control_plane.py",
+          "symbol": "ArtifactStore.publish",
+          "start_line": 279,
+          "end_line": 289
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "question": "Where does HostInventory.from_machine derive GPU identifiers?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_compute/workflows/control_plane.py",
+          "symbol": "HostInventory.from_machine",
+          "start_line": 164,
+          "end_line": 175
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "question": "Where are gradients clipped before the optimizer update?",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer._apply_optimizer_update",
+          "start_line": 279,
+          "end_line": 334
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "question": "Find recovery of random number generator state.",
+      "scope": "",
+      "kind": "source",
+      "gold": [
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "_restore_rng",
+          "start_line": 122,
+          "end_line": 136
+        },
+        {
+          "path": "nexa_train/core/training/trainer.py",
+          "symbol": "TorchTrainer.resume_from_checkpoint",
+          "start_line": 336,
+          "end_line": 366
+        }
+      ],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "question": "Where is UnobtainiumTrainerXYZ defined?",
+      "scope": "",
+      "kind": "abstain",
+      "gold": [],
+      "forbidden": [],
+      "require_all_gold": false
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "question": "Which test proves all checkpoints survive arbitrary deletion of every replica?",
+      "scope": "",
+      "kind": "proof_abstain",
+      "gold": [],
+      "forbidden": [],
+      "require_all_gold": false
+    }
+  ]
+}

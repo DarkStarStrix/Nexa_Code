@@ -1,0 +1,17 @@
+--- a/nexa_code/obligations.py
++++ b/nexa_code/obligations.py
+@@ -23,6 +23,14 @@
+             if not fns:
+                 continue
+             fn = min(fns, key=lambda n: n.end_lineno - n.lineno)
++            object_clause = re.split(r"\b(?:automatically|when|if|before|after)\b", question[removal_claim.end():], maxsplit=1, flags=re.I)[0]
++            objects = tokens(object_clause) & tokens("imports checkpoints files directories artifacts records rows")
++            deletions = [n for n in local_nodes(fn) if isinstance(n, ast.Call) and
++                         (dotted(n.func).rsplit(".", 1)[-1] in {"unlink", "rmtree"}
++                          or dotted(n.func).rsplit(".", 1)[-1].startswith(("delete", "remove", "prune")))]
++            operands = " ".join(ast.unparse(arg) for call in deletions for arg in (*call.args, *(k.value for k in call.keywords)))
++            if objects and not objects <= tokens(operands):
++                return "The selected callable does not establish removal of the requested object. An unrelated removal operation is insufficient."
+             calls = [dotted(n.func).rsplit(".", 1)[-1] for n in local_nodes(fn) if isinstance(n, ast.Call)]
+             if not any(name in {"unlink", "rmtree"} or name.startswith(("delete", "remove", "prune")) for name in calls):
+                 return "The selected callable does not establish the requested removal operation. Related preconditions or diagnostics are insufficient."

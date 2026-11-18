@@ -1,0 +1,32 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+      "line_end": 46,
+      "line_start": 25,
+      "path": "nexa_compute/data/qa/drift.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "def compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

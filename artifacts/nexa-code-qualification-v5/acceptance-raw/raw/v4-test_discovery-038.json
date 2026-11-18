@@ -1,0 +1,81 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_bootstrap_estimators.py\":33-40 (anchor 33, blob ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8)\ndef test_constant_paired_difference_has_no_bootstrap_variation():\n    rows = [\n        MeasurementRecord(f\"{g}-{arm}\", \"m\", base + offset, group=g)\n        for g, base in [(\"first\", 0), (\"second\", 100)]\n        for arm, offset in [(\"a\", 3), (\"b\", 0)]\n    ]\n    result = aggregate(MetricDefinition(\"m\", \"delta\", \"paired_difference\"), rows, bootstrap=100, seed=5)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (3, 3, 3)\ntest \"tests/materials/test_nexamat_metastable_contract.py\":2915-2953 (anchor 2915, blob 8051bf77cf3f8491040de3db88bbcbeae3069036)\ndef test_metastable_v7_force_bridge_is_explicit_and_v6_compatible() -> None:\n    import torch\n\n    batch = collate_material_records([_trajectory_row()])\n    common = {\n        \"hidden_dim\": 16,\n        \"latent_dim\": 8,\n        \"timesteps\": 101,\n        \"max_atomic_number\": 32,\n        \"graph_layers\": 1,\n        \"radial_basis\": 8,\n    }\n    v6 = build_material_stable_crystal_generator(**common, architecture_name=\"metastable_manifold_v6\").eval()\n    v7_zero = build_material_stable_crystal_generator(\n        **common,\n        architecture_name=\"metastable_manifold_v7\",\n        force_coord_bridge_scale=0.0,\n    ).eval()\n    v7_bridge = build_material_stable_crystal_generator(\n        **common,\n        architecture_name=\"metastable_manifold_v7\",\n        force_coord_bridge_scale=0.5,\n    ).eval()\n    v7_zero.load_state_dict(v6.state_dict(), strict=True)\n    v7_bridge.load_state_dict(v6.state_dict(), strict=True)\n    kwargs = {\n        \"diffusion_noisy_fractional_positions\": batch.diffusion_noisy_fractional_positions,\n        \"diffusion_noisy_lattice\": batch.diffusion_noisy_lattice,\n        \"diffusion_noisy_atomic_numbers\": batch.diffusion_noisy_atomic_numbers,\n    }\n\n    with torch.no_grad():\n        baseline = v6(batch, **kwargs)\n        zero = v7_zero(batch, **kwargs)\n        bridged = v7_bridge(batch, **kwargs)\n\n    assert torch.allclose(baseline[\"coord_residual\"], zero[\"coord_residual\"])\n    assert float(bridged[\"force_coord_bridge_cartesian\"].abs().sum()) > 0.0\n    assert not torch.allclose(baseline[\"coord_residual\"], bridged[\"coord_residual\"])\ntest \"tests/materials/test_nexamat_v4_progressive_campaign.py\":84-91 (anchor 84, blob 52e755e4e15a33ec317cfb901ad1c40427d87643)\ndef test_mechanism_gate_rejects_post_relax_validity_regression() -> None:\n    baseline = _evidence(mean_group=(0.05, 0.20, 0.40, 0.60) * 4, post_valid=0.90)\n    candidate = _evidence(mean_group=(0.03, 0.06, 0.12, 0.30) * 4, post_valid=0.84)\n\n    result = mechanism_gate(baseline, candidate)\n\n    assert result[\"passed\"] is False\n    assert result[\"checks\"][\"post_relax_validity_non_regression\"] is False",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 33,
+        "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 40,
+        "match_terms": [
+          "bootstrap",
+          "difference",
+          "offset",
+          "paired"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_bootstrap_estimators.py",
+        "role": "test",
+        "start_line": 33,
+        "symbol": "test_constant_paired_difference_has_no_bootstrap_variation",
+        "text": "def test_constant_paired_difference_has_no_bootstrap_variation():\n    rows = [\n        MeasurementRecord(f\"{g}-{arm}\", \"m\", base + offset, group=g)\n        for g, base in [(\"first\", 0), (\"second\", 100)]\n        for arm, offset in [(\"a\", 3), (\"b\", 0)]\n    ]\n    result = aggregate(MetricDefinition(\"m\", \"delta\", \"paired_difference\"), rows, bootstrap=100, seed=5)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (3, 3, 3)"
+      },
+      {
+        "anchor_line": 2915,
+        "blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 2953,
+        "match_terms": [
+          "baseline",
+          "zero"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "role": "test",
+        "start_line": 2915,
+        "symbol": "test_metastable_v7_force_bridge_is_explicit_and_v6_compatible",
+        "text": "def test_metastable_v7_force_bridge_is_explicit_and_v6_compatible() -> None:\n    import torch\n\n    batch = collate_material_records([_trajectory_row()])\n    common = {\n        \"hidden_dim\": 16,\n        \"latent_dim\": 8,\n        \"timesteps\": 101,\n        \"max_atomic_number\": 32,\n        \"graph_layers\": 1,\n        \"radial_basis\": 8,\n    }\n    v6 = build_material_stable_crystal_generator(**common, architecture_name=\"metastable_manifold_v6\").eval()\n    v7_zero = build_material_stable_crystal_generator(\n        **common,\n        architecture_name=\"metastable_manifold_v7\",\n        force_coord_bridge_scale=0.0,\n    ).eval()\n    v7_bridge = build_material_stable_crystal_generator(\n        **common,\n        architecture_name=\"metastable_manifold_v7\",\n        force_coord_bridge_scale=0.5,\n    ).eval()\n    v7_zero.load_state_dict(v6.state_dict(), strict=True)\n    v7_bridge.load_state_dict(v6.state_dict(), strict=True)\n    kwargs = {\n        \"diffusion_noisy_fractional_positions\": batch.diffusion_noisy_fractional_positions,\n        \"diffusion_noisy_lattice\": batch.diffusion_noisy_lattice,\n        \"diffusion_noisy_atomic_numbers\": batch.diffusion_noisy_atomic_numbers,\n    }\n\n    with torch.no_grad():\n        baseline = v6(batch, **kwargs)\n        zero = v7_zero(batch, **kwargs)\n        bridged = v7_bridge(batch, **kwargs)\n\n    assert torch.allclose(baseline[\"coord_residual\"], zero[\"coord_residual\"])\n    assert float(bridged[\"force_coord_bridge_cartesian\"].abs().sum()) > 0.0\n    assert not torch.allclose(baseline[\"coord_residual\"], bridged[\"coord_residual\"])"
+      },
+      {
+        "anchor_line": 84,
+        "blob": "52e755e4e15a33ec317cfb901ad1c40427d87643",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 91,
+        "match_terms": [
+          "baseline",
+          "regression"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_v4_progressive_campaign.py",
+        "role": "test",
+        "start_line": 84,
+        "symbol": "test_mechanism_gate_rejects_post_relax_validity_regression",
+        "text": "def test_mechanism_gate_rejects_post_relax_validity_regression() -> None:\n    baseline = _evidence(mean_group=(0.05, 0.20, 0.40, 0.60) * 4, post_valid=0.90)\n    candidate = _evidence(mean_group=(0.03, 0.06, 0.12, 0.30) * 4, post_valid=0.84)\n\n    result = mechanism_gate(baseline, candidate)\n\n    assert result[\"passed\"] is False\n    assert result[\"checks\"][\"post_relax_validity_non_regression\"] is False"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/lineage.py\":22-25 (anchor 22, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\nclass LineageEdge:\n    source: str\n    target: str\n    type: str  # generated_by, trained_on, derived_from\nimplementation \"nexa_compute/data/lineage.py\":14-18 (anchor 14, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\nclass LineageNode:\n    id: str\n    type: str  # dataset, model, job\n    name: str\n    metadata: Dict[str, str] = field(default_factory=dict)\nimplementation \"nexa_compute/config/project_registry.py\":14-24 (anchor 14, blob c73f090b9af0880a91c3b9f8a57533bed6992877)\nclass ProjectRecord:\n    slug: str\n    display_name: str\n    lifecycle: str\n    executable_root: str\n    documentation_root: str\n    entrypoints: tuple[str, ...]\n    test_roots: tuple[str, ...]\n    archive_receipt: str\n    reopen_contract: str\n    provenance_record: str"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/lineage.py",
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "start_line": 22,
+        "end_line": 25,
+        "text": "class LineageEdge:\n    source: str\n    target: str\n    type: str  # generated_by, trained_on, derived_from",
+        "anchor_line": 22,
+        "encoding": "utf-8",
+        "symbol": "LineageEdge",
+        "match_terms": [
+          "edge",
+          "lineage"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/lineage.py",
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "start_line": 14,
+        "end_line": 18,
+        "text": "class LineageNode:\n    id: str\n    type: str  # dataset, model, job\n    name: str\n    metadata: Dict[str, str] = field(default_factory=dict)",
+        "anchor_line": 14,
+        "encoding": "utf-8",
+        "symbol": "LineageNode",
+        "match_terms": [
+          "field",
+          "lineage"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/config/project_registry.py",
+        "blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+        "start_line": 14,
+        "end_line": 24,
+        "text": "class ProjectRecord:\n    slug: str\n    display_name: str\n    lifecycle: str\n    executable_root: str\n    documentation_root: str\n    entrypoints: tuple[str, ...]\n    test_roots: tuple[str, ...]\n    archive_receipt: str\n    reopen_contract: str\n    provenance_record: str",
+        "anchor_line": 14,
+        "encoding": "utf-8",
+        "symbol": "ProjectRecord",
+        "match_terms": [
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

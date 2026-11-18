@@ -1,0 +1,17 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -557,7 +557,13 @@
+         for helper in cls.body:
+             if not isinstance(helper, ast.FunctionDef) or helper.name not in names or helper.decorator_list:
+                 continue
+-            shared = tokens(" ".join(data[1][helper.lineno-1:helper.end_lineno])) & topic
++            helper_terms = tokens(" ".join(data[1][helper.lineno-1:helper.end_lineno]))
++            asserted_fields = {n.attr for check in checks for n in ast.walk(check.test)
++                               if isinstance(n, ast.Attribute) and dotted(n).startswith(result_name + ".")
++                               and n.attr in topic}
++            if asserted_fields and not asserted_fields <= helper_terms:
++                continue
++            shared = helper_terms & topic
+             if len(shared) < 3:
+                 continue
+             scored = implementation_anchor((ip,data[0],data[1],helper),topic,tokens(ast.unparse(checks[-1])),(set(),set()))

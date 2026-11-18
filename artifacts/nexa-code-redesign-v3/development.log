@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/run_evaluation.py", line 54, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/run_evaluation.py", line 14, in main
+    proc=subprocess.Popen([sys.executable,str(directory/'worker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=stderr,text=True,env=env);ready=json.loads(proc.stdout.readline());assert ready['ready'];ready['startup_ms']=(time.perf_counter()-begin)*1000;receipts[approach]=ready;workers[approach]=proc
+                                                                                                                                                          ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

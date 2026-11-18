@@ -1,0 +1,401 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-020",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "literal_anchors": [
+              "def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:",
+              "\"\"\"Restore a dataset version to a directory.\"\"\"",
+              "version = self._load_version_meta(name, version_hash)"
+            ],
+            "path": "nexa_compute/data/versioning.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "9ff9c4cb01f30457f1cc016046be18e1b2c9426aa3c56858075647312394d844",
+            "symbols": [
+              {
+                "line_end": 161,
+                "line_start": 31,
+                "symbol": "DataVersionControl"
+              },
+              {
+                "line_end": 100,
+                "line_start": 86,
+                "symbol": "checkout"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Path existence filtering is not dataset checkout or target cleanup. Covered: No checkout operation Missing: Copy declared version files without clearing unrelated target files",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "It creates directories and copy2s declared files; it performs no target cleanup."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "4efcf5736617c1aae1b6b039bb53250945ca762016a1cef73219160f20a41397",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "51fbd770fed928f716171bfe2ec1298e6caf0ff569ea64a0c9e58528824656f7",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+            "line_end": 119,
+            "line_start": 118,
+            "path": "nexa_data/adapters/materials/input_manifest.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+            "line_end": 119,
+            "line_start": 118,
+            "path": "nexa_data/adapters/materials/input_manifest.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a895d0025496040cf4acd35243ee0d2bc6f76975d135f4940a93865448ad3a94",
+        "state": "pass"
+      },
+      "passage_sha256": "057911b271e4a6496160cb39f90ad6cdf25ac4699d90d3364a15cd3e303cd406",
+      "relevance": {
+        "reason": "Path existence filtering is not dataset checkout or target cleanup.",
+        "source_refs": [
+          {
+            "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+            "line_end": 119,
+            "line_start": 118,
+            "path": "nexa_data/adapters/materials/input_manifest.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 206,
+            "line_start": 195,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 206,
+            "line_start": 195,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0f75fff0512d2eff43bc4a4c8d91998a45027651014fd202b8a81d6144ddb55a",
+        "state": "pass"
+      },
+      "passage_sha256": "26da891d3341d17c3e5da04c7050bdee7f59d96dde27d93275aaf9ef892a47de",
+      "relevance": {
+        "reason": "Loading seen IDs into a Bloom filter is unrelated to checkout filesystem behavior.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 206,
+            "line_start": 195,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+            "line_end": 136,
+            "line_start": 127,
+            "path": "nexa_infra/pod/store.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+            "line_end": 136,
+            "line_start": 127,
+            "path": "nexa_infra/pod/store.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c88ab24ab822dc68e9fd8afb02c2ff980bd6341e17a8006f844aa35863c283b3",
+        "state": "pass"
+      },
+      "passage_sha256": "f4f37788faa7470ed8b344f78289428dc7db8c234f4b2f6720b4bdedde18e0eb",
+      "relevance": {
+        "reason": "Existing pod-job result reconstruction does not restore datasets.",
+        "source_refs": [
+          {
+            "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+            "line_end": 136,
+            "line_start": 127,
+            "path": "nexa_infra/pod/store.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "4d413573c525f077763c289d87209985f8cc7b87",
+            "line_end": 44,
+            "line_start": 40,
+            "path": "nexa_train/adapters/llm/task_data.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "4d413573c525f077763c289d87209985f8cc7b87",
+            "line_end": 44,
+            "line_start": 40,
+            "path": "nexa_train/adapters/llm/task_data.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "4d413573c525f077763c289d87209985f8cc7b87",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e01232f1bd7cc7b8a7c5f54bd9a5b42671c72ec9ab7344e60428e51aaa3ac7a9",
+        "state": "pass"
+      },
+      "passage_sha256": "aeead61dbd288bc897765ae396849952da719fc283a6a2a47786f2a9a7e4b80c",
+      "relevance": {
+        "reason": "Answer-mask target counting has no target directory or dataset checkout.",
+        "source_refs": [
+          {
+            "git_blob": "4d413573c525f077763c289d87209985f8cc7b87",
+            "line_end": 44,
+            "line_start": 40,
+            "path": "nexa_train/adapters/llm/task_data.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Path existence filtering is not dataset checkout or target cleanup.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "bca91f7199a3f2a2f8a6d06f4e867ec1d6cef48816a6e1ca8669e8a87a77de1c",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":50-54 (anchor 50, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 50,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 54,
+        "match_terms": [
+          "epoch"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 50,
+        "symbol": "ResumableBatchSampler.set_epoch",
+        "text": "    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "mutate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

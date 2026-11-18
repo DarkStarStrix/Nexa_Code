@@ -1,0 +1,46 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 132,
+      "line_start": 103,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def retry_call(\n    func: Callable[..., T],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Execute ``func`` with retry semantics.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            time.sleep(delay)"
+    },
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 166,
+      "line_start": 135,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "async def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

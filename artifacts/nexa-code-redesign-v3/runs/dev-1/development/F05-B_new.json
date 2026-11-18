@@ -1,0 +1,119 @@
+{
+  "id": "F05",
+  "approach": "B_new",
+  "question": "Show source for tests that reject damaged checkpoint payloads and leave model state unchanged.",
+  "passed": false,
+  "groups": [
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 152.19441600129358,
+  "warm_ms": [
+    149.55462500074646,
+    188.2512090014643
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "tests/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "start_line": 52,
+        "end_line": 72,
+        "text": "def test_validation_retry_publishes_failed_checkpoint(tmp_path, monkeypatch, filename):\n    from nexa_compute.config.schema import CheckpointConfig\n    from nexa_train.core.training import callbacks\n\n    saver = callbacks.CheckpointSaver(CheckpointConfig(dir=str(tmp_path)))\n    model = torch.nn.Linear(1, 1)\n    state = callbacks.TrainerState()\n    real_save = callbacks.save_checkpoint\n\n    def fail_selected(payload, directory, *, filename):\n        if filename == target.name:\n            raise OSError(\"disk full\")\n        return real_save(payload, directory, filename=filename)\n\n    target = tmp_path / filename\n    with monkeypatch.context() as patch:\n        patch.setattr(callbacks, \"save_checkpoint\", fail_selected)\n        with pytest.raises(OSError, match=\"disk full\"):\n            saver.on_validation_end(state, model, {\"val_loss\": 1.0})\n    saver.on_validation_end(state, model, {\"val_loss\": 1.0})\n    assert torch.equal(load_checkpoint(target)[\"model_state\"][\"weight\"], model.weight)",
+        "anchor_line": 52,
+        "encoding": "utf-8",
+        "symbol": "test_validation_retry_publishes_failed_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "payload",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_training_units.py",
+        "blob": "488b433c16963de969da0ea249839686946550b0",
+        "start_line": 187,
+        "end_line": 196,
+        "text": "def test_checkpoint_saver_monitor_none_does_not_raise(mock_save, _cuda, _rng):\n    \"\"\"When monitor metric is absent, CheckpointSaver must not raise TypeError.\"\"\"\n    config = _minimal_ckpt_config(monitor=\"val_loss\", mode=\"min\", save_every_n_epochs=999)\n    saver = CheckpointSaver(config)\n    state = _make_state(epoch=2, global_step=20)\n    model = _make_model()\n    # Metrics dict does NOT contain 'val_loss' \u2014 should log warning, not raise\n    saver.on_validation_end(state, model, {\"train_loss\": 0.1})\n    # best_score stays None; no crash\n    assert saver.best_score is None",
+        "anchor_line": 187,
+        "encoding": "utf-8",
+        "symbol": "test_checkpoint_saver_monitor_none_does_not_raise",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_training_units.py",
+        "blob": "488b433c16963de969da0ea249839686946550b0",
+        "start_line": 216,
+        "end_line": 222,
+        "text": "def test_checkpoint_saver_non_rank0_skips(mock_save, _cuda, _rng):\n    config = _minimal_ckpt_config()\n    saver = CheckpointSaver(config, global_rank=1)\n    state = _make_state(epoch=1, global_step=5)\n    model = _make_model()\n    saver.on_validation_end(state, model, {\"val_loss\": 0.1})\n    mock_save.assert_not_called()",
+        "anchor_line": 216,
+        "encoding": "utf-8",
+        "symbol": "test_checkpoint_saver_non_rank0_skips",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "start_line": 27,
+        "end_line": 48,
+        "text": "def test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n    from nexa_compute.config import TrainingConfig\n    from nexa_train.core.pipeline import Trainer, TrainingPipeline\n\n    config = TrainingConfig.model_validate(\n        {\n            \"data\": {\"dataset_name\": \"synthetic\", \"dataset_version\": \"v1\", \"preprocessing\": {\"num_features\": 4}},\n            \"model\": {\"name\": \"mlp\", \"args\": {\"input_dim\": 4, \"hidden_dims\": [8], \"num_classes\": 2}},\n            \"training\": {\"checkpoint\": {\"dir\": str(tmp_path / \"ckpts\")}, \"logging\": {\"log_dir\": str(tmp_path)}},\n            \"experiment\": {\"name\": \"resume\", \"output_dir\": str(tmp_path)},\n        }\n    )\n    path = tmp_path / \"required.pt\"\n    if kind == \"corrupt\":\n        path.write_bytes(b\"broken\")\n    elif kind == \"no_model\":\n        torch.save({\"trainer_state\": {}}, path)\n    monkeypatch.setattr(Trainer, \"fit\", lambda *a, **kw: pytest.fail(\"fit reached after failed restore\"))\n    with pytest.raises(\n        {\"missing\": FileNotFoundError, \"corrupt\": (pickle.UnpicklingError, IndexError), \"no_model\": ValueError}[kind]\n    ):\n        TrainingPipeline(config).run(resume_from_checkpoint=path)",
+        "anchor_line": 27,
+        "encoding": "utf-8",
+        "symbol": "test_required_resume_failure_never_reaches_fit",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

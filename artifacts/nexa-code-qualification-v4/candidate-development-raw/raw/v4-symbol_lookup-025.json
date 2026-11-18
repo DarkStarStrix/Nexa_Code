@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/tool_protocol/select_prompts.py\":159-165 (anchor 159, blob c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0)\ndef _save_records(records: Iterable[Dict[str, object]], destination: Path) -> None:\n    \"\"\"Persist selected prompts to JSONL.\"\"\"\n\n    destination.parent.mkdir(parents=True, exist_ok=True)\n    with destination.open(\"w\", encoding=\"utf-8\") as handle:\n        for record in records:\n            handle.write(json.dumps(record, ensure_ascii=False) + \"\\n\")\nimplementation \"nexa_perf/core/evaluation.py\":194-199 (anchor 194, blob ccfa2bce782dc7714c1b8ed0d514c09b40fbae11)\n    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )\nimplementation \"nexa_evals/core/protocol.py\":42-45 (anchor 42, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()\nimplementation \"nexa_compute/workflows/scheduler.py\":389-417 (anchor 389, blob c33c187bce103e646cdba00c5b2867ae342d061e)\n    def record_human_decision(self, workflow_id: str, decision: HumanDecision) -> WorkflowReceipt:\n        receipt = self.store.load(workflow_id)\n        if decision.status in {\"promote\", \"continue\"} and receipt.state is not WorkflowState.AWAITING_HUMAN:\n            raise RuntimeError(\n                f\"workflow {workflow_id} is {receipt.state.value}; approval requires awaiting_human evidence state\"\n            )\n        path = self.store.workflow_dir(workflow_id) / \"human_judgement.toml\"\n        write_human_decision(path, decision)\n\n        def apply(current: WorkflowReceipt) -> None:\n            if decision.status in {\"promote\", \"continue\"}:\n                current.human_approved = True\n                if all(record.state is TaskState.COMPLETED for record in current.tasks.values()):\n                    current.state = WorkflowState.COMPLETED\n            elif decision.status == \"reject\":\n                current.state = WorkflowState.FAILED\n                current.failure = \"workflow rejected by human arbiter\"\n            else:\n                current.state = WorkflowState.AWAITING_HUMAN\n\n        updated = self.store.update(workflow_id, apply)\n        self.store.append_event(\n            workflow_id,\n            \"human_decision_recorded\",\n            status=decision.status,\n            reviewer=decision.reviewer,\n            previous_state=receipt.state.value,\n        )\n        return cast(WorkflowReceipt, updated)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 159,
+        "blob": "c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 165,
+        "match_terms": [
+          "protocol",
+          "record"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_data/tool_protocol/select_prompts.py",
+        "role": "implementation",
+        "start_line": 159,
+        "symbol": "_save_records",
+        "text": "def _save_records(records: Iterable[Dict[str, object]], destination: Path) -> None:\n    \"\"\"Persist selected prompts to JSONL.\"\"\"\n\n    destination.parent.mkdir(parents=True, exist_ok=True)\n    with destination.open(\"w\", encoding=\"utf-8\") as handle:\n        for record in records:\n            handle.write(json.dumps(record, ensure_ascii=False) + \"\\n\")"
+      },
+      {
+        "anchor_line": 194,
+        "blob": "ccfa2bce782dc7714c1b8ed0d514c09b40fbae11",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 199,
+        "match_terms": [
+          "observation"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_perf/core/evaluation.py",
+        "role": "implementation",
+        "start_line": 194,
+        "symbol": "ObservationBatch.evaluate",
+        "text": "    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )"
+      },
+      {
+        "anchor_line": 42,
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 45,
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_evals/core/protocol.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "Protocol.identity",
+        "text": "    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()"
+      },
+      {
+        "anchor_line": 389,
+        "blob": "c33c187bce103e646cdba00c5b2867ae342d061e",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 417,
+        "match_terms": [
+          "record"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_compute/workflows/scheduler.py",
+        "role": "implementation",
+        "start_line": 389,
+        "symbol": "WorkflowScheduler.record_human_decision",
+        "text": "    def record_human_decision(self, workflow_id: str, decision: HumanDecision) -> WorkflowReceipt:\n        receipt = self.store.load(workflow_id)\n        if decision.status in {\"promote\", \"continue\"} and receipt.state is not WorkflowState.AWAITING_HUMAN:\n            raise RuntimeError(\n                f\"workflow {workflow_id} is {receipt.state.value}; approval requires awaiting_human evidence state\"\n            )\n        path = self.store.workflow_dir(workflow_id) / \"human_judgement.toml\"\n        write_human_decision(path, decision)\n\n        def apply(current: WorkflowReceipt) -> None:\n            if decision.status in {\"promote\", \"continue\"}:\n                current.human_approved = True\n                if all(record.state is TaskState.COMPLETED for record in current.tasks.values()):\n                    current.state = WorkflowState.COMPLETED\n            elif decision.status == \"reject\":\n                current.state = WorkflowState.FAILED\n                current.failure = \"workflow rejected by human arbiter\"\n            else:\n                current.state = WorkflowState.AWAITING_HUMAN\n\n        updated = self.store.update(workflow_id, apply)\n        self.store.append_event(\n            workflow_id,\n            \"human_decision_recorded\",\n            status=decision.status,\n            reviewer=decision.reviewer,\n            previous_state=receipt.state.value,\n        )\n        return cast(WorkflowReceipt, updated)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "compute"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

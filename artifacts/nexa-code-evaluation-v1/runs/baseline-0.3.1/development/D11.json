@@ -1,0 +1,35 @@
+{
+  "id": "D11",
+  "question": "How does the artifact cache load and verify cached content?",
+  "kind": "source",
+  "passed": true,
+  "status": "unlinked_candidates",
+  "matched_gold": [
+    "ArtifactCache.load"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 56.748,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "role": "candidate",
+        "anchor_line": 313,
+        "start_line": 310,
+        "end_line": 321,
+        "text": "        path = self.path(key)\n        if not path.exists():\n            return None\n        records = [ArtifactRef.model_validate(item) for item in json.loads(path.read_text(encoding=\"utf-8\"))]\n        if not records or any(not item.complete or item.quarantined for item in records):\n            return None\n        for record in records:\n            if urlparse(record.uri).scheme:\n                return None\n            candidate = Path(record.uri)\n            try:\n                if not candidate.is_file():\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

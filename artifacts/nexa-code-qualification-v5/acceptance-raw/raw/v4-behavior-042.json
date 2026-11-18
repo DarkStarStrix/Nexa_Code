@@ -1,0 +1,81 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/security/hf_remote_code.py\":8-17 (anchor 8, blob 421e2d804e205bbeef9339dc5cffdbf0d6c9113c)\ndef should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted\nimplementation \"nexa_models/adapters/materials/model.py\":14-92 (anchor 14, blob 55f1b912248460475e57d2a4aa7bb0a47549ce85)\ndef build_material_model(\n    *,\n    model_family: str,\n    hidden_dim: int,\n    egnn_layers: int = 3,\n    max_neighbors: int = 0,\n    energy_mode: str = \"graph_per_atom\",\n    use_absolute_coords: bool = True,\n    radial_basis: int = 32,\n    cutoff_angstrom: float = 6.0,\n    pair_energy_scale: float = 1.0,\n    angular_energy_scale: float = 1.0,\n    atom_energy_scale: float = 1.0,\n    element_reference_scale: float = 1.0,\n    message_aggregation: str = \"learned\",\n    source_conditioning_buckets: int = 0,\n    source_conditioning_scale: float = 0.0,\n) -> Any:\n    if model_family == \"smoke_periodic_mlp\":\n        return MaterialSmokeModel(\n            hidden_dim=hidden_dim, energy_mode=energy_mode, use_absolute_coords=use_absolute_coords\n        )\n    if model_family in {\"local_potential\", \"angular_potential\", \"tensor_potential\"}:\n        return LocalInvariantPotentialModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            radial_basis=radial_basis,\n            cutoff_angstrom=cutoff_angstrom,\n            pair_energy_scale=pair_energy_scale,\n            atom_energy_scale=atom_energy_scale,\n            element_reference_scale=element_reference_scale,\n            angular_features=model_family in {\"angular_potential\", \"tensor_potential\"},\n            tensor_features=model_family == \"tensor_potential\",\n        )\n    if model_family == \"equivariant_potential\":\n        return EquivariantPotentialModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            radial_basis=radial_basis,\n            cutoff_angstrom=cutoff_angstrom,\n            pair_energy_scale=pair_energy_scale,\n            atom_energy_scale=atom_energy_scale,\n            element_reference_scale=element_reference_scale,\n            message_aggregation=message_aggregation,\n        )\n    if model_family == \"directional_potential\":\n        return DirectionalPotentialModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            radial_basis=radial_basis,\n            cutoff_angstrom=cutoff_angstrom,\n            pair_energy_scale=pair_energy_scale,\n            angular_energy_scale=angular_energy_scale,\n            atom_energy_scale=atom_energy_scale,\n            element_reference_scale=element_reference_scale,\n            message_aggregation=message_aggregation,\n            source_conditioning_buckets=source_conditioning_buckets,\n            source_conditioning_scale=source_conditioning_scale,\n        )\n    if model_family == \"egnn\":\n        return PeriodicEGNNModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            use_absolute_coords=use_absolute_coords,\n        )\n    if model_family in PLANNED_MODEL_FAMILIES:\n        raise NotImplementedError(\n            f\"Nexa_Mat model family '{model_family}' is planned but not yet implemented. \"\n            f\"Planned families: {sorted(PLANNED_MODEL_FAMILIES)}\"\n        )\n    raise ValueError(f\"Unknown Nexa_Mat model family: {model_family}\")\nimplementation \"nexa_infra/experiments/models.py\":394-406 (anchor 394, blob 5901ef57bee0c21aac0a55515c6f49e5a72eb09b)\n    def validate_secret_allowlist(cls, values: list[str]) -> list[str]:\n        if not values:\n            raise ValueError(\"secret allowlist cannot be empty\")\n        duplicates = {value for value in values if values.count(value) > 1}\n        if duplicates:\n            raise ValueError(f\"duplicate secret names: {sorted(duplicates)}\")\n        invalid = [value for value in values if not _ENV_KEY.fullmatch(value)]\n        if invalid:\n            raise ValueError(f\"invalid secret names: {invalid}\")\n        forbidden = sorted(set(values) & _FORBIDDEN_PROVIDER_SECRETS)\n        if forbidden:\n            raise ValueError(f\"provider control-plane credentials are forbidden on experiment VMs: {forbidden}\")\n        return values",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 8,
+        "blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 17,
+        "match_terms": [
+          "model",
+          "remote",
+          "trusted",
+          "wildcard"
+        ],
+        "operations": [],
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "role": "implementation",
+        "start_line": 8,
+        "symbol": "should_trust_remote_code",
+        "text": "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted"
+      },
+      {
+        "anchor_line": 14,
+        "blob": "55f1b912248460475e57d2a4aa7bb0a47549ce85",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 92,
+        "match_terms": [
+          "familie",
+          "model"
+        ],
+        "operations": [],
+        "path": "nexa_models/adapters/materials/model.py",
+        "role": "implementation",
+        "start_line": 14,
+        "symbol": "build_material_model",
+        "text": "def build_material_model(\n    *,\n    model_family: str,\n    hidden_dim: int,\n    egnn_layers: int = 3,\n    max_neighbors: int = 0,\n    energy_mode: str = \"graph_per_atom\",\n    use_absolute_coords: bool = True,\n    radial_basis: int = 32,\n    cutoff_angstrom: float = 6.0,\n    pair_energy_scale: float = 1.0,\n    angular_energy_scale: float = 1.0,\n    atom_energy_scale: float = 1.0,\n    element_reference_scale: float = 1.0,\n    message_aggregation: str = \"learned\",\n    source_conditioning_buckets: int = 0,\n    source_conditioning_scale: float = 0.0,\n) -> Any:\n    if model_family == \"smoke_periodic_mlp\":\n        return MaterialSmokeModel(\n            hidden_dim=hidden_dim, energy_mode=energy_mode, use_absolute_coords=use_absolute_coords\n        )\n    if model_family in {\"local_potential\", \"angular_potential\", \"tensor_potential\"}:\n        return LocalInvariantPotentialModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            radial_basis=radial_basis,\n            cutoff_angstrom=cutoff_angstrom,\n            pair_energy_scale=pair_energy_scale,\n            atom_energy_scale=atom_energy_scale,\n            element_reference_scale=element_reference_scale,\n            angular_features=model_family in {\"angular_potential\", \"tensor_potential\"},\n            tensor_features=model_family == \"tensor_potential\",\n        )\n    if model_family == \"equivariant_potential\":\n        return EquivariantPotentialModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            radial_basis=radial_basis,\n            cutoff_angstrom=cutoff_angstrom,\n            pair_energy_scale=pair_energy_scale,\n            atom_energy_scale=atom_energy_scale,\n            element_reference_scale=element_reference_scale,\n            message_aggregation=message_aggregation,\n        )\n    if model_family == \"directional_potential\":\n        return DirectionalPotentialModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            radial_basis=radial_basis,\n            cutoff_angstrom=cutoff_angstrom,\n            pair_energy_scale=pair_energy_scale,\n            angular_energy_scale=angular_energy_scale,\n            atom_energy_scale=atom_energy_scale,\n            element_reference_scale=element_reference_scale,\n            message_aggregation=message_aggregation,\n            source_conditioning_buckets=source_conditioning_buckets,\n            source_conditioning_scale=source_conditioning_scale,\n        )\n    if model_family == \"egnn\":\n        return PeriodicEGNNModel(\n            hidden_dim=hidden_dim,\n            layers=egnn_layers,\n            max_neighbors=max_neighbors,\n            energy_mode=energy_mode,\n            use_absolute_coords=use_absolute_coords,\n        )\n    if model_family in PLANNED_MODEL_FAMILIES:\n        raise NotImplementedError(\n            f\"Nexa_Mat model family '{model_family}' is planned but not yet implemented. \"\n            f\"Planned families: {sorted(PLANNED_MODEL_FAMILIES)}\"\n        )\n    raise ValueError(f\"Unknown Nexa_Mat model family: {model_family}\")"
+      },
+      {
+        "anchor_line": 394,
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 406,
+        "match_terms": [
+          "allowlist",
+          "model"
+        ],
+        "operations": [],
+        "path": "nexa_infra/experiments/models.py",
+        "role": "implementation",
+        "start_line": 394,
+        "symbol": "ExperimentSpec.validate_secret_allowlist",
+        "text": "    def validate_secret_allowlist(cls, values: list[str]) -> list[str]:\n        if not values:\n            raise ValueError(\"secret allowlist cannot be empty\")\n        duplicates = {value for value in values if values.count(value) > 1}\n        if duplicates:\n            raise ValueError(f\"duplicate secret names: {sorted(duplicates)}\")\n        invalid = [value for value in values if not _ENV_KEY.fullmatch(value)]\n        if invalid:\n            raise ValueError(f\"invalid secret names: {invalid}\")\n        forbidden = sorted(set(values) & _FORBIDDEN_PROVIDER_SECRETS)\n        if forbidden:\n            raise ValueError(f\"provider control-plane credentials are forbidden on experiment VMs: {forbidden}\")\n        return values"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

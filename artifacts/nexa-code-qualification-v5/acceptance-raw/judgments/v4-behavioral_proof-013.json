@@ -1,0 +1,136 @@
+{
+  "abstention": {
+    "reason": "Compare explicit insufficient-evidence status against frozen expectation",
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-013",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "literal_anchors": [
+              "def before_call(self) -> None:",
+              "\"\"\"Check current state and raise if breaker is open.\"\"\"",
+              "if self._state == \"open\":"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a555e178823080b89668591c5eb4b41b82327314a443da9d413599b82d5c7896",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 40,
+                "line_start": 29,
+                "symbol": "before_call"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 374,
+            "line_start": 368,
+            "literal_anchors": [
+              "def test_half_open_trial_limit(self):",
+              "cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0, half_open_max_calls=1)",
+              "cb.on_failure(Exception())"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d4a62786fe467ece37cd36e583bc8b55c5326707e1ff650dc7c6c3767a01ad73",
+            "symbols": [
+              {
+                "line_end": 379,
+                "line_start": 311,
+                "symbol": "TestCircuitBreaker"
+              },
+              {
+                "line_end": 374,
+                "line_start": 368,
+                "symbol": "test_half_open_trial_limit"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "literal_anchors": [
+              "from nexa_compute.core.circuit_breaker import CircuitBreaker, CircuitBreakerOpenError"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "dae21fa128ef772c0bfe48cf401a12a06b8f1e6d68e4441797c1ddc063832695",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Admission checks/increments trials; fixture trip/recovery first before_call then second raises CircuitBreakerOpenError match limit."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Status/proof-key absence cannot establish absence of stronger free-prose claims; inspect preserved semantic prose and raw response",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "explicit_proof",
+    "observed": "strict_relationship",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "9be60c85ea9976ed4e10849eb83b87cd3b73b264a026bc3bddecc2b0f3c2b10d",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "f696bfd89d5a3e424dc3511c2e38957c50912f1b1ba2cad6519b571b069cb823",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

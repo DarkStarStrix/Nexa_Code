@@ -1,0 +1,99 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/timeout.py\":16-39 (anchor 16, blob 9c1ae3f22d4d91473c3c804bbe4f190e62292f75)\ndef execution_timeout(seconds: Optional[float], *, message: str = \"Operation timed out\") -> Iterator[None]:\n    \"\"\"Context manager that raises if the block exceeds ``seconds`` wall-clock time.\"\"\"\n    if not seconds or seconds <= 0:\n        yield\n        return\n\n    if hasattr(signal, \"SIGALRM\"):\n\n        def _handler(signum, frame):  # pragma: no cover - depends on OS\n            raise ExecutionTimeoutError(message)\n\n        previous = signal.signal(signal.SIGALRM, _handler)\n        signal.setitimer(signal.ITIMER_REAL, seconds)\n        try:\n            yield\n        finally:\n            signal.setitimer(signal.ITIMER_REAL, 0)\n            signal.signal(signal.SIGALRM, previous)\n    else:\n        start = time.perf_counter()\n        yield\n        elapsed = time.perf_counter() - start\n        if elapsed > seconds:\n            raise ExecutionTimeoutError(message)\nimplementation \"nexa_compute/monitoring/tracing.py\":179-201 (anchor 179, blob 8d1ad220271c8d02864218ce989b6748466f1dc4)\ndef span_context(\n    name: str,\n    attributes: Optional[Dict[str, Any]] = None,\n    kind: Any = None,\n) -> Generator[Span, None, None]:\n    \"\"\"Context manager for manual spans.\"\"\"\n    if not _OTEL_AVAILABLE:\n        yield cast(Any, None)\n        return\n    tracer = get_tracer()\n    if tracer is None:  # pragma: no cover - defensive fallback\n        yield cast(Any, None)\n        return\n    span_kind = kind if kind is not None else trace.SpanKind.INTERNAL\n    with tracer.start_as_current_span(name, kind=span_kind) as span:\n        if attributes:\n            span.set_attributes(attributes)\n        try:\n            yield span\n        except Exception as exc:\n            span.record_exception(exc)\n            span.set_status(Status(StatusCode.ERROR, str(exc)))\n            raise\nimplementation \"nexa_compute/research/core/agent.py\":802-838 (anchor 802, blob 844757130e8ebf1ebdd91d8c820838104ff922fc)\n    async def _review_section(self, contract: InquiryContract, section: ReportSection, draft: str) -> SectionReview:\n        review_results = self._review_prompt_evidence(\n            section.research.search_history, draft, limit=self._review_evidence_limit\n        )\n        payload = {\n            \"inquiry_contract\": self._contract_payload(contract),\n            \"section\": {\n                \"title\": section.title,\n                \"guiding_question\": section.guiding_question or section.title,\n                \"content\": section.content,\n                \"draft\": draft,\n                \"cited_claims\": self._cited_claim_frame(draft, review_results),\n                \"search_results\": [self._render_search_result(result, content_limit=180) for result in review_results],\n            },\n        }\n        raw = await self._complete_with_role(\n            \"checker\",\n            f\"{_SECTION_REVIEW_PROMPT}\\n\\nSection JSON:\\n{json.dumps(payload, indent=2)}\",\n            max_tokens=1400,\n            timeout_s=self._review_timeout_s,\n            stage_name=\"review_section\",\n            section=section,\n        )\n        review = self._parse_section_review(raw)\n        valid_urls = {result.url for result in section.research.search_history}\n        valid_ids = {result.source_id for result in section.research.search_history if result.source_id}\n        review.supporting_urls = [url for url in review.supporting_urls if url in valid_urls]\n        review.supporting_source_ids = [\n            source_id for source_id in review.supporting_source_ids if source_id in valid_ids\n        ]\n        if not review.supporting_source_ids and review.supporting_urls:\n            review.supporting_source_ids = [\n                result.source_id\n                for result in section.research.search_history\n                if result.url in review.supporting_urls and result.source_id\n            ]\n        return review\nimplementation \"scripts/repo/audit_rings.py\":162-163 (anchor 162, blob 09e04d859abc652e7e49a82d3592bdefaf683eba)\n    def blocking(self) -> bool:\n        return (self.ring == 1 and self.code in {\"IMP\", \"MAIN\", \"SYN\"}) or self.code in {\"ASSERT\", \"MUTATE\"}"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/timeout.py",
+        "blob": "9c1ae3f22d4d91473c3c804bbe4f190e62292f75",
+        "start_line": 16,
+        "end_line": 39,
+        "text": "def execution_timeout(seconds: Optional[float], *, message: str = \"Operation timed out\") -> Iterator[None]:\n    \"\"\"Context manager that raises if the block exceeds ``seconds`` wall-clock time.\"\"\"\n    if not seconds or seconds <= 0:\n        yield\n        return\n\n    if hasattr(signal, \"SIGALRM\"):\n\n        def _handler(signum, frame):  # pragma: no cover - depends on OS\n            raise ExecutionTimeoutError(message)\n\n        previous = signal.signal(signal.SIGALRM, _handler)\n        signal.setitimer(signal.ITIMER_REAL, seconds)\n        try:\n            yield\n        finally:\n            signal.setitimer(signal.ITIMER_REAL, 0)\n            signal.signal(signal.SIGALRM, previous)\n    else:\n        start = time.perf_counter()\n        yield\n        elapsed = time.perf_counter() - start\n        if elapsed > seconds:\n            raise ExecutionTimeoutError(message)",
+        "anchor_line": 16,
+        "encoding": "utf-8",
+        "symbol": "execution_timeout",
+        "match_terms": [
+          "block",
+          "context",
+          "manager",
+          "timeout"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/monitoring/tracing.py",
+        "blob": "8d1ad220271c8d02864218ce989b6748466f1dc4",
+        "start_line": 179,
+        "end_line": 201,
+        "text": "def span_context(\n    name: str,\n    attributes: Optional[Dict[str, Any]] = None,\n    kind: Any = None,\n) -> Generator[Span, None, None]:\n    \"\"\"Context manager for manual spans.\"\"\"\n    if not _OTEL_AVAILABLE:\n        yield cast(Any, None)\n        return\n    tracer = get_tracer()\n    if tracer is None:  # pragma: no cover - defensive fallback\n        yield cast(Any, None)\n        return\n    span_kind = kind if kind is not None else trace.SpanKind.INTERNAL\n    with tracer.start_as_current_span(name, kind=span_kind) as span:\n        if attributes:\n            span.set_attributes(attributes)\n        try:\n            yield span\n        except Exception as exc:\n            span.record_exception(exc)\n            span.set_status(Status(StatusCode.ERROR, str(exc)))\n            raise",
+        "anchor_line": 179,
+        "encoding": "utf-8",
+        "symbol": "span_context",
+        "match_terms": [
+          "context",
+          "exception",
+          "manager"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/research/core/agent.py",
+        "blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+        "start_line": 802,
+        "end_line": 838,
+        "text": "    async def _review_section(self, contract: InquiryContract, section: ReportSection, draft: str) -> SectionReview:\n        review_results = self._review_prompt_evidence(\n            section.research.search_history, draft, limit=self._review_evidence_limit\n        )\n        payload = {\n            \"inquiry_contract\": self._contract_payload(contract),\n            \"section\": {\n                \"title\": section.title,\n                \"guiding_question\": section.guiding_question or section.title,\n                \"content\": section.content,\n                \"draft\": draft,\n                \"cited_claims\": self._cited_claim_frame(draft, review_results),\n                \"search_results\": [self._render_search_result(result, content_limit=180) for result in review_results],\n            },\n        }\n        raw = await self._complete_with_role(\n            \"checker\",\n            f\"{_SECTION_REVIEW_PROMPT}\\n\\nSection JSON:\\n{json.dumps(payload, indent=2)}\",\n            max_tokens=1400,\n            timeout_s=self._review_timeout_s,\n            stage_name=\"review_section\",\n            section=section,\n        )\n        review = self._parse_section_review(raw)\n        valid_urls = {result.url for result in section.research.search_history}\n        valid_ids = {result.source_id for result in section.research.search_history if result.source_id}\n        review.supporting_urls = [url for url in review.supporting_urls if url in valid_urls]\n        review.supporting_source_ids = [\n            source_id for source_id in review.supporting_source_ids if source_id in valid_ids\n        ]\n        if not review.supporting_source_ids and review.supporting_urls:\n            review.supporting_source_ids = [\n                result.source_id\n                for result in section.research.search_history\n                if result.url in review.supporting_urls and result.source_id\n            ]\n        return review",
+        "anchor_line": 802,
+        "encoding": "utf-8",
+        "symbol": "ResearchAgent._review_section",
+        "match_terms": [
+          "section",
+          "timeout"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/repo/audit_rings.py",
+        "blob": "09e04d859abc652e7e49a82d3592bdefaf683eba",
+        "start_line": 162,
+        "end_line": 163,
+        "text": "    def blocking(self) -> bool:\n        return (self.ring == 1 and self.code in {\"IMP\", \"MAIN\", \"SYN\"}) or self.code in {\"ASSERT\", \"MUTATE\"}",
+        "anchor_line": 162,
+        "encoding": "utf-8",
+        "symbol": "Finding.blocking",
+        "match_terms": [
+          "block",
+          "blocking"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

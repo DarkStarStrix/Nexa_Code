@@ -1,0 +1,62 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/msms/shard_writer.py\":353-397 (anchor 353, blob 87a5b3de404aed8e07a4026e829917f6fc371bfc)\n    def _records_to_table(self, records: List[Dict]) -> pa.Table:\n        \"\"\"Build a columnar Arrow table to reduce per-row marshaling overhead.\"\"\"\n        preferred_order = [\n            \"sample_id\",\n            \"mzs\",\n            \"ints\",\n            \"intensities\",\n            \"precursor_mz\",\n            \"charge\",\n            \"collision_energy\",\n            \"adduct\",\n            \"instrument_type\",\n            \"smiles\",\n            \"inchikey\",\n            \"formula\",\n            \"adduct_id\",\n            \"instrument_id\",\n            \"processing_engine\",\n            \"reader_engine\",\n            \"peak_count\",\n            \"dropped_peaks\",\n        ]\n        present_keys = set()\n        for record in records:\n            present_keys.update(record.keys())\n        ordered_keys = [key for key in preferred_order if key in present_keys]\n        ordered_keys.extend(sorted(present_keys - set(ordered_keys)))\n\n        columns: Dict[str, List[object]] = {key: [] for key in ordered_keys}\n        for record in records:\n            for key in ordered_keys:\n                if key == \"ints\":\n                    value = record.get(\"ints\", record.get(\"intensities\"))\n                else:\n                    value = record.get(key)\n                columns[key].append(value)\n\n        try:\n            arrays = {key: pa.array(values) for key, values in columns.items()}\n            return pa.Table.from_pydict(arrays)\n        except Exception as e:\n            try:\n                return pa.Table.from_pylist(records)\n            except Exception as fallback_error:\n                raise ValueError(f\"Failed to convert records to Arrow table: {fallback_error}\") from e\nimplementation \"nexa_compute/data/versioning.py\":102-122 (anchor 102, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\n    def _store_blob(self, file_path: Path) -> str:\n        \"\"\"Store a file in the blob store (CAS).\"\"\"\n        # Calculate hash first\n        hasher = hashlib.sha256()\n        with file_path.open(\"rb\") as f:\n            while chunk := f.read(8192):\n                hasher.update(chunk)\n        digest = hasher.hexdigest()\n\n        # Store if not exists\n        blob_path = self._get_blob_path(digest)\n        if not blob_path.exists():\n            # Ensure parent directory exists (sharding)\n            blob_path.parent.mkdir(parents=True, exist_ok=True)\n\n            # Use a temp file and atomic rename for safety\n            tmp_path = blob_path.with_suffix(\".tmp\")\n            shutil.copy2(file_path, tmp_path)\n            tmp_path.rename(blob_path)\n\n        return digest",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 353,
+        "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 397,
+        "match_terms": [
+          "present",
+          "writer"
+        ],
+        "operations": [],
+        "path": "nexa_data/msms/shard_writer.py",
+        "role": "implementation",
+        "start_line": 353,
+        "symbol": "ShardWriter._records_to_table",
+        "text": "    def _records_to_table(self, records: List[Dict]) -> pa.Table:\n        \"\"\"Build a columnar Arrow table to reduce per-row marshaling overhead.\"\"\"\n        preferred_order = [\n            \"sample_id\",\n            \"mzs\",\n            \"ints\",\n            \"intensities\",\n            \"precursor_mz\",\n            \"charge\",\n            \"collision_energy\",\n            \"adduct\",\n            \"instrument_type\",\n            \"smiles\",\n            \"inchikey\",\n            \"formula\",\n            \"adduct_id\",\n            \"instrument_id\",\n            \"processing_engine\",\n            \"reader_engine\",\n            \"peak_count\",\n            \"dropped_peaks\",\n        ]\n        present_keys = set()\n        for record in records:\n            present_keys.update(record.keys())\n        ordered_keys = [key for key in preferred_order if key in present_keys]\n        ordered_keys.extend(sorted(present_keys - set(ordered_keys)))\n\n        columns: Dict[str, List[object]] = {key: [] for key in ordered_keys}\n        for record in records:\n            for key in ordered_keys:\n                if key == \"ints\":\n                    value = record.get(\"ints\", record.get(\"intensities\"))\n                else:\n                    value = record.get(key)\n                columns[key].append(value)\n\n        try:\n            arrays = {key: pa.array(values) for key, values in columns.items()}\n            return pa.Table.from_pydict(arrays)\n        except Exception as e:\n            try:\n                return pa.Table.from_pylist(records)\n            except Exception as fallback_error:\n                raise ValueError(f\"Failed to convert records to Arrow table: {fallback_error}\") from e"
+      },
+      {
+        "anchor_line": 102,
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 122,
+        "match_terms": [
+          "blob",
+          "cas"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/versioning.py",
+        "role": "implementation",
+        "start_line": 102,
+        "symbol": "DataVersionControl._store_blob",
+        "text": "    def _store_blob(self, file_path: Path) -> str:\n        \"\"\"Store a file in the blob store (CAS).\"\"\"\n        # Calculate hash first\n        hasher = hashlib.sha256()\n        with file_path.open(\"rb\") as f:\n            while chunk := f.read(8192):\n                hasher.update(chunk)\n        digest = hasher.hexdigest()\n\n        # Store if not exists\n        blob_path = self._get_blob_path(digest)\n        if not blob_path.exists():\n            # Ensure parent directory exists (sharding)\n            blob_path.parent.mkdir(parents=True, exist_ok=True)\n\n            # Use a temp file and atomic rename for safety\n            tmp_path = blob_path.with_suffix(\".tmp\")\n            shutil.copy2(file_path, tmp_path)\n            tmp_path.rename(blob_path)\n\n        return digest"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

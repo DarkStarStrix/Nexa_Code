@@ -1,0 +1,363 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 100,
+        "line_start": 91,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-003",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "literal_anchors": [
+              "def _extract_retry_after(exc: BaseException) -> Optional[float]:",
+              "retry_after = getattr(exc, \"retry_after\", None)",
+              "if retry_after is None:"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "0706395b155494a0e89e6686f75f87a52197965b8db7bf5aee202979cfd0746b",
+            "symbols": [
+              {
+                "line_end": 100,
+                "line_start": 91,
+                "symbol": "_extract_retry_after"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "literal_anchors": [
+              "except BaseException as exc:",
+              "if circuit_breaker:",
+              "circuit_breaker.on_failure(exc)"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f7790663347ed4bdb379c96afa0ece74222a3e7d79135deadc0f2ddd491c870d",
+            "symbols": [
+              {
+                "line_end": 132,
+                "line_start": 103,
+                "symbol": "retry_call"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "retry_call conditionally passes extracted retry_after to delay calculation. Covered: respect_retry_after use in synchronous loop Missing: _extract_retry_after attribute/type/float conversion",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need numeric attribute conversion AND conditional extraction passed into delay computation."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 100,
+        "line_start": 91,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 100,
+        "line_start": 91,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "c822e5a2b78250ad20208a27491ff7f736468c13d012e88a81615ba9b25d1f9b",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "c8c72d3eb63be939693e4a583e04da4a2b2546cd866efc6013ed833edd344f68",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3e4915c675c6456c39109c79531854e1c7fc22abf0ff2323d9c4c656247f6e75",
+        "state": "pass"
+      },
+      "passage_sha256": "ae5759209d9c4aa949a0df2a156a5071caf500614db742bd24870255c76257fc",
+      "relevance": {
+        "reason": "retry_call conditionally passes extracted retry_after to delay calculation.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "The question names synchronous retry_call; async_retry_call is not an alternative that supplies its missing extractor context.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3c7b667450c8e67b932de10c18aae4d2beb215db9cb8e878f6c3114421a08edf",
+        "state": "pass"
+      },
+      "passage_sha256": "01fb1b10434bc454e4f6174cb023ea8fc53413fa0e1dd40db90d8c5e37e4b99b",
+      "relevance": {
+        "reason": "The async counterpart is not the named retry_call extraction helper and does not fill the missing numeric attribute conversion clause.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 100,
+            "line_start": 91,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 124,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "retry_call conditionally passes extracted retry_after to delay calculation.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 100,
+        "line_start": 91,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "502935fd5a361b9aef7c45b539382855ae5fbed320588dd601fa8d12f4f701a7",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 100,
+        "line_start": 91,
+        "path": "nexa_compute/core/retry.py"
+      },
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 124,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

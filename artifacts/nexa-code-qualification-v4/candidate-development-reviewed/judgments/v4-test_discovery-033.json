@@ -1,0 +1,200 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 19,
+        "line_start": 16,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-test_discovery-033",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "literal_anchors": [
+              "def test_protocol_identity_is_stable_and_changes_with_content() -> None:",
+              "base = Protocol(\"claim\", {\"population\": \"p\"}, {\"model\": \"m\"}, ({\"id\": \"t\"},), ({\"name\": \"score\"},))",
+              "assert base.identity() == base.identity()"
+            ],
+            "path": "tests/evals/test_protocol_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d3ba2c6eb40fa79b541eee757ed9ba44d212beaeb6984e4b8ee6f2f23285e407",
+            "symbols": [
+              {
+                "line_end": 19,
+                "line_start": 16,
+                "symbol": "test_protocol_identity_is_stable_and_changes_with_content"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The test holds other Protocol fields fixed and changes the claim, asserting different identity. Covered: Claim-only identity-change fixture Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Repeated identity stable; otherwise same Protocol with claim other has different identity."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 19,
+        "line_start": 16,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 19,
+        "line_start": 16,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "8d906a7bf561279563f0fa509b72c8e202df68b373030520329542a835c66a6d",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "ea06cd2d5dfefd32d4f65a16651f4047e088eba03928f095699c92e6b3e4bc94",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          },
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          },
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "d3ba2c6eb40fa79b541eee757ed9ba44d212beaeb6984e4b8ee6f2f23285e407",
+        "state": "pass"
+      },
+      "passage_sha256": "7a8780250bc7716a201194f7786ffc9e54df4b6cb65e61194a0050b04fd66a24",
+      "relevance": {
+        "reason": "The test holds other Protocol fields fixed and changes the claim, asserting different identity.",
+        "source_refs": [
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          },
+          {
+            "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+            "line_end": 19,
+            "line_start": 16,
+            "path": "tests/evals/test_protocol_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The test holds other Protocol fields fixed and changes the claim, asserting different identity.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 19,
+        "line_start": 16,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "45f3cb1636ba509015c96f82a47711992d672eb784e3b407e1006c84ed91f734",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "line_end": 19,
+        "line_start": 16,
+        "path": "tests/evals/test_protocol_core.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

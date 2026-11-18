@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+      "line_end": 124,
+      "line_start": 123,
+      "path": "nexa_train/core/training/callbacks.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def on_epoch_start(self, state: TrainerState, model: nn.Module) -> None:\n        self._epoch_started = True"
+    },
+    {
+      "git_blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+      "line_end": 502,
+      "line_start": 499,
+      "path": "nexa_train/core/training/trainer.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _set_epoch(self, loader: DataLoader, epoch: int) -> None:\n        sampler = getattr(loader, \"sampler\", None)\n        if sampler is not None and hasattr(sampler, \"set_epoch\"):\n            sampler.set_epoch(epoch)"
+    },
+    {
+      "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+      "line_end": 54,
+      "line_start": 50,
+      "path": "nexa_data/core/datasets/sampling.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0"
+    },
+    {
+      "git_blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+      "line_end": 55,
+      "line_start": 49,
+      "path": "nexa_evals/core/ledger.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def acquire_epoch(self) -> int:\n        with self._locked():\n            state = self._load()\n            state[\"epoch\"] = int(state.get(\"epoch\", 0)) + 1\n            state[\"events\"].append({\"event\": \"epoch_acquired\", \"epoch\": state[\"epoch\"]})\n            self._save(state)\n            return int(state[\"epoch\"])"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

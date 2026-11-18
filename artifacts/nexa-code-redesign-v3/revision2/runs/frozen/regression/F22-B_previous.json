@@ -1,0 +1,57 @@
+{
+  "id": "F22",
+  "approach": "B_previous",
+  "question": "Locate catalog saving code rather than loading code.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 45.99045799841406,
+  "warm_ms": [
+    47.402749998582294,
+    45.28504100017017
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 32,
+        "end_line": 33,
+        "text": "def save_catalog(target, record):\n    target.write_document(record)",
+        "anchor_line": 32,
+        "encoding": "utf-8",
+        "symbol": "save_catalog",
+        "match_terms": [
+          "catalog"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [
+      "load"
+    ],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

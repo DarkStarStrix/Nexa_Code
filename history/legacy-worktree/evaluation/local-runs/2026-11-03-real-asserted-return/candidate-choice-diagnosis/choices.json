@@ -1,0 +1,427 @@
+{
+  "query": "Where does the batched metric snapshot expose accumulated values without sanitizing NaN, and which regression checks a NaN loss remains NaN?",
+  "trace": [
+    {
+      "seeds": [
+        [
+          "tests/nexa_sci/test_telemetry.py",
+          "test_nonfinite_metrics_are_preserved_instead_of_becoming_valid",
+          36
+        ],
+        [
+          "tests/nexa_sci/test_telemetry.py",
+          "test_batched_metrics_match_reference_at_live_and_final_boundaries",
+          17
+        ],
+        [
+          "tests/training/test_gradient_accumulation.py",
+          "Steps.on_batch_end",
+          30
+        ],
+        [
+          "tests/nexa_sci/test_connections.py",
+          "test_connection_drift_fails_without_exposing_credentials",
+          63
+        ],
+        [
+          "tests/nexa_sci/test_connections.py",
+          "test_connection_drift_fails_without_exposing_credentials",
+          62
+        ],
+        [
+          "tests/nexa_sci/test_connections.py",
+          "test_connection_drift_fails_without_exposing_credentials",
+          62
+        ],
+        [
+          "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+          "test_v33_potential_objective_exposes_stress_sign_audit",
+          381
+        ],
+        [
+          "tests/nexa_sci/test_telemetry.py",
+          "test_metric_transfer_does_not_change_gradients_or_optimizer_update",
+          59
+        ],
+        [
+          "tests/nexa_sci/test_memory_loops.py",
+          "test_unique_parameters_auxiliary_averaging_and_visit_metrics",
+          80
+        ],
+        [
+          "tests/msms/test_msms_train_backend.py",
+          "test_msms_backend_fast_eval_uses_snapshot_surface",
+          926
+        ],
+        [
+          "nexa_train/adapters/llm/telemetry.py",
+          "MetricAccumulator.snapshot",
+          41
+        ],
+        [
+          "tests/nexa_sci/test_optimizer_guards.py",
+          "test_update_preserves_loss_gradients_optimizer_and_weights",
+          50
+        ]
+      ]
+    },
+    {
+      "score": 11.066728540461952,
+      "test": [
+        "tests/nexa_sci/test_telemetry.py",
+        "test_nonfinite_metrics_are_preserved_instead_of_becoming_valid",
+        36
+      ],
+      "source": [
+        "nexa_train/adapters/llm/telemetry.py",
+        27
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_telemetry.py",
+        "call_line": 38,
+        "expression": "accumulator.add",
+        "target_path": "nexa_train/adapters/llm/telemetry.py",
+        "definition_line": 20,
+        "definition_end": 39
+      }
+    },
+    {
+      "score": 10.9375,
+      "test": [
+        "tests/nexa_sci/test_telemetry.py",
+        "test_nonfinite_metrics_are_preserved_instead_of_becoming_valid",
+        36
+      ],
+      "source": [
+        "nexa_train/adapters/llm/telemetry.py",
+        46
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_telemetry.py",
+        "call_line": 39,
+        "expression": "accumulator.snapshot",
+        "target_path": "nexa_train/adapters/llm/telemetry.py",
+        "definition_line": 41,
+        "definition_end": 46
+      }
+    },
+    {
+      "score": 4.428859680669697,
+      "test": [
+        "tests/nexa_sci/test_connections.py",
+        "test_connection_drift_fails_without_exposing_credentials",
+        63
+      ],
+      "source": [
+        "projects/nexa_sci/tools/bind_cycle3.py",
+        41
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_connections.py",
+        "call_line": 66,
+        "expression": "validate_connections",
+        "target_path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "definition_line": 31,
+        "definition_end": 60
+      }
+    },
+    {
+      "score": 4.116359680669697,
+      "test": [
+        "tests/nexa_sci/test_connections.py",
+        "test_connection_drift_fails_without_exposing_credentials",
+        62
+      ],
+      "source": [
+        "projects/nexa_sci/tools/bind_cycle3.py",
+        41
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_connections.py",
+        "call_line": 66,
+        "expression": "validate_connections",
+        "target_path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "definition_line": 31,
+        "definition_end": 60
+      }
+    },
+    {
+      "score": 3.8663596806696967,
+      "test": [
+        "tests/nexa_sci/test_connections.py",
+        "test_connection_drift_fails_without_exposing_credentials",
+        62
+      ],
+      "source": [
+        "projects/nexa_sci/tools/bind_cycle3.py",
+        41
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_connections.py",
+        "call_line": 66,
+        "expression": "validate_connections",
+        "target_path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "definition_line": 31,
+        "definition_end": 60
+      }
+    },
+    {
+      "score": 5.400818649758412,
+      "test": [
+        "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "test_v33_potential_objective_exposes_stress_sign_audit",
+        365
+      ],
+      "source": [
+        "nexa_train/materials/v33_preconditioned_energy.py",
+        114
+      ],
+      "edge": {
+        "test_path": "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "call_line": 365,
+        "expression": "v33_potential_objective",
+        "target_path": "nexa_train/materials/v33_preconditioned_energy.py",
+        "definition_line": 58,
+        "definition_end": 222
+      }
+    },
+    {
+      "score": 6.275818649758412,
+      "test": [
+        "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "test_v33_potential_objective_exposes_stress_sign_audit",
+        381
+      ],
+      "source": [
+        "nexa_train/materials/v33_preconditioned_energy.py",
+        114
+      ],
+      "edge": {
+        "test_path": "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "call_line": 379,
+        "expression": "v33_potential_objective",
+        "target_path": "nexa_train/materials/v33_preconditioned_energy.py",
+        "definition_line": 58,
+        "definition_end": 222
+      }
+    },
+    {
+      "score": 6.338318649758412,
+      "test": [
+        "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "test_v33_potential_objective_exposes_stress_sign_audit",
+        381
+      ],
+      "source": [
+        "nexa_train/materials/v33_preconditioned_energy.py",
+        114
+      ],
+      "edge": {
+        "test_path": "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "call_line": 382,
+        "expression": "v33_potential_objective",
+        "target_path": "nexa_train/materials/v33_preconditioned_energy.py",
+        "definition_line": 58,
+        "definition_end": 222
+      }
+    },
+    {
+      "score": 6.025818649758412,
+      "test": [
+        "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "test_v33_potential_objective_exposes_stress_sign_audit",
+        387
+      ],
+      "source": [
+        "nexa_train/materials/v33_preconditioned_energy.py",
+        114
+      ],
+      "edge": {
+        "test_path": "tests/materials/test_nexamat_v33_preconditioned_energy.py",
+        "call_line": 387,
+        "expression": "v33_potential_objective",
+        "target_path": "nexa_train/materials/v33_preconditioned_energy.py",
+        "definition_line": 58,
+        "definition_end": 222
+      }
+    },
+    {
+      "score": 7.448683118125539,
+      "test": [
+        "tests/nexa_sci/test_memory_loops.py",
+        "test_unique_parameters_auxiliary_averaging_and_visit_metrics",
+        80
+      ],
+      "source": [
+        "nexa_train/adapters/llm/objective.py",
+        36
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_memory_loops.py",
+        "call_line": 82,
+        "expression": "causal_lm_loss",
+        "target_path": "nexa_train/adapters/llm/objective.py",
+        "definition_line": 12,
+        "definition_end": 43
+      }
+    },
+    {
+      "score": 9.208779580642412,
+      "test": [
+        "tests/nexa_sci/test_memory_loops.py",
+        "test_unique_parameters_auxiliary_averaging_and_visit_metrics",
+        85
+      ],
+      "source": [
+        "nexa_train/adapters/llm/telemetry.py",
+        27
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_memory_loops.py",
+        "call_line": 85,
+        "expression": "metrics.add",
+        "target_path": "nexa_train/adapters/llm/telemetry.py",
+        "definition_line": 20,
+        "definition_end": 39
+      }
+    },
+    {
+      "score": 12.868238768631914,
+      "test": [
+        "tests/nexa_sci/test_memory_loops.py",
+        "test_unique_parameters_auxiliary_averaging_and_visit_metrics",
+        86
+      ],
+      "source": [
+        "nexa_train/adapters/llm/telemetry.py",
+        46
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_memory_loops.py",
+        "call_line": 86,
+        "expression": "metrics.snapshot",
+        "target_path": "nexa_train/adapters/llm/telemetry.py",
+        "definition_line": 41,
+        "definition_end": 46
+      }
+    },
+    {
+      "score": 5.4375,
+      "test": [
+        "tests/msms/test_msms_train_backend.py",
+        "test_msms_backend_fast_eval_uses_snapshot_surface",
+        926
+      ],
+      "source": [
+        "nexa_train/backends/msms.py",
+        4334
+      ],
+      "edge": {
+        "test_path": "tests/msms/test_msms_train_backend.py",
+        "call_line": 921,
+        "expression": "run_msms_backend",
+        "target_path": "nexa_train/backends/msms.py",
+        "definition_line": 121,
+        "definition_end": 4418
+      }
+    },
+    {
+      "score": 4.0472867536878825,
+      "test": [
+        "tests/nexa_sci/test_optimizer_guards.py",
+        "test_update_preserves_loss_gradients_optimizer_and_weights",
+        50
+      ],
+      "source": [
+        "nexa_train/adapters/llm/objective.py",
+        36
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_optimizer_guards.py",
+        "call_line": 52,
+        "expression": "causal_lm_loss",
+        "target_path": "nexa_train/adapters/llm/objective.py",
+        "definition_line": 12,
+        "definition_end": 43
+      }
+    },
+    {
+      "score": 3.0840704767378693,
+      "test": [
+        "tests/nexa_sci/test_optimizer_guards.py",
+        "test_update_preserves_loss_gradients_optimizer_and_weights",
+        56
+      ],
+      "source": [
+        "nexa_train/adapters/llm/numerics.py",
+        11
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_optimizer_guards.py",
+        "call_line": 56,
+        "expression": "require_finite",
+        "target_path": "nexa_train/adapters/llm/numerics.py",
+        "definition_line": 10,
+        "definition_end": 15
+      }
+    },
+    {
+      "score": 1.6465704767378693,
+      "test": [
+        "tests/nexa_sci/test_optimizer_guards.py",
+        "test_update_preserves_loss_gradients_optimizer_and_weights",
+        63
+      ],
+      "source": [
+        "nexa_train/adapters/llm/numerics.py",
+        11
+      ],
+      "edge": {
+        "test_path": "tests/nexa_sci/test_optimizer_guards.py",
+        "call_line": 63,
+        "expression": "require_finite",
+        "target_path": "nexa_train/adapters/llm/numerics.py",
+        "definition_line": 10,
+        "definition_end": 15
+      }
+    }
+  ],
+  "response": {
+    "repo": "nexa",
+    "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "tests/nexa_sci/test_memory_loops.py",
+        "blob": "830b8c28a716b5c4512232bb6d2225d7ba512cbe",
+        "role": "test",
+        "anchor_line": 86,
+        "start_line": 83,
+        "end_line": 94,
+        "text": "    torch.testing.assert_close(loss[\"balance_loss\"], torch.stack([r.balance_loss for r in prediction.routing]).mean())\n    metrics = MetricAccumulator(1)\n    metrics.add(loss, prediction.routing)\n    values = metrics.snapshot()\n    assert \"router/layer_4/visit_1/entropy/0\" in values\n    assert \"router/layer_4/visit_2/previous_visit_overlap/0\" in values\n    assert not any(\"layer_10\" in k for k in values)\n\n\ndef test_answer_mask_and_no_supervision_failure():\n    model = MicroCausalLM(tiny())\n    ids = torch.randint(31, (1, 8))\n",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "nexa_train/adapters/llm/telemetry.py",
+        "blob": "ed3299b2279763cd414b14d31dc23bf90d33ea2e",
+        "role": "implementation",
+        "anchor_line": 46,
+        "start_line": 35,
+        "end_line": 46,
+        "text": "            for key, value in values.items():\n                self._reference[key] = self._reference.get(key, 0.0) + float(value) / self.accumulation\n        else:\n            vector = torch.stack(list(values.values())).to(torch.float64) / self.accumulation\n            self._total = vector if self._total is None else self._total + vector\n\n    def snapshot(self) -> dict[str, float]:\n        if self.mode == \"reference\":\n            return dict(self._reference)\n        if self._total is None or self._keys is None:\n            return {}\n        return dict(zip(self._keys, self._total.cpu().tolist(), strict=True))\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "static_pair",
+    "link": {
+      "test_path": "tests/nexa_sci/test_memory_loops.py",
+      "call_line": 86,
+      "expression": "metrics.snapshot",
+      "target_path": "nexa_train/adapters/llm/telemetry.py",
+      "definition_line": 41,
+      "definition_end": 46
+    },
+    "reason": "The source links the test call to this definition. Its relevance to the requested behavior is unverified."
+  }
+}

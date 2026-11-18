@@ -1,0 +1,65 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":19-24 (anchor 19, blob eacb4d641b6609cec94340633f1c5f573e751998)\nclass PayloadRef:\n    uri: str\n    digest: str\n    bytes: int\n    schema: str\n    metadata: Mapping[str, Any] = field(default_factory=dict)\nimplementation \"nexa_compute/features/store.py\":16-21 (anchor 16, blob d15c9f81483dce915e16c927e0aa98acc0a96fda)\nclass FeatureType(str, Enum):\n    INT = \"int\"\n    FLOAT = \"float\"\n    STRING = \"string\"\n    BOOL = \"bool\"\n    VECTOR = \"vector\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/evidence.py",
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "start_line": 19,
+        "end_line": 24,
+        "text": "class PayloadRef:\n    uri: str\n    digest: str\n    bytes: int\n    schema: str\n    metadata: Mapping[str, Any] = field(default_factory=dict)",
+        "anchor_line": 19,
+        "encoding": "utf-8",
+        "symbol": "PayloadRef",
+        "match_terms": [
+          "byte",
+          "digest",
+          "payload",
+          "schema",
+          "uri"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/features/store.py",
+        "blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+        "start_line": 16,
+        "end_line": 21,
+        "text": "class FeatureType(str, Enum):\n    INT = \"int\"\n    FLOAT = \"float\"\n    STRING = \"string\"\n    BOOL = \"bool\"\n    VECTOR = \"vector\"",
+        "anchor_line": 16,
+        "encoding": "utf-8",
+        "symbol": "FeatureType",
+        "match_terms": [
+          "store",
+          "type"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "D02",
+  "question": "How does checkpoint restoration work?",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [
+    "checkpoint"
+  ],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 110.345,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_train/adapters/llm/checkpoint.py",
+        "blob": "d4058203f15af80f18f980bfb2e4e13b342d1fe6",
+        "role": "candidate",
+        "anchor_line": 15,
+        "start_line": 12,
+        "end_line": 23,
+        "text": "from .model import MicroCausalLM\n\n\ndef checkpoint(\n    path: Path, model: MicroCausalLM, optimizer: torch.optim.Optimizer, step: int, *, metadata: dict\n) -> None:\n    save_checkpoint(\n        {\n            \"model\": model.state_dict(),\n            \"optimizer\": optimizer.state_dict(),\n            \"step\": step,\n            \"cpu_rng\": torch.get_rng_state(),\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

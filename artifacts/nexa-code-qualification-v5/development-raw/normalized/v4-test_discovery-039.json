@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+      "line_end": 48,
+      "line_start": 45,
+      "path": "tests/evals/test_bootstrap_estimators.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_zero_weight_units_cannot_make_a_valid_rate_bootstrap_fail(reduction, unit):\n    rows = [MeasurementRecord(\"excluded\", \"m\", 100, weight=0), MeasurementRecord(\"included\", \"m\", 2, weight=1)]\n    result = aggregate(MetricDefinition(\"m\", \"value\", reduction, statistical_unit=unit), rows, bootstrap=40, seed=0)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (2, 2, 2)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

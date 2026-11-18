@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "74b5e4a682a16e129ba34eb2841194ab1e2bfba1",
+      "line_end": 11,
+      "line_start": 8,
+      "path": "nexa_data/filters/basic.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def filter_by_label(records: Iterable[tuple], allowed_labels: set[int]):\n    for features, label in records:\n        if label in allowed_labels:\n            yield features, label"
+    },
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 2156,
+      "line_start": 2129,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    if logits.ndim != 3:\n        raise ValueError(\"native allowed-only sampler expects atom_logits with shape [batch, atoms, classes]\")\n    mask = atom_mask.to(device=logits.device, dtype=torch.bool)\n    sampled = logits.argmax(dim=-1).masked_fill(~mask, 0).detach().clone()\n    frac = torch.as_tensor(fractional_positions).detach().cpu()\n    cells = torch.as_tensor(lattice).detach().cpu()\n    allowed = [int(value) for value in sorted(allowed_numbers) if 0 <= int(value) < int(logits.shape[-1])]\n\n    records: list[dict[str, Any]] = []\n    success_count = 0\n    changed_site_count = 0\n    total_active_sites = 0\n    charge_neutral_count = 0\n    lemat_valid_count = 0\n\n    if not allowed:\n        row_count = int(logits.shape[0])\n        return sampled, {\n            \"policy\": \"native_sampler_allowed_only\",\n            \"applied\": False,\n            \"row_count\": row_count,\n            \"failure_reason\": \"no_allowed_numbers_in_logits\",\n            \"projection_success_count\": 0,\n            \"projection_success_rate\": 0.0,\n            \"records\": [],\n        }\n\n    allowed_tensor = torch.as_tensor(allowed, dtype=torch.long, device=logits.device)"
+    },
+    {
+      "git_blob": "6c0c6a4c3d836af6fd32fef5e03f9c3183f70587",
+      "line_end": 56,
+      "line_start": 31,
+      "path": "nexa_compute/data/quality_core.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def filter_batch(\n        self, input_path: str | Path, output_path: str | Path, rejected_path: str | Path, config: Dict[str, Any]\n    ) -> Dict[str, Any]:\n        \"\"\"Filter a batch of data.\"\"\"\n        self._check_available()\n        try:\n            from nexa_compute.data.rust_quality import FilterConfig\n\n            filter_config = FilterConfig(\n                text_column=config.get(\"text_column\", \"text\"),\n                min_length=config.get(\"min_length\"),\n                max_length=config.get(\"max_length\"),\n                bad_patterns=config.get(\"bad_patterns\", []),\n                dedup_enabled=config.get(\"dedup_enabled\", False),\n            )\n            stats = _rust.filter_batch(str(input_path), str(output_path), str(rejected_path), filter_config)\n            return {\n                \"total\": stats.total,\n                \"kept\": stats.kept,\n                \"rejected_length\": stats.rejected_length,\n                \"rejected_pattern\": stats.rejected_pattern,\n                \"rejected_dedup\": stats.rejected_dedup,\n                \"length_histogram\": dict(stats.length_histogram),\n            }\n        except Exception as e:\n            raise QualityCoreError(f\"Filter batch failed: {e}\") from e"
+    },
+    {
+      "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+      "line_end": 82,
+      "line_start": 57,
+      "path": "nexa_data/distill/utils/filters.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

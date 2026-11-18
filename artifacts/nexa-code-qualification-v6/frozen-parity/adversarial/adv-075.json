@@ -1,0 +1,56 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/artifacts.py\":237-244 (anchor 237, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\ndef load_artifact_meta(artifact_path: Path) -> ArtifactMeta:\n    \"\"\"Load artifact metadata from ``meta.json``.\"\"\"\n\n    meta_path = artifact_path / META_FILENAME\n    if not meta_path.exists():\n        raise ArtifactError(f\"missing metadata file: {meta_path}\")\n    payload = json.loads(meta_path.read_text())\n    return ArtifactMeta.from_dict(payload)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/artifacts.py",
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "start_line": 237,
+        "end_line": 244,
+        "text": "def load_artifact_meta(artifact_path: Path) -> ArtifactMeta:\n    \"\"\"Load artifact metadata from ``meta.json``.\"\"\"\n\n    meta_path = artifact_path / META_FILENAME\n    if not meta_path.exists():\n        raise ArtifactError(f\"missing metadata file: {meta_path}\")\n    payload = json.loads(meta_path.read_text())\n    return ArtifactMeta.from_dict(payload)",
+        "anchor_line": 237,
+        "encoding": "utf-8",
+        "symbol": "load_artifact_meta",
+        "match_terms": [
+          "artifact",
+          "core",
+          "meta",
+          "metadata",
+          "nexa",
+          "payload",
+          "py"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "id": "H05",
+  "question": "Find the code which publishes an artifact into its content store.",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "ArtifactStore.publish"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 124.057,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 279,
+        "end_line": 289,
+        "text": "    def publish(\n        self, *, uri: str, producer_attempt_id: str | None, complete: bool, quarantined: bool = False\n    ) -> ArtifactRef:\n        payload = Path(uri).read_bytes() if Path(uri).is_file() else uri.encode()\n        return ArtifactRef(\n            uri=uri,\n            digest=hashlib.sha256(payload).hexdigest(),\n            producer_attempt_id=producer_attempt_id,\n            complete=complete,\n            quarantined=quarantined,\n        )",
+        "anchor_line": 279,
+        "encoding": "utf-8",
+        "symbol": "ArtifactStore.publish",
+        "match_terms": [
+          "artifact",
+          "store"
+        ],
+        "operations": [
+          "publish"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 331,
+        "end_line": 340,
+        "text": "    def publish(self, key: str, artifacts: list[ArtifactRef]) -> None:\n        if not artifacts or any(not item.complete or item.quarantined for item in artifacts):\n            return\n        path = self.path(key)\n        path.parent.mkdir(parents=True, exist_ok=True)\n        temporary = path.with_suffix(\".tmp\")\n        temporary.write_text(\n            json.dumps([item.model_dump(mode=\"json\") for item in artifacts], indent=2), encoding=\"utf-8\"\n        )\n        os.replace(temporary, path)",
+        "anchor_line": 331,
+        "encoding": "utf-8",
+        "symbol": "ArtifactCache.publish",
+        "match_terms": [
+          "artifact"
+        ],
+        "operations": [
+          "publish"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/scheduler.py",
+        "blob": "c33c187bce103e646cdba00c5b2867ae342d061e",
+        "start_line": 298,
+        "end_line": 387,
+        "text": "    def _publish_ready_outputs(self, workflow_id: str, receipt: WorkflowReceipt) -> WorkflowReceipt:\n        runner = HostRunner(self.target)\n        changed = False\n        for task_id, record in receipt.tasks.items():\n            if record.state is not TaskState.READY or not record.attempts:\n                continue\n            task = self._tasks[task_id]\n            attempt = self.compiler.compile_attempt(\n                self.project,\n                task,\n                workflow_id=workflow_id,\n                attempt_ordinal=len(record.attempts),\n                parent_attempt_id=record.attempts[-2].attempt_id if len(record.attempts) > 1 else None,\n                target=self.target,\n                cache=self.cache,\n            )\n            try:\n                attempt = self._bind_input_artifacts(receipt, task, attempt)\n            except ValueError as exc:\n                record.state = TaskState.BLOCKED\n                record.failure = str(exc)\n                self.store.append_event(workflow_id, \"input_artifacts_invalid\", task_id=task.name, error=str(exc))\n                changed = True\n                continue\n            self.store.append_event(\n                workflow_id,\n                \"policy_allowed\",\n                task_id=task.name,\n                policy_digest=attempt.policy_digest,\n                rate_card_digest=attempt.rate_card_digest,\n                estimated_cost=attempt.estimated_cost,\n            )\n            readiness = validate_attempt_outputs(attempt, runner)\n            adapter_context = AttemptContext(\n                task_id=task_id,\n                attempt_id=attempt.attempt_id,\n                allocation_lease_id=(\n                    str((record.attempts[-1].allocation or {}).get(\"lease_id\"))\n                    if (record.attempts[-1].allocation or {}).get(\"lease_id\") is not None\n                    else None\n                ),\n                output_paths=readiness.outputs,\n            )\n            adapter_readiness = self.compiler.readiness(attempt.adapter_name, adapter_context)\n            if not adapter_readiness.ready:\n                readiness.ready = False\n                readiness.errors.append(adapter_readiness.reason or \"adapter readiness check failed\")\n            adapter_metrics = self.compiler.collect(attempt.adapter_name, adapter_context)\n            if adapter_metrics.values:\n                self.store.append_event(\n                    workflow_id,\n                    \"adapter_metrics\",\n                    task_id=task_id,\n                    attempt_id=attempt.attempt_id,\n                    metrics=adapter_metrics.values,\n                )\n            self.store.write_readiness(workflow_id, readiness)\n            if readiness.ready:\n                artifacts = [\n                    self.artifacts.publish(uri=path, producer_attempt_id=attempt.attempt_id, complete=True)\n                    for path in readiness.outputs\n                ]\n                record.artifacts = [item.model_dump(mode=\"json\") for item in artifacts]\n                cache_key = record.attempts[-1].cache_key\n                if attempt.cacheable and cache_key:\n                    self.cache.publish(cache_key, artifacts)\n                    self.store.append_event(workflow_id, \"cache_published\", task_id=task_id, cache_key=cache_key)\n                self.store.append_event(\n                    workflow_id,\n                    \"artifacts_published\",\n                    task_id=task_id,\n                    attempt_id=attempt.attempt_id,\n                    artifacts=record.artifacts,\n                )\n                record.state = TaskState.COMPLETED\n                record.readiness_published = True\n                record.failure = None\n            else:\n                record.state = TaskState.FAILED\n                record.failure = \"; \".join(readiness.errors)\n                record.attempts[-1].failure = record.failure\n            changed = True\n            self.store.write_attempt_index(\n                workflow_id,\n                task_id,\n                [item.model_dump(mode=\"json\") for item in record.attempts],\n            )\n        if changed:\n            return self.store.update(workflow_id, lambda current: setattr(current, \"tasks\", receipt.tasks))\n        return receipt",
+        "anchor_line": 298,
+        "encoding": "utf-8",
+        "symbol": "WorkflowScheduler._publish_ready_outputs",
+        "match_terms": [
+          "artifact",
+          "store"
+        ],
+        "operations": [
+          "publish"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "publish"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+      "line_end": 47,
+      "line_start": 28,
+      "path": "nexa_evals/cli.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def legacy_root(\n    ctx: typer.Context,\n    adapter: Annotated[str | None, typer.Option(\"--adapter\")] = None,\n    project: Annotated[str | None, typer.Option(\"--project\")] = None,\n    task: Annotated[str | None, typer.Option(\"--task\")] = None,\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Preserve the historical root invocation while exposing protocol commands.\"\"\"\n    if ctx.invoked_subcommand is not None:\n        return\n    if not all((adapter, project, task)):\n        return\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    import_module(module_name).register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(EvalRunSpec(project_slug=project, task=task, config=payload, artifacts_root=artifacts_root))\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+      "line_end": 90,
+      "line_start": 67,
+      "path": "nexa_evals/cli.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+      "line_end": 112,
+      "line_start": 70,
+      "path": "nexa_inference/serving/runtime.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _load_model(self) -> nn.Module:\n        try:\n            model = torch.jit.load(str(self.checkpoint_path), map_location=self.device)\n            return model.eval()\n        except Exception as exc:\n            LOGGER.debug(\"torch.jit.load failed for %s, trying state-dict load: %s\", self.checkpoint_path, exc)\n\n        # Security fix (CWE-502): attempt weights_only=True first to prevent\n        # arbitrary code execution via malicious pickle payloads.  Fall back to\n        # weights_only=False only when the operator has explicitly opted in via\n        # NEXA_ALLOW_UNSAFE_CHECKPOINT, since that path can execute arbitrary\n        # code embedded in a malicious checkpoint.\n        try:\n            checkpoint = torch.load(self.checkpoint_path, map_location=self.device, weights_only=True)\n        except Exception as exc:\n            allow_unsafe = os.environ.get(\"NEXA_ALLOW_UNSAFE_CHECKPOINT\", \"\").lower() in {\"1\", \"true\", \"yes\"}\n            if not allow_unsafe:\n                raise RuntimeError(\n                    f\"Checkpoint {self.checkpoint_path} could not be loaded with weights_only=True \"\n                    f\"({exc}). Loading it with weights_only=False can execute arbitrary code. \"\n                    \"If this checkpoint is from a trusted source, set NEXA_ALLOW_UNSAFE_CHECKPOINT=1 to allow it.\"\n                ) from exc\n            LOGGER.warning(\n                \"Loading %s with weights_only=False (NEXA_ALLOW_UNSAFE_CHECKPOINT set). \"\n                \"This is unsafe for untrusted checkpoints.\",\n                self.checkpoint_path,\n            )\n            checkpoint = torch.load(self.checkpoint_path, map_location=self.device, weights_only=False)\n        if isinstance(checkpoint, nn.Module):\n            checkpoint.to(self.device)\n            return checkpoint\n        if isinstance(checkpoint, dict):\n            maybe_model = checkpoint.get(\"model\")\n            if isinstance(maybe_model, nn.Module):\n                maybe_model.to(self.device)\n                return maybe_model\n            state_dict = checkpoint.get(\"model_state_dict\") or checkpoint.get(\"state_dict\")\n            if state_dict is not None:\n                model = build_model_architecture(self.capabilities)\n                model.load_state_dict(state_dict)\n                model.to(self.device)\n                return model\n        raise ValueError(f\"Unsupported checkpoint format for generic torch runtime: {self.checkpoint_path}\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

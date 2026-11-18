@@ -1,0 +1,79 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":36-37 (anchor 36, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_missing_metric_fails_explicitly(self) -> None:\n        assert judge_metrics({}, [Rubric(\"accuracy\", 0.9)]) == {\"accuracy\": False}\ntest \"tests/materials/test_nexamat_metastable_contract.py\":1962-1990 (anchor 1962, blob 8051bf77cf3f8491040de3db88bbcbeae3069036)\ndef test_target_identifiability_rejects_false_local_convergence_labels() -> None:\n    train = _identifiability_rows(\"train-source\", split=\"train\")\n    validation = _identifiability_rows(\"validation-source\", split=\"validation\")\n    for row in (*train, *validation):\n        row.update(\n            {\n                \"trajectory_contract_version\": \"metastable_v4_equivariant_generator_v4\",\n                \"trajectory_target_kind\": \"local_descent_transition\",\n                \"trajectory_coord_target_valid\": True,\n                \"trajectory_lattice_target_valid\": False,\n                \"trajectory_energy_delta_ev_per_atom\": -0.01,\n                \"force_target_state\": \"relaxed_target\",\n                \"relaxation_converged\": True,\n                \"stable_manifold_role\": \"relaxable_positive\",\n            }\n        )\n        row[\"metadata\"][\"trajectory_pair_target_policy\"] = \"local_descent\"\n\n    report = audit_target_identifiability(\n        train,\n        validation,\n        minimum_train_rows=3,\n        minimum_validation_rows=3,\n        require_contract_v4=True,\n    )\n\n    assert report[\"verdict\"] == \"fail\"\n    assert report[\"checks\"][\"target_semantics_consistent\"] is False\n    assert report[\"trajectory_contract\"][\"semantic_error_count\"] >= 6\ntest \"tests/infra/test_experiment_ssh.py\":52-65 (anchor 52, blob 69af861012c9ae6ea91793e08bbe40124ebaed38)\ndef test_explicit_long_audit_timeout_preserves_ssh_and_failure_policy(monkeypatch):\n    calls = []\n\n    def execute(command, **kwargs):\n        calls.append((command, kwargs))\n        raise subprocess.TimeoutExpired(command, kwargs[\"timeout\"])\n\n    monkeypatch.setattr(controller.subprocess, \"run\", execute)\n    with pytest.raises(subprocess.TimeoutExpired) as error:\n        controller.SSHExecutor(\"assigned-vm\").run([\"audit\"], check=False, timeout_seconds=600)\n    assert error.value.timeout == 600\n    assert len(calls) == 1\n    assert calls[0][1][\"check\"] is False\n    assert \"ConnectTimeout=15\" in calls[0][0]",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 36,
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 37,
+        "match_terms": [
+          "false",
+          "metric"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_evals_core.py",
+        "role": "test",
+        "start_line": 36,
+        "symbol": "TestJudge.test_missing_metric_fails_explicitly",
+        "text": "    def test_missing_metric_fails_explicitly(self) -> None:\n        assert judge_metrics({}, [Rubric(\"accuracy\", 0.9)]) == {\"accuracy\": False}"
+      },
+      {
+        "anchor_line": 1962,
+        "blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1990,
+        "match_terms": [
+          "false",
+          "verdict"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "role": "test",
+        "start_line": 1962,
+        "symbol": "test_target_identifiability_rejects_false_local_convergence_labels",
+        "text": "def test_target_identifiability_rejects_false_local_convergence_labels() -> None:\n    train = _identifiability_rows(\"train-source\", split=\"train\")\n    validation = _identifiability_rows(\"validation-source\", split=\"validation\")\n    for row in (*train, *validation):\n        row.update(\n            {\n                \"trajectory_contract_version\": \"metastable_v4_equivariant_generator_v4\",\n                \"trajectory_target_kind\": \"local_descent_transition\",\n                \"trajectory_coord_target_valid\": True,\n                \"trajectory_lattice_target_valid\": False,\n                \"trajectory_energy_delta_ev_per_atom\": -0.01,\n                \"force_target_state\": \"relaxed_target\",\n                \"relaxation_converged\": True,\n                \"stable_manifold_role\": \"relaxable_positive\",\n            }\n        )\n        row[\"metadata\"][\"trajectory_pair_target_policy\"] = \"local_descent\"\n\n    report = audit_target_identifiability(\n        train,\n        validation,\n        minimum_train_rows=3,\n        minimum_validation_rows=3,\n        require_contract_v4=True,\n    )\n\n    assert report[\"verdict\"] == \"fail\"\n    assert report[\"checks\"][\"target_semantics_consistent\"] is False\n    assert report[\"trajectory_contract\"][\"semantic_error_count\"] >= 6"
+      },
+      {
+        "anchor_line": 52,
+        "blob": "69af861012c9ae6ea91793e08bbe40124ebaed38",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 65,
+        "match_terms": [
+          "explicit",
+          "false"
+        ],
+        "operations": [],
+        "path": "tests/infra/test_experiment_ssh.py",
+        "role": "test",
+        "start_line": 52,
+        "symbol": "test_explicit_long_audit_timeout_preserves_ssh_and_failure_policy",
+        "text": "def test_explicit_long_audit_timeout_preserves_ssh_and_failure_policy(monkeypatch):\n    calls = []\n\n    def execute(command, **kwargs):\n        calls.append((command, kwargs))\n        raise subprocess.TimeoutExpired(command, kwargs[\"timeout\"])\n\n    monkeypatch.setattr(controller.subprocess, \"run\", execute)\n    with pytest.raises(subprocess.TimeoutExpired) as error:\n        controller.SSHExecutor(\"assigned-vm\").run([\"audit\"], check=False, timeout_seconds=600)\n    assert error.value.timeout == 600\n    assert len(calls) == 1\n    assert calls[0][1][\"check\"] is False\n    assert \"ConnectTimeout=15\" in calls[0][0]"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

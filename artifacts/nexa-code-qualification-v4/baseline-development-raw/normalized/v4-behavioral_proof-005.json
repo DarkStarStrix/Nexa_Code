@@ -1,0 +1,48 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "7c99cb3edc44717b61476703c2f1462f36de930f",
+      "line_end": 101,
+      "line_start": 89,
+      "path": "tests/evals/test_llm_adapter.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def test_missing_config_key_raises(self, tmp_path: Path) -> None:\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"prompts\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"llm_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )"
+    },
+    {
+      "git_blob": "278e2427a98e32143cc8a679fe7f64e091389f75",
+      "line_end": 141,
+      "line_start": 129,
+      "path": "tests/evals/test_materials_adapter.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def test_missing_config_key_raises(self, tmp_path: Path) -> None:\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"candidate_scores_jsonl\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"materials_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )"
+    },
+    {
+      "git_blob": "707924839823eaa3527f4e02ad446af1199524e1",
+      "line_end": 241,
+      "line_start": 226,
+      "path": "tests/msms/test_massspecgym_retrieval_task.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "    def test_missing_config_key_raises(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:\n        _install_fake_massspecgym(monkeypatch)\n        from nexa_evals.adapters.msms.tasks import TASK_NAME, register_tasks\n\n        registry = TaskRegistry()\n        register_tasks(registry)\n        with pytest.raises(KeyError, match=\"checkpoint\"):\n            run_eval(\n                EvalRunSpec(\n                    project_slug=\"msms_smoke\",\n                    task=TASK_NAME,\n                    config={},\n                    artifacts_root=tmp_path / \"artifacts\",\n                ),\n                registry=registry,\n            )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

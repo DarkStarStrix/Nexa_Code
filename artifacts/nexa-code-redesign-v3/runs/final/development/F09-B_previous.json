@@ -1,0 +1,83 @@
+{
+  "id": "F09",
+  "approach": "B_previous",
+  "question": "Find both RetryPolicy.__post_init__ configuration validation and _compute_delay backoff calculation.",
+  "passed": false,
+  "groups": [
+    true,
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 237.19766700014588,
+  "warm_ms": [
+    233.82979199959664,
+    256.99216599969077
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 46,
+        "end_line": 54,
+        "text": "    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")",
+        "anchor_line": 46,
+        "encoding": "utf-8",
+        "symbol": "RetryPolicy.__post_init__",
+        "match_terms": [
+          "delay",
+          "init",
+          "policy",
+          "post",
+          "retry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 46,
+        "end_line": 54,
+        "text": "    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")",
+        "anchor_line": 46,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.core.retry.RetryPolicy.__post_init__",
+        "match_terms": [
+          "delay",
+          "init",
+          "policy",
+          "post",
+          "retry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

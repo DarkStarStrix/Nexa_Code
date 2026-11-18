@@ -1,0 +1,190 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-036",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "literal_anchors": [
+              "if reference is not None:",
+              "return ModelCapabilities(model_name=reference, task=\"generation\", backend=\"vllm\")",
+              "raise ValueError(\"Provide checkpoint_path, config_path, or reference\")"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "79f4c27b440b2a42188404f7bec9154b8cbf6c2310d12930b8d11356b54bd849",
+            "symbols": [
+              {
+                "line_end": 89,
+                "line_start": 43,
+                "symbol": "load_capabilities"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "LLM continuation/resume logic does not choose serving task/backend from a bare model reference.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Reference creates generation task and vllm backend; no arguments raises ValueError."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "793971fb03da401fcc1ba84d95e1bc40f21179f3f432dd68664ce36636ce6453",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "b56e6c9c33e5647a0d5edb22f04d46c8b643d0741f10e69538a0c7a0cc8b5d3b",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "6ac9bbe6f32bd743cd7d1ea163a5aa381c940557",
+            "line_end": 328,
+            "line_start": 222,
+            "path": "nexa_train/adapters/llm/train.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "6ac9bbe6f32bd743cd7d1ea163a5aa381c940557",
+            "line_end": 328,
+            "line_start": 222,
+            "path": "nexa_train/adapters/llm/train.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "6ac9bbe6f32bd743cd7d1ea163a5aa381c940557",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e960cc7babfdf70df50110c0caf0396d0481b555f36d180db986c22037dad270",
+        "state": "pass"
+      },
+      "passage_sha256": "6a00fd1e8430bc73ce8b66811f04736b68ef6a57c7695905abc7803d32bff62a",
+      "relevance": {
+        "reason": "LLM continuation/resume logic does not choose serving task/backend from a bare model reference. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "6ac9bbe6f32bd743cd7d1ea163a5aa381c940557",
+            "line_end": 328,
+            "line_start": 222,
+            "path": "nexa_train/adapters/llm/train.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 89,
+            "line_start": 86,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "LLM continuation/resume logic does not choose serving task/backend from a bare model reference.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 89,
+        "line_start": 86,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "0d35ce23aa061e2bf40244d159350a400688d54986abdf00d15c73dfe6cbc127",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

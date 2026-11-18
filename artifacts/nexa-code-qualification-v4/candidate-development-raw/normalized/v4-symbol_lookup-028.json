@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 30,
+      "line_start": 13,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class RunManifest(BaseModel):\n    \"\"\"V4-compliant run manifest schema.\"\"\"\n\n    run_id: str\n    timestamps: Dict[str, Optional[str]] = Field(\n        default_factory=lambda: {\"start\": datetime.now(timezone.utc).isoformat(), \"end\": None}\n    )\n    monorepo_commit: str = \"unknown\"\n    config_snapshot: Dict[str, Any] = Field(default_factory=dict)\n    dataset_version: Optional[str] = None\n    hardware_specs: Dict[str, Any] = Field(default_factory=dict)\n    shard_list: List[str] = Field(default_factory=list)\n    tokens_processed: int = 0\n    metrics: Dict[str, float] = Field(default_factory=dict)\n    wandb_run_id: Optional[str] = None\n    wandb_url: Optional[str] = None\n    exit_status: str = \"running\"  # running, completed, failed, cancelled\n    resume_info: Optional[Dict[str, Any]] = None"
+    },
+    {
+      "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+      "line_end": 187,
+      "line_start": 170,
+      "path": "nexa_compute/data_runtime/contracts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class DatasetManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    job_name: str\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    output_digest: str = Field(min_length=64, max_length=64)\n    workflow_id: str = Field(min_length=2)\n    partition_attempt_ids: list[str] = Field(min_length=1)\n    partitions: list[PartitionManifest] = Field(min_length=1)\n    quality_summary_path: str\n    quality_summary_digest: str = Field(min_length=64, max_length=64)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    complete: bool = True\n    status: Literal[\"complete\"] = \"complete\"\n    created_at: str = Field(default_factory=utc_now)"
+    },
+    {
+      "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+      "line_end": 167,
+      "line_start": 148,
+      "path": "nexa_compute/data_runtime/contracts.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class PartitionManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    partition_id: str\n    attempt_id: str\n    allocation_lease_id: str | None = None\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    input_artifacts: list[InputArtifact] = Field(min_length=1)\n    artifacts: list[OutputArtifact] = Field(min_length=1)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    throughput_unit: Literal[\"records_per_second\", \"bytes_per_second\", \"tokens_per_second\", \"samples_per_second\"]\n    complete: bool\n    quarantined: bool\n    status: str\n    checkpoint: str | None = None\n    started_at: str\n    completed_at: str"
+    },
+    {
+      "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+      "line_end": 52,
+      "line_start": 43,
+      "path": "nexa_compute/clients/local_api.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class LocalGenerationResponse:\n    \"\"\"Structured result returned by the local inference client.\"\"\"\n\n    prompt: str\n    output_text: str\n    latency_ms: float\n    tokens: int\n    model_id: str\n    metadata: Optional[Dict[str, object]] = None\n    raw: Dict[str, object] = field(default_factory=dict)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,258 @@
+--- /tmp/nexa-redesign/baseline/nexa_code/source_search.py	2026-11-17 15:11:37
++++ /tmp/nexa-redesign/candidate/nexa_code/source_search.py	2026-11-17 15:16:09
+@@ -12,7 +12,7 @@
+ import re
+ 
+ from .evidence import result_size
+-from .navigation import Query
++from .prepared_source import PreparedQuery as Query
+ from .pairing import dotted, local_nodes
+ from .retrieval import MEMBERS, SCOPE, find_symbol, ranked_candidates, revision_snapshot
+ from .receivers import replaced_method
+@@ -197,6 +197,9 @@
+ 
+ 
+ def definitions(tree):
++    cached = getattr(tree, "_source_definitions", None)
++    if cached is not None:
++        return cached
+     result = {}
+ 
+     def visit(nodes, prefix=""):
+@@ -207,6 +210,7 @@
+                 visit(node.body, name + ".")
+ 
+     visit(tree.body)
++    tree._source_definitions = result
+     return result
+ 
+ 
+@@ -288,7 +292,7 @@
+     return best[1], best[2]
+ 
+ 
+-def source_search(revision, question, scope, max_bytes):
++def source_search(revision, question, scope, max_bytes, *, semantic=None):
+     operations, excluded, topics, identifiers = request(question)
+     q = Query(
+         revision.config,
+@@ -300,8 +304,10 @@
+     )
+     fields = {
+         "link": None,
+-        "server_version": "0.4.1",
+-        "retrieval_route": "source_search_v1",
++        "server_version": "0.5.0",
++        "retrieval_route": "source_search_v2_hybrid"
++        if semantic is not None
++        else "source_search_v2_structural",
+         "source_mode": "committed_snapshot",
+         "runtime_verified": False,
+         "test_relationship_verified": False,
+@@ -445,6 +451,10 @@
+                 )
+                 for h in exact["matches"]
+             ] + rows
++    semantic_scores = {}
++    if semantic is not None:
++        additions, semantic_scores = semantic(revision, question, scope)
++        rows = rows[:64] + additions + rows[64:]
+     candidates = {}
+     expanded_rows = []
+     for row in rows:
+@@ -452,6 +462,16 @@
+             expanded_rows.append(row)
+     # Verification is bounded; metadata rank cannot force unbounded AST parsing.
+     expanded_rows = expanded_rows[:80]
++    q.prepare(
++        [
++            os.fsdecode(row[0])
++            for row in expanded_rows
++            if row[3]
++            and os.fsdecode(row[0]).endswith(".py")
++            and "/tests/" not in "/" + os.fsdecode(row[0])
++            and not os.fsdecode(row[0]).rsplit("/", 1)[-1].startswith("test_")
++        ]
++    )
+     for row in expanded_rows:
+         path = os.fsdecode(row[0])
+         name = row[3]
+@@ -570,9 +590,11 @@
+             isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef))
+             and parent is not node
+             and parent.lineno < node.lineno <= parent.end_lineno
+-            for parent in ast.walk(src.tree)
++            for parent in defs.values()
+         ):
+             score -= 4
++        if semantic is not None:
++            score += 6.0 * max(0.0, semantic_scores.get((path, name), 0.0))
+         candidates[key] = (score, src, node, subject, observed_ops)
+     # One bounded source-context hop: a method writes a field which another
+     # method of the same class reads while performing the requested operation.
+
+--- /tmp/nexa-redesign/baseline/nexa_code/service.py	2026-11-17 15:11:37
++++ /tmp/nexa-redesign/candidate/nexa_code/service.py	2026-11-17 15:14:12
+@@ -72,7 +72,7 @@
+                 reason="Source candidates do not establish the requested test/implementation proof.",
+             )
+         result.update(
+-            server_version="0.4.1",
++            server_version="0.5.0",
+             retrieval_route="strict_relationship",
+             source_mode="committed_snapshot",
+         )
+@@ -84,7 +84,7 @@
+                 status="budget_exceeded",
+                 excerpts=[],
+                 link=None,
+-                server_version="0.4.1",
++                server_version="0.5.0",
+                 retrieval_route="strict_relationship",
+                 source_mode="committed_snapshot",
+                 reason="Required evidence and metadata do not fit max_bytes.",
+
+--- /tmp/nexa-redesign/baseline/nexa_code/mcp_server.py	2026-11-17 15:11:37
++++ /tmp/nexa-redesign/candidate/nexa_code/mcp_server.py	2026-11-17 15:14:12
+@@ -53,7 +53,7 @@
+             return self.result(request_id, {
+                 "protocolVersion": requested if isinstance(requested, str) and requested in SUPPORTED_PROTOCOLS else "2025-06-18",
+                 "capabilities": {"tools": {"listChanged": False}},
+-                "serverInfo": {"name": "Nexa_Code", "version": "0.4.1"},
++                "serverInfo": {"name": "Nexa_Code", "version": "0.5.0"},
+                 "instructions": "Use read_evidence for code questions. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior.",
+             })
+         if method == "ping":
+
+--- /dev/null	2026-11-17 15:20:25
++++ /tmp/nexa-redesign/candidate/nexa_code/prepared_source.py	2026-11-17 15:14:12
+@@ -0,0 +1,25 @@
++"""Request-local batch verification; persistent index remains the source inventory.
++
++No cross-request parsed state is trusted. Every query resolves its revision and
++policy; every loaded Git blob is verified before parsing or publication.
++"""
++
++from .evidence import verified_blob
++from .navigation import Query
++
++
++class PreparedQuery(Query):
++    def prepare(self, paths):
++        eligible = sorted(
++            {p for p in paths if not self.scope or p.startswith(self.scope + "/")}
++        )
++        if len(eligible) < 3:
++            return  # Small queries retain the direct reader and its error contract.
++        self.locate(*eligible)
++        entries = [self.entries[p] for p in eligible if self.entries.get(p)]
++        if not entries:
++            return
++        with self.rev.reader() as read:
++            for entry in entries:
++                data = verified_blob(read, entry)
++                self.verified[entry.path] = (entry, data)
+
+--- /dev/null	2026-11-17 15:20:25
++++ /tmp/nexa-redesign/candidate/tests/test_prepared_source.py	2026-11-17 15:15:25
+@@ -0,0 +1,100 @@
++"""Batch verification must preserve source identity and policy boundaries."""
++
++from contextlib import contextmanager
++from dataclasses import replace
++from unittest.mock import patch
++import unittest
++import test_source_search
++from nexa_code.repository import Revision
++from nexa_code.prepared_source import PreparedQuery
++from nexa_code.source_search import definitions
++
++
++class PreparedSourceTests(unittest.TestCase):
++    setUp = test_source_search.SourceSearchTests.setUp
++    git = test_source_search.SourceSearchTests.git
++    snapshot = test_source_search.SourceSearchTests.snapshot
++
++    def fixture(self):
++        return self.snapshot(
++            {
++                f"pkg/part_{i}.py": f"def restore_archive_{i}(target, payload):\n    target.load_state_dict(payload)\n"
++                for i in range(4)
++            }
++        )
++
++    def test_batch_reads_once_and_request_local_parse_reused(self):
++        sha = self.fixture()
++        rev = Revision(self.config, "demo", sha)
++        q = PreparedQuery(self.config, "demo", sha, "pkg", 8192, revision=rev)
++        calls = []
++        original = rev.git
++
++        def trace(*args):
++            calls.append(args)
++            return original(*args)
++
++        with (
++            patch.object(rev, "git", trace),
++            patch.object(rev, "reader", wraps=rev.reader) as reader,
++        ):
++            q.prepare([f"pkg/part_{i}.py" for i in range(4)])
++            for i in range(4):
++                src = q.load(f"pkg/part_{i}.py")
++                self.assertIs(src, q.load(f"pkg/part_{i}.py"))
++                self.assertIs(definitions(src.tree), definitions(src.tree))
++            self.assertEqual(reader.call_count, 1)
++        self.assertEqual(sum("ls-tree" in args for args in calls), 1)
++        self.assertFalse(any("cat-file" in args for args in calls))
++        another = PreparedQuery(self.config, "demo", sha, "pkg", 8192, revision=rev)
++        self.assertIsNot(
++            q.load("pkg/part_0.py").tree, another.load("pkg/part_0.py").tree
++        )
++
++    def test_corrupt_batch_blob_fails_explicitly(self):
++        sha = self.fixture()
++        rev = Revision(self.config, "demo", sha)
++        q = PreparedQuery(self.config, "demo", sha, "", 8192, revision=rev)
++
++        @contextmanager
++        def corrupt():
++            yield lambda entry: b"corrupt bytes"
++
++        with (
++            patch.object(rev, "reader", corrupt),
++            self.assertRaisesRegex(ValueError, "Invalid Git source blob"),
++        ):
++            q.prepare([f"pkg/part_{i}.py" for i in range(4)])
++        self.assertEqual(q.excerpts, [])
++
++    def test_prepare_keeps_scope_and_exclusions(self):
++        sha = self.fixture()
++        self.snapshot(
++            {"other/secret.py": "secret = 1\n", "pkg/private.py": "secret = 2\n"}
++        )
++        sha = self.git("rev-parse", "HEAD")
++        config = replace(
++            self.config, ignore_names=self.config.ignore_names | {"private.py"}
++        )
++        q = PreparedQuery(config, "demo", sha, "pkg", 8192)
++        q.prepare(
++            [
++                "other/secret.py",
++                "pkg/private.py",
++                *[f"pkg/part_{i}.py" for i in range(4)],
++            ]
++        )
++        self.assertIsNone(q.load("other/secret.py"))
++        self.assertIsNone(q.load("pkg/private.py"))
++        self.assertNotIn("other/secret.py", q.verified)
++        self.assertNotIn("pkg/private.py", q.verified)
++
++    def test_prepare_uses_pinned_git_bytes_despite_worktree_edit(self):
++        sha = self.fixture()
++        (self.repo / "pkg/part_0.py").write_text('raise RuntimeError("changed")\n')
++        q = PreparedQuery(self.config, "demo", sha, "", 8192)
++        q.prepare([f"pkg/part_{i}.py" for i in range(4)])
++        self.assertIn(
++            "target.load_state_dict",
++            q.load("pkg/part_0.py").cite(1, "implementation", 2)["text"],
++        )

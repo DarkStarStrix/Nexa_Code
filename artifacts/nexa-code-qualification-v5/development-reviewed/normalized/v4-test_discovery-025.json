@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+      "line_end": 198,
+      "line_start": 187,
+      "path": "tests/data/test_data_units.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_dvc_commit_returns_version_object(tmp_path):\n    storage = tmp_path / \"store\"\n    source = tmp_path / \"source\"\n    source.mkdir()\n    (source / \"file.txt\").write_text(\"content\")\n\n    dvc = DataVersionControl(storage)\n    version = dvc.commit(\"ds\", source)\n\n    assert version.name == \"ds\"\n    assert isinstance(version.version, str) and len(version.version) == 64  # sha256 hex\n    assert \"file.txt\" in version.files"
+    },
+    {
+      "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+      "line_end": 193,
+      "line_start": 177,
+      "path": "tests/evals/test_evals_core.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_hash_excludes_meta_json_and_complete_marker(self, tmp_path: Path) -> None:\n        registry = _registry_with_task(metrics={\"accuracy\": 0.9})\n        report = run_eval(\n            EvalRunSpec(project_slug=\"hash_project_c\", task=\"toy\", artifacts_root=tmp_path),\n            registry=registry,\n        )\n        run_dir = tmp_path / \"hash_project_c\" / \"eval\" / report.run_id\n        meta = json.loads((run_dir / \"meta.json\").read_text(encoding=\"utf-8\"))\n\n        from nexa_evals.core.report import _hash_tree\n\n        # Recomputing over the promoted directory while excluding meta.json\n        # and COMPLETE (which did not exist yet when the hash was computed)\n        # must reproduce the stored hash.\n        digest, total_bytes = _hash_tree(run_dir, exclude=frozenset({\"meta.json\", \"COMPLETE\"}))\n        assert meta[\"hash\"] == f\"sha256:{digest}\"\n        assert meta[\"bytes\"] == total_bytes"
+    },
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 522,
+      "line_start": 519,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_dataset_path_with_version(self, tmp_path):\n        sp = StoragePaths(scratch_root=tmp_path / \"s\", durable_root=tmp_path / \"d\", shared_root=tmp_path / \"sh\")\n        p = sp.dataset_path(\"myds\", \"2\")\n        assert p.name == \"myds_v2.parquet\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

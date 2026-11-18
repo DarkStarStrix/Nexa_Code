@@ -1,0 +1,63 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_protocol_core.py\":41-50 (anchor 41, blob d3d81a5a5526be4a5660d8888b9e0d8597e74153)\ndef test_aggregation_and_comparison_preserve_inconclusive_state() -> None:\n    metric = MetricDefinition(\"score\", \"quality\", \"mean\")\n    estimate = aggregate(\n        metric, [MeasurementRecord(\"a\", \"score\", 1.0), MeasurementRecord(\"b\", \"score\", None, \"unknown\")]\n    )\n    assert estimate.value == 1.0\n    assert estimate.unresolved == 1\n    spec = ComparisonSpec(\"claim\", required_protocol=\"p\")\n    result = EvaluationResult(\"r\", \"q\", \"population\", \"e\", {\"score\": estimate}, status=\"sealed\")\n    assert compare(spec, [result, result]).status == \"incompatible\"\ntest \"tests/nexa_sci/test_parallel_prepare.py\":226-257 (anchor 226, blob ac1e93e35e427862e7a9ea2b3c680fc2d9e8afd5)\ndef test_resume_never_retokenizes_committed_batch_and_retains_rejections(tmp_path, legacy_cache):\n    manifest = synthetic_raw(tmp_path)\n\n    class Interrupted(SyntheticTokenizer):\n        calls = 0\n\n        def encode(self, text, add_special_tokens=False):\n            self.calls += 1\n            if self.calls == 60:\n                raise InterruptedError(\"synthetic committed batch\")\n            return super().encode(text, add_special_tokens=add_special_tokens)\n\n    class Counting(SyntheticTokenizer):\n        calls = 0\n\n        def encode(self, text, add_special_tokens=False):\n            self.calls += 1\n            return super().encode(text, add_special_tokens=add_special_tokens)\n\n    path = tmp_path / \"resume.sqlite\"\n    with sqlite3.connect(path) as db:\n        with pytest.raises(InterruptedError):\n            data.index_shards(db, tmp_path, manifest, Interrupted(), seed=2026, vocab_size=10, eos=9)\n        assert db.execute(\"SELECT row_cursor,rejected FROM progress WHERE path='train.arrow'\").fetchone() == (64, 5)\n        if legacy_cache:\n            db.execute(\"DROP TABLE progress\")\n    tokenizer = Counting()\n    with sqlite3.connect(path) as db:\n        data.index_shards(db, tmp_path, manifest, tokenizer, seed=2026, vocab_size=10, eos=9)\n        assert tokenizer.calls == 217\n        assert list(db.execute(\"SELECT rejected FROM shards ORDER BY path\")) == [(12,), (12,)]\n        assert db.execute(\"SELECT COUNT(*) FROM rows\").fetchone()[0] == 276",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 41,
+        "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 50,
+        "match_terms": [
+          "aggregation",
+          "measurement",
+          "unresolved"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_protocol_core.py",
+        "role": "test",
+        "start_line": 41,
+        "symbol": "test_aggregation_and_comparison_preserve_inconclusive_state",
+        "text": "def test_aggregation_and_comparison_preserve_inconclusive_state() -> None:\n    metric = MetricDefinition(\"score\", \"quality\", \"mean\")\n    estimate = aggregate(\n        metric, [MeasurementRecord(\"a\", \"score\", 1.0), MeasurementRecord(\"b\", \"score\", None, \"unknown\")]\n    )\n    assert estimate.value == 1.0\n    assert estimate.unresolved == 1\n    spec = ComparisonSpec(\"claim\", required_protocol=\"p\")\n    result = EvaluationResult(\"r\", \"q\", \"population\", \"e\", {\"score\": estimate}, status=\"sealed\")\n    assert compare(spec, [result, result]).status == \"incompatible\""
+      },
+      {
+        "anchor_line": 226,
+        "blob": "ac1e93e35e427862e7a9ea2b3c680fc2d9e8afd5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 257,
+        "match_terms": [
+          "count",
+          "retain"
+        ],
+        "operations": [],
+        "path": "tests/nexa_sci/test_parallel_prepare.py",
+        "role": "test",
+        "start_line": 226,
+        "symbol": "test_resume_never_retokenizes_committed_batch_and_retains_rejections",
+        "text": "def test_resume_never_retokenizes_committed_batch_and_retains_rejections(tmp_path, legacy_cache):\n    manifest = synthetic_raw(tmp_path)\n\n    class Interrupted(SyntheticTokenizer):\n        calls = 0\n\n        def encode(self, text, add_special_tokens=False):\n            self.calls += 1\n            if self.calls == 60:\n                raise InterruptedError(\"synthetic committed batch\")\n            return super().encode(text, add_special_tokens=add_special_tokens)\n\n    class Counting(SyntheticTokenizer):\n        calls = 0\n\n        def encode(self, text, add_special_tokens=False):\n            self.calls += 1\n            return super().encode(text, add_special_tokens=add_special_tokens)\n\n    path = tmp_path / \"resume.sqlite\"\n    with sqlite3.connect(path) as db:\n        with pytest.raises(InterruptedError):\n            data.index_shards(db, tmp_path, manifest, Interrupted(), seed=2026, vocab_size=10, eos=9)\n        assert db.execute(\"SELECT row_cursor,rejected FROM progress WHERE path='train.arrow'\").fetchone() == (64, 5)\n        if legacy_cache:\n            db.execute(\"DROP TABLE progress\")\n    tokenizer = Counting()\n    with sqlite3.connect(path) as db:\n        data.index_shards(db, tmp_path, manifest, tokenizer, seed=2026, vocab_size=10, eos=9)\n        assert tokenizer.calls == 217\n        assert list(db.execute(\"SELECT rejected FROM shards ORDER BY path\")) == [(12,), (12,)]\n        assert db.execute(\"SELECT COUNT(*) FROM rows\").fetchone()[0] == 276"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

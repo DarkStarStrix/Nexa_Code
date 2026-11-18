@@ -1,0 +1,37 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 88,
+      "line_start": 77,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _should_retry(\n    exc: BaseException, policy: RetryPolicy, is_retryable: Optional[Callable[[BaseException], bool]]\n) -> bool:\n    if isinstance(exc, policy.give_up_exceptions):\n        return False\n    if isinstance(exc, policy.non_retry_exceptions):\n        return False\n    if not isinstance(exc, policy.retry_exceptions):\n        return False\n    if is_retryable is not None and not is_retryable(exc):\n        return False\n    return True"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

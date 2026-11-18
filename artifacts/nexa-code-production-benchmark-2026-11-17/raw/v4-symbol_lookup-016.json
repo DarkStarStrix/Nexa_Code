@@ -1,0 +1,99 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/adapters/nexa_sci/benchmark.py\":34-117 (anchor 34, blob 8d5b870b5ec53250dbd40a1d5307cfb1e61611d1)\ndef benchmark(config: dict, source: Path) -> dict:\n    from transformers import AutoTokenizer\n\n    root = require_remote_root()\n    require_ready(root / \"receipts/environment\", \"nexa.environment.v1\")\n    source = validate_source(root, source)\n    raw = require_ready(source / \"inputs/raw\", \"nexa.raw_inputs.v1\")\n    with sqlite3.connect(root / \"cache/token_index.sqlite\") as db:\n        completed = {row[0] for row in db.execute(\"SELECT path FROM shards\")}\n    remaining = [shard for shard in raw[\"files\"] if shard[\"path\"] not in completed]\n    if not remaining:\n        raise ValueError(\"worker scaling benchmark requires an unfinished shard\")\n    shard = remaining[0]\n    batches = list(selected_batches(source / \"inputs/raw\", shard, 256, 2048))\n    if not batches or not sum(len(selected) for selected, _, _ in batches):\n        raise ValueError(\"worker scaling slice has no eligible records\")\n    settings = config[\"tokenizer\"]\n    tokenizer = AutoTokenizer.from_pretrained(\n        settings[\"repo_id\"],\n        revision=settings[\"revision\"],\n        cache_dir=str(root / \"cache/tokenizer\"),\n        token=False,\n        trust_remote_code=False,\n    )\n    if len(tokenizer) != settings[\"vocab_size\"] or tokenizer.eos_token_id != settings[\"eos_id\"]:\n        raise ValueError(\"benchmark tokenizer identity mismatch\")\n    measurements = []\n    for workers in (1, 2, 4, 8):\n        executor = (\n            ProcessPoolExecutor(\n                max_workers=workers,\n                mp_context=get_context(\"spawn\"),\n                initializer=initialize_token_worker,\n                initargs=(tokenizer, len(tokenizer), tokenizer.eos_token_id, 1),\n            )\n            if workers > 1\n            else nullcontext(None)\n        )\n        passes = []\n        with executor as pool:\n            for _repeat in range(3):\n                started = time.monotonic()\n                digest, tokens = hashlib.sha256(), 0\n                for _, _, _, encoded in compressed_batches(\n                    iter(batches), tokenizer, len(tokenizer), tokenizer.eos_token_id, 1, pool, workers\n                ):\n                    for count, blob in encoded:\n                        digest.update(count.to_bytes(8, \"little\"))\n                        digest.update(zlib.decompress(blob))\n                        tokens += count\n                passes.append(\n                    {\"seconds\": time.monotonic() - started, \"tokens\": tokens, \"token_sha256\": digest.hexdigest()}\n                )\n        if len({(row[\"tokens\"], row[\"token_sha256\"]) for row in passes}) != 1:\n            raise ValueError(\"warm-pool token parity failed\")\n        elapsed = sum(row[\"seconds\"] for row in passes[1:])\n        tokens = sum(row[\"tokens\"] for row in passes[1:])\n        measurements.append(\n            {\n                \"workers\": workers,\n                \"seconds\": elapsed,\n                \"tokens\": tokens,\n                \"tokens_per_second\": tokens / elapsed,\n                \"token_sha256\": passes[0][\"token_sha256\"],\n                \"cold_pass_seconds\": passes[0][\"seconds\"],\n                \"warm_repeats\": passes[1:],\n            }\n        )\n    selected = select_workers(measurements)\n    receipt = {\n        \"schema\": \"nexa.preparation_scaling.v1\",\n        \"passed\": True,\n        \"measurements\": measurements,\n        \"selected_workers\": selected,\n        \"selection_policy\": \"fewest_workers_within_ten_percent_of_fastest\",\n        \"sample_rows_max\": 2048,\n        \"batch_rows\": 256,\n        \"compression_level\": 1,\n        \"timing_scope\": \"warm_encoding_validation_compression_ipc_and_parity_hashing_excludes_pool_startup_arrow_read_sqlite_packing\",\n        \"warmup_repeats\": \"one_cold_pass_and_two_warm_passes_per_count\",\n        \"dataset_content_recorded\": False,\n    }\n    write_json(root / \"receipts/preparation_scaling.json\", receipt)\n    return receipt\nimplementation \"nexa_data/materials/finalizer.py\":190-222 (anchor 190, blob b46942c46d425cd1a456d91fa8f9d02ba4ee093c)\n        manifest = {\n            \"dataset\": \"Nexa_Mat\",\n            \"dataset_version\": self.dataset_version,\n            \"schema_version\": \"0.1.0\",\n            \"source\": self.source,\n            \"work_order_id\": \"finalize_staging\",\n            \"split\": self.split,\n            \"shard_name\": self.shard_name,\n            \"parquet_path\": str(self.parquet_path),\n            \"rows\": self.rows,\n            \"columns\": self.columns,\n            \"byte_size\": self.parquet_path.stat().st_size,\n            \"target_shard_size_bytes\": self.target_shard_size_bytes,\n            \"content_hash\": content_hash,\n            \"created_at_utc\": now_utc(),\n        }\n        audit = {\n            \"shard_name\": self.shard_name,\n            \"rows\": self.rows,\n            \"byte_size\": manifest[\"byte_size\"],\n            \"content_hash\": content_hash,\n            \"source_counts\": dict(self.source_counts),\n            \"compatibility_class_counts\": dict(self.compatibility_class_counts),\n            \"label_density_counts\": dict(self.label_density_counts),\n            \"quality_flag_counts\": dict(self.quality_flag_counts),\n            \"rejected_count\": 0,\n            \"quarantine_count\": 0,\n            \"duplicate_leakage_group_stats\": {\n                \"unique_groups\": len(self.leakage_groups),\n                \"duplicate_rows\": self.rows - len(self.leakage_groups),\n            },\n            \"created_at_utc\": now_utc(),\n        }\nimplementation \"nexa_data/msms/shard_writer.py\":121-131 (anchor 121, blob 87a5b3de404aed8e07a4026e829917f6fc371bfc)\n    def _init_writer(self, schema: pa.Schema) -> None:\n        \"\"\"Initialize a new Parquet writer.\"\"\"\n        self.current_shard_rows_count = 0\n        self.current_sample_ids_in_shard = []\n\n        filename = f\"shard_{self.run_id}_{self.shard_index:05d}.parquet\"\n        self.current_path = self.output_dir / filename\n        self.current_temp_path = self.current_path.with_suffix(\".parquet.tmp\")\n\n        self.writer = pq.ParquetWriter(self.current_temp_path, schema, compression=\"zstd\")\n        self.schema = schema\nimplementation \"nexa_data/materials/finalizer.py\":113-117 (anchor 113, blob b46942c46d425cd1a456d91fa8f9d02ba4ee093c)\n    def write_rows(self, rows: list[dict[str, Any]]) -> None:\n        if not rows:\n            return\n        table = pa.Table.from_pylist(rows, schema=self.schema)\n        self.write_table(table)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/nexa_sci/benchmark.py",
+        "blob": "8d5b870b5ec53250dbd40a1d5307cfb1e61611d1",
+        "start_line": 34,
+        "end_line": 117,
+        "text": "def benchmark(config: dict, source: Path) -> dict:\n    from transformers import AutoTokenizer\n\n    root = require_remote_root()\n    require_ready(root / \"receipts/environment\", \"nexa.environment.v1\")\n    source = validate_source(root, source)\n    raw = require_ready(source / \"inputs/raw\", \"nexa.raw_inputs.v1\")\n    with sqlite3.connect(root / \"cache/token_index.sqlite\") as db:\n        completed = {row[0] for row in db.execute(\"SELECT path FROM shards\")}\n    remaining = [shard for shard in raw[\"files\"] if shard[\"path\"] not in completed]\n    if not remaining:\n        raise ValueError(\"worker scaling benchmark requires an unfinished shard\")\n    shard = remaining[0]\n    batches = list(selected_batches(source / \"inputs/raw\", shard, 256, 2048))\n    if not batches or not sum(len(selected) for selected, _, _ in batches):\n        raise ValueError(\"worker scaling slice has no eligible records\")\n    settings = config[\"tokenizer\"]\n    tokenizer = AutoTokenizer.from_pretrained(\n        settings[\"repo_id\"],\n        revision=settings[\"revision\"],\n        cache_dir=str(root / \"cache/tokenizer\"),\n        token=False,\n        trust_remote_code=False,\n    )\n    if len(tokenizer) != settings[\"vocab_size\"] or tokenizer.eos_token_id != settings[\"eos_id\"]:\n        raise ValueError(\"benchmark tokenizer identity mismatch\")\n    measurements = []\n    for workers in (1, 2, 4, 8):\n        executor = (\n            ProcessPoolExecutor(\n                max_workers=workers,\n                mp_context=get_context(\"spawn\"),\n                initializer=initialize_token_worker,\n                initargs=(tokenizer, len(tokenizer), tokenizer.eos_token_id, 1),\n            )\n            if workers > 1\n            else nullcontext(None)\n        )\n        passes = []\n        with executor as pool:\n            for _repeat in range(3):\n                started = time.monotonic()\n                digest, tokens = hashlib.sha256(), 0\n                for _, _, _, encoded in compressed_batches(\n                    iter(batches), tokenizer, len(tokenizer), tokenizer.eos_token_id, 1, pool, workers\n                ):\n                    for count, blob in encoded:\n                        digest.update(count.to_bytes(8, \"little\"))\n                        digest.update(zlib.decompress(blob))\n                        tokens += count\n                passes.append(\n                    {\"seconds\": time.monotonic() - started, \"tokens\": tokens, \"token_sha256\": digest.hexdigest()}\n                )\n        if len({(row[\"tokens\"], row[\"token_sha256\"]) for row in passes}) != 1:\n            raise ValueError(\"warm-pool token parity failed\")\n        elapsed = sum(row[\"seconds\"] for row in passes[1:])\n        tokens = sum(row[\"tokens\"] for row in passes[1:])\n        measurements.append(\n            {\n                \"workers\": workers,\n                \"seconds\": elapsed,\n                \"tokens\": tokens,\n                \"tokens_per_second\": tokens / elapsed,\n                \"token_sha256\": passes[0][\"token_sha256\"],\n                \"cold_pass_seconds\": passes[0][\"seconds\"],\n                \"warm_repeats\": passes[1:],\n            }\n        )\n    selected = select_workers(measurements)\n    receipt = {\n        \"schema\": \"nexa.preparation_scaling.v1\",\n        \"passed\": True,\n        \"measurements\": measurements,\n        \"selected_workers\": selected,\n        \"selection_policy\": \"fewest_workers_within_ten_percent_of_fastest\",\n        \"sample_rows_max\": 2048,\n        \"batch_rows\": 256,\n        \"compression_level\": 1,\n        \"timing_scope\": \"warm_encoding_validation_compression_ipc_and_parity_hashing_excludes_pool_startup_arrow_read_sqlite_packing\",\n        \"warmup_repeats\": \"one_cold_pass_and_two_warm_passes_per_count\",\n        \"dataset_content_recorded\": False,\n    }\n    write_json(root / \"receipts/preparation_scaling.json\", receipt)\n    return receipt",
+        "anchor_line": 34,
+        "encoding": "utf-8",
+        "symbol": "benchmark",
+        "match_terms": [
+          "digest",
+          "remain",
+          "remaining",
+          "shard",
+          "two"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/finalizer.py",
+        "blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+        "start_line": 190,
+        "end_line": 222,
+        "text": "        manifest = {\n            \"dataset\": \"Nexa_Mat\",\n            \"dataset_version\": self.dataset_version,\n            \"schema_version\": \"0.1.0\",\n            \"source\": self.source,\n            \"work_order_id\": \"finalize_staging\",\n            \"split\": self.split,\n            \"shard_name\": self.shard_name,\n            \"parquet_path\": str(self.parquet_path),\n            \"rows\": self.rows,\n            \"columns\": self.columns,\n            \"byte_size\": self.parquet_path.stat().st_size,\n            \"target_shard_size_bytes\": self.target_shard_size_bytes,\n            \"content_hash\": content_hash,\n            \"created_at_utc\": now_utc(),\n        }\n        audit = {\n            \"shard_name\": self.shard_name,\n            \"rows\": self.rows,\n            \"byte_size\": manifest[\"byte_size\"],\n            \"content_hash\": content_hash,\n            \"source_counts\": dict(self.source_counts),\n            \"compatibility_class_counts\": dict(self.compatibility_class_counts),\n            \"label_density_counts\": dict(self.label_density_counts),\n            \"quality_flag_counts\": dict(self.quality_flag_counts),\n            \"rejected_count\": 0,\n            \"quarantine_count\": 0,\n            \"duplicate_leakage_group_stats\": {\n                \"unique_groups\": len(self.leakage_groups),\n                \"duplicate_rows\": self.rows - len(self.leakage_groups),\n            },\n            \"created_at_utc\": now_utc(),\n        }",
+        "anchor_line": 190,
+        "encoding": "utf-8",
+        "symbol": "SplitShardAccumulator.close",
+        "match_terms": [
+          "shard",
+          "split"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/shard_writer.py",
+        "blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+        "start_line": 121,
+        "end_line": 131,
+        "text": "    def _init_writer(self, schema: pa.Schema) -> None:\n        \"\"\"Initialize a new Parquet writer.\"\"\"\n        self.current_shard_rows_count = 0\n        self.current_sample_ids_in_shard = []\n\n        filename = f\"shard_{self.run_id}_{self.shard_index:05d}.parquet\"\n        self.current_path = self.output_dir / filename\n        self.current_temp_path = self.current_path.with_suffix(\".parquet.tmp\")\n\n        self.writer = pq.ParquetWriter(self.current_temp_path, schema, compression=\"zstd\")\n        self.schema = schema",
+        "anchor_line": 121,
+        "encoding": "utf-8",
+        "symbol": "ShardWriter._init_writer",
+        "match_terms": [
+          "filename",
+          "shard"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/finalizer.py",
+        "blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+        "start_line": 113,
+        "end_line": 117,
+        "text": "    def write_rows(self, rows: list[dict[str, Any]]) -> None:\n        if not rows:\n            return\n        table = pa.Table.from_pylist(rows, schema=self.schema)\n        self.write_table(table)",
+        "anchor_line": 113,
+        "encoding": "utf-8",
+        "symbol": "SplitShardAccumulator.write_rows",
+        "match_terms": [
+          "shard",
+          "split"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

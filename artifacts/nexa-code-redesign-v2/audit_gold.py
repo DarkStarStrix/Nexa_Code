@@ -1,0 +1,20 @@
+"""Preserve frozen scores; separately rescore explicit source-audited key fixes."""
+import ast,hashlib,json,subprocess
+from pathlib import Path
+p=Path(__file__).parent;dataset=json.loads((p/'cases.json').read_text());cases=dataset['cases'];root='/Users/allanmurimiwandia/Nexa_compute';corrected=json.loads(json.dumps(cases));by={c['id']:c for c in corrected}
+notes=[{'case':'R01','type':'strengthened context criterion','reason':'Require the actual model load in addition to compatibility, optimizer, scheduler and RNG restoration.','effect':'No score changes.'},{'case':'R20','type':'strengthened context criterion','reason':'Question asks for memory cost as well as CPU/GPU rates; require memory_gib_hour explicitly.','effect':'No score changes.'},{'case':'R28','type':'false-premise answer key','reason':'ResourceBroker explicitly retains reservations regardless of expiry. active() only locks, loads, saves and returns them. The expected expiry-removal implementation does not exist in this class.','effect':'Abstention is appropriate; all approaches gain one point in supplemental rescore.'},{'case':'R29','type':'wrong test selection','reason':'The draft key selected a successful-restoration/idempotence test rather than a failure test. Replace it with test_bad_checkpoint_cannot_advance_recovery, including the raises check and unchanged-model assertion.','effect':'All approaches still abstain and fail this test-discovery case.'}]
+by['R01']['groups'][0][0]['required'].append('model.load_state_dict(');by['R20']['groups'][0][0]['required'].append('rate_card.memory_gib_hour');by['R28'].update(kind='abstain',groups=[])
+path='tests/training/test_distributed_interface.py';raw=subprocess.check_output(['git','show',dataset['sha']+':'+path],cwd=root);tree=ast.parse(raw);n=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='test_bad_checkpoint_cannot_advance_recovery');g={'path':path,'symbol':n.name,'start_line':n.lineno,'end_line':n.end_lineno,'required':['with pytest.raises((ValueError, KeyError)):','_assert_tree(model.state_dict(), before)']};by['R29']['groups']=[[g]]
+assert all(s in '\n'.join(raw.decode().splitlines()[n.lineno-1:n.end_lineno]) for s in g['required'])
+results={}
+for approach in ['A','B','C']:
+ rows=[]
+ for c in corrected:
+  r=json.loads((p/'runs/candidate-1'/c['split']/(c['id']+'-'+approach+'.json')).read_text());h=r['result'].get('excerpts',[])
+  def valid(hit,g):return hit['path']==g['path'] and max(hit['start_line'],g['start_line'])<=min(hit['end_line'],g['end_line']) and all(s in hit['text'] for s in g['required'])
+  passed=(not h and r['result']['status']=='insufficient_evidence') if c['kind']=='abstain' else all(any(any(valid(hit,g) for hit in h) for g in group) for group in c['groups'])
+  passed=passed and not r['issues'] and not r['forbidden'];rows.append({'id':c['id'],'passed':passed,'original_passed':r['passed'],'kind':c['kind']})
+ source=[r for r in rows if r['kind']=='source'];negative=[r for r in rows if r['kind']=='abstain']
+ results[approach]={'passed':sum(r['passed'] for r in rows),'total':len(rows),'failures':[r['id'] for r in rows if not r['passed']],'source_complete':sum(r['passed'] for r in source),'source_total':len(source),'abstentions_correct':sum(r['passed'] for r in negative),'abstentions_total':len(negative),'case_results':rows}
+manifest={'adjudication':'Supplemental post-run source audit by the same author; not a new blind evaluation. Frozen questions/golds/runs remain untouched. Candidate code unchanged.','corrections':notes,'source_evidence':{'false_premise':'nexa_compute/workflows/control_plane.py:187-218,264-272','test_path':path,'test_sha256':hashlib.sha256(raw).hexdigest(),'test_span':[n.lineno,n.end_lineno]},'results':results,'shipping_decision_changed':False}
+(p/'gold-audit.json').write_text(json.dumps(manifest,indent=2)+'\n');(p/'audited-cases-supplement.json').write_text(json.dumps({'repo':dataset['repo'],'sha':dataset['sha'],'cases':corrected},indent=2)+'\n');print({k:{f:v for f,v in r.items() if f!='case_results'} for k,r in results.items()})

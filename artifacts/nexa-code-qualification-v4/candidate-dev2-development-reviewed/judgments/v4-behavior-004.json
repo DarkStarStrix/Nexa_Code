@@ -1,0 +1,264 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 103,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-004",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "literal_anchors": [
+              "def retry_call(",
+              "func: Callable[..., T],",
+              "*args: Any,"
+            ],
+            "path": "nexa_compute/core/retry.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3e4915c675c6456c39109c79531854e1c7fc22abf0ff2323d9c4c656247f6e75",
+            "symbols": [
+              {
+                "line_end": 132,
+                "line_start": 103,
+                "symbol": "retry_call"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Breaker admission changes state and trial counts, but gives no count/location of its invocation within retry attempts. Covered: Admission method name only Missing: before_call outside retry while loop versus per-attempt hooks",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "before_call occurs outside while, once; success/failure hooks occur inside attempts."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 103,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 103,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "c28e5eb351f0ec8a079c3ff98ea8f4c4c7da6af09fe289c454bafecf16e7257e",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "240a1ef417de758052060a9ae8f41f78275ac90c50931a54b0d6200b9da26afd",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a555e178823080b89668591c5eb4b41b82327314a443da9d413599b82d5c7896",
+        "state": "pass"
+      },
+      "passage_sha256": "e487ea11405f806468e8f44ef1b1323f2647c92ce5cbe0fda3011f3bdbc050c6",
+      "relevance": {
+        "reason": "Breaker admission changes state and trial counts, but gives no count/location of its invocation within retry attempts.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 25,
+            "line_start": 25,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 25,
+            "line_start": 25,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "2d602205bb35b15cf553d2f15292745f63aa5354b54f79f7d105786a1908dcd3",
+        "state": "pass"
+      },
+      "passage_sha256": "20eb240fb7b2c0d5ec162191c993a8f6bdabe2efc6c3b8d93379a1d44826c718",
+      "relevance": {
+        "reason": "Protocol stub declares before_call without any retry-loop invocation or frequency.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 25,
+            "line_start": 25,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 132,
+            "line_start": 103,
+            "path": "nexa_compute/core/retry.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Breaker admission changes state and trial counts, but gives no count/location of its invocation within retry attempts.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 103,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "ad8a9915392930aa437f345e462f5a46c5f66f86ac003f784953de9d4da89c4f",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "line_end": 132,
+        "line_start": 103,
+        "path": "nexa_compute/core/retry.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

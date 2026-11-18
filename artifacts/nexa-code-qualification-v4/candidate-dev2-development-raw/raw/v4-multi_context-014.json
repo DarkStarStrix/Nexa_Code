@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/versioning.py\":86-100 (anchor 86, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\n    def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:\n        \"\"\"Restore a dataset version to a directory.\"\"\"\n        version = self._load_version_meta(name, version_hash)\n        target_dir = target_dir.resolve()\n        target_dir.mkdir(parents=True, exist_ok=True)\n\n        for rel_path, blob_hash in version.files.items():\n            blob_path = self._get_blob_path(blob_hash)\n            dest_path = target_dir / rel_path\n            dest_path.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copy2(blob_path, dest_path)\n\n        LOGGER.info(\n            \"dataset_checkout\", extra={\"dataset_name\": name, \"version\": version_hash, \"target\": str(target_dir)}\n        )\nimplementation \"nexa_compute/data/versioning.py\":145-161 (anchor 145, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\n    def _load_version_meta(self, name: str, version_hash: str) -> DatasetVersion:\n        meta_path = self.meta_store / name / f\"{version_hash}.json\"\n        if not meta_path.exists():\n            raise ValueError(f\"Version {version_hash} for dataset {name} not found\")\n\n        with meta_path.open(\"r\") as f:\n            data = json.load(f)\n\n        return DatasetVersion(\n            name=data[\"name\"],\n            version=data[\"version\"],\n            files=data[\"files\"],\n            metadata=data[\"metadata\"],\n            created_at=data[\"created_at\"],\n            created_by=data[\"created_by\"],\n            parent_version=data.get(\"parent_version\"),\n        )\nimplementation \"nexa_compute/core/project_registry.py\":140-153 (anchor 140, blob c20e12f65b2871da853f79209ebc0aaca54595c1)\n    def _load_metadata(self, project_dir: Path) -> Optional[ProjectMetadata]:\n        manifest_path = project_dir / \"manifests\" / \"project_manifest.json\"\n        if not manifest_path.exists():\n            # Documentation projects existed before the scaffold contract. The\n            # lifecycle registry owns their status; this legacy registry owns\n            # only directories that opt into the scaffold manifest.\n            return None\n        data = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n        slug = data.get(\"project_slug\")\n        if not isinstance(slug, str):\n            raise ProjectRegistryError(f\"Manifest {manifest_path} missing 'project_slug'.\")\n        _validate_slug(slug)\n        display_name = data.get(\"display_name\") or slug\n        return ProjectMetadata(slug=slug, display_name=display_name, root=project_dir, manifest=data)\nimplementation \"nexa_inference/serving/capabilities.py\":92-103 (anchor 92, blob bd35dda7519db15c542182cb2a4b2f2851a82224)\ndef _load_checkpoint_metadata(checkpoint_path: Path) -> dict[str, Any]:\n    # Security fix (CWE-502): use weights_only=True to prevent arbitrary code\n    # execution via malicious pickle payloads embedded in checkpoint files.\n    # This function only reads metadata (plain dicts), so weights_only=True is\n    # safe and sufficient here.\n    try:\n        payload = torch.load(checkpoint_path, map_location=\"cpu\", weights_only=True)\n    except Exception:\n        return {}\n    if isinstance(payload, dict):\n        return payload\n    return {}",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 86,
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 100,
+        "match_terms": [
+          "checkout",
+          "version"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_compute/data/versioning.py",
+        "role": "implementation",
+        "start_line": 86,
+        "symbol": "DataVersionControl.checkout",
+        "text": "    def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:\n        \"\"\"Restore a dataset version to a directory.\"\"\"\n        version = self._load_version_meta(name, version_hash)\n        target_dir = target_dir.resolve()\n        target_dir.mkdir(parents=True, exist_ok=True)\n\n        for rel_path, blob_hash in version.files.items():\n            blob_path = self._get_blob_path(blob_hash)\n            dest_path = target_dir / rel_path\n            dest_path.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copy2(blob_path, dest_path)\n\n        LOGGER.info(\n            \"dataset_checkout\", extra={\"dataset_name\": name, \"version\": version_hash, \"target\": str(target_dir)}\n        )"
+      },
+      {
+        "anchor_line": 145,
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 161,
+        "match_terms": [
+          "metadata",
+          "version"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_compute/data/versioning.py",
+        "role": "implementation",
+        "start_line": 145,
+        "symbol": "DataVersionControl._load_version_meta",
+        "text": "    def _load_version_meta(self, name: str, version_hash: str) -> DatasetVersion:\n        meta_path = self.meta_store / name / f\"{version_hash}.json\"\n        if not meta_path.exists():\n            raise ValueError(f\"Version {version_hash} for dataset {name} not found\")\n\n        with meta_path.open(\"r\") as f:\n            data = json.load(f)\n\n        return DatasetVersion(\n            name=data[\"name\"],\n            version=data[\"version\"],\n            files=data[\"files\"],\n            metadata=data[\"metadata\"],\n            created_at=data[\"created_at\"],\n            created_by=data[\"created_by\"],\n            parent_version=data.get(\"parent_version\"),\n        )"
+      },
+      {
+        "anchor_line": 140,
+        "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 153,
+        "match_terms": [
+          "metadata"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_compute/core/project_registry.py",
+        "role": "implementation",
+        "start_line": 140,
+        "symbol": "ProjectRegistry._load_metadata",
+        "text": "    def _load_metadata(self, project_dir: Path) -> Optional[ProjectMetadata]:\n        manifest_path = project_dir / \"manifests\" / \"project_manifest.json\"\n        if not manifest_path.exists():\n            # Documentation projects existed before the scaffold contract. The\n            # lifecycle registry owns their status; this legacy registry owns\n            # only directories that opt into the scaffold manifest.\n            return None\n        data = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n        slug = data.get(\"project_slug\")\n        if not isinstance(slug, str):\n            raise ProjectRegistryError(f\"Manifest {manifest_path} missing 'project_slug'.\")\n        _validate_slug(slug)\n        display_name = data.get(\"display_name\") or slug\n        return ProjectMetadata(slug=slug, display_name=display_name, root=project_dir, manifest=data)"
+      },
+      {
+        "anchor_line": 92,
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 103,
+        "match_terms": [
+          "metadata"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_inference/serving/capabilities.py",
+        "role": "implementation",
+        "start_line": 92,
+        "symbol": "_load_checkpoint_metadata",
+        "text": "def _load_checkpoint_metadata(checkpoint_path: Path) -> dict[str, Any]:\n    # Security fix (CWE-502): use weights_only=True to prevent arbitrary code\n    # execution via malicious pickle payloads embedded in checkpoint files.\n    # This function only reads metadata (plain dicts), so weights_only=True is\n    # safe and sufficient here.\n    try:\n        payload = torch.load(checkpoint_path, map_location=\"cpu\", weights_only=True)\n    except Exception:\n        return {}\n    if isinstance(payload, dict):\n        return payload\n    return {}"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "load"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

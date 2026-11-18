@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+      "line_end": 797,
+      "line_start": 787,
+      "path": "tests/materials/test_materials_production.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_scale_runner_balances_real_input_paths_by_size(tmp_path: Path) -> None:\n    paths = []\n    for index, size in enumerate([10, 9, 2, 1]):\n        path = tmp_path / f\"source-{index}.aselmdb\"\n        path.write_bytes(b\"x\" * size)\n        paths.append(path)\n\n    groups = _balanced_path_groups(paths, shard_count=2)\n    group_sizes = sorted(sum(path.stat().st_size for path in group) for group in groups)\n\n    assert group_sizes == [11, 11]"
+    },
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 447,
+      "line_start": 441,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_raises_on_size_mismatch(self, tmp_path):\n        src = tmp_path / \"src.bin\"\n        dst = tmp_path / \"dst.bin\"\n        src.write_bytes(b\"abc\")\n        dst.write_bytes(b\"ab\")\n        with pytest.raises(IOError, match=\"size mismatch\"):\n            _verify_checksum(src, dst)"
+    },
+    {
+      "git_blob": "29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd",
+      "line_end": 61,
+      "line_start": 53,
+      "path": "tests/infra/test_experiment_mirror_scan_cache.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_equal_size_content_change_with_restored_mtime_is_detected(tmp_path):\n    worker, source, transport = mirror(tmp_path)\n    worker.scan_and_process()\n    before = source.stat()\n    source.write_bytes(b\"changed! checkpoint!\")\n    assert source.stat().st_size == before.st_size\n    os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))\n    worker.scan_and_process()\n    assert len(transport.uploads) == 2"
+    },
+    {
+      "git_blob": "65c3c28cf09a9e1b0ff01272e57bbff97cbb0100",
+      "line_end": 339,
+      "line_start": 298,
+      "path": "tests/msms/test_msms_frontend.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_select_hdf5_files_respects_file_and_byte_caps(monkeypatch):\n    monkeypatch.setattr(\n        \"huggingface_hub.list_repo_files\",\n        lambda repo_id, repo_type, token: [\n            \"data/GeMS_A.hdf5\",\n            \"data/GeMS_B.hdf5\",\n            \"data/GeMS_C.hdf5\",\n        ],\n    )\n\n    class _Sibling:\n        def __init__(self, name, size):\n            self.rfilename = name\n            self.size = size\n\n    class _Info:\n        siblings = [\n            _Sibling(\"data/GeMS_A.hdf5\", 10),\n            _Sibling(\"data/GeMS_B.hdf5\", 15),\n            _Sibling(\"data/GeMS_C.hdf5\", 20),\n        ]\n\n    class _Api:\n        def __init__(self, token=None):\n            self.token = token\n\n        def dataset_info(self, repo_id, files_metadata=True):\n            return _Info()\n\n    monkeypatch.setattr(\"huggingface_hub.HfApi\", _Api)\n\n    selected, sizes = spp.select_hdf5_files(\n        dataset_id=\"roman-bushuiev/GeMS\",\n        data_dir=\"data\",\n        hf_token=None,\n        max_files=2,\n        max_bytes=25,\n    )\n\n    assert selected == [\"data/GeMS_A.hdf5\", \"data/GeMS_B.hdf5\"]\n    assert sizes[\"data/GeMS_A.hdf5\"] == 10\n    assert sizes[\"data/GeMS_B.hdf5\"] == 15"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

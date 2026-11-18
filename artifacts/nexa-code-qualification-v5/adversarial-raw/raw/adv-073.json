@@ -1,0 +1,49 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/artifacts.py\":156-164 (anchor 156, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\ndef _finalise(tmp_dir: Path, final_dir: Path) -> None:\n    _fsync_path(tmp_dir)\n    if final_dir.exists():\n        raise ArtifactError(f\"artifact already exists: {final_dir}\")\n    tmp_dir.rename(final_dir)\n    complete_marker = final_dir / COMPLETE_MARKER\n    complete_marker.touch()\n    _fsync_path(complete_marker)\n    _fsync_path(final_dir)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 156,
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 164,
+        "match_terms": [
+          "already",
+          "artifact",
+          "core",
+          "finalise",
+          "nexa",
+          "py"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/artifacts.py",
+        "role": "implementation",
+        "start_line": 156,
+        "symbol": "_finalise",
+        "text": "def _finalise(tmp_dir: Path, final_dir: Path) -> None:\n    _fsync_path(tmp_dir)\n    if final_dir.exists():\n        raise ArtifactError(f\"artifact already exists: {final_dir}\")\n    tmp_dir.rename(final_dir)\n    complete_marker = final_dir / COMPLETE_MARKER\n    complete_marker.touch()\n    _fsync_path(complete_marker)\n    _fsync_path(final_dir)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

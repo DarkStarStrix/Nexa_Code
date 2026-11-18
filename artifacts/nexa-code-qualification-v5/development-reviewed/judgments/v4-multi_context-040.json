@@ -1,0 +1,273 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 61,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 116,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-040",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "literal_anchors": [
+              "def send(self, alert: Alert) -> None:",
+              "color_map = {",
+              "AlertSeverity.INFO: \"#36a64f\","
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "7d9526816f91fe22a8de0b2718644dc7c2a15fddacf3660e8d0e35b282d4ae09",
+            "symbols": [
+              {
+                "line_end": 99,
+                "line_start": 54,
+                "symbol": "SlackBackend"
+              },
+              {
+                "line_end": 99,
+                "line_start": 61,
+                "symbol": "send"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "literal_anchors": [
+              "def alert(",
+              "self,",
+              "title: str,"
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a184c23606922e05713f1c3c8f0aed994895d7c71dcc560139f75f5edbdd47a1",
+            "symbols": [
+              {
+                "line_end": 142,
+                "line_start": 102,
+                "symbol": "AlertManager"
+              },
+              {
+                "line_end": 142,
+                "line_start": 116,
+                "symbol": "alert"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "AlertManager constructor registers Slack but does not construct an Alert payload or expose Slack attachment fields and webhook POST; neither requested component is shown.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need title/message/source/severity/UTC timestamp/metadata in Alert AND Slack fields/retry POST. No delivery guarantee."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 61,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 116,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 61,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 116,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "480e702983b0d5248cd4a6f463246d3d2269429bc48faf8ac53426bc55569848",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "42ce9503c1ada4d800cbfd149f23cc36cfc65a3b1554c401fe874f40dd42ec23",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 111,
+            "line_start": 105,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 111,
+            "line_start": 105,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "01d6dbc5dfb18e4fb579b94ebcb49d68d23f48a99eb116b23320a45c0e797371",
+        "state": "pass"
+      },
+      "passage_sha256": "42c5009c3a9a1e6cacf21b8cd0c975ae772349d616b26c8d4f958b64cbc69360",
+      "relevance": {
+        "reason": "AlertManager constructor registers Slack but does not construct an Alert payload or expose Slack attachment fields and webhook POST; neither requested component is shown. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 111,
+            "line_start": 105,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 142,
+            "line_start": 116,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "AlertManager constructor registers Slack but does not construct an Alert payload or expose Slack attachment fields and webhook POST; neither requested component is shown.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 61,
+        "path": "nexa_compute/monitoring/alerts.py"
+      },
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 142,
+        "line_start": 116,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "b918bf8251a9e870f8fb08d9b5e4b3a223de844cbff36fbf38ed007d3da436ab",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/cli.py\":165-177 (anchor 165, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 165,
+        "end_line": 177,
+        "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))",
+        "anchor_line": 165,
+        "encoding": "utf-8",
+        "symbol": "compare_results",
+        "match_terms": [
+          "comparison",
+          "result",
+          "statu"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

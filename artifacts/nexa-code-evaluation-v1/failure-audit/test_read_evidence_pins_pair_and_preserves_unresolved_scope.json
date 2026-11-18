@@ -1,0 +1,19 @@
+{
+  "test": "test_read_evidence_pins_pair_and_preserves_unresolved_scope",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Which test checks the missing packet checksum?",
+      "status": "insufficient_evidence",
+      "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_read_evidence_pins_pair_and_preserves_unresolved_scope (test_nexa_code.SnapshotTests.test_read_evidence_pins_pair_and_preserves_unresolved_scope)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 755, in test_read_evidence_pins_pair_and_preserves_unresolved_scope\n    self.assertEqual(paired[\"status\"], \"static_pair\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'insufficient_evidence' != 'static_pair'\n- insufficient_evidence\n+ static_pair\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.165s\n\nFAILED (failures=1)\n",
+  "category": "Unsafe test expectation",
+  "audit_evidence": "The supposed checksum test calls a function that raises without a raises context or assertion. It does not verify the checksum behavior, yet expects a static_pair to be published.",
+  "smallest_defensible_followup": "Replace the positive fixture with an actual assertion; retain the old fixture as an abstention case.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

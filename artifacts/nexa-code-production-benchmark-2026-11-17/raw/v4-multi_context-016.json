@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_inference/materials/benchmark_candidates.py\":5079-5095 (anchor 5079, blob 1371e315474ee9163d11809694aafaac1b2211ac)\ndef _profile_native_no_repair_accounting(selection: dict[str, Any]) -> bool:\n    contract = str(selection.get(\"generator_contract\", \"native\"))\n    learned_contract_valid = contract != LEARNED_FACTORIZED_NATIVE_CONTRACT or (\n        selection.get(\"learned_factorized_decoders\") == [\"autoregressive_element_count_v1\"]\n        and bool(selection.get(\"learned_factorized_native_unconstrained\"))\n        and selection.get(\"generation_claim_scope\")\n        == \"fully_chemistry_masked_template_geometry_conditioned_composition\"\n    )\n    return (\n        contract in {\"native\", LEARNED_FACTORIZED_NATIVE_CONTRACT}\n        and learned_contract_valid\n        and bool(selection.get(\"sampler_composition_first\")) is False\n        and bool(selection.get(\"sampler_lemat_projection\")) is False\n        and bool(selection.get(\"lemat_geometry_bridge\")) is False\n        and bool(selection.get(\"volume_lattice_scale_bridge\")) is False\n        and bool(selection.get(\"project_allowed_elements\")) is False\n    )\nimplementation \"nexa_data/distill/filter_pairs.py\":77-94 (anchor 77, blob ccf758827ecce1e27f64d4f6c6e9667e48422319)\ndef run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")\nimplementation \"nexa_data/distill/filter_pairs.py\":49-61 (anchor 49, blob ccf758827ecce1e27f64d4f6c6e9667e48422319)\ndef apply_filters(df: pd.DataFrame, config: LegacyFilterConfig) -> pd.DataFrame:\n    \"\"\"Apply heuristic filters to the DataFrame.\"\"\"\n\n    results, passes = [], []\n    for _, row in df.iterrows():\n        flags = basic_filters(row.to_dict(), config=config)\n        passes.append(flags[\"passes_all\"])\n        results.append(flags)\n\n    flags_df = pd.DataFrame(results)\n    combined = pd.concat([df.reset_index(drop=True), flags_df], axis=1)\n    combined[\"quality_pass\"] = passes\n    return combined\nimplementation \"nexa_perf/core/research.py\":143-149 (anchor 143, blob de33f19cf6ca29d69c7313b6e285590eb3b2bcb6)\n    def accounting(self) -> Self:\n        ids = [attempt.attempt_id for attempt in self.attempts]\n        if len(ids) != len(set(ids)):\n            raise ValueError(\"duplicate attempt identity\")\n        if self.status == \"open\" and self.exhausted():\n            raise ValueError(\"exhausted campaign cannot remain open\")\n        return self"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "start_line": 5079,
+        "end_line": 5095,
+        "text": "def _profile_native_no_repair_accounting(selection: dict[str, Any]) -> bool:\n    contract = str(selection.get(\"generator_contract\", \"native\"))\n    learned_contract_valid = contract != LEARNED_FACTORIZED_NATIVE_CONTRACT or (\n        selection.get(\"learned_factorized_decoders\") == [\"autoregressive_element_count_v1\"]\n        and bool(selection.get(\"learned_factorized_native_unconstrained\"))\n        and selection.get(\"generation_claim_scope\")\n        == \"fully_chemistry_masked_template_geometry_conditioned_composition\"\n    )\n    return (\n        contract in {\"native\", LEARNED_FACTORIZED_NATIVE_CONTRACT}\n        and learned_contract_valid\n        and bool(selection.get(\"sampler_composition_first\")) is False\n        and bool(selection.get(\"sampler_lemat_projection\")) is False\n        and bool(selection.get(\"lemat_geometry_bridge\")) is False\n        and bool(selection.get(\"volume_lattice_scale_bridge\")) is False\n        and bool(selection.get(\"project_allowed_elements\")) is False\n    )",
+        "anchor_line": 5079,
+        "encoding": "utf-8",
+        "symbol": "_profile_native_no_repair_accounting",
+        "match_terms": [
+          "account",
+          "accounting",
+          "valid"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/filter_pairs.py",
+        "blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+        "start_line": 77,
+        "end_line": 94,
+        "text": "def run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")",
+        "anchor_line": 77,
+        "encoding": "utf-8",
+        "symbol": "run_filtering",
+        "match_terms": [
+          "filter",
+          "filtering"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/filter_pairs.py",
+        "blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+        "start_line": 49,
+        "end_line": 61,
+        "text": "def apply_filters(df: pd.DataFrame, config: LegacyFilterConfig) -> pd.DataFrame:\n    \"\"\"Apply heuristic filters to the DataFrame.\"\"\"\n\n    results, passes = [], []\n    for _, row in df.iterrows():\n        flags = basic_filters(row.to_dict(), config=config)\n        passes.append(flags[\"passes_all\"])\n        results.append(flags)\n\n    flags_df = pd.DataFrame(results)\n    combined = pd.concat([df.reset_index(drop=True), flags_df], axis=1)\n    combined[\"quality_pass\"] = passes\n    return combined",
+        "anchor_line": 49,
+        "encoding": "utf-8",
+        "symbol": "apply_filters",
+        "match_terms": [
+          "filter",
+          "result"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_perf/core/research.py",
+        "blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+        "start_line": 143,
+        "end_line": 149,
+        "text": "    def accounting(self) -> Self:\n        ids = [attempt.attempt_id for attempt in self.attempts]\n        if len(ids) != len(set(ids)):\n            raise ValueError(\"duplicate attempt identity\")\n        if self.status == \"open\" and self.exhausted():\n            raise ValueError(\"exhausted campaign cannot remain open\")\n        return self",
+        "anchor_line": 143,
+        "encoding": "utf-8",
+        "symbol": "Campaign.accounting",
+        "match_terms": [
+          "account",
+          "accounting"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

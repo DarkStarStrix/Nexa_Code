@@ -1,0 +1,108 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":90-97 (anchor 90, blob eacb4d641b6609cec94340633f1c5f573e751998)\n    def content_identity(self) -> str:\n        self.validate()\n        payload = {\n            \"protocol_id\": self.protocol_id,\n            \"observations\": [asdict(x) for x in self.observations],\n            \"measurements\": [asdict(x) for x in self.measurements],\n        }\n        return _digest(payload)\nimplementation \"nexa_data/msms/utils.py\":217-231 (anchor 217, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    def check(self, sample_id: str, shard_index: int = 0) -> bool:\n        self.total_checked += 1\n        if self.use_bloom_filter and self.bloom_filter:\n            if sample_id not in self.bloom_filter:\n                self.bloom_filter.add(sample_id)\n                self._add_to_db(sample_id, shard_index)\n                return False\n        cursor = self.conn.execute(\"SELECT 1 FROM seen_ids WHERE sample_id = ?\", (sample_id,))\n        if cursor.fetchone():\n            self.duplicate_count += 1\n            return True\n        self._add_to_db(sample_id, shard_index)\n        if self.use_bloom_filter and self.bloom_filter:\n            self.bloom_filter.add(sample_id)\n        return False\nimplementation \"nexa_infra/experiments/ssh_binding.py\":71-100 (anchor 71, blob 1c4283a8794676af134cba902542c60875536bfa)\ndef validate_binding(binding: SSHBinding, *, current_pod_id: str, current_host: str) -> dict:\n    if binding.pod_id != current_pod_id:\n        raise ValueError(\"SSH binding belongs to another allocation\")\n    if binding.host != current_host:\n        raise ValueError(\"SSH route differs from the current assigned provider route\")\n    identity = Path(binding.identity_file)\n    if not identity.is_file() or key_fingerprint(identity) != binding.identity_fingerprint:\n        raise ValueError(\"configured SSH identity changed; no fallback key will be selected\")\n    hosts = Path(binding.known_hosts_file)\n    if hashlib.sha256(hosts.read_bytes()).hexdigest() != binding.known_hosts_sha256:\n        raise ValueError(\"pinned SSH host keys changed\")\n    result = subprocess.run([\"ssh\", \"-G\", binding.alias], check=True, capture_output=True, text=True, timeout=15)\n    effective: dict[str, list[str]] = {}\n    for line in result.stdout.splitlines():\n        key, _, value = line.partition(\" \")\n        effective.setdefault(key, []).append(value)\n    expected = {\n        \"hostname\": [binding.host],\n        \"user\": [binding.user],\n        \"port\": [str(binding.port)],\n        \"identityfile\": [binding.identity_file],\n        \"identitiesonly\": [\"yes\"],\n        \"userknownhostsfile\": [binding.known_hosts_file],\n        \"controlpath\": [binding.control_path],\n    }\n    if any(effective.get(key) != value for key, value in expected.items()):\n        raise ValueError(\"effective OpenSSH configuration differs from the reviewed binding\")\n    if effective.get(\"stricthostkeychecking\") not in ([\"true\"], [\"yes\"]):\n        raise ValueError(\"strict SSH host-key checking is required\")\n    return {\"passed\": True, \"pod_id\": binding.pod_id, \"alias\": binding.alias, \"fallback_keys_allowed\": False}\nimplementation \"nexa_evals/core/protocol.py\":28-40 (anchor 28, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/evidence.py",
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "start_line": 90,
+        "end_line": 97,
+        "text": "    def content_identity(self) -> str:\n        self.validate()\n        payload = {\n            \"protocol_id\": self.protocol_id,\n            \"observations\": [asdict(x) for x in self.observations],\n            \"measurements\": [asdict(x) for x in self.measurements],\n        }\n        return _digest(payload)",
+        "anchor_line": 90,
+        "encoding": "utf-8",
+        "symbol": "EvidenceBundle.content_identity",
+        "match_terms": [
+          "bundle",
+          "identity",
+          "observation",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 217,
+        "end_line": 231,
+        "text": "    def check(self, sample_id: str, shard_index: int = 0) -> bool:\n        self.total_checked += 1\n        if self.use_bloom_filter and self.bloom_filter:\n            if sample_id not in self.bloom_filter:\n                self.bloom_filter.add(sample_id)\n                self._add_to_db(sample_id, shard_index)\n                return False\n        cursor = self.conn.execute(\"SELECT 1 FROM seen_ids WHERE sample_id = ?\", (sample_id,))\n        if cursor.fetchone():\n            self.duplicate_count += 1\n            return True\n        self._add_to_db(sample_id, shard_index)\n        if self.use_bloom_filter and self.bloom_filter:\n            self.bloom_filter.add(sample_id)\n        return False",
+        "anchor_line": 217,
+        "encoding": "utf-8",
+        "symbol": "DiskBackedDuplicateWatchdog.check",
+        "match_terms": [
+          "duplicate",
+          "ids"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/ssh_binding.py",
+        "blob": "1c4283a8794676af134cba902542c60875536bfa",
+        "start_line": 71,
+        "end_line": 100,
+        "text": "def validate_binding(binding: SSHBinding, *, current_pod_id: str, current_host: str) -> dict:\n    if binding.pod_id != current_pod_id:\n        raise ValueError(\"SSH binding belongs to another allocation\")\n    if binding.host != current_host:\n        raise ValueError(\"SSH route differs from the current assigned provider route\")\n    identity = Path(binding.identity_file)\n    if not identity.is_file() or key_fingerprint(identity) != binding.identity_fingerprint:\n        raise ValueError(\"configured SSH identity changed; no fallback key will be selected\")\n    hosts = Path(binding.known_hosts_file)\n    if hashlib.sha256(hosts.read_bytes()).hexdigest() != binding.known_hosts_sha256:\n        raise ValueError(\"pinned SSH host keys changed\")\n    result = subprocess.run([\"ssh\", \"-G\", binding.alias], check=True, capture_output=True, text=True, timeout=15)\n    effective: dict[str, list[str]] = {}\n    for line in result.stdout.splitlines():\n        key, _, value = line.partition(\" \")\n        effective.setdefault(key, []).append(value)\n    expected = {\n        \"hostname\": [binding.host],\n        \"user\": [binding.user],\n        \"port\": [str(binding.port)],\n        \"identityfile\": [binding.identity_file],\n        \"identitiesonly\": [\"yes\"],\n        \"userknownhostsfile\": [binding.known_hosts_file],\n        \"controlpath\": [binding.control_path],\n    }\n    if any(effective.get(key) != value for key, value in expected.items()):\n        raise ValueError(\"effective OpenSSH configuration differs from the reviewed binding\")\n    if effective.get(\"stricthostkeychecking\") not in ([\"true\"], [\"yes\"]):\n        raise ValueError(\"strict SSH host-key checking is required\")\n    return {\"passed\": True, \"pod_id\": binding.pod_id, \"alias\": binding.alias, \"fallback_keys_allowed\": False}",
+        "anchor_line": 71,
+        "encoding": "utf-8",
+        "symbol": "validate_binding",
+        "match_terms": [
+          "binding",
+          "identity"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/protocol.py",
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "start_line": 28,
+        "end_line": 40,
+        "text": "    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")",
+        "anchor_line": 28,
+        "encoding": "utf-8",
+        "symbol": "Protocol.validate",
+        "match_terms": [
+          "ids",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

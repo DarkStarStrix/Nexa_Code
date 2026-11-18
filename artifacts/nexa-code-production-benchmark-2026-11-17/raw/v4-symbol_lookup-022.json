@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/runner.py\":199-213 (anchor 199, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\ndef seal_protocol_result(\n    spec: EvalProtocolRunSpec, evidence: EvidenceBundle, estimates: Mapping[str, Any], *, population_id: str = \"unknown\"\n) -> EvaluationResult:\n    evidence.validate()\n    result = EvaluationResult(\n        uuid4().hex,\n        spec.protocol.protocol_id,\n        population_id,\n        evidence.content_identity(),\n        dict(estimates),\n        acceptance=\"not_evaluated\",\n    )\n    destination = spec.artifacts_root / spec.project_slug / \"protocol\" / result.result_id\n    write_evaluation_result(result, destination)\n    return result\nimplementation \"scripts/materials/evaluate_nexamat_force_oracle.py\":417-465 (anchor 417, blob a95ff45c5b794aaa0b0049f077b9c08a0ff174d4)\ndef evaluate_reference_force_blend_grid(\n    rows: list[dict[str, Any]],\n    predicted_forces: list[np.ndarray],\n    *,\n    blend_values: tuple[float, ...] = (0.25, 0.50),\n) -> dict[str, Any]:\n    \"\"\"Measure how much held-out physical-force correction is needed to clear contraction.\"\"\"\n\n    if len(rows) != len(predicted_forces):\n        raise ValueError(\"rows and predicted_forces must have identical lengths\")\n    reference_forces = [np.asarray(row[\"diffusion_noisy_forces_ev_per_angstrom\"], dtype=float) for row in rows]\n    results: dict[str, Any] = {}\n    for blend in blend_values:\n        if not 0.0 < float(blend) < 1.0:\n            raise ValueError(\"reference-force blend values must be strictly between zero and one\")\n        blended = [\n            (1.0 - float(blend)) * np.asarray(predicted, dtype=float) + float(blend) * reference\n            for predicted, reference in zip(predicted_forces, reference_forces, strict=True)\n        ]\n        key = f\"reference_{int(round(float(blend) * 100)):02d}pct\"\n        results[key] = {\n            \"reference_fraction\": float(blend),\n            \"force_report\": evaluate_teacher_forced_force_oracle(rows, blended),\n            \"stage_schedule\": evaluate_stage_schedule_grid(rows, blended),\n            \"environment_magnitude\": evaluate_environment_magnitude_grid(rows, blended),\n        }\n    ranked = sorted(\n        results,\n        key=lambda key: max(\n            results[key][\"stage_schedule\"][\"best_coordinate_contraction\"],\n            results[key][\"environment_magnitude\"][\"best_coordinate_contraction\"],\n        ),\n        reverse=True,\n    )\n    return {\n        \"schema\": \"nexamat.external_force_oracle.reference_force_blend_grid.v1\",\n        \"diagnostic_only\": True,\n        \"uses_heldout_reference_force\": True,\n        \"factors\": {\n            \"reference_fraction\": [float(value) for value in blend_values],\n            \"mobility\": [\"stage_schedule\", \"environment_magnitude\"],\n        },\n        \"results\": results,\n        \"best_arm\": ranked[0],\n        \"best_coordinate_contraction\": max(\n            results[ranked[0]][\"stage_schedule\"][\"best_coordinate_contraction\"],\n            results[ranked[0]][\"environment_magnitude\"][\"best_coordinate_contraction\"],\n        ),\n    }\nimplementation \"nexa_compute/research/core/agent.py\":1648-1665 (anchor 1648, blob 844757130e8ebf1ebdd91d8c820838104ff922fc)\n    def _extract_best_json_object(self, text: str, preferred_keys: tuple[str, ...] = ()) -> dict[str, Any]:\n        decoder = json.JSONDecoder()\n        candidates: list[tuple[int, int, dict[str, Any]]] = []\n        for start_idx, ch in enumerate(text):\n            if ch != \"{\":\n                continue\n            try:\n                parsed, end_idx = decoder.raw_decode(text[start_idx:])\n            except json.JSONDecodeError:\n                continue\n            if not isinstance(parsed, dict):\n                continue\n            score = sum(10 for key in preferred_keys if key in parsed) + len(parsed)\n            candidates.append((score, end_idx, parsed))\n        if not candidates:\n            raise ValueError(\"Unable to locate JSON object in model output.\")\n        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)\n        return candidates[0][2]\nimplementation \"nexa_evals/cli.py\":94-99 (anchor 94, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/runner.py",
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "start_line": 199,
+        "end_line": 213,
+        "text": "def seal_protocol_result(\n    spec: EvalProtocolRunSpec, evidence: EvidenceBundle, estimates: Mapping[str, Any], *, population_id: str = \"unknown\"\n) -> EvaluationResult:\n    evidence.validate()\n    result = EvaluationResult(\n        uuid4().hex,\n        spec.protocol.protocol_id,\n        population_id,\n        evidence.content_identity(),\n        dict(estimates),\n        acceptance=\"not_evaluated\",\n    )\n    destination = spec.artifacts_root / spec.project_slug / \"protocol\" / result.result_id\n    write_evaluation_result(result, destination)\n    return result",
+        "anchor_line": 199,
+        "encoding": "utf-8",
+        "symbol": "seal_protocol_result",
+        "match_terms": [
+          "acceptance",
+          "protocol"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/materials/evaluate_nexamat_force_oracle.py",
+        "blob": "a95ff45c5b794aaa0b0049f077b9c08a0ff174d4",
+        "start_line": 417,
+        "end_line": 465,
+        "text": "def evaluate_reference_force_blend_grid(\n    rows: list[dict[str, Any]],\n    predicted_forces: list[np.ndarray],\n    *,\n    blend_values: tuple[float, ...] = (0.25, 0.50),\n) -> dict[str, Any]:\n    \"\"\"Measure how much held-out physical-force correction is needed to clear contraction.\"\"\"\n\n    if len(rows) != len(predicted_forces):\n        raise ValueError(\"rows and predicted_forces must have identical lengths\")\n    reference_forces = [np.asarray(row[\"diffusion_noisy_forces_ev_per_angstrom\"], dtype=float) for row in rows]\n    results: dict[str, Any] = {}\n    for blend in blend_values:\n        if not 0.0 < float(blend) < 1.0:\n            raise ValueError(\"reference-force blend values must be strictly between zero and one\")\n        blended = [\n            (1.0 - float(blend)) * np.asarray(predicted, dtype=float) + float(blend) * reference\n            for predicted, reference in zip(predicted_forces, reference_forces, strict=True)\n        ]\n        key = f\"reference_{int(round(float(blend) * 100)):02d}pct\"\n        results[key] = {\n            \"reference_fraction\": float(blend),\n            \"force_report\": evaluate_teacher_forced_force_oracle(rows, blended),\n            \"stage_schedule\": evaluate_stage_schedule_grid(rows, blended),\n            \"environment_magnitude\": evaluate_environment_magnitude_grid(rows, blended),\n        }\n    ranked = sorted(\n        results,\n        key=lambda key: max(\n            results[key][\"stage_schedule\"][\"best_coordinate_contraction\"],\n            results[key][\"environment_magnitude\"][\"best_coordinate_contraction\"],\n        ),\n        reverse=True,\n    )\n    return {\n        \"schema\": \"nexamat.external_force_oracle.reference_force_blend_grid.v1\",\n        \"diagnostic_only\": True,\n        \"uses_heldout_reference_force\": True,\n        \"factors\": {\n            \"reference_fraction\": [float(value) for value in blend_values],\n            \"mobility\": [\"stage_schedule\", \"environment_magnitude\"],\n        },\n        \"results\": results,\n        \"best_arm\": ranked[0],\n        \"best_coordinate_contraction\": max(\n            results[ranked[0]][\"stage_schedule\"][\"best_coordinate_contraction\"],\n            results[ranked[0]][\"environment_magnitude\"][\"best_coordinate_contraction\"],\n        ),\n    }",
+        "anchor_line": 417,
+        "encoding": "utf-8",
+        "symbol": "evaluate_reference_force_blend_grid",
+        "match_terms": [
+          "reference"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/research/core/agent.py",
+        "blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+        "start_line": 1648,
+        "end_line": 1665,
+        "text": "    def _extract_best_json_object(self, text: str, preferred_keys: tuple[str, ...] = ()) -> dict[str, Any]:\n        decoder = json.JSONDecoder()\n        candidates: list[tuple[int, int, dict[str, Any]]] = []\n        for start_idx, ch in enumerate(text):\n            if ch != \"{\":\n                continue\n            try:\n                parsed, end_idx = decoder.raw_decode(text[start_idx:])\n            except json.JSONDecodeError:\n                continue\n            if not isinstance(parsed, dict):\n                continue\n            score = sum(10 for key in preferred_keys if key in parsed) + len(parsed)\n            candidates.append((score, end_idx, parsed))\n        if not candidates:\n            raise ValueError(\"Unable to locate JSON object in model output.\")\n        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)\n        return candidates[0][2]",
+        "anchor_line": 1648,
+        "encoding": "utf-8",
+        "symbol": "ResearchAgent._extract_best_json_object",
+        "match_terms": [
+          "object"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 94,
+        "end_line": 99,
+        "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))",
+        "anchor_line": 94,
+        "encoding": "utf-8",
+        "symbol": "validate_protocol",
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

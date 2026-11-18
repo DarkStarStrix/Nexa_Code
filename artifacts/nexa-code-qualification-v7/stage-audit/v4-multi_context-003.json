@@ -1,0 +1,209 @@
+{
+  "case_id": "v4-multi_context-003",
+  "category": "multi_context",
+  "primary_state": "pass",
+  "abstention_required": false,
+  "trace": {
+    "operations": [],
+    "topics": [
+      "call",
+      "connect",
+      "enabled",
+      "exception",
+      "extraction",
+      "respect",
+      "retry"
+    ],
+    "identifiers": [
+      "retry_after",
+      "retry_call",
+      "respect_retry_after"
+    ],
+    "known_identifiers": [
+      "retry_call"
+    ],
+    "discovery": [
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 100,
+        "end": 100
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 91,
+        "end": 100
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 91,
+        "end": 91
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_extract_retry_after",
+        "start": 92,
+        "end": 99
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._raise_for_status",
+        "start": 231,
+        "end": 238
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError.__init__",
+        "start": 30,
+        "end": 31
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError",
+        "start": 26,
+        "end": 31
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 129,
+        "end": 132
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._raise_for_status",
+        "start": 239,
+        "end": 246
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError",
+        "start": 26,
+        "end": 28
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError.__init__",
+        "start": 29,
+        "end": 31
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError.__init__",
+        "start": 29,
+        "end": 29
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_compute_delay",
+        "start": 68,
+        "end": 74
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 161,
+        "end": 166
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_compute_delay",
+        "start": 66,
+        "end": 74
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "_compute_delay",
+        "start": 66,
+        "end": 67
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy",
+        "start": 36,
+        "end": 43
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 129,
+        "end": 132
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "RetryPolicy",
+        "start": 36,
+        "end": 43
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 161,
+        "end": 166
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "nexa_compute.core.retry.retry_call",
+        "start": 103,
+        "end": 132
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 103,
+        "end": 132
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 129,
+        "end": 132
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 161,
+        "end": 166
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "nexa_compute.core.retry.retry_call",
+        "start": 103,
+        "end": 132
+      }
+    ],
+    "eligible": [
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 103,
+        "end": 132
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 135,
+        "end": 166
+      }
+    ],
+    "selected": [
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 103,
+        "end": 132
+      }
+    ]
+  },
+  "declared_anchor_reachability": {
+    "discovery": true,
+    "verification_pool": true,
+    "eligible": true,
+    "selected": true
+  },
+  "diagnostic_stage": "declared_anchor_selected_semantics_still_require_review"
+}

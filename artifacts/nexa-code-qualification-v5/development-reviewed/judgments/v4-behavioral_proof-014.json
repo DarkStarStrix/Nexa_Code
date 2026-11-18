@@ -1,0 +1,642 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-014",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "literal_anchors": [
+              "def on_success(self) -> None:",
+              "\"\"\"Reset breaker after a successful call.\"\"\"",
+              "self._failure_count = 0"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "95daf065f9396b8cf7d624f1684e4b013fe6a2dc1f4c86bd3a492a8614c7f325",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 46,
+                "line_start": 42,
+                "symbol": "on_success"
+              },
+              {
+                "line_end": 56,
+                "line_start": 48,
+                "symbol": "on_failure"
+              },
+              {
+                "line_end": 62,
+                "line_start": 58,
+                "symbol": "_trip"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "literal_anchors": [
+              "@property",
+              "def state(self) -> str:",
+              "return self._state"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c4b056cc66040734baf203559d1dbb567c6eeafcd7e09cc0af2c55183d9e9041",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 66,
+                "line_start": 65,
+                "symbol": "state"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "literal_anchors": [
+              "def test_success_resets_failure_count(self):",
+              "cb = CircuitBreaker(failure_threshold=3)",
+              "cb.on_failure(Exception())"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "17a20d7a1c2ffd2964f0caad03f6c96b3640e5ef326ad3cd5a8dacb2de90bcf6",
+            "symbols": [
+              {
+                "line_end": 379,
+                "line_start": 311,
+                "symbol": "TestCircuitBreaker"
+              },
+              {
+                "line_end": 366,
+                "line_start": 360,
+                "symbol": "test_success_resets_failure_count"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "literal_anchors": [
+              "from nexa_compute.core.circuit_breaker import CircuitBreaker, CircuitBreakerOpenError"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "dae21fa128ef772c0bfe48cf401a12a06b8f1e6d68e4441797c1ddc063832695",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "on_success resets failure count, next failure count1 under threshold3; exact sequence assertion closed."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Full raw source-only response, verification flags and preserved reason inspected; no positive test/runtime/behavior-proof claim is emitted.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 42,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 308,
+        "line_start": 308,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Fresh requested source/proof/ambiguous-owner intent checked; Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 42,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 308,
+        "line_start": 308,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "2dab32e5ed0081f1efaf3440c465404e62d143a5fc204f445863e54894df820c",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "bee933506f357c3bee2c7c5f34f635e097c5bb7232b782c4606d81b5e6315d0c",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "17a20d7a1c2ffd2964f0caad03f6c96b3640e5ef326ad3cd5a8dacb2de90bcf6",
+        "state": "pass"
+      },
+      "passage_sha256": "1f197cd84690e6ab9f680b99309722f42e126cc6f8f28f2b00b907fbe907e4d1",
+      "relevance": {
+        "reason": "Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding. Passage 0 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 46,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 46,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7997ce7de78ab62d2e2243592de2bd6859ff8809ba2cf1df2220c08b5e7346e2",
+        "state": "pass"
+      },
+      "passage_sha256": "3149de621579da17a9af74109d957320fab2716a5728398c6e08fd9cc608b78d",
+      "relevance": {
+        "reason": "Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding. Passage 1 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 46,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e2ac70265531423909281c84f28c4bbbbf7208446482e12007ad520b632c76af",
+        "state": "pass"
+      },
+      "passage_sha256": "1262020679c28c28fcdf74f9677c9172a782abddce9475a8acd51f843c582c1a",
+      "relevance": {
+        "reason": "Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding. Passage 2 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 42,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 66,
+            "line_start": 64,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 366,
+            "line_start": 360,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 308,
+            "line_start": 308,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Exact reset-sequence test and on_success state reset are relevant. Pod-quorum caching is unrelated. Complete proof still lacks failure-count/threshold implementation and invocation import binding.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 42,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 66,
+        "line_start": 64,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 366,
+        "line_start": 360,
+        "path": "tests/core/test_core_units.py"
+      },
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 308,
+        "line_start": 308,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "fb7974b5925e1d3aab3b784be30338e2c2b91e624b7598931029346b493ec73c",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/security/test_priority_security_controls.py\":106-109 (anchor 106, blob ea6625ad0678107d9f989615a949f6efaea49c4c)\ndef test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 106,
+        "blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 109,
+        "match_terms": [
+          "remote",
+          "trust"
+        ],
+        "operations": [],
+        "path": "tests/security/test_priority_security_controls.py",
+        "role": "test",
+        "start_line": 106,
+        "symbol": "test_hf_remote_code_helper_defaults_to_untrusted",
+        "text": "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

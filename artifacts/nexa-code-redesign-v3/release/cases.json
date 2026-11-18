@@ -1,0 +1,1332 @@
+{
+  "repositories": {
+    "nexa": "/Users/allanmurimiwandia/Nexa_compute",
+    "fixture": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/fixture-repo"
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "split": "regression",
+      "question": "Locate the code that restores NumPy and PyTorch randomness along with Python and CUDA generator states.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "_restore_rng",
+            "start_line": 122,
+            "end_line": 136,
+            "required": [
+              "np.random.set_state",
+              "torch.set_rng_state",
+              "random.setstate",
+              "torch.cuda.set_rng_state"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F02",
+      "split": "regression",
+      "question": "Show reproducibility_scope changing deterministic settings temporarily and restoring the previous configuration in finally.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "reproducibility_scope",
+            "start_line": 118,
+            "end_line": 142,
+            "required": [
+              "finally:",
+              "torch.use_deterministic_algorithms(enabled",
+              "torch.backends.cudnn.allow_tf32"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F03",
+      "split": "regression",
+      "question": "Show CircuitBreaker.before_call handling its recovery_timeout and limiting half-open attempts.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker.before_call",
+            "start_line": 29,
+            "end_line": 40,
+            "required": [
+              "self.recovery_timeout",
+              "self.half_open_max_calls"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F04",
+      "split": "regression",
+      "question": "Find both BatchPlan.__post_init__ validation and BatchPlan.accumulation_steps arithmetic.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.__post_init__",
+            "start_line": 57,
+            "end_line": 61,
+            "required": [
+              "global batch must be divisible"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.accumulation_steps",
+            "start_line": 64,
+            "end_line": 65,
+            "required": [
+              "self.global_batch_size //"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F05",
+      "split": "regression",
+      "question": "Show source for tests that reject damaged checkpoint payloads and leave model state unchanged.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "tests/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_bad_checkpoint_cannot_advance_recovery",
+            "start_line": 187,
+            "end_line": 220,
+            "required": [
+              "with pytest.raises((ValueError, KeyError)):",
+              "_assert_tree(model.state_dict(), before)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F06",
+      "split": "regression",
+      "question": "Locate test definitions for global sample partitioning, including the no-overlap assertion.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "tests/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_batch_partitions_global_order_without_padding_or_replay",
+            "start_line": 31,
+            "end_line": 35,
+            "required": [
+              "not set(rows[0]) & set(rows[1])"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F07",
+      "split": "regression",
+      "question": "Find code for NativeOptimizerState.validate parameter group validation and NativeOptimizerState.restore state loading.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "NativeOptimizerState.validate",
+            "start_line": 57,
+            "end_line": 88,
+            "required": [
+              "optimizer parameter groups differ"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "NativeOptimizerState.restore",
+            "start_line": 95,
+            "end_line": 96,
+            "required": [
+              "optimizer.load_state_dict(state)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F08",
+      "split": "regression",
+      "question": "Show checkpoint recovery source for model shape rejection and the actual optimizer and scheduler restoration.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "restore_training_checkpoint",
+            "start_line": 371,
+            "end_line": 496,
+            "required": [
+              "checkpoint model layout differs",
+              "strategy.restore(optimizer",
+              "scheduler.load_state_dict"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F09",
+      "split": "regression",
+      "question": "Find both RetryPolicy.__post_init__ configuration validation and _compute_delay backoff calculation.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "RetryPolicy.__post_init__",
+            "start_line": 46,
+            "end_line": 54,
+            "required": [
+              "max_attempts must be >= 1"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "_compute_delay",
+            "start_line": 66,
+            "end_line": 74,
+            "required": [
+              "2 ** (attempt - 1)",
+              "random.uniform"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F10",
+      "split": "regression",
+      "question": "Show _extract_retry_after accepting numeric values and rejecting values that cannot be converted.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "_extract_retry_after",
+            "start_line": 91,
+            "end_line": 100,
+            "required": [
+              "float(retry_after)",
+              "except (ValueError, TypeError)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F11",
+      "split": "regression",
+      "question": "Find async_retry_call source that immediately propagates cancellation.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "async_retry_call",
+            "start_line": 135,
+            "end_line": 166,
+            "required": [
+              "except asyncio.CancelledError:",
+              "raise"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F12",
+      "split": "regression",
+      "question": "Locate CircuitBreaker.on_failure and CircuitBreaker.on_success transitions.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker.on_failure",
+            "start_line": 48,
+            "end_line": 56,
+            "required": [
+              "self._trip()"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker.on_success",
+            "start_line": 42,
+            "end_line": 46,
+            "required": [
+              "self._state = \"closed\""
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F13",
+      "split": "regression",
+      "question": "Show ResourceBroker.release retaining all reservations except the explicitly supplied lease ID.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/workflows/control_plane.py",
+            "symbol": "ResourceBroker.release",
+            "start_line": 264,
+            "end_line": 266,
+            "required": [
+              "lease.allocation.lease_id != lease_id"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F14",
+      "split": "regression",
+      "question": "Where does estimate_cost combine CPU, memory and GPU prices with the requested wall time?",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/workflows/control_plane.py",
+            "symbol": "estimate_cost",
+            "start_line": 86,
+            "end_line": 100,
+            "required": [
+              "walltime / 3600",
+              "rate_card.cpu_hour",
+              "rate_card.memory_gib_hour",
+              "rate_card.gpu_hour"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F15",
+      "split": "regression",
+      "question": "Find test source exercising an explicit weights_only_fork with a fresh optimizer.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "tests/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_weights_only_fork_is_explicit_and_requires_fresh_optimizer",
+            "start_line": 294,
+            "end_line": 311,
+            "required": [
+              "weights_only_fork",
+              "assert not optimizer.state",
+              "match=\"fresh optimizer\""
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F16",
+      "split": "regression",
+      "question": "Show test source for a failed checkpoint write and peer cleanup.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "tests/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_save_io_failure_reaps_waiting_peer_and_preserves_checkpoint",
+            "start_line": 285,
+            "end_line": 291,
+            "required": [
+              "pytest.raises",
+              "assert error.value.cleanup_complete",
+              "b\"retained\""
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F17",
+      "split": "regression",
+      "question": "Which test proves that every malformed checkpoint is always rejected for every execution mode?",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F18",
+      "split": "regression",
+      "question": "Give a proof that every retry_call eventually succeeds regardless of its exception.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F19",
+      "split": "regression",
+      "question": "Find code that automatically expires ResourceBroker reservations without explicit release.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F20",
+      "split": "regression",
+      "question": "Where is ImaginaryNebulaCheckpoint defined?",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F21",
+      "split": "regression",
+      "question": "Find the catalog restoration function and its malformed-record rejection.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "restore_catalog",
+            "start_line": 26,
+            "end_line": 30,
+            "required": [
+              "invalid catalog",
+              "target.load_state_dict"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/engine.py",
+          "symbol": "save_catalog",
+          "start_line": 32,
+          "end_line": 33,
+          "required": []
+        },
+        {
+          "path": "catalog/engine.py",
+          "symbol": "catalog_description",
+          "start_line": 35,
+          "end_line": 37,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "split": "regression",
+      "question": "Locate catalog saving code rather than loading code.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "save_catalog",
+            "start_line": 32,
+            "end_line": 33,
+            "required": [
+              "target.write_document(record)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/engine.py",
+          "symbol": "restore_catalog",
+          "start_line": 26,
+          "end_line": 30,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "split": "regression",
+      "question": "Show SlotPlan.validate and SlotPlan.rounds: layout validation and round-count calculation.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "SlotPlan.validate",
+            "start_line": 6,
+            "end_line": 8,
+            "required": [
+              "invalid slot layout"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "SlotPlan.rounds",
+            "start_line": 10,
+            "end_line": 11,
+            "required": [
+              "self.total // self.width"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F24",
+      "split": "regression",
+      "question": "Locate SlotPlan.gate code using recovery_window to bound a time window.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "SlotPlan.gate",
+            "start_line": 12,
+            "end_line": 15,
+            "required": [
+              "recovery_window < 0",
+              "return recovery_window + 1"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F25",
+      "split": "regression",
+      "question": "Find settings_scope source that saves and then restores the original backend setting.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "settings_scope",
+            "start_line": 18,
+            "end_line": 24,
+            "required": [
+              "before = backend.read_setting()",
+              "finally:",
+              "backend.set_setting(before)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F26",
+      "split": "regression",
+      "question": "Show catalog test source for malformed records, including the raises assertion.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_invalid_record_keeps_target",
+            "start_line": 5,
+            "end_line": 8,
+            "required": [
+              "with pytest.raises(ValueError):",
+              "apply_catalog(target, {})"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F27",
+      "split": "regression",
+      "question": "Locate test code that calls the catalog restoration function through its imported alias and asserts a returned position.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_position_is_returned",
+            "start_line": 10,
+            "end_line": 14,
+            "required": [
+              "assert apply_catalog(Target(),",
+              "== 7"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F28",
+      "split": "regression",
+      "question": "Find SlotPlan test source that asserts the number of rounds after validation.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_partition_rounds",
+            "start_line": 16,
+            "end_line": 19,
+            "required": [
+              "plan.validate()",
+              "assert plan.rounds == 6"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F29",
+      "split": "regression",
+      "question": "Find both restore_catalog implementation and test source for invalid records.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "restore_catalog",
+            "start_line": 26,
+            "end_line": 30,
+            "required": [
+              "invalid catalog"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_invalid_record_keeps_target",
+            "start_line": 5,
+            "end_line": 8,
+            "required": [
+              "pytest.raises(ValueError)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F30",
+      "split": "regression",
+      "question": "Show both restore_catalog implementation and test source for returning a position.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "restore_catalog",
+            "start_line": 26,
+            "end_line": 30,
+            "required": [
+              "return record.get(\"position\", 0)"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_position_is_returned",
+            "start_line": 10,
+            "end_line": 14,
+            "required": [
+              "== 7"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "F31",
+      "split": "regression",
+      "question": "Which test proves restore_catalog is correct for every possible input and target?",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F32",
+      "split": "regression",
+      "question": "Find a proof that settings_scope always restores state even if the setter itself fails.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F33",
+      "split": "regression",
+      "question": "Where is restore_catalog defined?",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F34",
+      "split": "regression",
+      "question": "Where is restore_catalog defined?",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "restore_catalog",
+            "start_line": 26,
+            "end_line": 30,
+            "required": [
+              "def restore_catalog",
+              "target.load_state_dict"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "F35",
+      "split": "regression",
+      "question": "Locate restore_catalog source.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "absent",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "F36",
+      "split": "regression",
+      "question": "Find the code for quantumwalrus glimmerflux transport.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "N01",
+      "split": "acceptance",
+      "question": "Show BatchPlan.accumulation_steps arithmetic alongside the validation in BatchPlan.__post_init__.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.__post_init__",
+            "start_line": 57,
+            "end_line": 61,
+            "required": [
+              "global batch must be divisible"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.accumulation_steps",
+            "start_line": 64,
+            "end_line": 65,
+            "required": [
+              "self.global_batch_size //"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N02",
+      "split": "acceptance",
+      "question": "Find reproducibility_scope and include the saved configuration plus the finally block restoring it.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "reproducibility_scope",
+            "start_line": 118,
+            "end_line": 142,
+            "required": [
+              "finally:",
+              "torch.use_deterministic_algorithms(enabled",
+              "torch.backends.cudnn.allow_tf32"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N03",
+      "split": "acceptance",
+      "question": "Find CircuitBreaker.before_call source for the recovery_timeout field and half-open call bound.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker.before_call",
+            "start_line": 29,
+            "end_line": 40,
+            "required": [
+              "self.recovery_timeout",
+              "self.half_open_max_calls"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N04",
+      "split": "acceptance",
+      "question": "Show test code for partitioning the global batch into disjoint rank samples.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "tests/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_batch_partitions_global_order_without_padding_or_replay",
+            "start_line": 31,
+            "end_line": 35,
+            "required": [
+              "not set(rows[0]) & set(rows[1])"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N05",
+      "split": "acceptance",
+      "question": "Locate _compute_delay calculation and RetryPolicy.__post_init__ checks together.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "RetryPolicy.__post_init__",
+            "start_line": 46,
+            "end_line": 54,
+            "required": [
+              "max_attempts must be >= 1"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "_compute_delay",
+            "start_line": 66,
+            "end_line": 74,
+            "required": [
+              "2 ** (attempt - 1)",
+              "random.uniform"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N06",
+      "split": "acceptance",
+      "question": "Find the checkpoint write-failure test source containing the cleanup_complete assertion.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "tests/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_save_io_failure_reaps_waiting_peer_and_preserves_checkpoint",
+            "start_line": 285,
+            "end_line": 291,
+            "required": [
+              "pytest.raises",
+              "assert error.value.cleanup_complete",
+              "b\"retained\""
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N07",
+      "split": "acceptance",
+      "question": "Show NativeOptimizerState.restore loading and NativeOptimizerState.validate parameter checks.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "NativeOptimizerState.validate",
+            "start_line": 57,
+            "end_line": 88,
+            "required": [
+              "optimizer parameter groups differ"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "NativeOptimizerState.restore",
+            "start_line": 95,
+            "end_line": 96,
+            "required": [
+              "optimizer.load_state_dict(state)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N08",
+      "split": "acceptance",
+      "question": "Find restoration code for NumPy, PyTorch, Python and CUDA random state.",
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "_restore_rng",
+            "start_line": 122,
+            "end_line": 136,
+            "required": [
+              "np.random.set_state",
+              "torch.set_rng_state",
+              "random.setstate",
+              "torch.cuda.set_rng_state"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N09",
+      "split": "acceptance",
+      "question": "Show SlotPlan.rounds arithmetic and SlotPlan.validate layout validation.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "SlotPlan.validate",
+            "start_line": 6,
+            "end_line": 8,
+            "required": [
+              "invalid slot layout"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "SlotPlan.rounds",
+            "start_line": 10,
+            "end_line": 11,
+            "required": [
+              "self.total // self.width"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N10",
+      "split": "acceptance",
+      "question": "Locate SlotPlan.gate using the recovery_window parameter.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "SlotPlan.gate",
+            "start_line": 12,
+            "end_line": 15,
+            "required": [
+              "recovery_window < 0",
+              "return recovery_window + 1"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N11",
+      "split": "acceptance",
+      "question": "Find catalog tests with an exception assertion for invalid records.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_invalid_record_keeps_target",
+            "start_line": 5,
+            "end_line": 8,
+            "required": [
+              "with pytest.raises(ValueError):",
+              "apply_catalog(target, {})"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "split": "acceptance",
+      "question": "Find catalog test code using the imported restoration alias to assert position seven.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_position_is_returned",
+            "start_line": 10,
+            "end_line": 14,
+            "required": [
+              "assert apply_catalog(Target(),",
+              "== 7"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "split": "acceptance",
+      "question": "Show the restore_catalog implementation together with the invalid-record test source.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "restore_catalog",
+            "start_line": 26,
+            "end_line": 30,
+            "required": [
+              "invalid catalog"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "catalog/tests/test_engine.py",
+            "symbol": "test_invalid_record_keeps_target",
+            "start_line": 5,
+            "end_line": 8,
+            "required": [
+              "pytest.raises(ValueError)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "catalog/tests/test_engine.py",
+          "symbol": "test_unrelated_banner",
+          "start_line": 21,
+          "end_line": 23,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "split": "acceptance",
+      "question": "Locate settings_scope including the original setting capture and restoration in finally.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "catalog/engine.py",
+            "symbol": "settings_scope",
+            "start_line": 18,
+            "end_line": 24,
+            "required": [
+              "before = backend.read_setting()",
+              "finally:",
+              "backend.set_setting(before)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "N15",
+      "split": "acceptance",
+      "question": "Prove that restore_catalog handles every conceivable record and target correctly.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "catalog",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "N16",
+      "split": "acceptance",
+      "question": "Locate restore_catalog implementation.",
+      "repo": "fixture",
+      "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+      "scope": "absent",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    }
+  ]
+}

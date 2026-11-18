@@ -1,0 +1,45 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":74-88 (anchor 74, blob eacb4d641b6609cec94340633f1c5f573e751998)\n    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/evidence.py",
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "start_line": 74,
+        "end_line": 88,
+        "text": "    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")",
+        "anchor_line": 74,
+        "encoding": "utf-8",
+        "symbol": "EvidenceBundle.validate",
+        "match_terms": [
+          "bundle",
+          "evidence"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

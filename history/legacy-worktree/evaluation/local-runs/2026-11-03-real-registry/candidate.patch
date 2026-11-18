@@ -1,0 +1,51 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -515,8 +515,30 @@
+         if len(classes) != 1:
+             continue
+         cls = classes[0]
+-        names = {dotted(n.func).split(".")[1] for n in local_nodes(method) if isinstance(n, ast.Call)
+-                 and dotted(n.func).startswith("self.") and dotted(n.func).count(".") == 1}
++        methods = {fn.name: fn for fn in cls.body if isinstance(fn, ast.FunctionDef)
++                   and not fn.decorator_list and fn.name in bindings(cls, ip)[1]}
++        fields = {n.attr for check in checks for n in ast.walk(check.test)
++                  if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
++                  and n.value.id == result_name and n.attr in topic}
++        roots = [method]
++        receiver = stmt.value.func.value
++        if fields and isinstance(receiver, ast.Call) and "__init__" in methods:
++            roots.append(methods["__init__"])
++        pending = [(fn, 0) for fn in roots]
++        names = set()
++        while pending and len(names) < 8:
++            current, depth = pending.pop(0)
++            if depth >= (2 if fields else 1):
++                continue
++            for node in local_nodes(current):
++                if not isinstance(node, ast.Call):
++                    continue
++                name = dotted(node.func)
++                if name.startswith("self.") and name.count(".") == 1:
++                    target_name = name.split(".")[1]
++                    if target_name in methods and target_name not in names:
++                        names.add(target_name)
++                        pending.append((methods[target_name], depth+1))
+         candidates = []
+         for helper in cls.body:
+             if not isinstance(helper, ast.FunctionDef) or helper.name not in names or helper.decorator_list:
+@@ -526,7 +548,14 @@
+                 continue
+             scored = implementation_anchor((ip,data[0],data[1],helper),topic,tokens(ast.unparse(checks[-1])),(set(),set()))
+             if scored:
+-                candidates.append((len(shared), scored[1], scored[0]))
++                fields_out = [(kw, ret) for ret in local_nodes(helper) if isinstance(ret, ast.Return)
++                              and isinstance(ret.value, ast.Call) for kw in ret.value.keywords if kw.arg in fields]
++                if len(fields_out) == 1:
++                    line = fields_out[0][0].value.lineno
++                    hit = (os.fsencode(ip),data[0],"text",helper.name,line,line,data[1][line-1])
++                    candidates.append((len(shared)+4, scored[1], hit))
++                else:
++                    candidates.append((len(shared), scored[1], scored[0]))
+         candidates.sort(key=lambda x:x[:2],reverse=True)
+         if candidates and (len(candidates)==1 or candidates[0][:2]>candidates[1][:2]):
+             check = checks[-1]

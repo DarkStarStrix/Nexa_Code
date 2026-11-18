@@ -1,0 +1,192 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-test_discovery-049",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "literal_anchors": [
+              "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:",
+              "monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)",
+              "assert should_trust_remote_code(\"owner/model\") is False"
+            ],
+            "path": "tests/security/test_priority_security_controls.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b41b75760bf48d93722769d45404e53efeba0f02a8b5df7f6dd4555b207ca5d9",
+            "symbols": [
+              {
+                "line_end": 109,
+                "line_start": 106,
+                "symbol": "test_hf_remote_code_helper_defaults_to_untrusted"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The test deletes the trust environment variable and asserts owner/model is not trusted.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Deletes NEXA_TRUSTED_REMOTE_CODE_MODELS; owner/model returns False."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "6f4afbf220c174e6ce541c251aacca3e1a1a09154f267a7c5778b387839a1073",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "6179a1cbe130ed00ce3f9ffff8a14b0b1af2c91de1ae7fc65998ec53b10e036e",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b41b75760bf48d93722769d45404e53efeba0f02a8b5df7f6dd4555b207ca5d9",
+        "state": "pass"
+      },
+      "passage_sha256": "faed2a50a827b7a6a39888a07ba666b5c4af830fd8c14b8b8f7d92d0703c3c07",
+      "relevance": {
+        "reason": "The test deletes the trust environment variable and asserts owner/model is not trusted. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          },
+          {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "path": "tests/security/test_priority_security_controls.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The test deletes the trust environment variable and asserts owner/model is not trusted.",
+    "source_refs": [
+      {
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "line_end": 109,
+        "line_start": 106,
+        "path": "tests/security/test_priority_security_controls.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "e96ecd84927c8dee15d53cecde76251e919b26d093325883eb0d022324c64bf8",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

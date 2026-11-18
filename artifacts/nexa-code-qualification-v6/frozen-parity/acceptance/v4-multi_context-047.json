@@ -1,0 +1,49 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/manifests.py\":32-38 (anchor 32, blob fd008c91cb0be381f83fc5180d46038dc305fd21)\n    def save(self, runs_dir: Path) -> Path:\n        \"\"\"Save manifest to disk.\"\"\"\n        runs_dir.mkdir(parents=True, exist_ok=True)\n        path = runs_dir / f\"{self.run_id}.json\"\n        with path.open(\"w\", encoding=\"utf-8\") as f:\n            f.write(self.model_dump_json(indent=2))\n        return path"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/manifests.py",
+        "blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "start_line": 32,
+        "end_line": 38,
+        "text": "    def save(self, runs_dir: Path) -> Path:\n        \"\"\"Save manifest to disk.\"\"\"\n        runs_dir.mkdir(parents=True, exist_ok=True)\n        path = runs_dir / f\"{self.run_id}.json\"\n        with path.open(\"w\", encoding=\"utf-8\") as f:\n            f.write(self.model_dump_json(indent=2))\n        return path",
+        "anchor_line": 32,
+        "encoding": "utf-8",
+        "symbol": "RunManifest.save",
+        "match_terms": [
+          "manifest",
+          "run"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

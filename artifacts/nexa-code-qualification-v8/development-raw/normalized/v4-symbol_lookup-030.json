@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+      "line_end": 116,
+      "line_start": 106,
+      "path": "nexa_inference/serving/capabilities.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _infer_task(checkpoint: dict[str, Any]) -> TaskKind:\n    task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")\n    if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:\n        return cast(TaskKind, task)\n\n    output_dim = checkpoint.get(\"output_dim\")\n    if isinstance(output_dim, int):\n        if output_dim == 1:\n            return \"regression\"\n        return \"classification\"\n    return \"embedding\""
+    },
+    {
+      "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+      "line_end": 572,
+      "line_start": 550,
+      "path": "nexa_train/core/pipeline.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _resolve_resume_checkpoint(\n        self,\n        resume_flag: bool | str | Path | None,\n        run_dir: Path,\n    ) -> Optional[Path]:\n        configured = self.config.training.checkpoint.resume_from\n        if resume_flag is False and configured:\n            raise ValueError(\"explicit fresh training conflicts with configured required resume\")\n        if resume_flag is None:\n            resume_flag = configured\n        if not resume_flag:\n            return None\n        path: Optional[Path]\n        if resume_flag is True:\n            path = self._latest_checkpoint()\n        else:\n            candidate = Path(resume_flag)\n            if not candidate.is_absolute():\n                candidate = (run_dir / candidate).resolve()\n            path = candidate\n        if path is None or not path.is_file():\n            raise FileNotFoundError(f\"required resume checkpoint missing: {path}\")\n        return path"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

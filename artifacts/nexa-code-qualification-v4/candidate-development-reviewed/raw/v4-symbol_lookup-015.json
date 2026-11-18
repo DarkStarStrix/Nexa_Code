@@ -1,0 +1,99 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/versioning.py\":19-28 (anchor 19, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\nclass DatasetVersion:\n    \"\"\"Immutable record of a dataset version.\"\"\"\n\n    name: str\n    version: str  # sha256 hash of contents\n    files: Dict[str, str]  # path -> sha256\n    metadata: Dict[str, Any]\n    created_at: str\n    created_by: str\n    parent_version: Optional[str] = None\nimplementation \"nexa_compute/data_runtime/contracts.py\":170-187 (anchor 170, blob 9dcec114a94cee1f64ef058204eada076f5685b5)\nclass DatasetManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    job_name: str\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    output_digest: str = Field(min_length=64, max_length=64)\n    workflow_id: str = Field(min_length=2)\n    partition_attempt_ids: list[str] = Field(min_length=1)\n    partitions: list[PartitionManifest] = Field(min_length=1)\n    quality_summary_path: str\n    quality_summary_digest: str = Field(min_length=64, max_length=64)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    complete: bool = True\n    status: Literal[\"complete\"] = \"complete\"\n    created_at: str = Field(default_factory=utc_now)\nimplementation \"nexa_compute/runtime/attempts.py\":45-47 (anchor 45, blob e3919aa5b4703cfef61451247b9877fcdfc3b7f9)\nclass DatasetArtifact(ArtifactRef):\n    dataset_name: str = Field(min_length=1)\n    dataset_version: str = Field(min_length=1)\nimplementation \"nexa_compute/models/versioning.py\":20-31 (anchor 20, blob 143bae64c9c1b7464e50b6d53b486ceb3d9434d4)\nclass ModelVersion:\n    name: str\n    version: str\n    uri: str\n    architecture: str\n    hyperparameters: Dict[str, Any]\n    dataset_versions: List[str]\n    metrics: Dict[str, float]\n    created_at: str\n    created_by: str\n    stage: ModelStage = ModelStage.DEVELOPMENT\n    tags: List[str] = None  # type: ignore",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 19,
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 28,
+        "match_terms": [
+          "dataset",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/versioning.py",
+        "role": "implementation",
+        "start_line": 19,
+        "symbol": "DatasetVersion",
+        "text": "class DatasetVersion:\n    \"\"\"Immutable record of a dataset version.\"\"\"\n\n    name: str\n    version: str  # sha256 hash of contents\n    files: Dict[str, str]  # path -> sha256\n    metadata: Dict[str, Any]\n    created_at: str\n    created_by: str\n    parent_version: Optional[str] = None"
+      },
+      {
+        "anchor_line": 170,
+        "blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 187,
+        "match_terms": [
+          "dataset",
+          "field",
+          "record",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "role": "implementation",
+        "start_line": 170,
+        "symbol": "DatasetManifest",
+        "text": "class DatasetManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    job_name: str\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    output_digest: str = Field(min_length=64, max_length=64)\n    workflow_id: str = Field(min_length=2)\n    partition_attempt_ids: list[str] = Field(min_length=1)\n    partitions: list[PartitionManifest] = Field(min_length=1)\n    quality_summary_path: str\n    quality_summary_digest: str = Field(min_length=64, max_length=64)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    complete: bool = True\n    status: Literal[\"complete\"] = \"complete\"\n    created_at: str = Field(default_factory=utc_now)"
+      },
+      {
+        "anchor_line": 45,
+        "blob": "e3919aa5b4703cfef61451247b9877fcdfc3b7f9",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 47,
+        "match_terms": [
+          "dataset",
+          "field",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_compute/runtime/attempts.py",
+        "role": "implementation",
+        "start_line": 45,
+        "symbol": "DatasetArtifact",
+        "text": "class DatasetArtifact(ArtifactRef):\n    dataset_name: str = Field(min_length=1)\n    dataset_version: str = Field(min_length=1)"
+      },
+      {
+        "anchor_line": 20,
+        "blob": "143bae64c9c1b7464e50b6d53b486ceb3d9434d4",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 31,
+        "match_terms": [
+          "dataset",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_compute/models/versioning.py",
+        "role": "implementation",
+        "start_line": 20,
+        "symbol": "ModelVersion",
+        "text": "class ModelVersion:\n    name: str\n    version: str\n    uri: str\n    architecture: str\n    hyperparameters: Dict[str, Any]\n    dataset_versions: List[str]\n    metrics: Dict[str, float]\n    created_at: str\n    created_by: str\n    stage: ModelStage = ModelStage.DEVELOPMENT\n    tags: List[str] = None  # type: ignore"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

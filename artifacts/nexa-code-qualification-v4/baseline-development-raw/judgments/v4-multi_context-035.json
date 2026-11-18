@@ -1,0 +1,162 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-035",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 93,
+            "line_start": 61,
+            "literal_anchors": [
+              "def state_dict(self):",
+              "return dict(",
+              "schema=\"nexa.map_sampler.v1\","
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "e6eb09ab1bc4f68fcfe5f69ba57fbe1a09254f4dd74f9ceb690f36c66c5e9850",
+            "symbols": [
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 73,
+                "line_start": 61,
+                "symbol": "state_dict"
+              },
+              {
+                "line_end": 89,
+                "line_start": 75,
+                "symbol": "validate_state_dict"
+              },
+              {
+                "line_end": 93,
+                "line_start": 91,
+                "symbol": "load_state_dict"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Need full state schema, exact keys/static identity-layout match, dynamic cursor type/range validation, validation before assignment."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "multi_context_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "normalized_result_sha256": "5deabceacac73dab0b89195f63d76107d08ea5131158551c7065a9136e7680b4",
+  "observed_status": "source_evidence",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "commit_not_declared_but_bytes_verified_at_pin",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8c93205287fcd4a476441325b02bba211d248ead624f6d608f1c2122e5658e73",
+        "state": "pass"
+      },
+      "passage_sha256": "aade7f99e956593cf8dc56dd34a7b0a9cc6bff2875a288c33841f03181e6588e",
+      "relevance": {
+        "candidate_anchor_indices": [
+          0
+        ],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "commit_not_declared_but_bytes_verified_at_pin",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e99754bb020ed56b2d02411a4b7b435ffcba38c04f6df0658f0e760b6ec76c63",
+        "state": "pass"
+      },
+      "passage_sha256": "63bc408e320d601dad4eacb7ee31c4285bd794b3df62d10c934f5519b68df42f",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [
+      0
+    ],
+    "fully_covered_anchor_indices": [],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "8a5470b5d25f8c1252892042ebc8e7da5495440313e2d234a95798521c9a30c1",
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "unjudged"
+  }
+}

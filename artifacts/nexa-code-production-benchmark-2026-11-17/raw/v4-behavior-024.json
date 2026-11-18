@@ -1,0 +1,84 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/objectives/materials.py\":1324-1421 (anchor 1324, blob 3acb02d6430389c9b07e0e9f9016714fa935a4d4)\n    weighted_relaxation_force_loss = float(relaxation_force_weight) * relaxation_force_loss\n    weighted_relaxation_stress_loss = float(relaxation_stress_weight) * relaxation_stress_loss\n    weighted_relaxation_energy_loss = float(relaxation_energy_weight) * relaxation_energy_loss\n    weighted_relaxation_convergence_loss = float(relaxation_convergence_weight) * relaxation_convergence_loss\n    weighted_relaxation_max_force_loss = float(relaxation_max_force_weight) * relaxation_max_force_loss\n    weighted_relaxation_stress_norm_loss = float(relaxation_stress_norm_weight) * relaxation_stress_norm_loss\n    weighted_formation_energy_loss = float(formation_energy_weight) * formation_energy_loss\n    weighted_hull_energy_loss = float(hull_energy_weight) * hull_energy_loss\n    weighted_hull_bin_loss = float(hull_bin_weight) * hull_bin_loss\n    weighted_post_relax_validity_loss = float(post_relax_validity_weight) * post_relax_validity_loss\n    weighted_metastable_loss = float(metastable_weight) * metastable_loss\n    weighted_metastable_pairwise_rank_loss = float(metastable_pairwise_rank_weight) * metastable_pairwise_rank_loss\n    weighted_trajectory_velocity_loss = float(trajectory_velocity_weight) * trajectory_velocity_loss\n    weighted_trajectory_lattice_strain_loss = float(trajectory_lattice_strain_weight) * trajectory_lattice_strain_loss\n    weighted_trajectory_source_force_loss = float(trajectory_source_force_weight) * trajectory_source_force_loss\n    weighted_coord_loss = float(coord_weight) * coord_loss\n    weighted_coord_anchor_loss = float(coord_anchor_weight) * coord_anchor_loss\n    weighted_coord_damage_loss = float(coord_damage_weight) * coord_damage_loss\n    weighted_coord_noop_loss = float(coord_noop_weight) * (coord_noop_safe_loss + coord_noop_margin_loss)\n    weighted_coord_gate_loss = float(coord_gate_weight) * coord_gate_loss\n    weighted_coord_gate_damage_loss = float(coord_gate_damage_weight) * coord_gate_damage_loss\n    weighted_coord_repair_loss = float(coord_repair_weight) * coord_repair_loss\n    weighted_coord_repair_gate_loss = float(coord_repair_gate_weight) * coord_repair_gate_loss\n    weighted_coord_direction_loss = float(coord_direction_weight) * coord_direction_loss\n    weighted_coord_norm_ratio_loss = float(coord_norm_ratio_weight) * coord_norm_ratio_loss\n    weighted_coord_x0_loss = float(coord_x0_weight) * coord_x0_loss\n    weighted_coord_x0_gate_loss = float(coord_x0_gate_weight) * coord_x0_gate_loss\n    weighted_coord_x0_gate_damage_loss = float(coord_x0_gate_damage_weight) * coord_x0_gate_damage_loss\n    weighted_lattice_loss = float(lattice_weight) * lattice_loss\n    weighted_lattice_damage_loss = float(lattice_damage_weight) * (\n        normalized_lattice_damage_loss + normalized_lattice_noop_margin_loss\n    )\n    weighted_lattice_gate_damage_loss = float(lattice_gate_damage_weight) * lattice_gate_damage_loss\n    weighted_lattice_noop_loss = float(lattice_noop_weight) * lattice_noop_loss\n    weighted_lattice_gate_loss = float(lattice_gate_weight) * lattice_gate_loss\n    weighted_lattice_repair_loss = float(lattice_repair_weight) * lattice_repair_loss\n    weighted_lattice_repair_gate_loss = float(lattice_repair_gate_weight) * lattice_repair_gate_loss\n    weighted_lattice_ungated_loss = float(lattice_ungated_weight) * ungated_lattice_strain_loss\n    weighted_lattice_geometry_loss = float(lattice_geometry_weight) * lattice_geometry_damage_loss\n    weighted_repel_loss = float(repel_weight) * repel_loss\n    weighted_distance_loss = float(distance_weight) * distance_loss\n    weighted_geometry_damage_loss = float(geometry_damage_weight) * geometry_damage_loss\n    weighted_sampler_geometry_damage_loss = float(sampler_geometry_weight) * sampler_geometry_damage_loss\n    weighted_sampler_lattice_physical_loss = float(sampler_lattice_physical_weight) * (\n        sampler_lattice_physical_damage_loss + sampler_lattice_physical_noop_margin_loss\n    )\n    static_guardrail_loss = (\n        loss\n        + weighted_atom_loss\n        + weighted_allowed_element_loss\n        + weighted_composition_loss\n        + weighted_composition_charge_loss\n        + weighted_native_site_composition_loss\n        + weighted_native_site_charge_loss\n        + weighted_native_site_allowed_batch_entropy_loss\n        + weighted_native_site_lemat_radius_loss\n        + weighted_global_composition_count_loss\n        + weighted_global_charge_count_loss\n        + weighted_factorized_presence_loss\n        + weighted_factorized_count_loss\n        + weighted_factorized_atom_count_loss\n        + weighted_factorized_charge_consistency_loss\n        + weighted_native_atom_logit_preservation_loss\n        + weighted_volume_per_atom_loss\n        + weighted_lemat_radius_loss\n        + weighted_coord_loss\n        + weighted_coord_anchor_loss\n        + weighted_coord_damage_loss\n        + weighted_coord_noop_loss\n        + weighted_coord_gate_loss\n        + weighted_coord_gate_damage_loss\n        + weighted_coord_repair_loss\n        + weighted_coord_repair_gate_loss\n        + weighted_coord_direction_loss\n        + weighted_coord_norm_ratio_loss\n        + weighted_coord_x0_loss\n        + weighted_coord_x0_gate_loss\n        + weighted_coord_x0_gate_damage_loss\n        + weighted_lattice_loss\n        + weighted_lattice_damage_loss\n        + weighted_lattice_gate_damage_loss\n        + weighted_lattice_noop_loss\n        + weighted_lattice_gate_loss\n        + weighted_lattice_repair_loss\n        + weighted_lattice_repair_gate_loss\n        + weighted_lattice_ungated_loss\n        + weighted_lattice_geometry_loss\n        + weighted_repel_loss\n        + weighted_distance_loss\n        + weighted_geometry_damage_loss\n        + weighted_sampler_geometry_damage_loss\n        + weighted_sampler_lattice_physical_loss\n    )\n    generator_objective_loss = (\n        weighted_trajectory_velocity_loss\n        + weighted_trajectory_lattice_strain_loss\n        + weighted_trajectory_source_force_loss\n    )\nimplementation \"nexa_train/objectives/materials.py\":2992-2994 (anchor 2992, blob 3acb02d6430389c9b07e0e9f9016714fa935a4d4)\ndef _weighted_mean(values: Any, weights: Any) -> Any:\n    weights = weights.to(values.dtype)\n    return (values * weights).sum() / weights.sum().clamp(min=1e-8)\nimplementation \"scripts/materials/audit_nexamat_v33_force_pathways.py\":41-45 (anchor 41, blob 5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e)\ndef _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    total = sum(row[\"sites\"] for row in rows)\n    return {\n        key: sum(row[key] * row[\"sites\"] for row in rows) / max(total, 1.0) for key in (\"force_mae\", \"force_cosine\")\n    } | {\"sites\": total}"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/objectives/materials.py",
+        "blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+        "start_line": 1324,
+        "end_line": 1421,
+        "text": "    weighted_relaxation_force_loss = float(relaxation_force_weight) * relaxation_force_loss\n    weighted_relaxation_stress_loss = float(relaxation_stress_weight) * relaxation_stress_loss\n    weighted_relaxation_energy_loss = float(relaxation_energy_weight) * relaxation_energy_loss\n    weighted_relaxation_convergence_loss = float(relaxation_convergence_weight) * relaxation_convergence_loss\n    weighted_relaxation_max_force_loss = float(relaxation_max_force_weight) * relaxation_max_force_loss\n    weighted_relaxation_stress_norm_loss = float(relaxation_stress_norm_weight) * relaxation_stress_norm_loss\n    weighted_formation_energy_loss = float(formation_energy_weight) * formation_energy_loss\n    weighted_hull_energy_loss = float(hull_energy_weight) * hull_energy_loss\n    weighted_hull_bin_loss = float(hull_bin_weight) * hull_bin_loss\n    weighted_post_relax_validity_loss = float(post_relax_validity_weight) * post_relax_validity_loss\n    weighted_metastable_loss = float(metastable_weight) * metastable_loss\n    weighted_metastable_pairwise_rank_loss = float(metastable_pairwise_rank_weight) * metastable_pairwise_rank_loss\n    weighted_trajectory_velocity_loss = float(trajectory_velocity_weight) * trajectory_velocity_loss\n    weighted_trajectory_lattice_strain_loss = float(trajectory_lattice_strain_weight) * trajectory_lattice_strain_loss\n    weighted_trajectory_source_force_loss = float(trajectory_source_force_weight) * trajectory_source_force_loss\n    weighted_coord_loss = float(coord_weight) * coord_loss\n    weighted_coord_anchor_loss = float(coord_anchor_weight) * coord_anchor_loss\n    weighted_coord_damage_loss = float(coord_damage_weight) * coord_damage_loss\n    weighted_coord_noop_loss = float(coord_noop_weight) * (coord_noop_safe_loss + coord_noop_margin_loss)\n    weighted_coord_gate_loss = float(coord_gate_weight) * coord_gate_loss\n    weighted_coord_gate_damage_loss = float(coord_gate_damage_weight) * coord_gate_damage_loss\n    weighted_coord_repair_loss = float(coord_repair_weight) * coord_repair_loss\n    weighted_coord_repair_gate_loss = float(coord_repair_gate_weight) * coord_repair_gate_loss\n    weighted_coord_direction_loss = float(coord_direction_weight) * coord_direction_loss\n    weighted_coord_norm_ratio_loss = float(coord_norm_ratio_weight) * coord_norm_ratio_loss\n    weighted_coord_x0_loss = float(coord_x0_weight) * coord_x0_loss\n    weighted_coord_x0_gate_loss = float(coord_x0_gate_weight) * coord_x0_gate_loss\n    weighted_coord_x0_gate_damage_loss = float(coord_x0_gate_damage_weight) * coord_x0_gate_damage_loss\n    weighted_lattice_loss = float(lattice_weight) * lattice_loss\n    weighted_lattice_damage_loss = float(lattice_damage_weight) * (\n        normalized_lattice_damage_loss + normalized_lattice_noop_margin_loss\n    )\n    weighted_lattice_gate_damage_loss = float(lattice_gate_damage_weight) * lattice_gate_damage_loss\n    weighted_lattice_noop_loss = float(lattice_noop_weight) * lattice_noop_loss\n    weighted_lattice_gate_loss = float(lattice_gate_weight) * lattice_gate_loss\n    weighted_lattice_repair_loss = float(lattice_repair_weight) * lattice_repair_loss\n    weighted_lattice_repair_gate_loss = float(lattice_repair_gate_weight) * lattice_repair_gate_loss\n    weighted_lattice_ungated_loss = float(lattice_ungated_weight) * ungated_lattice_strain_loss\n    weighted_lattice_geometry_loss = float(lattice_geometry_weight) * lattice_geometry_damage_loss\n    weighted_repel_loss = float(repel_weight) * repel_loss\n    weighted_distance_loss = float(distance_weight) * distance_loss\n    weighted_geometry_damage_loss = float(geometry_damage_weight) * geometry_damage_loss\n    weighted_sampler_geometry_damage_loss = float(sampler_geometry_weight) * sampler_geometry_damage_loss\n    weighted_sampler_lattice_physical_loss = float(sampler_lattice_physical_weight) * (\n        sampler_lattice_physical_damage_loss + sampler_lattice_physical_noop_margin_loss\n    )\n    static_guardrail_loss = (\n        loss\n        + weighted_atom_loss\n        + weighted_allowed_element_loss\n        + weighted_composition_loss\n        + weighted_composition_charge_loss\n        + weighted_native_site_composition_loss\n        + weighted_native_site_charge_loss\n        + weighted_native_site_allowed_batch_entropy_loss\n        + weighted_native_site_lemat_radius_loss\n        + weighted_global_composition_count_loss\n        + weighted_global_charge_count_loss\n        + weighted_factorized_presence_loss\n        + weighted_factorized_count_loss\n        + weighted_factorized_atom_count_loss\n        + weighted_factorized_charge_consistency_loss\n        + weighted_native_atom_logit_preservation_loss\n        + weighted_volume_per_atom_loss\n        + weighted_lemat_radius_loss\n        + weighted_coord_loss\n        + weighted_coord_anchor_loss\n        + weighted_coord_damage_loss\n        + weighted_coord_noop_loss\n        + weighted_coord_gate_loss\n        + weighted_coord_gate_damage_loss\n        + weighted_coord_repair_loss\n        + weighted_coord_repair_gate_loss\n        + weighted_coord_direction_loss\n        + weighted_coord_norm_ratio_loss\n        + weighted_coord_x0_loss\n        + weighted_coord_x0_gate_loss\n        + weighted_coord_x0_gate_damage_loss\n        + weighted_lattice_loss\n        + weighted_lattice_damage_loss\n        + weighted_lattice_gate_damage_loss\n        + weighted_lattice_noop_loss\n        + weighted_lattice_gate_loss\n        + weighted_lattice_repair_loss\n        + weighted_lattice_repair_gate_loss\n        + weighted_lattice_ungated_loss\n        + weighted_lattice_geometry_loss\n        + weighted_repel_loss\n        + weighted_distance_loss\n        + weighted_geometry_damage_loss\n        + weighted_sampler_geometry_damage_loss\n        + weighted_sampler_lattice_physical_loss\n    )\n    generator_objective_loss = (\n        weighted_trajectory_velocity_loss\n        + weighted_trajectory_lattice_strain_loss\n        + weighted_trajectory_source_force_loss\n    )",
+        "anchor_line": 1324,
+        "encoding": "utf-8",
+        "symbol": "material_diffusion_generation_loss",
+        "match_terms": [
+          "mean",
+          "rate",
+          "weight",
+          "weighted",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/objectives/materials.py",
+        "blob": "3acb02d6430389c9b07e0e9f9016714fa935a4d4",
+        "start_line": 2992,
+        "end_line": 2994,
+        "text": "def _weighted_mean(values: Any, weights: Any) -> Any:\n    weights = weights.to(values.dtype)\n    return (values * weights).sum() / weights.sum().clamp(min=1e-8)",
+        "anchor_line": 2992,
+        "encoding": "utf-8",
+        "symbol": "_weighted_mean",
+        "match_terms": [
+          "mean",
+          "weight",
+          "weighted"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/materials/audit_nexamat_v33_force_pathways.py",
+        "blob": "5f241cf1cc5e8ed2ab5a0e69fbe1ef6035d1d61e",
+        "start_line": 41,
+        "end_line": 45,
+        "text": "def _weighted_mean(rows: list[dict[str, float]]) -> dict[str, float]:\n    total = sum(row[\"sites\"] for row in rows)\n    return {\n        key: sum(row[key] * row[\"sites\"] for row in rows) / max(total, 1.0) for key in (\"force_mae\", \"force_cosine\")\n    } | {\"sites\": total}",
+        "anchor_line": 41,
+        "encoding": "utf-8",
+        "symbol": "_weighted_mean",
+        "match_terms": [
+          "mean",
+          "total",
+          "weighted"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

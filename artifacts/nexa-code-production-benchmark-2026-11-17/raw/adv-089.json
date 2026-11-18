@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":69-81 (anchor 69, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\n    def __init__(\n        self,\n        scratch_root: Optional[str | Path] = None,\n        durable_root: Optional[str | Path] = None,\n        shared_root: Optional[str | Path] = None,\n    ):\n        # Use environment variables or defaults\n        self.scratch_root = _resolve_root(scratch_root, \"NEXA_SCRATCH\", \"/workspace/tmp\")\n        self.durable_root = _resolve_root(durable_root, \"NEXA_DURABLE\", \"/mnt/nexa_durable\")\n        self.shared_root = _resolve_root(shared_root, \"NEXA_SHARED\", \"/workspace/shared\")\n\n        # Ensure directories exist\n        self._ensure_directories()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/storage.py",
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "start_line": 69,
+        "end_line": 81,
+        "text": "    def __init__(\n        self,\n        scratch_root: Optional[str | Path] = None,\n        durable_root: Optional[str | Path] = None,\n        shared_root: Optional[str | Path] = None,\n    ):\n        # Use environment variables or defaults\n        self.scratch_root = _resolve_root(scratch_root, \"NEXA_SCRATCH\", \"/workspace/tmp\")\n        self.durable_root = _resolve_root(durable_root, \"NEXA_DURABLE\", \"/mnt/nexa_durable\")\n        self.shared_root = _resolve_root(shared_root, \"NEXA_SHARED\", \"/workspace/shared\")\n\n        # Ensure directories exist\n        self._ensure_directories()",
+        "anchor_line": 69,
+        "encoding": "utf-8",
+        "symbol": "StoragePaths.__init__",
+        "match_terms": [
+          "core",
+          "durable",
+          "init",
+          "nexa",
+          "py",
+          "root",
+          "scratch",
+          "shared",
+          "storage"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

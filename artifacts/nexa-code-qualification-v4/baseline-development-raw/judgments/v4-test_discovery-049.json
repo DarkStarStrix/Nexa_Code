@@ -1,0 +1,75 @@
+{
+  "abstention": {
+    "reason": "Compare explicit insufficient-evidence status against frozen expectation",
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-049",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 109,
+            "line_start": 106,
+            "literal_anchors": [
+              "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:",
+              "monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)",
+              "assert should_trust_remote_code(\"owner/model\") is False"
+            ],
+            "path": "tests/security/test_priority_security_controls.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b41b75760bf48d93722769d45404e53efeba0f02a8b5df7f6dd4555b207ca5d9",
+            "symbols": [
+              {
+                "line_end": 109,
+                "line_start": 106,
+                "symbol": "test_hf_remote_code_helper_defaults_to_untrusted"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Deletes NEXA_TRUSTED_REMOTE_CODE_MODELS; owner/model returns False."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No behavioral-proof claim emitted",
+    "state": "pass"
+  },
+  "intent": {
+    "expected": "test_lookup",
+    "observed": "strict_relationship",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "normalized_result_sha256": "661131243300f8ab545da15b82e175733a77607f1beb4ac9190748d58820f519",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "7839b948b2ecf5c75626e8b20d54889bb5375e8d77f640771a70d5e99df0e000",
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

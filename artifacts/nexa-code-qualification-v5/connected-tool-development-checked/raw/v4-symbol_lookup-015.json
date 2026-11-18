@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/dataset.py\":125-129 (anchor 125, blob 7c27829c11e457e0ba2ac08fb69589831e1fc0b1)\n    def _cache_key(config: DataConfig, split: str) -> str:\n        payload = (\n            f\"{config.dataset_name}|{config.dataset_version}|{split}|{config.preprocessing}|{config.augmentations}\"\n        )\n        return hashlib.md5(payload.encode(\"utf-8\")).hexdigest()\nimplementation \"nexa_data/core/datasets/registry.py\":26-37 (anchor 26, blob 78ef66c28513ad66e41d0dfb9fdfffda865537cc)\n    def build(self, config: DataConfig, *, split: str) -> Dataset:\n        \"\"\"Build a dataset from configuration.\n\n        **Versioned Manifest**: All datasets must have a dataset_version specified in config.\n        This version is used for reproducibility and manifest tracking.\n        \"\"\"\n        if not config.dataset_version:\n            LOGGER.warning(\n                \"dataset_version_missing\",\n                extra={\"dataset_name\": config.dataset_name},\n            )\n        return self._factory.build(config, split=split)\nimplementation \"nexa_data/tool_protocol/mix_datasets.py\":41-67 (anchor 41, blob 7830f084f380839178b2356bfb3b0b3b6b1122c5)\ndef _convert_sft_records(records: Iterable[dict], split: str, *, count: int) -> List[dict]:\n    frame = pd.DataFrame(records)\n    if frame.empty:\n        return []\n    frame = frame.copy()\n    frame[\"score\"] = frame[\"prompt\"].astype(str).map(_deterministic_score)\n    frame = frame.sort_values(\"score\").head(count)\n    converted: List[dict] = []\n    for _, row in frame.iterrows():\n        converted.append(\n            {\n                \"id\": f\"sft-{row['id']}\",\n                \"split\": split,\n                \"category\": \"sft_base\",\n                \"messages\": [\n                    {\"role\": \"user\", \"content\": row[\"prompt\"]},\n                    {\"role\": \"assistant\", \"content\": row[\"response\"]},\n                ],\n                \"source_prompt_id\": row[\"id\"],\n                \"metadata\": {\n                    \"domain\": row.get(\"domain\"),\n                    \"template_name\": row.get(\"template_name\"),\n                    \"source\": \"original_sft\",\n                },\n            }\n        )\n    return converted\nimplementation \"nexa_data/core/datasets/dataset.py\":107-111 (anchor 107, blob 7c27829c11e457e0ba2ac08fb69589831e1fc0b1)\n    def __init__(self) -> None:\n        self._builders: Dict[str, Callable[[DatasetBuildContext], Dataset]] = {\n            \"synthetic\": self._build_synthetic,\n            \"npz_classification\": self._build_npz_classification,\n        }",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 125,
+        "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 129,
+        "match_terms": [
+          "dataset",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/dataset.py",
+        "role": "implementation",
+        "start_line": 125,
+        "symbol": "DatasetFactory._cache_key",
+        "text": "    def _cache_key(config: DataConfig, split: str) -> str:\n        payload = (\n            f\"{config.dataset_name}|{config.dataset_version}|{split}|{config.preprocessing}|{config.augmentations}\"\n        )\n        return hashlib.md5(payload.encode(\"utf-8\")).hexdigest()"
+      },
+      {
+        "anchor_line": 26,
+        "blob": "78ef66c28513ad66e41d0dfb9fdfffda865537cc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 37,
+        "match_terms": [
+          "dataset",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/registry.py",
+        "role": "implementation",
+        "start_line": 26,
+        "symbol": "DatasetRegistry.build",
+        "text": "    def build(self, config: DataConfig, *, split: str) -> Dataset:\n        \"\"\"Build a dataset from configuration.\n\n        **Versioned Manifest**: All datasets must have a dataset_version specified in config.\n        This version is used for reproducibility and manifest tracking.\n        \"\"\"\n        if not config.dataset_version:\n            LOGGER.warning(\n                \"dataset_version_missing\",\n                extra={\"dataset_name\": config.dataset_name},\n            )\n        return self._factory.build(config, split=split)"
+      },
+      {
+        "anchor_line": 41,
+        "blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 67,
+        "match_terms": [
+          "dataset",
+          "record"
+        ],
+        "operations": [],
+        "path": "nexa_data/tool_protocol/mix_datasets.py",
+        "role": "implementation",
+        "start_line": 41,
+        "symbol": "_convert_sft_records",
+        "text": "def _convert_sft_records(records: Iterable[dict], split: str, *, count: int) -> List[dict]:\n    frame = pd.DataFrame(records)\n    if frame.empty:\n        return []\n    frame = frame.copy()\n    frame[\"score\"] = frame[\"prompt\"].astype(str).map(_deterministic_score)\n    frame = frame.sort_values(\"score\").head(count)\n    converted: List[dict] = []\n    for _, row in frame.iterrows():\n        converted.append(\n            {\n                \"id\": f\"sft-{row['id']}\",\n                \"split\": split,\n                \"category\": \"sft_base\",\n                \"messages\": [\n                    {\"role\": \"user\", \"content\": row[\"prompt\"]},\n                    {\"role\": \"assistant\", \"content\": row[\"response\"]},\n                ],\n                \"source_prompt_id\": row[\"id\"],\n                \"metadata\": {\n                    \"domain\": row.get(\"domain\"),\n                    \"template_name\": row.get(\"template_name\"),\n                    \"source\": \"original_sft\",\n                },\n            }\n        )\n    return converted"
+      },
+      {
+        "anchor_line": 107,
+        "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 111,
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/dataset.py",
+        "role": "implementation",
+        "start_line": 107,
+        "symbol": "DatasetFactory.__init__",
+        "text": "    def __init__(self) -> None:\n        self._builders: Dict[str, Callable[[DatasetBuildContext], Dataset]] = {\n            \"synthetic\": self._build_synthetic,\n            \"npz_classification\": self._build_npz_classification,\n        }"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

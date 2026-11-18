@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 88,
+      "line_start": 74,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

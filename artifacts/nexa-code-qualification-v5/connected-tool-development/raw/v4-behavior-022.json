@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/adapters/nexa_sci/prepare.py\":49-84 (anchor 49, blob 9d4702e753645a6f9554d83b6e1c9d31548a2f3c)\ndef selected_batches(raw_root: Path, shard: dict, batch_rows: int, rows_per_shard: int | None, start_offset: int = 0):\n    import pyarrow.ipc as ipc\n\n    with (raw_root / shard[\"path\"]).open(\"rb\") as stream:\n        reader = ipc.open_stream(stream)\n        required = {\"text\", \"document_id\", \"dedupe_hash\", \"source_id\", \"source_name\", \"task_type\", \"split\"}\n        if not required <= set(reader.schema.names):\n            raise ValueError(\"unsupported reservoir Arrow schema\")\n        if start_offset < 0:\n            raise ValueError(\"negative committed row cursor\")\n        offset = 0\n        for batch in reader:\n            if offset + len(batch) <= start_offset:\n                offset += len(batch)\n                continue\n            if offset < start_offset:\n                batch = batch.slice(start_offset - offset)\n                offset = start_offset\n            if rows_per_shard is not None:\n                batch = batch.slice(0, max(0, rows_per_shard - offset))\n            for begin in range(0, len(batch), batch_rows):\n                selected, rejected = [], 0\n                for row in batch.slice(begin, batch_rows).to_pylist():\n                    key = shard[\"path\"] + \":\" + str(offset)\n                    offset += 1\n                    if row[\"split\"] != shard[\"split\"]:\n                        raise ValueError(\"row/shard split mismatch\")\n                    if eligible(row):\n                        selected.append((key, row))\n                    else:\n                        rejected += 1\n                yield selected, rejected, offset\n            if rows_per_shard is not None and offset >= rows_per_shard:\n                return\n        if offset < start_offset:\n            raise ValueError(\"committed row cursor exceeds source shard\")\nimplementation \"nexa_data/materials/canonical.py\":196-205 (anchor 196, blob ee40a323923fb00df60deac2fda7175110333447)\ndef has_nonfinite(value: Any) -> bool:\n    if isinstance(value, float):\n        return not math.isfinite(value)\n    if isinstance(value, int | str | bool) or value is None:\n        return False\n    if isinstance(value, list):\n        return any(has_nonfinite(item) for item in value)\n    if isinstance(value, dict):\n        return any(has_nonfinite(item) for item in value.values())\n    return False\nimplementation \"nexa_data/materials/metastability_teacher_v2.py\":990-1073 (anchor 990, blob b5e7267f990dfa0bec219d5afd70805818165a56)\ndef _selected_contract_audit(\n    connection: sqlite3.Connection,\n    *,\n    targets: Mapping[str, int],\n    profiles: Sequence[str],\n    profile_floors: Mapping[str, int],\n    minimum_trajectory_source_families: int,\n) -> dict[str, Any]:\n    surface_counts = {\n        str(surface): int(count)\n        for surface, count in connection.execute(\n            \"SELECT surface, COUNT(*) FROM candidates WHERE selected = 1 GROUP BY surface\"\n        )\n    }\n    profile_counts = {\n        f\"{surface}:{profile}\": int(count)\n        for surface, profile, count in connection.execute(\n            \"SELECT surface, profile, COUNT(*) FROM candidates WHERE selected = 1 GROUP BY surface, profile\"\n        )\n    }\n    trajectory_sources = {\n        str(row[0])\n        for row in connection.execute(\n            \"SELECT DISTINCT source_family FROM candidates WHERE selected = 1 AND surface = ?\",\n            (TRAJECTORY_SURFACE,),\n        )\n    }\n    endpoint_polarities = {\n        f\"{profile}:{role}\": int(count)\n        for profile, role, count in connection.execute(\n            \"\"\"\n            SELECT profile, role_group, COUNT(*) FROM candidates\n            WHERE selected = 1 AND surface = ? GROUP BY profile, role_group\n            \"\"\",\n            (ENDPOINT_SURFACE,),\n        )\n    }\n    atom_buckets = {\n        f\"{surface}:{bucket}\": int(count)\n        for surface, bucket, count in connection.execute(\n            \"SELECT surface, atom_bucket, COUNT(*) FROM candidates WHERE selected = 1 GROUP BY surface, atom_bucket\"\n        )\n    }\n    checks = {\n        \"surface_targets_exact\": all(surface_counts.get(surface, 0) == int(targets[surface]) for surface in SURFACES),\n        \"profile_floors_met\": all(\n            profile_counts.get(f\"{surface}:{profile}\", 0) >= int(profile_floors[surface])\n            for surface in SURFACES\n            for profile in profiles\n        ),\n        \"trajectory_source_family_floor_met\": len(trajectory_sources) >= minimum_trajectory_source_families,\n        \"endpoint_positive_and_negative_per_profile\": all(\n            endpoint_polarities.get(f\"{profile}:positive\", 0) > 0\n            and endpoint_polarities.get(f\"{profile}:negative\", 0) > 0\n            for profile in profiles\n        ),\n        \"static_rows_are_not_trajectories\": connection.execute(\n            \"\"\"\n            SELECT COUNT(*) FROM candidates WHERE selected = 1 AND surface = ?\n              AND json_extract(row_json, '$.trajectory_pair') != 0\n            \"\"\",\n            (PHYSICAL_SURFACE,),\n        ).fetchone()[0]\n        == 0,\n        \"endpoint_rows_have_complete_evidence\": connection.execute(\n            \"\"\"\n            SELECT COUNT(*) FROM candidates WHERE selected = 1 AND surface = ?\n              AND (json_extract(row_json, '$.label_masks.hull') != 1\n                OR json_extract(row_json, '$.label_masks.convergence') != 1\n                OR json_extract(row_json, '$.label_masks.post_relax_validity') != 1)\n            \"\"\",\n            (ENDPOINT_SURFACE,),\n        ).fetchone()[0]\n        == 0,\n    }\n    return {\n        \"surface_counts\": surface_counts,\n        \"profile_counts\": profile_counts,\n        \"trajectory_source_families\": sorted(trajectory_sources),\n        \"endpoint_polarity_counts\": endpoint_polarities,\n        \"atom_bucket_counts\": atom_buckets,\n        \"checks\": checks,\n        \"passed\": all(checks.values()),\n    }\nimplementation \"nexa_data/materials/sample_pipeline.py\":106-115 (anchor 106, blob eb9d749b3339593c5dd42391f319acf3452c7386)\ndef _has_nonfinite(value: Any) -> bool:\n    if isinstance(value, float):\n        return not math.isfinite(value)\n    if isinstance(value, int | str | bool) or value is None:\n        return False\n    if isinstance(value, list):\n        return any(_has_nonfinite(item) for item in value)\n    if isinstance(value, dict):\n        return any(_has_nonfinite(item) for item in value.values())\n    return False",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 49,
+        "blob": "9d4702e753645a6f9554d83b6e1c9d31548a2f3c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 84,
+        "match_terms": [
+          "return",
+          "selected"
+        ],
+        "operations": [],
+        "path": "nexa_data/adapters/nexa_sci/prepare.py",
+        "role": "implementation",
+        "start_line": 49,
+        "symbol": "selected_batches",
+        "text": "def selected_batches(raw_root: Path, shard: dict, batch_rows: int, rows_per_shard: int | None, start_offset: int = 0):\n    import pyarrow.ipc as ipc\n\n    with (raw_root / shard[\"path\"]).open(\"rb\") as stream:\n        reader = ipc.open_stream(stream)\n        required = {\"text\", \"document_id\", \"dedupe_hash\", \"source_id\", \"source_name\", \"task_type\", \"split\"}\n        if not required <= set(reader.schema.names):\n            raise ValueError(\"unsupported reservoir Arrow schema\")\n        if start_offset < 0:\n            raise ValueError(\"negative committed row cursor\")\n        offset = 0\n        for batch in reader:\n            if offset + len(batch) <= start_offset:\n                offset += len(batch)\n                continue\n            if offset < start_offset:\n                batch = batch.slice(start_offset - offset)\n                offset = start_offset\n            if rows_per_shard is not None:\n                batch = batch.slice(0, max(0, rows_per_shard - offset))\n            for begin in range(0, len(batch), batch_rows):\n                selected, rejected = [], 0\n                for row in batch.slice(begin, batch_rows).to_pylist():\n                    key = shard[\"path\"] + \":\" + str(offset)\n                    offset += 1\n                    if row[\"split\"] != shard[\"split\"]:\n                        raise ValueError(\"row/shard split mismatch\")\n                    if eligible(row):\n                        selected.append((key, row))\n                    else:\n                        rejected += 1\n                yield selected, rejected, offset\n            if rows_per_shard is not None and offset >= rows_per_shard:\n                return\n        if offset < start_offset:\n            raise ValueError(\"committed row cursor exceeds source shard\")"
+      },
+      {
+        "anchor_line": 196,
+        "blob": "ee40a323923fb00df60deac2fda7175110333447",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 205,
+        "match_terms": [
+          "nonfinite",
+          "return"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/canonical.py",
+        "role": "implementation",
+        "start_line": 196,
+        "symbol": "has_nonfinite",
+        "text": "def has_nonfinite(value: Any) -> bool:\n    if isinstance(value, float):\n        return not math.isfinite(value)\n    if isinstance(value, int | str | bool) or value is None:\n        return False\n    if isinstance(value, list):\n        return any(has_nonfinite(item) for item in value)\n    if isinstance(value, dict):\n        return any(has_nonfinite(item) for item in value.values())\n    return False"
+      },
+      {
+        "anchor_line": 990,
+        "blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1073,
+        "match_terms": [
+          "return",
+          "selected"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "role": "implementation",
+        "start_line": 990,
+        "symbol": "_selected_contract_audit",
+        "text": "def _selected_contract_audit(\n    connection: sqlite3.Connection,\n    *,\n    targets: Mapping[str, int],\n    profiles: Sequence[str],\n    profile_floors: Mapping[str, int],\n    minimum_trajectory_source_families: int,\n) -> dict[str, Any]:\n    surface_counts = {\n        str(surface): int(count)\n        for surface, count in connection.execute(\n            \"SELECT surface, COUNT(*) FROM candidates WHERE selected = 1 GROUP BY surface\"\n        )\n    }\n    profile_counts = {\n        f\"{surface}:{profile}\": int(count)\n        for surface, profile, count in connection.execute(\n            \"SELECT surface, profile, COUNT(*) FROM candidates WHERE selected = 1 GROUP BY surface, profile\"\n        )\n    }\n    trajectory_sources = {\n        str(row[0])\n        for row in connection.execute(\n            \"SELECT DISTINCT source_family FROM candidates WHERE selected = 1 AND surface = ?\",\n            (TRAJECTORY_SURFACE,),\n        )\n    }\n    endpoint_polarities = {\n        f\"{profile}:{role}\": int(count)\n        for profile, role, count in connection.execute(\n            \"\"\"\n            SELECT profile, role_group, COUNT(*) FROM candidates\n            WHERE selected = 1 AND surface = ? GROUP BY profile, role_group\n            \"\"\",\n            (ENDPOINT_SURFACE,),\n        )\n    }\n    atom_buckets = {\n        f\"{surface}:{bucket}\": int(count)\n        for surface, bucket, count in connection.execute(\n            \"SELECT surface, atom_bucket, COUNT(*) FROM candidates WHERE selected = 1 GROUP BY surface, atom_bucket\"\n        )\n    }\n    checks = {\n        \"surface_targets_exact\": all(surface_counts.get(surface, 0) == int(targets[surface]) for surface in SURFACES),\n        \"profile_floors_met\": all(\n            profile_counts.get(f\"{surface}:{profile}\", 0) >= int(profile_floors[surface])\n            for surface in SURFACES\n            for profile in profiles\n        ),\n        \"trajectory_source_family_floor_met\": len(trajectory_sources) >= minimum_trajectory_source_families,\n        \"endpoint_positive_and_negative_per_profile\": all(\n            endpoint_polarities.get(f\"{profile}:positive\", 0) > 0\n            and endpoint_polarities.get(f\"{profile}:negative\", 0) > 0\n            for profile in profiles\n        ),\n        \"static_rows_are_not_trajectories\": connection.execute(\n            \"\"\"\n            SELECT COUNT(*) FROM candidates WHERE selected = 1 AND surface = ?\n              AND json_extract(row_json, '$.trajectory_pair') != 0\n            \"\"\",\n            (PHYSICAL_SURFACE,),\n        ).fetchone()[0]\n        == 0,\n        \"endpoint_rows_have_complete_evidence\": connection.execute(\n            \"\"\"\n            SELECT COUNT(*) FROM candidates WHERE selected = 1 AND surface = ?\n              AND (json_extract(row_json, '$.label_masks.hull') != 1\n                OR json_extract(row_json, '$.label_masks.convergence') != 1\n                OR json_extract(row_json, '$.label_masks.post_relax_validity') != 1)\n            \"\"\",\n            (ENDPOINT_SURFACE,),\n        ).fetchone()[0]\n        == 0,\n    }\n    return {\n        \"surface_counts\": surface_counts,\n        \"profile_counts\": profile_counts,\n        \"trajectory_source_families\": sorted(trajectory_sources),\n        \"endpoint_polarity_counts\": endpoint_polarities,\n        \"atom_bucket_counts\": atom_buckets,\n        \"checks\": checks,\n        \"passed\": all(checks.values()),\n    }"
+      },
+      {
+        "anchor_line": 106,
+        "blob": "eb9d749b3339593c5dd42391f319acf3452c7386",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 115,
+        "match_terms": [
+          "nonfinite",
+          "return"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "role": "implementation",
+        "start_line": 106,
+        "symbol": "_has_nonfinite",
+        "text": "def _has_nonfinite(value: Any) -> bool:\n    if isinstance(value, float):\n        return not math.isfinite(value)\n    if isinstance(value, int | str | bool) or value is None:\n        return False\n    if isinstance(value, list):\n        return any(_has_nonfinite(item) for item in value)\n    if isinstance(value, dict):\n        return any(_has_nonfinite(item) for item in value.values())\n    return False"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "D17",
+  "question": "How does checkpoint restoration work?",
+  "kind": "abstain",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 333.666,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "nexa_evals",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/analyze.py",
+        "blob": "a4c5699a34f01d514fb430b6118f8ec1aeb50464",
+        "start_line": 26,
+        "end_line": 70,
+        "text": "def evaluate_checkpoint(config_path: Path, checkpoint: Optional[Path] = None) -> ArtifactMeta:\n    cfg = load_config(config_path)\n    pipeline = DataPipeline(cfg.data)\n    dataloader = pipeline.dataloader(\"validation\", batch_size=cfg.evaluation.batch_size)\n    model = DEFAULT_MODEL_REGISTRY.build(cfg.model)\n    if checkpoint:\n        state = load_checkpoint(checkpoint)\n        model.load_state_dict(state[\"model_state\"])\n    evaluator = Evaluator(cfg.evaluation)\n    metrics = evaluator.evaluate(model, dataloader)\n    run_dir = cfg.output_directory()\n    run_dir.mkdir(parents=True, exist_ok=True)\n    output = run_dir / \"eval_report.json\"\n    with output.open(\"w\", encoding=\"utf-8\") as handle:\n        json.dump(metrics, handle, indent=2)\n    print(f\"[nexa-eval] Metrics saved to {output}\")\n\n    artifact_dir = run_dir / _DEF_EVAL_ARTIFACT_DIR\n\n    def _producer(tmp_dir: Path) -> ArtifactMeta:\n        tmp_report = tmp_dir / output.name\n        shutil.copy2(output, tmp_report)\n        summary = {\n            \"config\": str(config_path),\n            \"checkpoint\": str(checkpoint) if checkpoint else None,\n            \"metrics\": metrics,\n        }\n        manifest_path = tmp_dir / \"manifest.json\"\n        manifest_path.write_text(json.dumps(summary, indent=2), encoding=\"utf-8\")\n        report_bytes = tmp_report.read_bytes()\n        manifest_bytes = manifest_path.read_bytes()\n        hasher = hashlib.sha256()\n        hasher.update(report_bytes)\n        hasher.update(manifest_bytes)\n        return ArtifactMeta(\n            kind=\"eval_report\",\n            uri=str(artifact_dir.resolve()),\n            hash=f\"sha256:{hasher.hexdigest()}\",\n            bytes=len(report_bytes) + len(manifest_bytes),\n            created_at=_now_utc(),\n            inputs=[str(checkpoint)] if checkpoint else [str(config_path)],\n            labels={\"source\": \"nexa_evals.llm.analyze\"},\n        )\n\n    return create_artifact(artifact_dir, _producer)",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "evaluate_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/analyze.py",
+        "blob": "a4c5699a34f01d514fb430b6118f8ec1aeb50464",
+        "start_line": 45,
+        "end_line": 68,
+        "text": "    def _producer(tmp_dir: Path) -> ArtifactMeta:\n        tmp_report = tmp_dir / output.name\n        shutil.copy2(output, tmp_report)\n        summary = {\n            \"config\": str(config_path),\n            \"checkpoint\": str(checkpoint) if checkpoint else None,\n            \"metrics\": metrics,\n        }\n        manifest_path = tmp_dir / \"manifest.json\"\n        manifest_path.write_text(json.dumps(summary, indent=2), encoding=\"utf-8\")\n        report_bytes = tmp_report.read_bytes()\n        manifest_bytes = manifest_path.read_bytes()\n        hasher = hashlib.sha256()\n        hasher.update(report_bytes)\n        hasher.update(manifest_bytes)\n        return ArtifactMeta(\n            kind=\"eval_report\",\n            uri=str(artifact_dir.resolve()),\n            hash=f\"sha256:{hasher.hexdigest()}\",\n            bytes=len(report_bytes) + len(manifest_bytes),\n            created_at=_now_utc(),\n            inputs=[str(checkpoint)] if checkpoint else [str(config_path)],\n            labels={\"source\": \"nexa_evals.llm.analyze\"},\n        )",
+        "anchor_line": 45,
+        "encoding": "utf-8",
+        "symbol": "evaluate_checkpoint._producer",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

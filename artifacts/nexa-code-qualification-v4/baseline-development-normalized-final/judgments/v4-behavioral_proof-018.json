@@ -1,0 +1,166 @@
+{
+  "abstention": {
+    "reason": "Compare explicit insufficient-evidence status against frozen expectation",
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-018",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 126,
+            "line_start": 102,
+            "literal_anchors": [
+              "def _store_blob(self, file_path: Path) -> str:",
+              "\"\"\"Store a file in the blob store (CAS).\"\"\"",
+              "hasher = hashlib.sha256()"
+            ],
+            "path": "nexa_compute/data/versioning.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "cdd17ca49f67498f465bcdc259e7322ce487ea423c3ef4dfcce2ec50b24f55d6",
+            "symbols": [
+              {
+                "line_end": 161,
+                "line_start": 31,
+                "symbol": "DataVersionControl"
+              },
+              {
+                "line_end": 122,
+                "line_start": 102,
+                "symbol": "_store_blob"
+              },
+              {
+                "line_end": 126,
+                "line_start": 124,
+                "symbol": "_get_blob_path"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+            "line_end": 254,
+            "line_start": 239,
+            "literal_anchors": [
+              "def test_dvc_atomic_rename_blob_exists(tmp_path):",
+              "\"\"\"After commit, blob must exist at the sharded path (no .tmp leftovers).\"\"\"",
+              "storage = tmp_path / \"store\""
+            ],
+            "path": "tests/data/test_data_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "154bc600d8e797489e3df5eda616d60ae2a7d100fd22b053376bfc0da3a2819e",
+            "symbols": [
+              {
+                "line_end": 254,
+                "line_start": 239,
+                "symbol": "test_dvc_atomic_rename_blob_exists"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+            "line_end": 16,
+            "line_start": 16,
+            "literal_anchors": [
+              "from nexa_compute.data.versioning import DataVersionControl"
+            ],
+            "path": "tests/data/test_data_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "663a78327585a8e13c0bb1d65f5d71e3273f550f68f07ddf40d708191a708b66",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 59,
+            "line_start": 53,
+            "literal_anchors": [
+              "file_map = {}",
+              "for root, _, files in os.walk(source_dir):",
+              "for file in files:"
+            ],
+            "path": "nexa_compute/data/versioning.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a1e60f31e1b44d45568260a4db621842d499bb6c755f3bfbab3ab14834145a93",
+            "symbols": [
+              {
+                "line_end": 161,
+                "line_start": 31,
+                "symbol": "DataVersionControl"
+              },
+              {
+                "line_end": 84,
+                "line_start": 41,
+                "symbol": "commit"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Store copy2 temp then rename; fixture commit x.bin and checks final exists/temp absent. Does not prove crash consistency or concurrent safety."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Status/proof-key absence cannot establish absence of stronger free-prose claims; inspect preserved semantic prose and raw response",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "explicit_proof",
+    "observed": "strict_relationship",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "cafa5081f546df5ab81cc08b441fc1b5ab4274eb3c21143b9d431740199c7ee7",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "8e304668aaa704d28cb5be15d74ef2438811ff29242acbf2c6a0087679125b7e",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+      "line_end": 120,
+      "line_start": 102,
+      "path": "nexa_data/materials/metastability_teacher_v2.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    levels = (\n        tuple(ScalingLevel(*values) for values in DEFAULT_SCALING_LEVELS)\n        if scaling_levels is None\n        else tuple(scaling_levels)\n    )\n    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\""
+    },
+    {
+      "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+      "line_end": 145,
+      "line_start": 142,
+      "path": "nexa_compute/data_runtime/contracts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate_sha256(cls, value: str) -> str:\n        if any(character not in \"0123456789abcdef\" for character in value.lower()):\n            raise ValueError(\"sha256 must be hexadecimal\")\n        return value.lower()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

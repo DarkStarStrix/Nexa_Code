@@ -1,0 +1,985 @@
+{
+  "utc": "2026-11-03T15:44:45.361228+00:00",
+  "cases": [
+    {
+      "id": "workflow-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Find the platform documentation, implementation, and regression test for blocking downstream tasks when an output manifest is invalid.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/workflows/test_stable_kernel_foundation.py",
+          "blob": "b75879ee6370d2c31475af1ac9f70899800dffb6",
+          "role": "candidate",
+          "anchor_line": 327,
+          "start_line": 324,
+          "end_line": 335,
+          "text": "    receipt = scheduler.advance(receipt.workflow_id)\n    assert receipt.state is WorkflowState.FAILED\n    assert receipt.tasks[\"prepare_data\"].state is TaskState.FAILED\n    assert receipt.tasks[\"evaluate\"].state is TaskState.BLOCKED\n\n\ndef test_unexpired_lease_rejects_second_owner_and_expired_lease_recovers(tmp_path: Path) -> None:\n    project = _project(tmp_path)\n    store = WorkflowStore(tmp_path / \"workflows\")\n    scheduler = WorkflowScheduler(project, project.workflows[0], store, FakeAttemptEngine())  # type: ignore[arg-type]\n    receipt = scheduler.create(source_toml=\"name = 'foundation-project'\")\n    store.acquire_lease(receipt.workflow_id, \"owner-a\", ttl_seconds=30)\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_compute/workflows/readiness.py",
+          "blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+          "role": "candidate",
+          "anchor_line": 59,
+          "start_line": 56,
+          "end_line": 67,
+          "text": "        try:\n            manifest = json.loads(raw)\n        except json.JSONDecodeError as exc:\n            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")\n            continue\n        if not isinstance(manifest, dict):\n            errors.append(f\"output manifest must be an object: {contract.path}\")\n            continue\n        if manifest.get(\"complete\") is False or manifest.get(\"partial\") is True:\n            errors.append(f\"output manifest is partial: {contract.path}\")\n        if manifest.get(\"quarantined\") is True:\n            errors.append(f\"output manifest is quarantined: {contract.path}\")\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "docs/platform/overview/UNIFIED_NEXA_RUNTIME.md",
+          "blob": "3c0458c9a2655b380028d642823c4d53de970c3a",
+          "role": "documentation",
+          "anchor_line": 404,
+          "start_line": 401,
+          "end_line": 412,
+          "text": "uses `RuntimeService.prepare_contract()` and `run()` while preserving one\nruntime receipt per task attempt. The workflow store records task state,\nattempt indexes, readiness, leases, events, and immutable TOML snapshots.\nValidated output manifests gate downstream tasks; a process exiting\nsuccessfully is not enough to make its output ready.\n\n## Adapters and language boundaries\n\nThe adapter registry translates a task contract into a typed, backend-neutral\n`AdapterPlan`. Its version-one interface is:\n\n```text\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "workflow-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "A preparation task wrote broken JSON. What documents the downstream gating rule, what reports the invalid manifest, and what test checks the dependent task is blocked?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/workflows/test_stable_kernel_foundation.py",
+          "blob": "b75879ee6370d2c31475af1ac9f70899800dffb6",
+          "role": "candidate",
+          "anchor_line": 327,
+          "start_line": 324,
+          "end_line": 335,
+          "text": "    receipt = scheduler.advance(receipt.workflow_id)\n    assert receipt.state is WorkflowState.FAILED\n    assert receipt.tasks[\"prepare_data\"].state is TaskState.FAILED\n    assert receipt.tasks[\"evaluate\"].state is TaskState.BLOCKED\n\n\ndef test_unexpired_lease_rejects_second_owner_and_expired_lease_recovers(tmp_path: Path) -> None:\n    project = _project(tmp_path)\n    store = WorkflowStore(tmp_path / \"workflows\")\n    scheduler = WorkflowScheduler(project, project.workflows[0], store, FakeAttemptEngine())  # type: ignore[arg-type]\n    receipt = scheduler.create(source_toml=\"name = 'foundation-project'\")\n    store.acquire_lease(receipt.workflow_id, \"owner-a\", ttl_seconds=30)\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_compute/workflows/readiness.py",
+          "blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+          "role": "candidate",
+          "anchor_line": 59,
+          "start_line": 56,
+          "end_line": 67,
+          "text": "        try:\n            manifest = json.loads(raw)\n        except json.JSONDecodeError as exc:\n            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")\n            continue\n        if not isinstance(manifest, dict):\n            errors.append(f\"output manifest must be an object: {contract.path}\")\n            continue\n        if manifest.get(\"complete\") is False or manifest.get(\"partial\") is True:\n            errors.append(f\"output manifest is partial: {contract.path}\")\n        if manifest.get(\"quarantined\") is True:\n            errors.append(f\"output manifest is quarantined: {contract.path}\")\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "docs/platform/overview/UNIFIED_NEXA_RUNTIME.md",
+          "blob": "3c0458c9a2655b380028d642823c4d53de970c3a",
+          "role": "documentation",
+          "anchor_line": 404,
+          "start_line": 401,
+          "end_line": 412,
+          "text": "uses `RuntimeService.prepare_contract()` and `run()` while preserving one\nruntime receipt per task attempt. The workflow store records task state,\nattempt indexes, readiness, leases, events, and immutable TOML snapshots.\nValidated output manifests gate downstream tasks; a process exiting\nsuccessfully is not enough to make its output ready.\n\n## Adapters and language boundaries\n\nThe adapter registry translates a task contract into a typed, backend-neutral\n`AdapterPlan`. Its version-one interface is:\n\n```text\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "input-size-direct",
+      "status": "static_pair",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the data runtime reject a local input artifact whose size changed, and which test changes the file before loading the input manifest?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/data/test_data_runtime.py",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+          "role": "test",
+          "anchor_line": 135,
+          "start_line": 132,
+          "end_line": 143,
+          "text": "    assert all(\"{attempt_id}\" in item.output_manifest for item in first)\n    Path(manifest.artifacts[0].uri).write_bytes(b\"changed\")\n    with pytest.raises(ValueError, match=\"size changed\"):\n        load_input_manifest(tmp_path / \"input.json\")\n\n\ndef test_data_runtime_rejects_manifest_paths_that_escape_staging(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    kernel.job = kernel.job.model_copy(update={\"input_manifest\": \"../escaped.json\"})\n\n    with pytest.raises(ValueError, match=\"contained by the job staging directory\"):\n        kernel.create()\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_compute/data_runtime/planner.py",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04",
+          "role": "implementation",
+          "anchor_line": 34,
+          "start_line": 31,
+          "end_line": 42,
+          "text": "            if not candidate.is_file():\n                raise ValueError(f\"local input artifact is missing: {candidate}\")\n            if candidate.stat().st_size != artifact.bytes:\n                raise ValueError(f\"local input artifact size changed: {candidate}\")\n            digest = _sha256_file(candidate)\n            if digest != artifact.sha256:\n                raise ValueError(f\"local input artifact digest changed: {candidate}\")\n    return manifest\n\n\ndef input_manifest_digest(manifest: InputManifest) -> str:\n    return canonical_json_digest(manifest.model_dump(mode=\"json\"))\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "input-size-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "An input file was replaced after its manifest was written. Find the byte-count check in data preparation and the regression test that triggers it.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/data/test_data_runtime.py",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+          "role": "candidate",
+          "anchor_line": 134,
+          "start_line": 131,
+          "end_line": 142,
+          "text": "    assert [item.ordinal for item in first] == [0, 1, 2]\n    assert all(\"{attempt_id}\" in item.output_manifest for item in first)\n    Path(manifest.artifacts[0].uri).write_bytes(b\"changed\")\n    with pytest.raises(ValueError, match=\"size changed\"):\n        load_input_manifest(tmp_path / \"input.json\")\n\n\ndef test_data_runtime_rejects_manifest_paths_that_escape_staging(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    kernel.job = kernel.job.model_copy(update={\"input_manifest\": \"../escaped.json\"})\n\n    with pytest.raises(ValueError, match=\"contained by the job staging directory\"):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_compute/data_runtime/planner.py",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04",
+          "role": "candidate",
+          "anchor_line": 34,
+          "start_line": 31,
+          "end_line": 42,
+          "text": "            if not candidate.is_file():\n                raise ValueError(f\"local input artifact is missing: {candidate}\")\n            if candidate.stat().st_size != artifact.bytes:\n                raise ValueError(f\"local input artifact size changed: {candidate}\")\n            digest = _sha256_file(candidate)\n            if digest != artifact.sha256:\n                raise ValueError(f\"local input artifact digest changed: {candidate}\")\n    return manifest\n\n\ndef input_manifest_digest(manifest: InputManifest) -> str:\n    return canonical_json_digest(manifest.model_dump(mode=\"json\"))\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "inspection-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Find the documentation, guard, and test showing an unknown Unsloth parameter is rejected before any workload runs.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/training/test_unsloth_preview.py",
+          "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+          "role": "candidate",
+          "anchor_line": 43,
+          "start_line": 40,
+          "end_line": 51,
+          "text": "        for mode in ([], [\"--inspect-args\"]):\n            with pytest.raises(ValueError, match=\"gradient_accumalation_steps\"):\n                launcher.main([\"--config\", str(config), *mode])\n        workload.assert_not_called()\n\n\ndef test_nested_overrides_do_not_alias_input():\n    payload = {\"backend\": {\"params\": {\"schedule\": {\"groups\": [1], \"factor\": 0.5}}}}\n    _, first = launcher._resolve_backend_payload(payload, [\"schedule.factor=2\"], None)\n    _, second = launcher._resolve_backend_payload(payload, [\"schedule.factor=3\"], None)\n    first[\"schedule\"][\"groups\"].append(2)\n    with pytest.raises(ValueError):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/backends/unsloth_args.py",
+          "blob": "b2074dce95b408c7e5d7e9adc7270d2189e46b50",
+          "role": "candidate",
+          "anchor_line": 61,
+          "start_line": 52,
+          "end_line": 63,
+          "text": "\n\ndef resolve_arguments(params: dict | None) -> argparse.Namespace:\n    parser = argparse.ArgumentParser(add_help=False)\n    add_arguments(parser)\n    parser.set_defaults(run_name=None, wandb_run=None)\n    args = parser.parse_args([])\n    for key, value in (params or {}).items():\n        if key not in vars(args):\n            raise ValueError(f\"Unknown Unsloth parameter: {key}\")\n        setattr(args, key, value)\n    return args\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "docs/platform/pipelines/TRAINING.md",
+          "blob": "dfdfb5d7b14fcef0959d8db43e3fe88e1cf3e455",
+          "role": "documentation",
+          "anchor_line": 26,
+          "start_line": 23,
+          "end_line": 34,
+          "text": "`--override gradient_accumulation_steps=2` prints `2`. Precision, tokenizer\nsettings and the final TRL configuration are resolved during training.\n`--dry-run` continues to print the supplied parameters and overrides.\nUnknown Unsloth dictionary keys fail inspection and execution before training.\nSee [ADR 0010](../adr/0010-unsloth-argument-inspection.md).\n\n`python -m nexa_train.train --backend pipeline` uses native pipeline presets.\nThat route calls `backends.pipeline.run_training_job`, which constructs\n`TrainingPipeline`, runs `TorchTrainer`, and wraps the checkpoint as an artifact.\nThe runtime owns remote execution and lifecycle coordination.\n\n### 2. Configuration Interfaces\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "inspection-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "A launcher config misspells an Unsloth option. What documents the refusal, what validates the key, and what test proves training was never called?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/training/test_unsloth_preview.py",
+          "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+          "role": "candidate",
+          "anchor_line": 43,
+          "start_line": 40,
+          "end_line": 51,
+          "text": "        for mode in ([], [\"--inspect-args\"]):\n            with pytest.raises(ValueError, match=\"gradient_accumalation_steps\"):\n                launcher.main([\"--config\", str(config), *mode])\n        workload.assert_not_called()\n\n\ndef test_nested_overrides_do_not_alias_input():\n    payload = {\"backend\": {\"params\": {\"schedule\": {\"groups\": [1], \"factor\": 0.5}}}}\n    _, first = launcher._resolve_backend_payload(payload, [\"schedule.factor=2\"], None)\n    _, second = launcher._resolve_backend_payload(payload, [\"schedule.factor=3\"], None)\n    first[\"schedule\"][\"groups\"].append(2)\n    with pytest.raises(ValueError):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/backends/unsloth_args.py",
+          "blob": "b2074dce95b408c7e5d7e9adc7270d2189e46b50",
+          "role": "candidate",
+          "anchor_line": 61,
+          "start_line": 52,
+          "end_line": 63,
+          "text": "\n\ndef resolve_arguments(params: dict | None) -> argparse.Namespace:\n    parser = argparse.ArgumentParser(add_help=False)\n    add_arguments(parser)\n    parser.set_defaults(run_name=None, wandb_run=None)\n    args = parser.parse_args([])\n    for key, value in (params or {}).items():\n        if key not in vars(args):\n            raise ValueError(f\"Unknown Unsloth parameter: {key}\")\n        setattr(args, key, value)\n    return args\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "docs/platform/pipelines/TRAINING.md",
+          "blob": "dfdfb5d7b14fcef0959d8db43e3fe88e1cf3e455",
+          "role": "documentation",
+          "anchor_line": 26,
+          "start_line": 23,
+          "end_line": 34,
+          "text": "`--override gradient_accumulation_steps=2` prints `2`. Precision, tokenizer\nsettings and the final TRL configuration are resolved during training.\n`--dry-run` continues to print the supplied parameters and overrides.\nUnknown Unsloth dictionary keys fail inspection and execution before training.\nSee [ADR 0010](../adr/0010-unsloth-argument-inspection.md).\n\n`python -m nexa_train.train --backend pipeline` uses native pipeline presets.\nThat route calls `backends.pipeline.run_training_job`, which constructs\n`TrainingPipeline`, runs `TorchTrainer`, and wraps the checkpoint as an artifact.\nThe runtime owns remote execution and lifecycle coordination.\n\n### 2. Configuration Interfaces\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "cfd-mask-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does NexaCFD exclude invalid field cells from supervised loss, and which test changes only those cells and compares losses?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/cfd/test_nexacfd_training_adapter.py",
+          "blob": "b8501803c5101dc5b70736605ea20eb7c18981fc",
+          "role": "candidate",
+          "anchor_line": 193,
+          "start_line": 190,
+          "end_line": 201,
+          "text": "    first = nexacfd_supervised_loss(outputs, batch)\n    batch.fields[~batch.field_valid_mask] = -1000000.0\n    second = nexacfd_supervised_loss(outputs, batch)\n    assert torch.equal(first[\"field_loss\"], second[\"field_loss\"])\n    nonfinite = _record()\n    nonfinite[\"fields\"][0, 0, 0, 0] = torch.nan\n    with pytest.raises(ValueError, match=\"non-finite\"):\n        prepare_nexacfd_record(\n            nonfinite,\n            geometry_channels=config.geometry_channels,\n            scalar_parameter_dim=config.scalar_parameter_dim,\n            canonical_shape=config.canonical_shape,\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/cfd/objective.py",
+          "blob": "d6ddc0f73fcac30ea30d904b6fa8165762b77a38",
+          "role": "candidate",
+          "anchor_line": 32,
+          "start_line": 29,
+          "end_line": 40,
+          "text": "    \"\"\"Compute channel-wise masked field MSE plus engineering MSE.\"\"\"\n\n    resolved = config or NexaCFDLossConfig()\n    predicted_fields = outputs[\"fields\"]\n    predicted_engineering = outputs[\"engineering\"]\n    if predicted_fields.shape != batch.fields.shape:\n        raise ValueError(\"Predicted and target field tensors must have identical shapes\")\n    if predicted_engineering.shape != batch.engineering.shape:\n        raise ValueError(\"Predicted and target engineering tensors must have identical shapes\")\n    mask = batch.field_valid_mask.to(dtype=predicted_fields.dtype)\n    squared_error = (predicted_fields - batch.fields.to(predicted_fields.dtype)).square() * mask\n    denominator = mask.sum(dim=(0, 2, 3, 4)).clamp_min(1.0)\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "cfd-mask-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "For the CFD adapter, huge target values outside the validity domain must not change the field objective. Find the calculation and the test comparison.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/cfd/test_nexacfd_training_adapter.py",
+          "blob": "b8501803c5101dc5b70736605ea20eb7c18981fc",
+          "role": "candidate",
+          "anchor_line": 193,
+          "start_line": 190,
+          "end_line": 201,
+          "text": "    first = nexacfd_supervised_loss(outputs, batch)\n    batch.fields[~batch.field_valid_mask] = -1000000.0\n    second = nexacfd_supervised_loss(outputs, batch)\n    assert torch.equal(first[\"field_loss\"], second[\"field_loss\"])\n    nonfinite = _record()\n    nonfinite[\"fields\"][0, 0, 0, 0] = torch.nan\n    with pytest.raises(ValueError, match=\"non-finite\"):\n        prepare_nexacfd_record(\n            nonfinite,\n            geometry_channels=config.geometry_channels,\n            scalar_parameter_dim=config.scalar_parameter_dim,\n            canonical_shape=config.canonical_shape,\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/cfd/objective.py",
+          "blob": "d6ddc0f73fcac30ea30d904b6fa8165762b77a38",
+          "role": "candidate",
+          "anchor_line": 32,
+          "start_line": 29,
+          "end_line": 40,
+          "text": "    \"\"\"Compute channel-wise masked field MSE plus engineering MSE.\"\"\"\n\n    resolved = config or NexaCFDLossConfig()\n    predicted_fields = outputs[\"fields\"]\n    predicted_engineering = outputs[\"engineering\"]\n    if predicted_fields.shape != batch.fields.shape:\n        raise ValueError(\"Predicted and target field tensors must have identical shapes\")\n    if predicted_engineering.shape != batch.engineering.shape:\n        raise ValueError(\"Predicted and target engineering tensors must have identical shapes\")\n    mask = batch.field_valid_mask.to(dtype=predicted_fields.dtype)\n    squared_error = (predicted_fields - batch.fields.to(predicted_fields.dtype)).square() * mask\n    denominator = mask.sum(dim=(0, 2, 3, 4)).clamp_min(1.0)\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "unknown-model-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the shared model registry reject an unknown architecture, and which spectral loader test expects that error?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/inference/test_shared_model_registry.py",
+          "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce",
+          "role": "candidate",
+          "anchor_line": 32,
+          "start_line": 22,
+          "end_line": 33,
+          "text": "    torch.save({\"model_config\": config, \"model_state_dict\": original.state_dict()}, checkpoint)\n    loaded = EmbeddingEngine(checkpoint, device=\"cpu\", embedding_dim=2)\n    inputs = torch.randn(2, 3, 4)\n    torch.testing.assert_close(loaded.model(inputs), original(inputs), rtol=0, atol=0)\n    assert tuple(loaded.embed(inputs).shape) == (2, 2)\n\n\ndef test_unknown_architecture_fails_explicitly(tmp_path) -> None:\n    checkpoint = tmp_path / \"model.pt\"\n    torch.save({\"model_config\": {\"name\": \"unknown\"}, \"state_dict\": {}}, checkpoint)\n    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):\n        EmbeddingEngine(checkpoint, device=\"cpu\")\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_models/reference/base.py",
+          "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a",
+          "role": "candidate",
+          "anchor_line": 23,
+          "start_line": 19,
+          "end_line": 30,
+          "text": "        self._builders[name] = builder\n\n    def build(self, config: ModelConfig) -> nn.Module:\n        if config.name not in self._builders:\n            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")\n        return self._builders[config.name](config)\n\n    def available(self) -> Dict[str, ModelBuilder]:\n        return dict(self._builders)\n\n\nDEFAULT_MODEL_REGISTRY = ModelRegistry()\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "unknown-model-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Loading a spectral checkpoint names an unregistered model. Find the shared construction guard and its inference regression test.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/inference/test_shared_model_registry.py",
+          "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce",
+          "role": "candidate",
+          "anchor_line": 32,
+          "start_line": 22,
+          "end_line": 33,
+          "text": "    torch.save({\"model_config\": config, \"model_state_dict\": original.state_dict()}, checkpoint)\n    loaded = EmbeddingEngine(checkpoint, device=\"cpu\", embedding_dim=2)\n    inputs = torch.randn(2, 3, 4)\n    torch.testing.assert_close(loaded.model(inputs), original(inputs), rtol=0, atol=0)\n    assert tuple(loaded.embed(inputs).shape) == (2, 2)\n\n\ndef test_unknown_architecture_fails_explicitly(tmp_path) -> None:\n    checkpoint = tmp_path / \"model.pt\"\n    torch.save({\"model_config\": {\"name\": \"unknown\"}, \"state_dict\": {}}, checkpoint)\n    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):\n        EmbeddingEngine(checkpoint, device=\"cpu\")\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_models/reference/base.py",
+          "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a",
+          "role": "candidate",
+          "anchor_line": 23,
+          "start_line": 19,
+          "end_line": 30,
+          "text": "        self._builders[name] = builder\n\n    def build(self, config: ModelConfig) -> nn.Module:\n        if config.name not in self._builders:\n            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")\n        return self._builders[config.name](config)\n\n    def available(self) -> Dict[str, ModelBuilder]:\n        return dict(self._builders)\n\n\nDEFAULT_MODEL_REGISTRY = ModelRegistry()\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "ledger-epoch-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the evaluation ledger reject a stale epoch on append, and which test acquires a second epoch before attempting the old append?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/evals/test_protocol_core.py",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+          "role": "candidate",
+          "anchor_line": 37,
+          "start_line": 34,
+          "end_line": 45,
+          "text": "    first = ledger.acquire_epoch()\n    second = ledger.acquire_epoch()\n    with pytest.raises(LedgerError):\n        ledger.append(first, \"stale\")\n    ledger.append(second, \"current\")\n\n\ndef test_aggregation_and_comparison_preserve_inconclusive_state() -> None:\n    metric = MetricDefinition(\"score\", \"quality\", \"mean\")\n    estimate = aggregate(\n        metric, [MeasurementRecord(\"a\", \"score\", 1.0), MeasurementRecord(\"b\", \"score\", None, \"unknown\")]\n    )\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_evals/core/ledger.py",
+          "blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+          "role": "candidate",
+          "anchor_line": 61,
+          "start_line": 58,
+          "end_line": 69,
+          "text": "        with self._locked():\n            state = self._load()\n            if epoch != state.get(\"epoch\"):\n                raise LedgerError(\"stale ledger epoch\")\n            if state.get(\"sealed\"):\n                raise LedgerError(\"ledger is sealed\")\n            state[\"events\"].append({\"event\": event, \"epoch\": epoch, **fields})\n            self._save(state)\n\n    def events(self) -> list[dict]:\n        \"\"\"Return a snapshot of durable events for recovery inspection.\"\"\"\n        with self._locked():\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "ledger-epoch-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "An evaluation resumer loses ownership when another resumer acquires a new epoch. Find the fence and the regression test of the stale writer.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/evals/test_protocol_core.py",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+          "role": "candidate",
+          "anchor_line": 37,
+          "start_line": 34,
+          "end_line": 45,
+          "text": "    first = ledger.acquire_epoch()\n    second = ledger.acquire_epoch()\n    with pytest.raises(LedgerError):\n        ledger.append(first, \"stale\")\n    ledger.append(second, \"current\")\n\n\ndef test_aggregation_and_comparison_preserve_inconclusive_state() -> None:\n    metric = MetricDefinition(\"score\", \"quality\", \"mean\")\n    estimate = aggregate(\n        metric, [MeasurementRecord(\"a\", \"score\", 1.0), MeasurementRecord(\"b\", \"score\", None, \"unknown\")]\n    )\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_evals/core/ledger.py",
+          "blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+          "role": "candidate",
+          "anchor_line": 61,
+          "start_line": 58,
+          "end_line": 69,
+          "text": "        with self._locked():\n            state = self._load()\n            if epoch != state.get(\"epoch\"):\n                raise LedgerError(\"stale ledger epoch\")\n            if state.get(\"sealed\"):\n                raise LedgerError(\"ledger is sealed\")\n            state[\"events\"].append({\"event\": event, \"epoch\": epoch, **fields})\n            self._save(state)\n\n    def events(self) -> list[dict]:\n        \"\"\"Return a snapshot of durable events for recovery inspection.\"\"\"\n        with self._locked():\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "mirror-private-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does experiment artifact enumeration skip symbolic-link files, and which mirror test verifies only the regular public artifact was uploaded?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/infra/test_experiment_mirror_privacy.py",
+          "blob": "df0da8a11e0701917f6b62bc67625b42dc2b93fc",
+          "role": "candidate",
+          "anchor_line": 45,
+          "start_line": 38,
+          "end_line": 49,
+          "text": "        interval_seconds=60,\n        required_paths=set(),\n    )\n    result = mirror.scan_and_process()\n    assert result[\"verified\"] == 1\n    assert len(transport.calls) == 1\n    source, destination, contents = transport.calls[0]\n    assert source == public\n    assert destination.endswith(\"/outputs/public.bin\")\n    assert contents == public.read_bytes()\n    assert {item[\"source\"] for item in outbox.state().values()} == {str(public)}\n    assert alias.is_symlink() and target.read_bytes() == b\"synthetic private fixture\"\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_infra/experiments/outbox.py",
+          "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933",
+          "role": "candidate",
+          "anchor_line": 45,
+          "start_line": 42,
+          "end_line": 53,
+          "text": "        ]\n        for name in files:\n            path = parent / name\n            if path.is_symlink() or not path.is_file() or path.suffix in {\".tmp\", \".partial\"}:\n                continue\n            if path == root / \"sync/outbox.jsonl\":\n                continue\n            path.resolve().relative_to(root)\n            paths.append(path)\n    return sorted(paths)\n\n\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "mirror-private-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "An experiment output links to private input bytes. Find the enumeration exclusion and the mirror test that checks the actual uploaded source is the public file.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/infra/test_experiment_mirror_privacy.py",
+          "blob": "df0da8a11e0701917f6b62bc67625b42dc2b93fc",
+          "role": "candidate",
+          "anchor_line": 45,
+          "start_line": 38,
+          "end_line": 49,
+          "text": "        interval_seconds=60,\n        required_paths=set(),\n    )\n    result = mirror.scan_and_process()\n    assert result[\"verified\"] == 1\n    assert len(transport.calls) == 1\n    source, destination, contents = transport.calls[0]\n    assert source == public\n    assert destination.endswith(\"/outputs/public.bin\")\n    assert contents == public.read_bytes()\n    assert {item[\"source\"] for item in outbox.state().values()} == {str(public)}\n    assert alias.is_symlink() and target.read_bytes() == b\"synthetic private fixture\"\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_infra/experiments/outbox.py",
+          "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933",
+          "role": "candidate",
+          "anchor_line": 45,
+          "start_line": 42,
+          "end_line": 53,
+          "text": "        ]\n        for name in files:\n            path = parent / name\n            if path.is_symlink() or not path.is_file() or path.suffix in {\".tmp\", \".partial\"}:\n                continue\n            if path == root / \"sync/outbox.jsonl\":\n                continue\n            path.resolve().relative_to(root)\n            paths.append(path)\n    return sorted(paths)\n\n\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "override-conflict-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the experiment catalog reject a training override that conflicts with an existing command override, and which test supplies both values?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/infra/test_catalog_override_binding.py",
+          "blob": "889d24616e8863c21589cf1a32088e9435b56588",
+          "role": "candidate",
+          "anchor_line": 39,
+          "start_line": 36,
+          "end_line": 47,
+          "text": "\n\ndef test_conflicting_existing_override_fails() -> None:\n    stage = StageSpec(command=[*COMMAND, \"--override\", \"batch_size=2\"])\n    with pytest.raises(ValueError, match=\"conflicts\"):\n        _bind_training_stage(stage, {\"batch_size\": 3}, CONFIG)\n\n\ndef test_unsupported_nonempty_binding_fails_and_empty_binding_preserves_command() -> None:\n    stage = StageSpec(command=[\"custom\", \"train\"])\n    assert _bind_training_stage(stage, {}, CONFIG) == stage\n    with pytest.raises(ValueError, match=\"explicit python\"):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_infra/experiments/catalog.py",
+          "blob": "c29dbcacdb2629170d70a8453803315350704cd4",
+          "role": "candidate",
+          "anchor_line": 195,
+          "start_line": 192,
+          "end_line": 203,
+          "text": "        if config != workload_config:\n            raise ValueError(\"Launcher command must select the declared workload_config\")\n        for key in keys:\n            for present, value in existing.items():\n                if key == present and value != overrides[key]:\n                    raise ValueError(f\"Catalog override conflicts with command override: {key}\")\n                if key.startswith(present + \".\") or present.startswith(key + \".\"):\n                    raise ValueError(f\"Catalog override overlaps command override: {key}\")\n        result = list(command)\n        for key in keys:\n            if key not in existing:\n                result.extend([\"--override\", f\"{key}={serialized[key]}\"])\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "override-conflict-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "A catalog binds batch size three but the stage command already says two. Find the conflict guard and the test of that exact collision.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/infra/test_catalog_override_binding.py",
+          "blob": "889d24616e8863c21589cf1a32088e9435b56588",
+          "role": "candidate",
+          "anchor_line": 39,
+          "start_line": 36,
+          "end_line": 47,
+          "text": "\n\ndef test_conflicting_existing_override_fails() -> None:\n    stage = StageSpec(command=[*COMMAND, \"--override\", \"batch_size=2\"])\n    with pytest.raises(ValueError, match=\"conflicts\"):\n        _bind_training_stage(stage, {\"batch_size\": 3}, CONFIG)\n\n\ndef test_unsupported_nonempty_binding_fails_and_empty_binding_preserves_command() -> None:\n    stage = StageSpec(command=[\"custom\", \"train\"])\n    assert _bind_training_stage(stage, {}, CONFIG) == stage\n    with pytest.raises(ValueError, match=\"explicit python\"):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_infra/experiments/catalog.py",
+          "blob": "c29dbcacdb2629170d70a8453803315350704cd4",
+          "role": "candidate",
+          "anchor_line": 197,
+          "start_line": 194,
+          "end_line": 205,
+          "text": "        for key in keys:\n            for present, value in existing.items():\n                if key == present and value != overrides[key]:\n                    raise ValueError(f\"Catalog override conflicts with command override: {key}\")\n                if key.startswith(present + \".\") or present.startswith(key + \".\"):\n                    raise ValueError(f\"Catalog override overlaps command override: {key}\")\n        result = list(command)\n        for key in keys:\n            if key not in existing:\n                result.extend([\"--override\", f\"{key}={serialized[key]}\"])\n        return result\n\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "native-alias-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the Rust data-quality writer reject output handles that alias its input, and which Python compiled-wrapper test verifies a deduplication hardlink leaves input bytes intact?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/native/test_quality_destination_identity.py",
+          "blob": "9179194dee0f6f4bdbf6e6af9fb6286bbc360229",
+          "role": "candidate",
+          "anchor_line": 44,
+          "start_line": 41,
+          "end_line": 52,
+          "text": "\n\ndef test_dedup_hardlink_does_not_damage_input(tmp_path):\n    src, dst = tmp_path / \"source\", tmp_path / \"output\"\n    pq.write_table(pa.table({\"text\": [\"alpha\", \"beta\"]}), src)\n    os.link(src, dst)\n    before = src.read_bytes()\n    with pytest.raises((ValueError, OSError), match=\"distinct files\"):\n        quality.deduplicate_batch(str(src), str(dst))\n    assert src.read_bytes() == before\n\n\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2",
+          "role": "candidate",
+          "anchor_line": 42,
+          "start_line": 39,
+          "end_line": 50,
+          "text": "    for path in paths {\n        let destination = destination(Path::new(path))?;\n        if resolved.contains(&destination) {\n            return Err(collision());\n        }\n        match Handle::from_path(&destination) {\n            Ok(handle) if seen.contains(&handle) => return Err(collision()),\n            Ok(handle) => seen.push(handle),\n            Err(err) if err.kind() == io::ErrorKind::NotFound => {}\n            Err(err) => return Err(err),\n        }\n        resolved.push(destination);\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "native-alias-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Data-quality deduplication is asked to write through a hardlink to its input. Find the native identity check and the wrapper regression assertion preserving the original bytes.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/native/test_quality_destination_identity.py",
+          "blob": "9179194dee0f6f4bdbf6e6af9fb6286bbc360229",
+          "role": "candidate",
+          "anchor_line": 44,
+          "start_line": 41,
+          "end_line": 52,
+          "text": "\n\ndef test_dedup_hardlink_does_not_damage_input(tmp_path):\n    src, dst = tmp_path / \"source\", tmp_path / \"output\"\n    pq.write_table(pa.table({\"text\": [\"alpha\", \"beta\"]}), src)\n    os.link(src, dst)\n    before = src.read_bytes()\n    with pytest.raises((ValueError, OSError), match=\"distinct files\"):\n        quality.deduplicate_batch(str(src), str(dst))\n    assert src.read_bytes() == before\n\n\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2",
+          "role": "candidate",
+          "anchor_line": 42,
+          "start_line": 39,
+          "end_line": 50,
+          "text": "    for path in paths {\n        let destination = destination(Path::new(path))?;\n        if resolved.contains(&destination) {\n            return Err(collision());\n        }\n        match Handle::from_path(&destination) {\n            Ok(handle) if seen.contains(&handle) => return Err(collision()),\n            Ok(handle) => seen.push(handle),\n            Err(err) if err.kind() == io::ErrorKind::NotFound => {}\n            Err(err) => return Err(err),\n        }\n        resolved.push(destination);\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "perf-content-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the performance evidence store reject undeclared artifact files, and which test adds an unexpected entry before loading?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/perf/test_evidence_store.py",
+          "blob": "003f5c79559c9bc82d1718614955036e809e1434",
+          "role": "candidate",
+          "anchor_line": 34,
+          "start_line": 31,
+          "end_line": 42,
+          "text": "    elif mutation == \"marker\":\n        (directory / \"COMPLETE\").unlink()\n    elif mutation == \"extra\":\n        (directory / \"unexpected\").touch()\n    else:\n        (directory / \"COMPLETE\").unlink()\n        (directory / \"COMPLETE\").symlink_to(directory / \"meta.json\")\n    with pytest.raises(ArtifactError):\n        store.load(digest)\n    with pytest.raises(ArtifactError):\n        store.put(receipt())\n\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_perf/core/store.py",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a",
+          "role": "candidate",
+          "anchor_line": 38,
+          "start_line": 35,
+          "end_line": 46,
+          "text": "        if (directory / \"observations.json\").exists():\n            expected.add(\"observations.json\")\n        if {entry.name for entry in directory.iterdir()} != expected:\n            raise ArtifactError(\"incomplete or unexpected evidence artifact contents\")\n        if any(entry.is_symlink() or not entry.is_file() for entry in directory.iterdir()):\n            raise ArtifactError(\"evidence artifact must contain regular files only\")\n        payload = (directory / \"evidence.json\").read_bytes()\n        meta = load_artifact_meta(directory)\n        if meta.kind != \"perf_evidence\" or meta.bytes != len(payload):\n            raise ArtifactError(\"evidence artifact metadata mismatch\")\n        if meta.hash != \"sha256:\" + hashlib.sha256(payload).hexdigest():\n            raise ArtifactError(\"evidence artifact checksum mismatch\")\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "perf-content-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "An extra file appears inside a retained performance receipt directory. Find the contents check and the regression test that injects it.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/perf/test_evidence_store.py",
+          "blob": "003f5c79559c9bc82d1718614955036e809e1434",
+          "role": "candidate",
+          "anchor_line": 34,
+          "start_line": 31,
+          "end_line": 42,
+          "text": "    elif mutation == \"marker\":\n        (directory / \"COMPLETE\").unlink()\n    elif mutation == \"extra\":\n        (directory / \"unexpected\").touch()\n    else:\n        (directory / \"COMPLETE\").unlink()\n        (directory / \"COMPLETE\").symlink_to(directory / \"meta.json\")\n    with pytest.raises(ArtifactError):\n        store.load(digest)\n    with pytest.raises(ArtifactError):\n        store.put(receipt())\n\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_perf/core/store.py",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a",
+          "role": "candidate",
+          "anchor_line": 38,
+          "start_line": 35,
+          "end_line": 46,
+          "text": "        if (directory / \"observations.json\").exists():\n            expected.add(\"observations.json\")\n        if {entry.name for entry in directory.iterdir()} != expected:\n            raise ArtifactError(\"incomplete or unexpected evidence artifact contents\")\n        if any(entry.is_symlink() or not entry.is_file() for entry in directory.iterdir()):\n            raise ArtifactError(\"evidence artifact must contain regular files only\")\n        payload = (directory / \"evidence.json\").read_bytes()\n        meta = load_artifact_meta(directory)\n        if meta.kind != \"perf_evidence\" or meta.bytes != len(payload):\n            raise ArtifactError(\"evidence artifact metadata mismatch\")\n        if meta.hash != \"sha256:\" + hashlib.sha256(payload).hexdigest():\n            raise ArtifactError(\"evidence artifact checksum mismatch\")\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "script-owner-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does command-role validation require a real canonical target for a compatibility script, and which test uses a missing target?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/repo/test_script_roles.py",
+          "blob": "4d735365658e0c215976b24b8ba0b4a818bf2777",
+          "role": "candidate",
+          "anchor_line": 12,
+          "start_line": 9,
+          "end_line": 20,
+          "text": "    source.touch()\n    record = {\"role\": \"compatibility\", \"owner\": \"nexa_data\", \"canonical_module\": \"nexa_data.missing\"}\n    errors = validate_command_roles(tmp_path, {\"scripts/old.py\": record})\n    assert any(\"canonical module is missing\" in error for error in errors)\n    assert any(\"removal condition\" in error for error in errors)\n\n\ndef test_role_rejects_owner_drift_and_paths_outside_scripts(tmp_path):\n    source = tmp_path / \"outside.py\"\n    source.touch()\n    record = {\"role\": \"operator\", \"owner\": \"nexa_data\", \"canonical_module\": \"nexa_train.pipeline\"}\n    errors = validate_command_roles(tmp_path, {\"outside.py\": record})\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "scripts/repo/validate_ownership.py",
+          "blob": "272dcf369e5d3c1c292423185742364b46445644",
+          "role": "candidate",
+          "anchor_line": 52,
+          "start_line": 49,
+          "end_line": 60,
+          "text": "                errors.append(f\"canonical module does not match owner: {filename}\")\n            target = repo_root.joinpath(*parts)\n            if not target.with_suffix(\".py\").is_file() and not (target / \"__init__.py\").is_file():\n                errors.append(f\"canonical module is missing: {filename}\")\n        if record.get(\"role\") == \"compatibility\":\n            if not module or not record.get(\"consumers\") or not record.get(\"removal_condition\"):\n                errors.append(f\"compatibility command needs target, consumers and removal condition: {filename}\")\n    return errors\n\n\ndef validate(repo_root: Path) -> list[str]:\n    errors = validate_project_registry(repo_root)\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "script-owner-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "A legacy script declares a replacement module that does not exist. Find the ownership validator diagnostic and the test checking it.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/repo/test_script_roles.py",
+          "blob": "4d735365658e0c215976b24b8ba0b4a818bf2777",
+          "role": "candidate",
+          "anchor_line": 12,
+          "start_line": 9,
+          "end_line": 20,
+          "text": "    source.touch()\n    record = {\"role\": \"compatibility\", \"owner\": \"nexa_data\", \"canonical_module\": \"nexa_data.missing\"}\n    errors = validate_command_roles(tmp_path, {\"scripts/old.py\": record})\n    assert any(\"canonical module is missing\" in error for error in errors)\n    assert any(\"removal condition\" in error for error in errors)\n\n\ndef test_role_rejects_owner_drift_and_paths_outside_scripts(tmp_path):\n    source = tmp_path / \"outside.py\"\n    source.touch()\n    record = {\"role\": \"operator\", \"owner\": \"nexa_data\", \"canonical_module\": \"nexa_train.pipeline\"}\n    errors = validate_command_roles(tmp_path, {\"outside.py\": record})\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "scripts/repo/validate_ownership.py",
+          "blob": "272dcf369e5d3c1c292423185742364b46445644",
+          "role": "candidate",
+          "anchor_line": 52,
+          "start_line": 49,
+          "end_line": 60,
+          "text": "                errors.append(f\"canonical module does not match owner: {filename}\")\n            target = repo_root.joinpath(*parts)\n            if not target.with_suffix(\".py\").is_file() and not (target / \"__init__.py\").is_file():\n                errors.append(f\"canonical module is missing: {filename}\")\n        if record.get(\"role\") == \"compatibility\":\n            if not module or not record.get(\"consumers\") or not record.get(\"removal_condition\"):\n                errors.append(f\"compatibility command needs target, consumers and removal condition: {filename}\")\n    return errors\n\n\ndef validate(repo_root: Path) -> list[str]:\n    errors = validate_project_registry(repo_root)\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "mol-empty-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the Nexa Mol graph batch cache reject an empty key list, and which test calls it with no keys?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc",
+          "role": "candidate",
+          "anchor_line": 43,
+          "start_line": 40,
+          "end_line": 51,
+          "text": "        torch.testing.assert_close(parameter.grad, counterpart.grad, rtol=1e-6, atol=1e-6)\n    assert source == original\n    with pytest.raises(ValueError, match=\"empty\"):\n        cache.pack([])\n\n\ndef test_all_edgeless_batch_is_finite() -> None:\n    cache = GraphBatchCache(graphs(), torch.device(\"cpu\"))\n    packed = cache.pack([\"b\", \"b\"])\n    assert packed[1].shape == (2, 0) and packed[2].shape == (0, 4)\n    model = AtomRegressor(3).eval()\n    with torch.no_grad():\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57",
+          "role": "candidate",
+          "anchor_line": 61,
+          "start_line": 58,
+          "end_line": 69,
+          "text": "\n    def pack(self, keys: list[str]) -> tuple[torch.Tensor, ...]:\n        if not keys:\n            raise ValueError(\"Cannot pack an empty graph batch\")\n        selected = [self.indices[key] for key in keys]\n        sizes = np.asarray([len(item[0]) for item in selected], dtype=np.int64)\n        offsets = np.cumsum(np.concatenate(([0], sizes[:-1])))\n        node_index = torch.as_tensor(np.concatenate([item[0] for item in selected]), device=self.device)\n        edge_index = torch.as_tensor(\n            np.concatenate([item[1] + offset for item, offset in zip(selected, offsets, strict=True)], axis=1),\n            device=self.device,\n        )\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "mol-empty-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "The molecular graph cache receives a batch with zero requested molecules. Find its refusal and the regression call that exercises it.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc",
+          "role": "candidate",
+          "anchor_line": 43,
+          "start_line": 40,
+          "end_line": 51,
+          "text": "        torch.testing.assert_close(parameter.grad, counterpart.grad, rtol=1e-6, atol=1e-6)\n    assert source == original\n    with pytest.raises(ValueError, match=\"empty\"):\n        cache.pack([])\n\n\ndef test_all_edgeless_batch_is_finite() -> None:\n    cache = GraphBatchCache(graphs(), torch.device(\"cpu\"))\n    packed = cache.pack([\"b\", \"b\"])\n    assert packed[1].shape == (2, 0) and packed[2].shape == (0, 4)\n    model = AtomRegressor(3).eval()\n    with torch.no_grad():\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57",
+          "role": "candidate",
+          "anchor_line": 61,
+          "start_line": 58,
+          "end_line": 69,
+          "text": "\n    def pack(self, keys: list[str]) -> tuple[torch.Tensor, ...]:\n        if not keys:\n            raise ValueError(\"Cannot pack an empty graph batch\")\n        selected = [self.indices[key] for key in keys]\n        sizes = np.asarray([len(item[0]) for item in selected], dtype=np.int64)\n        offsets = np.cumsum(np.concatenate(([0], sizes[:-1])))\n        node_index = torch.as_tensor(np.concatenate([item[0] for item in selected]), device=self.device)\n        edge_index = torch.as_tensor(\n            np.concatenate([item[1] + offset for item, offset in zip(selected, offsets, strict=True)], axis=1),\n            device=self.device,\n        )\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "sci-routing-direct",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does sparse expert sorted dispatch group assignments with a stable sort, and which test compares dispatched outputs with the reference?",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/nexa_sci/test_sorted_dispatch.py",
+          "blob": "68f67c2d922a07118511fe728697e649e0583085",
+          "role": "candidate",
+          "anchor_line": 30,
+          "start_line": 27,
+          "end_line": 38,
+          "text": "    inputs = [values.clone().requires_grad_(), values.clone().requires_grad_()]\n    expected, expected_route = reference(inputs[0])\n    actual, actual_route = candidate(inputs[1])\n    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)\n    assert reference.state_dict().keys() == candidate.state_dict().keys()\n    torch.testing.assert_close(actual_route.selected_experts, expected_route.selected_experts, rtol=0, atol=0)\n    for key in expected_route.metrics:\n        torch.testing.assert_close(actual_route.metrics[key], expected_route.metrics[key], rtol=0, atol=0)\n    for output, route in [(expected, expected_route), (actual, actual_route)]:\n        (output.square().sum() + route.balance_loss + route.z_loss).backward()\n    torch.testing.assert_close(inputs[1].grad, inputs[0].grad, rtol=1e-10, atol=1e-10)\n    for left, right in zip(reference.parameters(), candidate.parameters(), strict=True):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/llm/model.py",
+          "blob": "671f080964590c4b49f26388e6f813104e0d2d40",
+          "role": "candidate",
+          "anchor_line": 153,
+          "start_line": 150,
+          "end_line": 161,
+          "text": "    ) -> tuple[torch.Tensor, torch.Tensor]:\n        assignments = indices.reshape(-1)\n        counts = torch.bincount(assignments, minlength=len(self.experts))\n        order = assignments.argsort(stable=True)\n        rows = order.div(self.top_k, rounding_mode=\"floor\")\n        grouped = flat.index_select(0, rows)\n        chunks = grouped.split(counts.tolist())\n        values = torch.cat([expert(chunk) for expert, chunk in zip(self.experts, chunks, strict=True)])\n        weighted = values * weights.reshape(-1).index_select(0, order).to(flat.dtype).unsqueeze(-1)\n        return torch.zeros_like(flat).index_add(0, rows, weighted), counts\n\n    def dispatch_grouped(\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "sci-routing-paraphrase",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "For the scientific language-model adapter, find the stable grouping in sorted expert dispatch and the test asserting numerical output parity with the original route.",
+        "scope": ""
+      },
+      "excerpts": [
+        {
+          "path": "tests/nexa_sci/test_sorted_dispatch.py",
+          "blob": "68f67c2d922a07118511fe728697e649e0583085",
+          "role": "candidate",
+          "anchor_line": 30,
+          "start_line": 27,
+          "end_line": 38,
+          "text": "    inputs = [values.clone().requires_grad_(), values.clone().requires_grad_()]\n    expected, expected_route = reference(inputs[0])\n    actual, actual_route = candidate(inputs[1])\n    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)\n    assert reference.state_dict().keys() == candidate.state_dict().keys()\n    torch.testing.assert_close(actual_route.selected_experts, expected_route.selected_experts, rtol=0, atol=0)\n    for key in expected_route.metrics:\n        torch.testing.assert_close(actual_route.metrics[key], expected_route.metrics[key], rtol=0, atol=0)\n    for output, route in [(expected, expected_route), (actual, actual_route)]:\n        (output.square().sum() + route.balance_loss + route.z_loss).backward()\n    torch.testing.assert_close(inputs[1].grad, inputs[0].grad, rtol=1e-10, atol=1e-10)\n    for left, right in zip(reference.parameters(), candidate.parameters(), strict=True):\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/llm/model.py",
+          "blob": "671f080964590c4b49f26388e6f813104e0d2d40",
+          "role": "candidate",
+          "anchor_line": 153,
+          "start_line": 150,
+          "end_line": 161,
+          "text": "    ) -> tuple[torch.Tensor, torch.Tensor]:\n        assignments = indices.reshape(-1)\n        counts = torch.bincount(assignments, minlength=len(self.experts))\n        order = assignments.argsort(stable=True)\n        rows = order.div(self.top_k, rounding_mode=\"floor\")\n        grouped = flat.index_select(0, rows)\n        chunks = grouped.split(counts.tolist())\n        values = torch.cat([expert(chunk) for expert, chunk in zip(self.experts, chunks, strict=True)])\n        weighted = values * weights.reshape(-1).index_select(0, order).to(flat.dtype).unsqueeze(-1)\n        return torch.zeros_like(flat).index_add(0, rows, weighted), counts\n\n    def dispatch_grouped(\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "status": "insufficient_evidence",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the evaluation ledger teleport a GPU to the moon?",
+        "scope": "nexa_evals/core"
+      },
+      "excerpts": []
+    },
+    {
+      "id": "sms",
+      "status": "insufficient_evidence",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the Unsloth argument declaration send an SMS for a typo?",
+        "scope": "nexa_train/backends"
+      },
+      "excerpts": []
+    },
+    {
+      "id": "blockchain",
+      "status": "insufficient_evidence",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Which blockchain notarizes the molecular graph batch cache?",
+        "scope": "nexa_train/adapters/nexa_mol"
+      },
+      "excerpts": []
+    },
+    {
+      "id": "wrong-project",
+      "status": "insufficient_evidence",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the Nexa Mol graph cache reject an empty batch?",
+        "scope": "nexa_train/adapters/cfd"
+      },
+      "excerpts": []
+    },
+    {
+      "id": "wrong-owner",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the evaluation ledger reject a stale epoch?",
+        "scope": "nexa_inference"
+      },
+      "excerpts": [
+        {
+          "path": "nexa_inference/materials/controller_output_eval.py",
+          "blob": "30e3f2d265ea540173eb0c97a698cd7fc4c8d2bd",
+          "role": "candidate",
+          "anchor_line": 9,
+          "start_line": 6,
+          "end_line": 17,
+          "text": "import json\nfrom pathlib import Path\nfrom typing import Any\n\nfrom nexa_compute.evaluation.multimodal_alignment import multimodal_alignment_report\n\nROUTE_GROUPS: dict[str, str] = {\n    \"ranked_candidates\": \"ranked_candidate\",\n    \"dft_candidates\": \"frontier_dft_candidate\",\n    \"rejected_candidates\": \"reject_invalid\",\n    \"deprioritized_candidates\": \"known_deprioritized\",\n    \"retrieve_more_candidates\": \"retrieve_more\",\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_inference/materials/benchmark_candidates.py",
+          "blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+          "role": "candidate",
+          "anchor_line": 4850,
+          "start_line": 4847,
+          "end_line": 4858,
+          "text": "        \"alignment_profile_stability_screen\": dict(getattr(args, \"alignment_profile_stability_screen\", {}) or {}),\n        \"raw_samples\": len(all_scores),\n        \"requested_raw_samples\": int(getattr(args, \"raw_samples\", len(all_scores))),\n        \"evaluation_seed\": int(getattr(args, \"seed\", 0)),\n        \"cycle_template_records\": bool(getattr(args, \"cycle_template_records\", False)),\n        \"selected_cifs\": len(selected),\n        \"accepted_after_filters\": len(accepted),\n        \"rejected_by_filters\": len(rejected),\n        \"early_stopped\": bool(early_stop_reason),\n        \"early_stop_reason\": early_stop_reason,\n        \"cif_dir\": str(cif_dir),\n        \"elapsed_seconds\": elapsed_seconds,\n",
+          "encoding": "utf-8"
+        }
+      ]
+    },
+    {
+      "id": "wrong-language",
+      "status": "unlinked_candidates",
+      "input": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "question": "Where does the Rust data quality implementation send Slack alerts for duplicate output handles?",
+        "scope": "rust/nexa_data_quality"
+      },
+      "excerpts": [
+        {
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2",
+          "role": "candidate",
+          "anchor_line": 65,
+          "start_line": 62,
+          "end_line": 73,
+          "text": "        let handle = Handle::from_file(file.try_clone()?)?;\n        if seen.contains(&handle) {\n            return Err(collision());\n        }\n        seen.push(handle);\n        files.push(file);\n    }\n    for file in &files {\n        file.set_len(0)?;\n    }\n    Ok(files.try_into().expect(\"one output per path\"))\n}\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2",
+          "role": "candidate",
+          "anchor_line": 33,
+          "start_line": 30,
+          "end_line": 41,
+          "text": ") -> io::Result<[File; N]> {\n    let collision = || {\n        io::Error::new(\n            io::ErrorKind::InvalidInput,\n            \"input and output paths must identify distinct files\",\n        )\n    };\n    let mut seen = vec![Handle::from_file(input.try_clone()?)?];\n    let mut resolved = Vec::new();\n    for path in paths {\n        let destination = destination(Path::new(path))?;\n        if resolved.contains(&destination) {\n",
+          "encoding": "utf-8"
+        }
+      ]
+    }
+  ]
+}

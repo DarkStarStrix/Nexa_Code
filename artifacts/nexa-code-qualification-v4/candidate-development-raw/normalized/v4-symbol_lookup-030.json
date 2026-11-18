@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+      "line_end": 116,
+      "line_start": 106,
+      "path": "nexa_inference/serving/capabilities.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _infer_task(checkpoint: dict[str, Any]) -> TaskKind:\n    task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")\n    if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:\n        return cast(TaskKind, task)\n\n    output_dim = checkpoint.get(\"output_dim\")\n    if isinstance(output_dim, int):\n        if output_dim == 1:\n            return \"regression\"\n        return \"classification\"\n    return \"embedding\""
+    },
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 640,
+      "line_start": 588,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _foundation_residual_checkpoint_config(args: argparse.Namespace, *, torch: Any) -> dict[str, Any]:\n    \"\"\"Restore the exact residual decoder and frozen foundation contract.\"\"\"\n\n    checkpoint = args.diffusion_checkpoint.expanduser().resolve()\n    payload = torch.load(checkpoint, map_location=\"cpu\", weights_only=True)\n    config = _checkpoint_model_config(payload)\n    state = payload.get(\"model\", payload)\n    if not isinstance(state, dict):\n        raise ValueError(\"foundation residual checkpoint has no model state\")\n    architecture = str(config.get(\"architecture\") or \"\")\n    if architecture != \"metastable_manifold_foundation_residual_v1\":\n        raise ValueError(f\"expected foundation residual checkpoint metadata, found {architecture!r}\")\n    required_config = (\n        \"implementation_architecture\",\n        \"hidden_dim\",\n        \"latent_dim\",\n        \"graph_layers\",\n        \"radial_basis\",\n        \"cutoff_angstrom\",\n        \"max_neighbors\",\n        \"coord_noise_min\",\n        \"coord_noise_max\",\n        \"lattice_noise_min\",\n        \"lattice_noise_max\",\n        \"force_rms\",\n        \"stress_rms\",\n        \"max_cartesian_step\",\n        \"max_strain_eigenvalue\",\n        \"basin_coord_step_scale\",\n        \"basin_lattice_step_scale\",\n        \"force_foundation_channels\",\n        \"force_foundation_triplet_neighbors\",\n        \"physical_foundation_id\",\n        \"physical_foundation_parameter_hash\",\n        \"residual_scale_limit\",\n    )\n    missing = [key for key in required_config if config.get(key) is None]\n    required_state = (\n        \"residual_scale_logit\",\n        \"residual_model.atom_embedding.weight\",\n        \"residual_model.latent_mlp.0.weight\",\n    )\n    missing.extend(key for key in required_state if key not in state)\n    foundation_id = str(config.get(\"physical_foundation_id\") or \"\")\n    if not foundation_id.startswith(\"mace:\") or len(foundation_id) <= len(\"mace:\"):\n        missing.append(\"physical_foundation_id[mace:<model>]\")\n    if missing:\n        raise ValueError(f\"foundation residual checkpoint is incomplete: {sorted(set(missing))}\")\n    restored = {key: config[key] for key in required_config}\n    restored[\"foundation_model\"] = foundation_id.split(\":\", 1)[1]\n    restored[\"max_atomic_number\"] = int(state[\"residual_model.atom_embedding.weight\"].shape[0])\n    restored[\"noise_scale_conditioning\"] = bool(config.get(\"noise_scale_conditioning\", True))\n    return restored"
+    },
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 502,
+      "line_start": 500,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _periodic_checkpoint_config(args: argparse.Namespace, *, torch: Any) -> dict[str, Any]:\n    payload = torch.load(args.diffusion_checkpoint.expanduser().resolve(), map_location=\"cpu\", weights_only=True)\n    return _checkpoint_model_config(payload)"
+    },
+    {
+      "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+      "line_end": 40,
+      "line_start": 35,
+      "path": "nexa_inference/serving/runtime.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self, checkpoint_path: Path, capabilities: ModelCapabilities) -> None:\n        self.checkpoint_path = Path(checkpoint_path)\n        self.capabilities = capabilities\n        self.device = torch.device(capabilities.device or (\"cuda\" if torch.cuda.is_available() else \"cpu\"))\n        self.model = self._load_model()\n        self.model.eval()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":169-194 (anchor 169, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\ndef retry(\n    *,\n    policy: Optional[RetryPolicy] = None,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n) -> Callable[[F], F]:\n    \"\"\"Decorator applying retry logic to synchronous callables.\"\"\"\n\n    def decorator(func: F) -> F:\n        effective_policy = policy or RetryPolicy()\n\n        def wrapped(*args: Any, **kwargs: Any) -> Any:\n            return retry_call(\n                func,\n                *args,\n                policy=effective_policy,\n                circuit_breaker=circuit_breaker,\n                is_retryable=is_retryable,\n                on_retry=on_retry,\n                **kwargs,\n            )\n\n        return wrapped  # type: ignore[return-value]\n\n    return decorator\nimplementation \"nexa_compute/monitoring/gpu_monitor.py\":61-69 (anchor 61, blob 41b35a9170dbfe5b19b8686d19d6320ca353e79d)\ndef stop() -> None:\n    \"\"\"Signal the monitoring loop to exit cleanly.\n\n    Sets the module-level stop event so that any running :func:`stream_gpu_stats`\n    loop exits after the current sleep interval.  Can be called from another\n    thread, a test, or any external orchestrator that needs to shut down the\n    monitor without sending a signal.\n    \"\"\"\n    _stop_event.set()\nimplementation \"nexa_models/adapters/materials/foundation_residual_field.py\":398-414 (anchor 398, blob 1f20deeb861b1f0b19755a6ff7c70e89ae647d8e)\ndef foundation_residual_stop_decision(\n    attempts: list[Mapping[str, Any]],\n    *,\n    minimum_continue_cosine: float = 0.85,\n) -> dict[str, Any]:\n    \"\"\"Enforce the bounded two-attempt architecture stop rule.\"\"\"\n\n    completed = [row for row in attempts if bool(row.get(\"completed\", True))]\n    below = [row for row in completed if _finite(row.get(\"force_cosine\"), -math.inf) < minimum_continue_cosine]\n    stop = len(completed) >= 2 and len(below[-2:]) == 2\n    return {\n        \"stop\": stop,\n        \"classification\": \"architecture_stop\" if stop else \"continue\",\n        \"completed_attempts\": len(completed),\n        \"consecutive_below_threshold\": min(len(below[-2:]), 2),\n        \"minimum_continue_cosine\": float(minimum_continue_cosine),\n    }\nimplementation \"nexa_inference/materials/benchmark_candidates.py\":1751-1784 (anchor 1751, blob 1371e315474ee9163d11809694aafaac1b2211ac)\ndef _early_stop_reason(\n    *,\n    args: argparse.Namespace,\n    accepted: list[CandidateScore],\n    rejected: list[CandidateScore],\n) -> str | None:\n    target = int(getattr(args, \"early_stop_accepted_count\", 0) or 0)\n    thresholds = dict(getattr(args, \"alignment_profile_thresholds\", {}) or {})\n    if bool(getattr(args, \"early_stop_profile_thresholds\", False)):\n        target = max(target, int(thresholds.get(\"accepted_after_filters\") or 0))\n    if target <= 0:\n        return None\n    scored = len(accepted) + len(rejected)\n    min_samples = max(int(getattr(args, \"early_stop_min_samples\", 0) or 0), int(getattr(args, \"batch_size\", 1) or 1))\n    if scored < min_samples:\n        return None\n    if len(accepted) < target:\n        return None\n    min_uniqueness = float(getattr(args, \"early_stop_min_formula_uniqueness\", 0.0) or 0.0)\n    if bool(getattr(args, \"early_stop_profile_thresholds\", False)):\n        min_uniqueness = max(min_uniqueness, float(thresholds.get(\"selected_formula_uniqueness\") or 0.0))\n    min_uniqueness = max(0.0, min(min_uniqueness, 1.0))\n    if min_uniqueness > 0.0:\n        selected_target = min(int(getattr(args, \"target_cif_count\", len(accepted)) or len(accepted)), len(accepted))\n        selected = _select_candidates(\n            accepted,\n            target_count=selected_target,\n            selection_policy=str(getattr(args, \"selection_policy\", \"score\")),\n            min_formula_uniqueness=float(getattr(args, \"selection_min_formula_uniqueness\", 0.0) or 0.0),\n        )\n        unique_formulas = {score.formula for score in selected}\n        if len(unique_formulas) / max(len(selected), 1) < min_uniqueness:\n            return None\n    return \"accepted_count_and_formula_uniqueness_reached\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 169,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 194,
+        "match_terms": [
+          "exception",
+          "retry",
+          "synchronou"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 169,
+        "symbol": "retry",
+        "text": "def retry(\n    *,\n    policy: Optional[RetryPolicy] = None,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n) -> Callable[[F], F]:\n    \"\"\"Decorator applying retry logic to synchronous callables.\"\"\"\n\n    def decorator(func: F) -> F:\n        effective_policy = policy or RetryPolicy()\n\n        def wrapped(*args: Any, **kwargs: Any) -> Any:\n            return retry_call(\n                func,\n                *args,\n                policy=effective_policy,\n                circuit_breaker=circuit_breaker,\n                is_retryable=is_retryable,\n                on_retry=on_retry,\n                **kwargs,\n            )\n\n        return wrapped  # type: ignore[return-value]\n\n    return decorator"
+      },
+      {
+        "anchor_line": 61,
+        "blob": "41b35a9170dbfe5b19b8686d19d6320ca353e79d",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 69,
+        "match_terms": [
+          "loop",
+          "need",
+          "stop"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/gpu_monitor.py",
+        "role": "implementation",
+        "start_line": 61,
+        "symbol": "stop",
+        "text": "def stop() -> None:\n    \"\"\"Signal the monitoring loop to exit cleanly.\n\n    Sets the module-level stop event so that any running :func:`stream_gpu_stats`\n    loop exits after the current sleep interval.  Can be called from another\n    thread, a test, or any external orchestrator that needs to shut down the\n    monitor without sending a signal.\n    \"\"\"\n    _stop_event.set()"
+      },
+      {
+        "anchor_line": 398,
+        "blob": "1f20deeb861b1f0b19755a6ff7c70e89ae647d8e",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 414,
+        "match_terms": [
+          "rule",
+          "stop"
+        ],
+        "operations": [],
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "role": "implementation",
+        "start_line": 398,
+        "symbol": "foundation_residual_stop_decision",
+        "text": "def foundation_residual_stop_decision(\n    attempts: list[Mapping[str, Any]],\n    *,\n    minimum_continue_cosine: float = 0.85,\n) -> dict[str, Any]:\n    \"\"\"Enforce the bounded two-attempt architecture stop rule.\"\"\"\n\n    completed = [row for row in attempts if bool(row.get(\"completed\", True))]\n    below = [row for row in completed if _finite(row.get(\"force_cosine\"), -math.inf) < minimum_continue_cosine]\n    stop = len(completed) >= 2 and len(below[-2:]) == 2\n    return {\n        \"stop\": stop,\n        \"classification\": \"architecture_stop\" if stop else \"continue\",\n        \"completed_attempts\": len(completed),\n        \"consecutive_below_threshold\": min(len(below[-2:]), 2),\n        \"minimum_continue_cosine\": float(minimum_continue_cosine),\n    }"
+      },
+      {
+        "anchor_line": 1751,
+        "blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1784,
+        "match_terms": [
+          "selection",
+          "stop"
+        ],
+        "operations": [],
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "role": "implementation",
+        "start_line": 1751,
+        "symbol": "_early_stop_reason",
+        "text": "def _early_stop_reason(\n    *,\n    args: argparse.Namespace,\n    accepted: list[CandidateScore],\n    rejected: list[CandidateScore],\n) -> str | None:\n    target = int(getattr(args, \"early_stop_accepted_count\", 0) or 0)\n    thresholds = dict(getattr(args, \"alignment_profile_thresholds\", {}) or {})\n    if bool(getattr(args, \"early_stop_profile_thresholds\", False)):\n        target = max(target, int(thresholds.get(\"accepted_after_filters\") or 0))\n    if target <= 0:\n        return None\n    scored = len(accepted) + len(rejected)\n    min_samples = max(int(getattr(args, \"early_stop_min_samples\", 0) or 0), int(getattr(args, \"batch_size\", 1) or 1))\n    if scored < min_samples:\n        return None\n    if len(accepted) < target:\n        return None\n    min_uniqueness = float(getattr(args, \"early_stop_min_formula_uniqueness\", 0.0) or 0.0)\n    if bool(getattr(args, \"early_stop_profile_thresholds\", False)):\n        min_uniqueness = max(min_uniqueness, float(thresholds.get(\"selected_formula_uniqueness\") or 0.0))\n    min_uniqueness = max(0.0, min(min_uniqueness, 1.0))\n    if min_uniqueness > 0.0:\n        selected_target = min(int(getattr(args, \"target_cif_count\", len(accepted)) or len(accepted)), len(accepted))\n        selected = _select_candidates(\n            accepted,\n            target_count=selected_target,\n            selection_policy=str(getattr(args, \"selection_policy\", \"score\")),\n            min_formula_uniqueness=float(getattr(args, \"selection_min_formula_uniqueness\", 0.0) or 0.0),\n        )\n        unique_formulas = {score.formula for score in selected}\n        if len(unique_formulas) / max(len(selected), 1) < min_uniqueness:\n            return None\n    return \"accepted_count_and_formula_uniqueness_reached\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

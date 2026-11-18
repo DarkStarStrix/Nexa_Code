@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/worker.py", line 9, in <module>
+    fixture=next(c for c in dataset['cases'] if c['repo']=='fixture');build_index(config,'fixture',fixture['sha'])
+                                                                      ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v2/candidate-source/nexa_code/index.py", line 174, in build_index
+    snapshot = db.execute(
+               ~~~~~~~~~~^
+        "INSERT INTO snapshots(repo,root,sha,policy) VALUES(?,?,?,?)", ident
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).lastrowid
+    ^
+sqlite3.OperationalError: attempt to write a readonly database

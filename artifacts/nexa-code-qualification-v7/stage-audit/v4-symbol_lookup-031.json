@@ -1,0 +1,1332 @@
+{
+  "case_id": "v4-symbol_lookup-031",
+  "category": "symbol_lookup",
+  "primary_state": "fail",
+  "abstention_required": false,
+  "trace": {
+    "operations": [],
+    "topics": [
+      "actually",
+      "api",
+      "batche",
+      "consumed",
+      "has",
+      "record",
+      "sampler",
+      "trainer"
+    ],
+    "identifiers": [],
+    "known_identifiers": [],
+    "discovery": [
+      {
+        "path": "tests/training/test_torch_trainer_public_interface.py",
+        "name": "test_public_trainer_has_explicit_class_name",
+        "start": 24,
+        "end": 29
+      },
+      {
+        "path": "nexa_train/core/training/shared.py",
+        "name": "fit_shared",
+        "start": 144,
+        "end": 151
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_api_request",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "collate_material_records",
+        "start": 853,
+        "end": 860
+      },
+      {
+        "path": "nexa_data/core/datasets/sampling.py",
+        "name": "ResumableBatchSampler.total_batches",
+        "start": 34,
+        "end": 35
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_scores_from_batch",
+        "start": 1588,
+        "end": 1595
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sampler_projection_record_for_offset",
+        "start": 2655,
+        "end": 2666
+      },
+      {
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "name": "_actual_targets_from_batch",
+        "start": 646,
+        "end": 657
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_e.py",
+        "name": "TestTrainerSetEpoch.test_set_epoch_with_sampler",
+        "start": 482,
+        "end": 488
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch",
+        "start": 1228,
+        "end": 1229
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_e.py",
+        "name": "TestTrainerSetEpoch.test_set_epoch_without_sampler",
+        "start": 490,
+        "end": 494
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._set_epoch",
+        "start": 500,
+        "end": 502
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestMetricsRegistry.test_record_api_request_increments_counter",
+        "start": 118,
+        "end": 124
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "run_benchmark_generation",
+        "start": 985,
+        "end": 992
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_row_has_physics_labels",
+        "start": 1294,
+        "end": 1300
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch.atom_sampler_fn",
+        "start": 1186,
+        "end": 1186
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_row_has_force_labels",
+        "start": 1303,
+        "end": 1304
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch.factorized_atom_sampler_fn",
+        "start": 1227,
+        "end": 1227
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_record_source_key",
+        "start": 1307,
+        "end": 1312
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer",
+        "start": 28,
+        "end": 506
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.__init__",
+        "start": 31,
+        "end": 81
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.fit",
+        "start": 83,
+        "end": 277
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_allowed_only_batch",
+        "start": 2166,
+        "end": 2173
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._apply_optimizer_update",
+        "start": 279,
+        "end": 334
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_mechanism_proof.py",
+        "name": "_mechanism_batch_metric_parts",
+        "start": 354,
+        "end": 409
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.resume_from_checkpoint",
+        "start": 336,
+        "end": 366
+      },
+      {
+        "path": "scripts/msms/analyze_nexamass_qdrant_outliers.py",
+        "name": "_top_records",
+        "start": 175,
+        "end": 182
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.evaluate",
+        "start": 368,
+        "end": 413
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v6_discrete_sampler_transfer.py",
+        "name": "_same_scalar",
+        "start": 146,
+        "end": 150
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._build_optimizer",
+        "start": 415,
+        "end": 438
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_physics_label_fraction",
+        "start": 3932,
+        "end": 3934
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._build_scheduler",
+        "start": 440,
+        "end": 456
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_attach_force_source_balance_weights",
+        "start": 4035,
+        "end": 4042
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._compute_accuracy",
+        "start": 458,
+        "end": 463
+      },
+      {
+        "path": "scripts/materials/run_nexamat_v11_mechanism_grid.py",
+        "name": "build_trainer_command",
+        "start": 457,
+        "end": 464
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._capture_gpu_memory",
+        "start": 465,
+        "end": 473
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_encoder_detached_native_generator",
+        "start": 190,
+        "end": 830
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._handle_oom",
+        "start": 475,
+        "end": 497
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v6_discrete_sampler_transfer.py",
+        "name": "validate_v6_config",
+        "start": 59,
+        "end": 66
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._unwrap_model",
+        "start": 505,
+        "end": 506
+      },
+      {
+        "path": "nexa_data/materials/canonical.py",
+        "name": "HardValidationError",
+        "start": 161,
+        "end": 167
+      },
+      {
+        "path": "tests/load/test_api_stress.py",
+        "name": "stress_test_api",
+        "start": 14,
+        "end": 71
+      },
+      {
+        "path": "nexa_compute/clients/local_api.py",
+        "name": "_chunk",
+        "start": 123,
+        "end": 126
+      },
+      {
+        "path": "tests/load/test_api_stress.py",
+        "name": "stress_test_api.worker",
+        "start": 26,
+        "end": 35
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v3_scaling.py",
+        "name": "preflight",
+        "start": 49,
+        "end": 56
+      },
+      {
+        "path": "tests/training/test_torch_trainer_public_interface.py",
+        "name": "test_legacy_trainer_import_is_the_public_class",
+        "start": 39,
+        "end": 40
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "ShardWriter._validate_record_batch",
+        "start": 211,
+        "end": 239
+      },
+      {
+        "path": "tests/training/test_torch_trainer_public_interface.py",
+        "name": "test_requested_trainer_does_not_hide_missing_dependencies",
+        "start": 103,
+        "end": 122
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "AppendOnlyTelemetry.record_batch",
+        "start": 857,
+        "end": 868
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.resolved_api_key",
+        "start": 59,
+        "end": 67
+      },
+      {
+        "path": "nexa_train/core/shared_pipeline.py",
+        "name": "_shared_worker",
+        "start": 253,
+        "end": 260
+      },
+      {
+        "path": "nexa_compute/config/project_registry.py",
+        "name": "ProjectRecord",
+        "start": 14,
+        "end": 24
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_learned_factorized_native_batch",
+        "start": 2987,
+        "end": 2994
+      },
+      {
+        "path": "nexa_compute/config/project_registry.py",
+        "name": "project_records_for_lifecycle",
+        "start": 46,
+        "end": 50
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "prepare_material_row",
+        "start": 647,
+        "end": 654
+      },
+      {
+        "path": "nexa_compute/data/qa/schema.py",
+        "name": "validate_records",
+        "start": 33,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/materials/arguments.py",
+        "name": "_add_geometry_objective",
+        "start": 1460,
+        "end": 1467
+      },
+      {
+        "path": "nexa_compute/data/staging/nvme_cache.py",
+        "name": "ShardRecord",
+        "start": 22,
+        "end": 26
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_global_charge_balanced_batch",
+        "start": 1987,
+        "end": 1994
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._record_lineage",
+        "start": 86,
+        "end": 88
+      },
+      {
+        "path": "nexa_train/core/training/shared_state.py",
+        "name": "LoopSnapshot.__init__",
+        "start": 40,
+        "end": 41
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_training_metrics",
+        "start": 86,
+        "end": 98
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "rebalance_shards",
+        "start": 1598,
+        "end": 1605
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_gpu_stats",
+        "start": 101,
+        "end": 112
+      },
+      {
+        "path": "nexa_compute/clients/local_api.py",
+        "name": "LocalInferenceClient.generate",
+        "start": 67,
+        "end": 72
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchAgent._record_stage_latency",
+        "start": 1202,
+        "end": 1222
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "MaterialBudgetBatchDataset",
+        "start": 345,
+        "end": 432
+      },
+      {
+        "path": "nexa_compute/runtime/adapter_contracts.py",
+        "name": "ExecutionAdapter.api_version",
+        "start": 67,
+        "end": 67
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "TieredValidator.validate_batch",
+        "start": 1155,
+        "end": 1155
+      },
+      {
+        "path": "nexa_compute/runtime/service.py",
+        "name": "RuntimeService._recover_observer_failure.record_failure",
+        "start": 641,
+        "end": 643
+      },
+      {
+        "path": "scripts/repo/validate_ownership.py",
+        "name": "validate_command_roles",
+        "start": 51,
+        "end": 56
+      },
+      {
+        "path": "nexa_compute/workflows/controller.py",
+        "name": "WorkflowController.record_human_decision",
+        "start": 49,
+        "end": 52
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_project_atom_logits_charge_balanced_batch",
+        "start": 1876,
+        "end": 1883
+      },
+      {
+        "path": "nexa_compute/workflows/scheduler.py",
+        "name": "WorkflowScheduler.record_human_decision",
+        "start": 389,
+        "end": 417
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "ShardWriter.add_batch",
+        "start": 271,
+        "end": 278
+      },
+      {
+        "path": "nexa_compute/workflows/scheduler.py",
+        "name": "WorkflowScheduler.record_human_decision.apply",
+        "start": 398,
+        "end": 407
+      },
+      {
+        "path": "nexa_data/msms/readers.py",
+        "name": "HDF5SpectrumSource._iter_table_format_batched",
+        "start": 240,
+        "end": 247
+      },
+      {
+        "path": "nexa_compute/workflows/state.py",
+        "name": "AttemptRecord",
+        "start": 38,
+        "end": 54
+      },
+      {
+        "path": "nexa_data/msms/core.py",
+        "name": "BatchProcessor._process_batch_rust",
+        "start": 291,
+        "end": 298
+      },
+      {
+        "path": "nexa_compute/workflows/state.py",
+        "name": "TaskRecord",
+        "start": 57,
+        "end": 65
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "tests/training/test_torch_trainer_public_interface.py",
+        "name": "test_public_trainer_has_explicit_class_name",
+        "start": 24,
+        "end": 29
+      },
+      {
+        "path": "nexa_train/core/training/shared.py",
+        "name": "fit_shared",
+        "start": 144,
+        "end": 151
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_api_request",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "collate_material_records",
+        "start": 853,
+        "end": 860
+      },
+      {
+        "path": "nexa_data/core/datasets/sampling.py",
+        "name": "ResumableBatchSampler.total_batches",
+        "start": 34,
+        "end": 35
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_scores_from_batch",
+        "start": 1588,
+        "end": 1595
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sampler_projection_record_for_offset",
+        "start": 2655,
+        "end": 2666
+      },
+      {
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "name": "_actual_targets_from_batch",
+        "start": 646,
+        "end": 657
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_e.py",
+        "name": "TestTrainerSetEpoch.test_set_epoch_with_sampler",
+        "start": 482,
+        "end": 488
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch",
+        "start": 1228,
+        "end": 1229
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_e.py",
+        "name": "TestTrainerSetEpoch.test_set_epoch_without_sampler",
+        "start": 490,
+        "end": 494
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._set_epoch",
+        "start": 500,
+        "end": 502
+      },
+      {
+        "path": "tests/orchestration/test_orchestration_monitoring_vllm.py",
+        "name": "TestMetricsRegistry.test_record_api_request_increments_counter",
+        "start": 118,
+        "end": 124
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "run_benchmark_generation",
+        "start": 985,
+        "end": 992
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_row_has_physics_labels",
+        "start": 1294,
+        "end": 1300
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch.atom_sampler_fn",
+        "start": 1186,
+        "end": 1186
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_row_has_force_labels",
+        "start": 1303,
+        "end": 1304
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch.factorized_atom_sampler_fn",
+        "start": 1227,
+        "end": 1227
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_record_source_key",
+        "start": 1307,
+        "end": 1312
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer",
+        "start": 28,
+        "end": 506
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.__init__",
+        "start": 31,
+        "end": 81
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.fit",
+        "start": 83,
+        "end": 277
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_allowed_only_batch",
+        "start": 2166,
+        "end": 2173
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._apply_optimizer_update",
+        "start": 279,
+        "end": 334
+      },
+      {
+        "path": "scripts/materials/evaluate_nexamat_mechanism_proof.py",
+        "name": "_mechanism_batch_metric_parts",
+        "start": 354,
+        "end": 409
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.resume_from_checkpoint",
+        "start": 336,
+        "end": 366
+      },
+      {
+        "path": "scripts/msms/analyze_nexamass_qdrant_outliers.py",
+        "name": "_top_records",
+        "start": 175,
+        "end": 182
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.evaluate",
+        "start": 368,
+        "end": 413
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v6_discrete_sampler_transfer.py",
+        "name": "_same_scalar",
+        "start": 146,
+        "end": 150
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._build_optimizer",
+        "start": 415,
+        "end": 438
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_physics_label_fraction",
+        "start": 3932,
+        "end": 3934
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._build_scheduler",
+        "start": 440,
+        "end": 456
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_attach_force_source_balance_weights",
+        "start": 4035,
+        "end": 4042
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._compute_accuracy",
+        "start": 458,
+        "end": 463
+      },
+      {
+        "path": "scripts/materials/run_nexamat_v11_mechanism_grid.py",
+        "name": "build_trainer_command",
+        "start": 457,
+        "end": 464
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._capture_gpu_memory",
+        "start": 465,
+        "end": 473
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_encoder_detached_native_generator",
+        "start": 190,
+        "end": 830
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._handle_oom",
+        "start": 475,
+        "end": 497
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v6_discrete_sampler_transfer.py",
+        "name": "validate_v6_config",
+        "start": 59,
+        "end": 66
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._unwrap_model",
+        "start": 505,
+        "end": 506
+      },
+      {
+        "path": "nexa_data/materials/canonical.py",
+        "name": "HardValidationError",
+        "start": 161,
+        "end": 167
+      },
+      {
+        "path": "tests/load/test_api_stress.py",
+        "name": "stress_test_api",
+        "start": 14,
+        "end": 71
+      },
+      {
+        "path": "nexa_compute/clients/local_api.py",
+        "name": "_chunk",
+        "start": 123,
+        "end": 126
+      },
+      {
+        "path": "tests/load/test_api_stress.py",
+        "name": "stress_test_api.worker",
+        "start": 26,
+        "end": 35
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v3_scaling.py",
+        "name": "preflight",
+        "start": 49,
+        "end": 56
+      },
+      {
+        "path": "tests/training/test_torch_trainer_public_interface.py",
+        "name": "test_legacy_trainer_import_is_the_public_class",
+        "start": 39,
+        "end": 40
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "ShardWriter._validate_record_batch",
+        "start": 211,
+        "end": 239
+      },
+      {
+        "path": "tests/training/test_torch_trainer_public_interface.py",
+        "name": "test_requested_trainer_does_not_hide_missing_dependencies",
+        "start": 103,
+        "end": 122
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "AppendOnlyTelemetry.record_batch",
+        "start": 857,
+        "end": 868
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.resolved_api_key",
+        "start": 59,
+        "end": 67
+      },
+      {
+        "path": "nexa_train/core/shared_pipeline.py",
+        "name": "_shared_worker",
+        "start": 253,
+        "end": 260
+      },
+      {
+        "path": "nexa_compute/config/project_registry.py",
+        "name": "ProjectRecord",
+        "start": 14,
+        "end": 24
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_learned_factorized_native_batch",
+        "start": 2987,
+        "end": 2994
+      },
+      {
+        "path": "nexa_compute/config/project_registry.py",
+        "name": "project_records_for_lifecycle",
+        "start": 46,
+        "end": 50
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "prepare_material_row",
+        "start": 647,
+        "end": 654
+      },
+      {
+        "path": "nexa_compute/data/qa/schema.py",
+        "name": "validate_records",
+        "start": 33,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/materials/arguments.py",
+        "name": "_add_geometry_objective",
+        "start": 1460,
+        "end": 1467
+      },
+      {
+        "path": "nexa_compute/data/staging/nvme_cache.py",
+        "name": "ShardRecord",
+        "start": 22,
+        "end": 26
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_global_charge_balanced_batch",
+        "start": 1987,
+        "end": 1994
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._record_lineage",
+        "start": 86,
+        "end": 88
+      },
+      {
+        "path": "nexa_train/core/training/shared_state.py",
+        "name": "LoopSnapshot.__init__",
+        "start": 40,
+        "end": 41
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_training_metrics",
+        "start": 86,
+        "end": 98
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "rebalance_shards",
+        "start": 1598,
+        "end": 1605
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_gpu_stats",
+        "start": 101,
+        "end": 112
+      },
+      {
+        "path": "nexa_compute/clients/local_api.py",
+        "name": "LocalInferenceClient.generate",
+        "start": 67,
+        "end": 72
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchAgent._record_stage_latency",
+        "start": 1202,
+        "end": 1222
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "MaterialBudgetBatchDataset",
+        "start": 345,
+        "end": 432
+      },
+      {
+        "path": "nexa_compute/runtime/adapter_contracts.py",
+        "name": "ExecutionAdapter.api_version",
+        "start": 67,
+        "end": 67
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "TieredValidator.validate_batch",
+        "start": 1155,
+        "end": 1155
+      },
+      {
+        "path": "nexa_compute/runtime/service.py",
+        "name": "RuntimeService._recover_observer_failure.record_failure",
+        "start": 641,
+        "end": 643
+      },
+      {
+        "path": "scripts/repo/validate_ownership.py",
+        "name": "validate_command_roles",
+        "start": 51,
+        "end": 56
+      },
+      {
+        "path": "nexa_compute/workflows/controller.py",
+        "name": "WorkflowController.record_human_decision",
+        "start": 49,
+        "end": 52
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_project_atom_logits_charge_balanced_batch",
+        "start": 1876,
+        "end": 1883
+      },
+      {
+        "path": "nexa_compute/workflows/scheduler.py",
+        "name": "WorkflowScheduler.record_human_decision",
+        "start": 389,
+        "end": 417
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "ShardWriter.add_batch",
+        "start": 271,
+        "end": 278
+      },
+      {
+        "path": "nexa_compute/workflows/scheduler.py",
+        "name": "WorkflowScheduler.record_human_decision.apply",
+        "start": 398,
+        "end": 407
+      },
+      {
+        "path": "nexa_data/msms/readers.py",
+        "name": "HDF5SpectrumSource._iter_table_format_batched",
+        "start": 240,
+        "end": 247
+      },
+      {
+        "path": "nexa_compute/workflows/state.py",
+        "name": "AttemptRecord",
+        "start": 38,
+        "end": 54
+      },
+      {
+        "path": "nexa_data/msms/core.py",
+        "name": "BatchProcessor._process_batch_rust",
+        "start": 291,
+        "end": 298
+      },
+      {
+        "path": "nexa_compute/workflows/state.py",
+        "name": "TaskRecord",
+        "start": 57,
+        "end": 65
+      }
+    ],
+    "eligible": [
+      {
+        "path": "nexa_train/core/training/shared.py",
+        "name": "fit_shared",
+        "start": 28,
+        "end": 217
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_api_request",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "collate_material_records",
+        "start": 742,
+        "end": 1162
+      },
+      {
+        "path": "nexa_data/core/datasets/sampling.py",
+        "name": "ResumableBatchSampler.total_batches",
+        "start": 34,
+        "end": 35
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_scores_from_batch",
+        "start": 1377,
+        "end": 1702
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sampler_projection_record_for_offset",
+        "start": 2655,
+        "end": 2666
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_next_benchmark_batch",
+        "start": 1111,
+        "end": 1229
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._set_epoch",
+        "start": 499,
+        "end": 502
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "run_benchmark_generation",
+        "start": 770,
+        "end": 1108
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_row_has_physics_labels",
+        "start": 1294,
+        "end": 1300
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_row_has_force_labels",
+        "start": 1303,
+        "end": 1304
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "_record_source_key",
+        "start": 1307,
+        "end": 1312
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.__init__",
+        "start": 31,
+        "end": 81
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.fit",
+        "start": 83,
+        "end": 277
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_allowed_only_batch",
+        "start": 2107,
+        "end": 2308
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._apply_optimizer_update",
+        "start": 279,
+        "end": 334
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.resume_from_checkpoint",
+        "start": 336,
+        "end": 366
+      },
+      {
+        "path": "scripts/msms/analyze_nexamass_qdrant_outliers.py",
+        "name": "_top_records",
+        "start": 166,
+        "end": 190
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer.evaluate",
+        "start": 368,
+        "end": 413
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v6_discrete_sampler_transfer.py",
+        "name": "_same_scalar",
+        "start": 146,
+        "end": 150
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._build_optimizer",
+        "start": 415,
+        "end": 438
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._build_scheduler",
+        "start": 440,
+        "end": 456
+      },
+      {
+        "path": "nexa_train/materials/backend.py",
+        "name": "_attach_force_source_balance_weights",
+        "start": 4010,
+        "end": 4067
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._compute_accuracy",
+        "start": 458,
+        "end": 463
+      },
+      {
+        "path": "scripts/materials/run_nexamat_v11_mechanism_grid.py",
+        "name": "build_trainer_command",
+        "start": 422,
+        "end": 523
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._capture_gpu_memory",
+        "start": 465,
+        "end": 473
+      },
+      {
+        "path": "nexa_models/adapters/materials/model.py",
+        "name": "build_material_encoder_detached_native_generator",
+        "start": 190,
+        "end": 830
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._handle_oom",
+        "start": 475,
+        "end": 497
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v6_discrete_sampler_transfer.py",
+        "name": "validate_v6_config",
+        "start": 18,
+        "end": 77
+      },
+      {
+        "path": "nexa_train/core/training/trainer.py",
+        "name": "TorchTrainer._unwrap_model",
+        "start": 505,
+        "end": 506
+      },
+      {
+        "path": "nexa_compute/clients/local_api.py",
+        "name": "_chunk",
+        "start": 122,
+        "end": 126
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v3_scaling.py",
+        "name": "preflight",
+        "start": 32,
+        "end": 187
+      },
+      {
+        "path": "nexa_data/msms/shard_writer.py",
+        "name": "ShardWriter._validate_record_batch",
+        "start": 211,
+        "end": 239
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "AppendOnlyTelemetry.record_batch",
+        "start": 857,
+        "end": 868
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.resolved_api_key",
+        "start": 59,
+        "end": 67
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_learned_factorized_native_batch",
+        "start": 2947,
+        "end": 3002
+      },
+      {
+        "path": "nexa_compute/config/project_registry.py",
+        "name": "project_records_for_lifecycle",
+        "start": 46,
+        "end": 50
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "prepare_material_row",
+        "start": 558,
+        "end": 684
+      },
+      {
+        "path": "nexa_compute/data/qa/schema.py",
+        "name": "validate_records",
+        "start": 33,
+        "end": 49
+      },
+      {
+        "path": "nexa_train/materials/arguments.py",
+        "name": "_add_geometry_objective",
+        "start": 1307,
+        "end": 1567
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_global_charge_balanced_batch",
+        "start": 1949,
+        "end": 2104
+      },
+      {
+        "path": "nexa_compute/models/registry.py",
+        "name": "EnhancedModelRegistry._record_lineage",
+        "start": 86,
+        "end": 88
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_training_metrics",
+        "start": 86,
+        "end": 98
+      },
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_gpu_stats",
+        "start": 101,
+        "end": 112
+      },
+      {
+        "path": "nexa_compute/clients/local_api.py",
+        "name": "LocalInferenceClient.generate",
+        "start": 67,
+        "end": 77
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchAgent._record_stage_latency",
+        "start": 1202,
+        "end": 1222
+      },
+      {
+        "path": "nexa_compute/runtime/adapter_contracts.py",
+        "name": "ExecutionAdapter.api_version",
+        "start": 67,
+        "end": 67
+      },
+      {
+        "path": "nexa_compute/runtime/service.py",
+        "name": "RuntimeService._recover_observer_failure.record_failure",
+        "start": 641,
+        "end": 643
+      },
+      {
+        "path": "nexa_compute/workflows/controller.py",
+        "name": "WorkflowController.record_human_decision",
+        "start": 49,
+        "end": 52
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_project_atom_logits_charge_balanced_batch",
+        "start": 1869,
+        "end": 1946
+      },
+      {
+        "path": "nexa_compute/workflows/scheduler.py",
+        "name": "WorkflowScheduler.record_human_decision",
+        "start": 389,
+        "end": 417
+      },
+      {
+        "path": "nexa_compute/workflows/scheduler.py",
+        "name": "WorkflowScheduler.record_human_decision.apply",
+        "start": 398,
+        "end": 407
+      }
+    ],
+    "selected": [
+      {
+        "path": "nexa_compute/monitoring/metrics.py",
+        "name": "MetricsRegistry.record_api_request",
+        "start": 115,
+        "end": 118
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sampler_projection_record_for_offset",
+        "start": 2655,
+        "end": 2666
+      },
+      {
+        "path": "nexa_data/core/datasets/sampling.py",
+        "name": "ResumableBatchSampler.total_batches",
+        "start": 34,
+        "end": 35
+      },
+      {
+        "path": "nexa_data/adapters/materials/batches.py",
+        "name": "collate_material_records",
+        "start": 791,
+        "end": 854
+      }
+    ]
+  },
+  "declared_anchor_reachability": {
+    "discovery": false,
+    "verification_pool": false,
+    "eligible": false,
+    "selected": false
+  },
+  "diagnostic_stage": "declared_anchor_absent_from_discovery"
+}

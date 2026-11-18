@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+      "line_end": 122,
+      "line_start": 102,
+      "path": "nexa_compute/data/versioning.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _store_blob(self, file_path: Path) -> str:\n        \"\"\"Store a file in the blob store (CAS).\"\"\"\n        # Calculate hash first\n        hasher = hashlib.sha256()\n        with file_path.open(\"rb\") as f:\n            while chunk := f.read(8192):\n                hasher.update(chunk)\n        digest = hasher.hexdigest()\n\n        # Store if not exists\n        blob_path = self._get_blob_path(digest)\n        if not blob_path.exists():\n            # Ensure parent directory exists (sharding)\n            blob_path.parent.mkdir(parents=True, exist_ok=True)\n\n            # Use a temp file and atomic rename for safety\n            tmp_path = blob_path.with_suffix(\".tmp\")\n            shutil.copy2(file_path, tmp_path)\n            tmp_path.rename(blob_path)\n\n        return digest"
+    },
+    {
+      "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+      "line_end": 214,
+      "line_start": 171,
+      "path": "nexa_train/core/training/hf_runner.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _prepare_dataset(\n    dataset_info: Tuple[str, Optional[str]],\n    tokenizer,\n    max_length: int,\n    train_limit: int,\n    eval_limit: int,\n) -> Tuple[torch.utils.data.Dataset, Optional[torch.utils.data.Dataset], int]:\n    dataset_name, dataset_config = dataset_info\n    dataset = load_dataset(dataset_name, dataset_config) if dataset_config else load_dataset(dataset_name)\n\n    train_columns = dataset[\"train\"].column_names\n    text_col = \"text\"\n    if \"sentence\" in train_columns:\n        text_col = \"sentence\"\n    elif train_columns:\n        text_col = train_columns[0]\n    label_col = \"label\" if \"label\" in train_columns else train_columns[-1]\n\n    def tokenize(batch):\n        return tokenizer(batch[text_col], truncation=True, padding=\"max_length\", max_length=max_length)\n\n    tokenized = dataset.map(tokenize, batched=True)\n    num_labels = len(set(dataset[\"train\"][label_col]))\n\n    train_dataset = tokenized[\"train\"].rename_column(label_col, \"labels\")\n    eval_dataset = tokenized.get(\"validation\") or tokenized.get(\"test\")\n    if eval_dataset is not None:\n        eval_dataset = eval_dataset.rename_column(label_col, \"labels\")\n\n    feature_keep = {\"input_ids\", \"attention_mask\", \"labels\", \"token_type_ids\"}\n    train_remove = [col for col in train_dataset.column_names if col not in feature_keep]\n    if train_remove:\n        train_dataset = train_dataset.remove_columns(train_remove)\n    if eval_dataset is not None:\n        eval_remove = [col for col in eval_dataset.column_names if col not in feature_keep]\n        if eval_remove:\n            eval_dataset = eval_dataset.remove_columns(eval_remove)\n\n    if train_limit and train_limit > 0:\n        train_dataset = train_dataset.select(range(min(train_limit, len(train_dataset))))\n    if eval_dataset is not None and eval_limit and eval_limit > 0:\n        eval_dataset = eval_dataset.select(range(min(eval_limit, len(eval_dataset))))\n\n    return train_dataset, eval_dataset, num_labels"
+    },
+    {
+      "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+      "line_end": 418,
+      "line_start": 405,
+      "path": "nexa_data/msms/shard_writer.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _rename_with_retry(self, tmp_path: Path, final_path: Path) -> None:\n        \"\"\"Rename tmp shard into final location with retry support.\"\"\"\n\n        def _rename() -> None:\n            tmp_path.replace(final_path)\n\n        try:\n            retry_call(\n                _rename,\n                policy=_RENAME_POLICY,\n                on_retry=lambda attempt, exc, delay: self._log_retry(\"rename_shard\", attempt, delay, exc),\n            )\n        except RetryError as exc:\n            self._handle_write_failure(exc)"
+    },
+    {
+      "git_blob": "8d1ad220271c8d02864218ce989b6748466f1dc4",
+      "line_end": 175,
+      "line_start": 119,
+      "path": "nexa_compute/monitoring/tracing.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def trace_span(\n    name: str,\n    attributes: Optional[Dict[str, Any]] = None,\n    kind: Any = None,\n) -> Callable[[Callable[..., T]], Callable[..., T]]:\n    \"\"\"Decorator to wrap a function execution in a span.\n\n    Args:\n        name: name of the span\n        attributes: initial attributes to set on the span\n        kind: kind of span (client, server, internal, producer, consumer)\n    \"\"\"\n\n    def decorator(func: Callable[..., T]) -> Callable[..., T]:\n        @functools.wraps(func)\n        def wrapper(*args: Any, **kwargs: Any) -> T:\n            if not _OTEL_AVAILABLE:\n                return func(*args, **kwargs)\n            tracer = get_tracer()\n            if tracer is None:  # pragma: no cover - defensive fallback\n                return func(*args, **kwargs)\n            span_kind = kind if kind is not None else trace.SpanKind.INTERNAL\n            with tracer.start_as_current_span(name, kind=span_kind) as span:\n                if attributes:\n                    span.set_attributes(attributes)\n                try:\n                    return func(*args, **kwargs)\n                except Exception as exc:\n                    span.record_exception(exc)\n                    span.set_status(Status(StatusCode.ERROR, str(exc)))\n                    raise\n\n        @functools.wraps(func)\n        async def async_wrapper(*args: Any, **kwargs: Any) -> T:\n            if not _OTEL_AVAILABLE:\n                return await func(*args, **kwargs)\n            tracer = get_tracer()\n            if tracer is None:  # pragma: no cover - defensive fallback\n                return await func(*args, **kwargs)\n            span_kind = kind if kind is not None else trace.SpanKind.INTERNAL\n            with tracer.start_as_current_span(name, kind=span_kind) as span:\n                if attributes:\n                    span.set_attributes(attributes)\n                try:\n                    return await func(*args, **kwargs)\n                except asyncio.CancelledError:\n                    raise\n                except Exception as exc:\n                    span.record_exception(exc)\n                    span.set_status(Status(StatusCode.ERROR, str(exc)))\n                    raise\n\n        if asyncio.iscoroutinefunction(func):\n            return async_wrapper  # type: ignore\n        return wrapper\n\n    return decorator"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

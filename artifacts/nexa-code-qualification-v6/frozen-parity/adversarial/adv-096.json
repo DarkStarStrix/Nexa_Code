@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/artifacts.py\":126-129 (anchor 126, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\ndef _write_meta(path: Path, meta: ArtifactMeta) -> None:\n    payload = meta.to_dict()\n    path.write_text(json.dumps(payload, indent=2, sort_keys=True))\n    _fsync_path(path)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/artifacts.py",
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "start_line": 126,
+        "end_line": 129,
+        "text": "def _write_meta(path: Path, meta: ArtifactMeta) -> None:\n    payload = meta.to_dict()\n    path.write_text(json.dumps(payload, indent=2, sort_keys=True))\n    _fsync_path(path)",
+        "anchor_line": 126,
+        "encoding": "utf-8",
+        "symbol": "_write_meta",
+        "match_terms": [
+          "artifact",
+          "core",
+          "meta",
+          "nexa",
+          "py"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

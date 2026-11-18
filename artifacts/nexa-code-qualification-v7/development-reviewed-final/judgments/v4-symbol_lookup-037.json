@@ -1,0 +1,192 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-symbol_lookup-037",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 54,
+            "literal_anchors": [
+              "class SlackBackend(AlertBackend):",
+              "\"\"\"Backend that sends alerts to Slack via webhook.\"\"\"",
+              "def __init__(self, webhook_url: str) -> None:"
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "83a39082980dd03053c1d4343f80ee1444eab85afe3e95ae9ceab3baf09b3ff2",
+            "symbols": [
+              {
+                "line_end": 99,
+                "line_start": 54,
+                "symbol": "SlackBackend"
+              },
+              {
+                "line_end": 59,
+                "line_start": 57,
+                "symbol": "__init__"
+              },
+              {
+                "line_end": 99,
+                "line_start": 61,
+                "symbol": "send"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "SlackBackend.send invokes retry_call(requests.post,...policy=self._retry_policy), directly identifying requested webhook backend.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 54,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "SlackBackend constructs Slack attachments and calls retry_call(requests.post,...)."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 54,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; SlackBackend.send invokes retry_call(requests.post,...policy=self._retry_policy), directly identifying requested webhook backend.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 54,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "77a311d0eaac4824e0c3db0498586c9edb5e55cf9d92f7efe009670b0b23f537",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "8d7ddd8a4d5914d2bfdc275b17e391604fa40aac88caee2db2090646d47f2917",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: SlackBackend.send invokes retry_call(requests.post,...policy=self._retry_policy), directly identifying requested webhook backend.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 54,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: SlackBackend.send invokes retry_call(requests.post,...policy=self._retry_policy), directly identifying requested webhook backend.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 54,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7d9526816f91fe22a8de0b2718644dc7c2a15fddacf3660e8d0e35b282d4ae09",
+        "state": "pass"
+      },
+      "passage_sha256": "30c54d7c36fed4f53fb4199f3ab422fdc6f69ed4f311e38d58baa7f0bc674672",
+      "relevance": {
+        "reason": "SlackBackend.send invokes retry_call(requests.post,...policy=self._retry_policy), directly identifying requested webhook backend. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 54,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "SlackBackend.send invokes retry_call(requests.post,...policy=self._retry_policy), directly identifying requested webhook backend.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 54,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "8fd51e20b3a3d64832694125de18b335ac5fcbe76e82d701c160eb4b3fc48741",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

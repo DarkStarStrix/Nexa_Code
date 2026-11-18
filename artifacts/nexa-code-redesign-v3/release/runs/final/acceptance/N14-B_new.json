@@ -1,0 +1,58 @@
+{
+  "id": "N14",
+  "approach": "B_new",
+  "question": "Locate settings_scope including the original setting capture and restoration in finally.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 40.809250000165775,
+  "warm_ms": [
+    39.87762500037206,
+    39.63679099979345
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 18,
+        "end_line": 24,
+        "text": "def settings_scope(backend):\n    before = backend.read_setting()\n    try:\n        backend.set_setting(True)\n        yield\n    finally:\n        backend.set_setting(before)",
+        "anchor_line": 18,
+        "encoding": "utf-8",
+        "symbol": "settings_scope",
+        "match_terms": [
+          "finally",
+          "scope",
+          "setting"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

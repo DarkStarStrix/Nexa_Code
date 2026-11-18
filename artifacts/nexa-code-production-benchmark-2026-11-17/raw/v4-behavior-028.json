@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/cli.py\":67-90 (anchor 67, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))\nimplementation \"nexa_evals/core/runner.py\":245-301 (anchor 245, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\ndef run_eval(spec: EvalRunSpec, *, registry: TaskRegistry | None = None) -> EvalReport:\n    \"\"\"Execute one evaluation run end-to-end and return its report.\n\n    The promoted artifact directory holds ``report.json``, ``{run_id}.json``\n    (run manifest), any payload files the task wrote to its context's\n    ``output_dir``, plus ``meta.json`` and the ``COMPLETE`` marker.\n    \"\"\"\n\n    spec.validate()\n    task = (registry or DEFAULT_TASK_REGISTRY).get(spec.task)\n    run_id = _make_run_id(spec.project_slug, spec.run_type)\n    destination = spec.artifacts_root / spec.project_slug / \"eval\" / run_id\n\n    LOGGER.info(\n        \"eval_run_start\",\n        extra={\"extra_context\": {\"run_id\": run_id, \"task\": spec.task, \"project\": spec.project_slug}},\n    )\n\n    result: dict[str, EvalReport] = {}\n\n    def _producer(tmp_dir: Path) -> ArtifactMeta:\n        context = EvalContext(\n            project_slug=spec.project_slug,\n            run_id=run_id,\n            output_dir=tmp_dir,\n            config=spec.config,\n        )\n        metrics = dict(task.run(context))\n        verdicts = judge_metrics(metrics, spec.rubrics) if spec.rubrics else {}\n        report = EvalReport(\n            run_id=run_id,\n            project_slug=spec.project_slug,\n            task=spec.task,\n            metrics=metrics,\n            verdicts=verdicts,\n            config_snapshot=dict(spec.config),\n        )\n        result[\"report\"] = report\n        return materialise_report(report, tmp_dir, final_uri=destination, inputs=spec.inputs)\n\n    try:\n        create_artifact(destination, _producer)\n    except Exception as exc:\n        _write_failure_record(\n            artifacts_root=spec.artifacts_root,\n            project_slug=spec.project_slug,\n            run_id=run_id,\n            task=spec.task,\n            exc=exc,\n        )\n        raise\n    report = result[\"report\"]\n    LOGGER.info(\n        \"eval_run_complete\",\n        extra={\"extra_context\": {\"run_id\": run_id, \"passed\": report.passed, \"metrics\": report.metrics}},\n    )\n    return report\nimplementation \"nexa_evals/adapters/llm/tasks.py\":90-100 (anchor 90, blob 9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0)\ndef register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the LLM adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_analyze_results)\n    if \"llm_prepared_cross_entropy\" not in target.available():\n        eval_task(\"llm_prepared_cross_entropy\", registry=target)(_evaluate_prepared)\n\n    if \"llm_router_interventions\" not in target.available():\n        eval_task(\"llm_router_interventions\", registry=target)(_evaluate_router)\nimplementation \"nexa_evals/adapters/materials/tasks.py\":449-456 (anchor 449, blob f161ea18f345c40c860d72afd8d3523fc46a9743)\ndef register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the materials adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_reselect_candidates)\n    if METASTABLE_RELAXATION_TASK_NAME not in target.available():\n        eval_task(METASTABLE_RELAXATION_TASK_NAME, registry=target)(_run_metastable_relaxation)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 67,
+        "end_line": 90,
+        "text": "def run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))",
+        "anchor_line": 67,
+        "encoding": "utf-8",
+        "symbol": "run_registered_eval",
+        "match_terms": [
+          "eval",
+          "nexa",
+          "one",
+          "register"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/runner.py",
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "start_line": 245,
+        "end_line": 301,
+        "text": "def run_eval(spec: EvalRunSpec, *, registry: TaskRegistry | None = None) -> EvalReport:\n    \"\"\"Execute one evaluation run end-to-end and return its report.\n\n    The promoted artifact directory holds ``report.json``, ``{run_id}.json``\n    (run manifest), any payload files the task wrote to its context's\n    ``output_dir``, plus ``meta.json`` and the ``COMPLETE`` marker.\n    \"\"\"\n\n    spec.validate()\n    task = (registry or DEFAULT_TASK_REGISTRY).get(spec.task)\n    run_id = _make_run_id(spec.project_slug, spec.run_type)\n    destination = spec.artifacts_root / spec.project_slug / \"eval\" / run_id\n\n    LOGGER.info(\n        \"eval_run_start\",\n        extra={\"extra_context\": {\"run_id\": run_id, \"task\": spec.task, \"project\": spec.project_slug}},\n    )\n\n    result: dict[str, EvalReport] = {}\n\n    def _producer(tmp_dir: Path) -> ArtifactMeta:\n        context = EvalContext(\n            project_slug=spec.project_slug,\n            run_id=run_id,\n            output_dir=tmp_dir,\n            config=spec.config,\n        )\n        metrics = dict(task.run(context))\n        verdicts = judge_metrics(metrics, spec.rubrics) if spec.rubrics else {}\n        report = EvalReport(\n            run_id=run_id,\n            project_slug=spec.project_slug,\n            task=spec.task,\n            metrics=metrics,\n            verdicts=verdicts,\n            config_snapshot=dict(spec.config),\n        )\n        result[\"report\"] = report\n        return materialise_report(report, tmp_dir, final_uri=destination, inputs=spec.inputs)\n\n    try:\n        create_artifact(destination, _producer)\n    except Exception as exc:\n        _write_failure_record(\n            artifacts_root=spec.artifacts_root,\n            project_slug=spec.project_slug,\n            run_id=run_id,\n            task=spec.task,\n            exc=exc,\n        )\n        raise\n    report = result[\"report\"]\n    LOGGER.info(\n        \"eval_run_complete\",\n        extra={\"extra_context\": {\"run_id\": run_id, \"passed\": report.passed, \"metrics\": report.metrics}},\n    )\n    return report",
+        "anchor_line": 245,
+        "encoding": "utf-8",
+        "symbol": "run_eval",
+        "match_terms": [
+          "eval",
+          "metric",
+          "nexa",
+          "one"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/adapters/llm/tasks.py",
+        "blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+        "start_line": 90,
+        "end_line": 100,
+        "text": "def register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the LLM adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_analyze_results)\n    if \"llm_prepared_cross_entropy\" not in target.available():\n        eval_task(\"llm_prepared_cross_entropy\", registry=target)(_evaluate_prepared)\n\n    if \"llm_router_interventions\" not in target.available():\n        eval_task(\"llm_router_interventions\", registry=target)(_evaluate_router)",
+        "anchor_line": 90,
+        "encoding": "utf-8",
+        "symbol": "register_tasks",
+        "match_terms": [
+          "eval",
+          "nexa",
+          "register"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/adapters/materials/tasks.py",
+        "blob": "f161ea18f345c40c860d72afd8d3523fc46a9743",
+        "start_line": 449,
+        "end_line": 456,
+        "text": "def register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the materials adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_reselect_candidates)\n    if METASTABLE_RELAXATION_TASK_NAME not in target.available():\n        eval_task(METASTABLE_RELAXATION_TASK_NAME, registry=target)(_run_metastable_relaxation)",
+        "anchor_line": 449,
+        "encoding": "utf-8",
+        "symbol": "register_tasks",
+        "match_terms": [
+          "eval",
+          "nexa",
+          "register"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_infra/pod/worker/executors.py\":40-45 (anchor 40, blob ce7e82d6d40996e1790f0a34b5b8df01650bcf82)\ndef _digest_uri(uri: str) -> str:\n    parsed = urlparse(uri)\n    if parsed.scheme in (\"\", \"file\"):\n        path = Path(parsed.path if parsed.scheme else uri)\n        return hashlib.sha256(path.read_bytes()).hexdigest()\n    raise ValueError(f\"Unsupported input_uri scheme for v1 auxiliary validation: {uri}\")\nimplementation \"nexa_compute/workflows/control_plane.py\":279-289 (anchor 279, blob e76e14882428043ef6a13ecd17ac2d08e9e01994)\n    def publish(\n        self, *, uri: str, producer_attempt_id: str | None, complete: bool, quarantined: bool = False\n    ) -> ArtifactRef:\n        payload = Path(uri).read_bytes() if Path(uri).is_file() else uri.encode()\n        return ArtifactRef(\n            uri=uri,\n            digest=hashlib.sha256(payload).hexdigest(),\n            producer_attempt_id=producer_attempt_id,\n            complete=complete,\n            quarantined=quarantined,\n        )\nimplementation \"nexa_train/core/shared_pipeline.py\":37-58 (anchor 37, blob 80627f83b845be87b599fc02924868d808d40fe3)\ndef _reference(path):\n    path = Path(path)\n    receipt = path if path.suffix == \".json\" else Path(str(path) + \".json\")\n    payload = json.loads(receipt.read_text())\n    if (\n        not isinstance(payload, dict)\n        or set(payload) != {\"schema\", \"artifact\", \"identity\"}\n        or payload[\"schema\"] != \"nexa.native_committed_reference.v1\"\n    ):\n        raise ValueError(\"invalid committed checkpoint reference\")\n    fields = dict(payload[\"artifact\"])\n    if fields.pop(\"publication_state\", None) != \"committed_unverified\":\n        raise ValueError(\"invalid local publication state\")\n    artifact = CommittedCheckpoint(**fields)\n    if not path.suffix == \".json\" and Path(artifact.path).resolve() != path.resolve():\n        raise ValueError(\"checkpoint sidecar belongs to another path\")\n    target = Path(artifact.path)\n    if target.is_symlink() or target.stat().st_size != artifact.bytes or digest_file(target) != artifact.sha256:\n        raise ValueError(\"required resume checkpoint differs from its committed reference\")\n    if not isinstance(payload[\"identity\"], dict) or not payload[\"identity\"].get(\"run_id\"):\n        raise ValueError(\"checkpoint reference lacks experiment identity\")\n    return artifact, payload[\"identity\"]\nimplementation \"nexa_compute/features/store.py\":115-129 (anchor 115, blob d15c9f81483dce915e16c927e0aa98acc0a96fda)\n    def _load_definitions(self) -> None:\n        def_dir = self.storage_path / \"definitions\"\n        if not def_dir.exists():\n            return\n\n        for path in def_dir.glob(\"*.json\"):\n            with path.open(\"r\") as f:\n                data = json.load(f)\n                self.definitions[data[\"name\"]] = FeatureDefinition(\n                    name=data[\"name\"],\n                    type=FeatureType(data[\"type\"]),\n                    description=data[\"description\"],\n                    tags=data[\"tags\"],\n                    owner=data[\"owner\"],\n                )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 40,
+        "blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 45,
+        "match_terms": [
+          "byte",
+          "digest",
+          "uri"
+        ],
+        "operations": [],
+        "path": "nexa_infra/pod/worker/executors.py",
+        "role": "implementation",
+        "start_line": 40,
+        "symbol": "_digest_uri",
+        "text": "def _digest_uri(uri: str) -> str:\n    parsed = urlparse(uri)\n    if parsed.scheme in (\"\", \"file\"):\n        path = Path(parsed.path if parsed.scheme else uri)\n        return hashlib.sha256(path.read_bytes()).hexdigest()\n    raise ValueError(f\"Unsupported input_uri scheme for v1 auxiliary validation: {uri}\")"
+      },
+      {
+        "anchor_line": 279,
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 289,
+        "match_terms": [
+          "byte",
+          "digest",
+          "payload",
+          "store",
+          "uri"
+        ],
+        "operations": [],
+        "path": "nexa_compute/workflows/control_plane.py",
+        "role": "implementation",
+        "start_line": 279,
+        "symbol": "ArtifactStore.publish",
+        "text": "    def publish(\n        self, *, uri: str, producer_attempt_id: str | None, complete: bool, quarantined: bool = False\n    ) -> ArtifactRef:\n        payload = Path(uri).read_bytes() if Path(uri).is_file() else uri.encode()\n        return ArtifactRef(\n            uri=uri,\n            digest=hashlib.sha256(payload).hexdigest(),\n            producer_attempt_id=producer_attempt_id,\n            complete=complete,\n            quarantined=quarantined,\n        )"
+      },
+      {
+        "anchor_line": 37,
+        "blob": "80627f83b845be87b599fc02924868d808d40fe3",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 58,
+        "match_terms": [
+          "byte",
+          "digest",
+          "payload",
+          "reference",
+          "schema"
+        ],
+        "operations": [],
+        "path": "nexa_train/core/shared_pipeline.py",
+        "role": "implementation",
+        "start_line": 37,
+        "symbol": "_reference",
+        "text": "def _reference(path):\n    path = Path(path)\n    receipt = path if path.suffix == \".json\" else Path(str(path) + \".json\")\n    payload = json.loads(receipt.read_text())\n    if (\n        not isinstance(payload, dict)\n        or set(payload) != {\"schema\", \"artifact\", \"identity\"}\n        or payload[\"schema\"] != \"nexa.native_committed_reference.v1\"\n    ):\n        raise ValueError(\"invalid committed checkpoint reference\")\n    fields = dict(payload[\"artifact\"])\n    if fields.pop(\"publication_state\", None) != \"committed_unverified\":\n        raise ValueError(\"invalid local publication state\")\n    artifact = CommittedCheckpoint(**fields)\n    if not path.suffix == \".json\" and Path(artifact.path).resolve() != path.resolve():\n        raise ValueError(\"checkpoint sidecar belongs to another path\")\n    target = Path(artifact.path)\n    if target.is_symlink() or target.stat().st_size != artifact.bytes or digest_file(target) != artifact.sha256:\n        raise ValueError(\"required resume checkpoint differs from its committed reference\")\n    if not isinstance(payload[\"identity\"], dict) or not payload[\"identity\"].get(\"run_id\"):\n        raise ValueError(\"checkpoint reference lacks experiment identity\")\n    return artifact, payload[\"identity\"]"
+      },
+      {
+        "anchor_line": 115,
+        "blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 129,
+        "match_terms": [
+          "store",
+          "type"
+        ],
+        "operations": [],
+        "path": "nexa_compute/features/store.py",
+        "role": "implementation",
+        "start_line": 115,
+        "symbol": "FeatureStore._load_definitions",
+        "text": "    def _load_definitions(self) -> None:\n        def_dir = self.storage_path / \"definitions\"\n        if not def_dir.exists():\n            return\n\n        for path in def_dir.glob(\"*.json\"):\n            with path.open(\"r\") as f:\n                data = json.load(f)\n                self.definitions[data[\"name\"]] = FeatureDefinition(\n                    name=data[\"name\"],\n                    type=FeatureType(data[\"type\"]),\n                    description=data[\"description\"],\n                    tags=data[\"tags\"],\n                    owner=data[\"owner\"],\n                )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

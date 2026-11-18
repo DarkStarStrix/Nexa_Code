@@ -1,0 +1,81 @@
+{
+  "id": "R15",
+  "approach": "B",
+  "question": "How does resolve_training_spec reject an unsupported optimizer and conflicting precision configuration?",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 206.77749999958905,
+  "warm_ms": [
+    186.3602080011333,
+    220.8546670008218
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 19,
+        "end_line": 48,
+        "text": "def resolve_training_spec(config):\n    distribution = config.training.distributed\n    checkpoint = config.training.checkpoint\n    if distribution.execution_mode != \"shared\":\n        raise ValueError(\"shared policy resolution requires explicit shared execution mode\")\n    if distribution.num_nodes != 1 or distribution.node_rank != 0:\n        raise ValueError(\"shared native execution supports one node only\")\n    if config.training.optimizer.name.lower() not in (\"adam\", \"adamw\", \"sgd\"):\n        raise ValueError(\"shared native execution requires a supported optimizer: adam, adamw or sgd\")\n    dtype = distribution.compute_dtype or (\n        \"float16\" if distribution.backend == \"nccl\" and distribution.mixed_precision else \"float32\"\n    )\n    if distribution.compute_dtype is not None and \"mixed_precision\" in distribution.model_fields_set:\n        if distribution.mixed_precision != (dtype != \"float32\"):\n            raise ValueError(\"legacy mixed_precision conflicts with explicit compute_dtype\")\n    if \"reset_optimizer_on_resume\" in checkpoint.model_fields_set:\n        if checkpoint.reset_optimizer_on_resume != (checkpoint.resume_mode == \"weights_only_fork\"):\n            raise ValueError(\"legacy optimizer reset conflicts with shared resume_mode\")\n    return DistributedTrainingSpec(\n        world_size=distribution.world_size,\n        global_batch_size=config.data.batch_size * distribution.world_size * distribution.gradient_accumulation_steps,\n        microbatch_size=config.data.batch_size,\n        device=\"cuda\" if distribution.backend == \"nccl\" else \"cpu\",\n        backend=distribution.backend,\n        compute_dtype=dtype,\n        reproducibility=distribution.reproducibility,\n        resume_mode=checkpoint.resume_mode,\n        seed=distribution.seed,\n        collective_timeout_seconds=distribution.collective_timeout_seconds,\n    )",
+        "anchor_line": 19,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.session.resolve_training_spec",
+        "match_terms": [
+          "optimizer",
+          "precision",
+          "resolve",
+          "spec",
+          "training"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 19,
+        "end_line": 48,
+        "text": "def resolve_training_spec(config):\n    distribution = config.training.distributed\n    checkpoint = config.training.checkpoint\n    if distribution.execution_mode != \"shared\":\n        raise ValueError(\"shared policy resolution requires explicit shared execution mode\")\n    if distribution.num_nodes != 1 or distribution.node_rank != 0:\n        raise ValueError(\"shared native execution supports one node only\")\n    if config.training.optimizer.name.lower() not in (\"adam\", \"adamw\", \"sgd\"):\n        raise ValueError(\"shared native execution requires a supported optimizer: adam, adamw or sgd\")\n    dtype = distribution.compute_dtype or (\n        \"float16\" if distribution.backend == \"nccl\" and distribution.mixed_precision else \"float32\"\n    )\n    if distribution.compute_dtype is not None and \"mixed_precision\" in distribution.model_fields_set:\n        if distribution.mixed_precision != (dtype != \"float32\"):\n            raise ValueError(\"legacy mixed_precision conflicts with explicit compute_dtype\")\n    if \"reset_optimizer_on_resume\" in checkpoint.model_fields_set:\n        if checkpoint.reset_optimizer_on_resume != (checkpoint.resume_mode == \"weights_only_fork\"):\n            raise ValueError(\"legacy optimizer reset conflicts with shared resume_mode\")\n    return DistributedTrainingSpec(\n        world_size=distribution.world_size,\n        global_batch_size=config.data.batch_size * distribution.world_size * distribution.gradient_accumulation_steps,\n        microbatch_size=config.data.batch_size,\n        device=\"cuda\" if distribution.backend == \"nccl\" else \"cpu\",\n        backend=distribution.backend,\n        compute_dtype=dtype,\n        reproducibility=distribution.reproducibility,\n        resume_mode=checkpoint.resume_mode,\n        seed=distribution.seed,\n        collective_timeout_seconds=distribution.collective_timeout_seconds,\n    )",
+        "anchor_line": 19,
+        "encoding": "utf-8",
+        "symbol": "resolve_training_spec",
+        "match_terms": [
+          "optimizer",
+          "precision",
+          "resolve",
+          "spec",
+          "training"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

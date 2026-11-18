@@ -1,0 +1,251 @@
+{
+  "schema": "nexa.real_workflows.v5",
+  "created_utc": "2026-11-04T02:32:42.332323+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "policy": {
+    "gate": "At least 7/8 complete pairs and all 3 controls; no source edits after freeze",
+    "selection": "Eight real workflow obligations across four module groups; three CFD and three distillation cases intentionally exercise project and compatibility paths; not a representative population sample",
+    "exposure": "Exact anchors checked against canonical and prior workflow manifests; file families and patterns may be familiar",
+    "negative_basis": "Environment loader maps aliases without provider calls; CFD overlap guard raises; citation filtering owner lies outside selected CFD training scope"
+  },
+  "cases": [
+    {
+      "id": "config-root-type",
+      "group": "platform",
+      "q": "When loading a JSON configuration whose root is an array, where is a mapping required and which regression exercises that rejection?",
+      "literal": "Configuration root must be a mapping",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_toml_loader.py",
+          "blob": "c893ba4ef39e3c9681494ab5f1e067394316754d",
+          "line": 26,
+          "text": "    with pytest.raises(TypeError, match=\"Configuration root must be a mapping\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/loader.py",
+          "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+          "line": 104,
+          "text": "        raise TypeError(f\"Configuration root must be a mapping: {path}\")"
+        }
+      ]
+    },
+    {
+      "id": "canonical-env-alias",
+      "group": "infrastructure",
+      "q": "Where does the repository environment loader preserve an existing canonical credential instead of overwriting it from a legacy alias, and which regression checks the canonical access key?",
+      "literal": "canonical-key",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_repo_env.py",
+          "blob": "fdbace63c83aeb43e4a8ac8e57af337a35becf40",
+          "line": 35,
+          "text": "    assert values[\"WASABI_ACCESS_KEY_ID\"] == \"canonical-key\""
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/infra/load_repo_env.sh",
+          "blob": "919a4e1f9917e06eb7fa7e040e0e1cc973c0780a",
+          "line": 60,
+          "text": "    if target_key in exports:"
+        }
+      ]
+    },
+    {
+      "id": "cfd-numeric-time",
+      "group": "rust-scripts",
+      "q": "Where does the CFD observation collector choose time directory 100 rather than 9, and which regression verifies the final numeric-time measurement?",
+      "literal": "time_key",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/cfd/test_nexacfd_narrow_gap_geometry.py",
+          "blob": "d64b92bad720f506e5923ae0099fdafdbdb8251a",
+          "line": 43,
+          "text": "    assert collector.last(tmp_path, \"inletPhi\") == 100.0"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/cfd/nexacfd_collect_native_observations.py",
+          "blob": "e6e007e0ccd7d365ca9f827e7c509ef8d64c726e",
+          "line": 48,
+          "text": "    source = max(candidates, key=time_key)"
+        }
+      ]
+    },
+    {
+      "id": "cfd-signed-flux",
+      "group": "rust-scripts",
+      "q": "How does the CFD native quality assessment compute mass imbalance from oppositely signed inlet and outlet fluxes, and which regression expects an imbalance of 0.002?",
+      "literal": "mass_imbalance",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/cfd/test_nexacfd_narrow_gap_geometry.py",
+          "blob": "d64b92bad720f506e5923ae0099fdafdbdb8251a",
+          "line": 152,
+          "text": "    assert receipt[\"conservation\"][\"mass_imbalance\"] == pytest.approx(0.002)"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/cfd/nexacfd_assess_native_quality.py",
+          "blob": "e6df8d4e29afc7a28a437cfc7937b3e242bc84ff",
+          "line": 23,
+          "text": "    return abs(inlet + outlet) / denominator"
+        }
+      ]
+    },
+    {
+      "id": "cfd-overlap",
+      "group": "training",
+      "q": "Where does CFD training-record preparation reject overlapping fluid and solid domains, and which regression supplies an overlap and expects a disjointness error?",
+      "literal": "disjoint",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/cfd/test_nexacfd_training_adapter.py",
+          "blob": "b8501803c5101dc5b70736605ea20eb7c18981fc",
+          "line": 123,
+          "text": "    with pytest.raises(ValueError, match=\"disjoint\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/cfd/data.py",
+          "blob": "b288290d45d5d399beaa8c1855bcafcfec0b185e",
+          "line": 177,
+          "text": "        raise ValueError(\"fluid_mask and solid_mask must be disjoint\")"
+        }
+      ]
+    },
+    {
+      "id": "regenerated-row",
+      "group": "data",
+      "q": "During distillation dataset assembly, where does a regenerated row replace the base row at the same index while retaining other rows, and which regression verifies the replacement at index one?",
+      "literal": "beta_REGEN",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/distill/test_distill_units.py",
+          "blob": "6cfc790aae1bdfb40d58dc3d92b672af1a611aad",
+          "line": 166,
+          "text": "        assert result.loc[1, \"teacher_output\"] == \"beta_REGEN\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/distill/to_sft.py",
+          "blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+          "line": 42,
+          "text": "    merged = combined[~combined.index.duplicated(keep=\"last\")].copy()"
+        }
+      ]
+    },
+    {
+      "id": "distill-source-index",
+      "group": "data",
+      "q": "Where does the distillation SFT record preserve the original row index in metadata, and which regression checks source index 42?",
+      "literal": "source_index",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/distill/test_distill_units.py",
+          "blob": "6cfc790aae1bdfb40d58dc3d92b672af1a611aad",
+          "line": 250,
+          "text": "        assert record[\"meta\"][\"source_index\"] == 42"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/distill/to_sft.py",
+          "blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+          "line": 83,
+          "text": "        \"source_index\": int(getattr(row, \"name\", -1)),"
+        }
+      ]
+    },
+    {
+      "id": "citation-filter",
+      "group": "data",
+      "q": "Where does teacher-output filtering reject citation markers when citation banning is enabled, and which regression passes text containing bracketed reference one?",
+      "literal": "ban_citations",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/distill/test_distill_units.py",
+          "blob": "6cfc790aae1bdfb40d58dc3d92b672af1a611aad",
+          "line": 309,
+          "text": "        assert not result[\"quality_pass\"].iloc[0]"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/distill/utils/filters.py",
+          "blob": "c19797cb149d5053d594c0d5635382257baa2125",
+          "line": 77,
+          "text": "        flags[\"no_citations\"] = not contains_citation_markers(output)"
+        }
+      ]
+    },
+    {
+      "id": "env-key-rotation",
+      "group": "infrastructure",
+      "q": "Which repository environment loader automatically rotates expired cloud credentials before exporting the new access keys?",
+      "literal": "automatically rotates expired",
+      "kind": "unsupported",
+      "scope": "scripts/infra",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "cfd-overlap-repair",
+      "group": "training",
+      "q": "Where does CFD training-record preparation automatically repair overlapping fluid and solid masks and accept the repaired record?",
+      "literal": "automatically repair overlapping",
+      "kind": "unsupported",
+      "scope": "nexa_train/adapters/cfd",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "foreign-citation-filter",
+      "group": "training",
+      "q": "Within this package, where does teacher-output filtering reject citation markers when citation banning is enabled?",
+      "literal": "ban_citations",
+      "kind": "unsupported",
+      "scope": "nexa_train/adapters/cfd",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_data/distill/utils/filters.py",
+          "blob": "c19797cb149d5053d594c0d5635382257baa2125",
+          "line": 77,
+          "text": "        flags[\"no_citations\"] = not contains_citation_markers(output)"
+        }
+      ]
+    }
+  ]
+}

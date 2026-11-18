@@ -1,0 +1,107 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_infra/experiments/huggingface.py\":49-137 (anchor 49, blob f743effb7be69cbd7e21151cf0bf1baa3db6f381)\ndef hydrate_dataset(config: dict[str, Any]) -> dict[str, Any]:\n    run_root = require_remote_root()\n    environment = require_ready(run_root / \"receipts/environment\", \"nexa.environment.v1\")\n    root = run_root / \"inputs/raw\"\n    cache = run_root / \"cache/huggingface\"\n    prefix = _safe_path(config[\"prefix\"])\n    revision = config[\"revision\"]\n    if not _REVISION.fullmatch(revision):\n        raise ValueError(\"dataset revision must be an immutable commit\")\n    token = resolve_hf_token()\n    from huggingface_hub import HfApi\n\n    root.resolve().relative_to(run_root)\n    cache.resolve().relative_to(run_root)\n    root.mkdir(parents=True, exist_ok=True)\n    with _exclusive_lock(root / \".writer.lock\"):\n        (root / \".phase_ready\").unlink(missing_ok=True)\n        try:\n            tree = list(\n                HfApi(token=token if token else False).list_repo_tree(\n                    config[\"repo_id\"], repo_type=\"dataset\", revision=revision, path_in_repo=prefix + \"/manifests\"\n                )\n            )\n        except Exception:\n            raise RuntimeError(\"Hub inventory failed; remote error details suppressed\") from None\n        pattern = re.compile(r\"^\" + re.escape(prefix) + r\"/manifests/[^/]+-(train|val)-[0-9]+\\.arrow\\.manifest\\.json$\")\n        files = []\n        metadata_files = []\n        seen = set()\n        counts = {\"train\": 0, \"val\": 0}\n        for entry in sorted(tree, key=lambda item: item.path):\n            match = pattern.fullmatch(entry.path)\n            if not match:\n                continue\n            split = match.group(1)\n            metadata = download_file(\n                repo_id=config[\"repo_id\"], revision=revision, filename=entry.path, cache=cache, token=token\n            )\n            payload = json.loads(metadata.read_text())\n            name = PurePosixPath(entry.path).name.removesuffix(\".manifest.json\")\n            if payload.get(\"split\") != split or payload.get(\"format\") != \"arrow_ipc_stream\":\n                raise ValueError(\"unexpected shard manifest schema\")\n            expected_hash = payload.get(\"sha256\", \"\")\n            if not _SHA256.fullmatch(expected_hash) or type(payload.get(\"bytes\")) is not int or payload[\"bytes\"] <= 0:\n                raise ValueError(\"invalid shard identity\")\n            filename = prefix + \"/\" + split + \"/\" + name\n            if filename in seen:\n                raise ValueError(\"duplicate shard manifest\")\n            seen.add(filename)\n            destination = root / split / name\n            destination.parent.mkdir(parents=True, exist_ok=True)\n            destination.resolve().relative_to(root.resolve())\n            if (\n                not destination.is_file()\n                or destination.stat().st_size != payload[\"bytes\"]\n                or digest_file(destination) != expected_hash\n            ):\n                downloaded = download_file(\n                    repo_id=config[\"repo_id\"], revision=revision, filename=filename, cache=cache, token=token\n                )\n                if downloaded.stat().st_size != payload[\"bytes\"] or digest_file(downloaded) != expected_hash:\n                    raise ValueError(\"downloaded shard hash/size mismatch\")\n                temporary = destination.with_suffix(\".partial\")\n                shutil.copyfile(downloaded, temporary)\n                temporary.replace(destination)\n            files.append(\n                {\n                    \"path\": destination.relative_to(root).as_posix(),\n                    \"sha256\": expected_hash,\n                    \"bytes\": payload[\"bytes\"],\n                    \"split\": split,\n                }\n            )\n            metadata_files.append({\"path\": entry.path, \"sha256\": digest_file(metadata)})\n            counts[split] += 1\n        if counts != config[\"expected_shards\"]:\n            raise ValueError(\"train/validation shard inventory does not match declared counts\")\n        result = {\n            \"schema\": \"nexa.raw_inputs.v1\",\n            \"passed\": True,\n            \"repo_id\": config[\"repo_id\"],\n            \"revision\": revision,\n            \"files\": files,\n            \"source_manifests\": metadata_files,\n            \"environment_sha256\": digest_file(run_root / \"receipts/environment/manifest.json\"),\n            \"image_id\": environment[\"image_id\"],\n        }\n        publish_ready(root, result)\n    return result\nimplementation \"nexa_data/adapters/materials/batches.py\":277-281 (anchor 277, blob 857c1ee581d19e9f68314bd7649845b6140f7995)\n    def _identity_allowed(self, row: dict[str, Any]) -> bool:\n        if self.identity_allowlist is None:\n            return True\n        identity = str(row.get(\"material_identity\") or row.get(\"record_id\") or \"\").strip()\n        return identity in self.identity_allowlist\nimplementation \"nexa_train/backends/msms.py\":377-387 (anchor 377, blob dbc2cff8cee098d904f445b3f7a17fc69018b1b4)\n        def _current_shard_paths(self) -> list[Path]:\n            if (\n                self.refresh_selected_shards\n                and self.explicit_manifest_split\n                and selected_shards_manifest_path is not None\n            ):\n                refreshed_manifest = _load_selected_shards_manifest(selected_shards_manifest_path)\n                refreshed_paths = refreshed_manifest.get(self.explicit_manifest_split, [])\n                if refreshed_paths:\n                    self.shard_paths = [Path(shard_path).resolve() for shard_path in refreshed_paths]\n            return self.shard_paths\nimplementation \"nexa_data/msms/utils.py\":1487-1487 (anchor 1487, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    dataset_hash = compute_dataset_hash(shard_manifests) if shard_manifests else \"\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/huggingface.py",
+        "blob": "f743effb7be69cbd7e21151cf0bf1baa3db6f381",
+        "start_line": 49,
+        "end_line": 137,
+        "text": "def hydrate_dataset(config: dict[str, Any]) -> dict[str, Any]:\n    run_root = require_remote_root()\n    environment = require_ready(run_root / \"receipts/environment\", \"nexa.environment.v1\")\n    root = run_root / \"inputs/raw\"\n    cache = run_root / \"cache/huggingface\"\n    prefix = _safe_path(config[\"prefix\"])\n    revision = config[\"revision\"]\n    if not _REVISION.fullmatch(revision):\n        raise ValueError(\"dataset revision must be an immutable commit\")\n    token = resolve_hf_token()\n    from huggingface_hub import HfApi\n\n    root.resolve().relative_to(run_root)\n    cache.resolve().relative_to(run_root)\n    root.mkdir(parents=True, exist_ok=True)\n    with _exclusive_lock(root / \".writer.lock\"):\n        (root / \".phase_ready\").unlink(missing_ok=True)\n        try:\n            tree = list(\n                HfApi(token=token if token else False).list_repo_tree(\n                    config[\"repo_id\"], repo_type=\"dataset\", revision=revision, path_in_repo=prefix + \"/manifests\"\n                )\n            )\n        except Exception:\n            raise RuntimeError(\"Hub inventory failed; remote error details suppressed\") from None\n        pattern = re.compile(r\"^\" + re.escape(prefix) + r\"/manifests/[^/]+-(train|val)-[0-9]+\\.arrow\\.manifest\\.json$\")\n        files = []\n        metadata_files = []\n        seen = set()\n        counts = {\"train\": 0, \"val\": 0}\n        for entry in sorted(tree, key=lambda item: item.path):\n            match = pattern.fullmatch(entry.path)\n            if not match:\n                continue\n            split = match.group(1)\n            metadata = download_file(\n                repo_id=config[\"repo_id\"], revision=revision, filename=entry.path, cache=cache, token=token\n            )\n            payload = json.loads(metadata.read_text())\n            name = PurePosixPath(entry.path).name.removesuffix(\".manifest.json\")\n            if payload.get(\"split\") != split or payload.get(\"format\") != \"arrow_ipc_stream\":\n                raise ValueError(\"unexpected shard manifest schema\")\n            expected_hash = payload.get(\"sha256\", \"\")\n            if not _SHA256.fullmatch(expected_hash) or type(payload.get(\"bytes\")) is not int or payload[\"bytes\"] <= 0:\n                raise ValueError(\"invalid shard identity\")\n            filename = prefix + \"/\" + split + \"/\" + name\n            if filename in seen:\n                raise ValueError(\"duplicate shard manifest\")\n            seen.add(filename)\n            destination = root / split / name\n            destination.parent.mkdir(parents=True, exist_ok=True)\n            destination.resolve().relative_to(root.resolve())\n            if (\n                not destination.is_file()\n                or destination.stat().st_size != payload[\"bytes\"]\n                or digest_file(destination) != expected_hash\n            ):\n                downloaded = download_file(\n                    repo_id=config[\"repo_id\"], revision=revision, filename=filename, cache=cache, token=token\n                )\n                if downloaded.stat().st_size != payload[\"bytes\"] or digest_file(downloaded) != expected_hash:\n                    raise ValueError(\"downloaded shard hash/size mismatch\")\n                temporary = destination.with_suffix(\".partial\")\n                shutil.copyfile(downloaded, temporary)\n                temporary.replace(destination)\n            files.append(\n                {\n                    \"path\": destination.relative_to(root).as_posix(),\n                    \"sha256\": expected_hash,\n                    \"bytes\": payload[\"bytes\"],\n                    \"split\": split,\n                }\n            )\n            metadata_files.append({\"path\": entry.path, \"sha256\": digest_file(metadata)})\n            counts[split] += 1\n        if counts != config[\"expected_shards\"]:\n            raise ValueError(\"train/validation shard inventory does not match declared counts\")\n        result = {\n            \"schema\": \"nexa.raw_inputs.v1\",\n            \"passed\": True,\n            \"repo_id\": config[\"repo_id\"],\n            \"revision\": revision,\n            \"files\": files,\n            \"source_manifests\": metadata_files,\n            \"environment_sha256\": digest_file(run_root / \"receipts/environment/manifest.json\"),\n            \"image_id\": environment[\"image_id\"],\n        }\n        publish_ready(root, result)\n    return result",
+        "anchor_line": 49,
+        "encoding": "utf-8",
+        "symbol": "hydrate_dataset",
+        "match_terms": [
+          "dataset",
+          "identity",
+          "list",
+          "manifest",
+          "revision",
+          "run",
+          "shard"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/materials/batches.py",
+        "blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+        "start_line": 277,
+        "end_line": 281,
+        "text": "    def _identity_allowed(self, row: dict[str, Any]) -> bool:\n        if self.identity_allowlist is None:\n            return True\n        identity = str(row.get(\"material_identity\") or row.get(\"record_id\") or \"\").strip()\n        return identity in self.identity_allowlist",
+        "anchor_line": 277,
+        "encoding": "utf-8",
+        "symbol": "MaterialShardDataset._identity_allowed",
+        "match_terms": [
+          "dataset",
+          "identity",
+          "shard"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/backends/msms.py",
+        "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "start_line": 377,
+        "end_line": 387,
+        "text": "        def _current_shard_paths(self) -> list[Path]:\n            if (\n                self.refresh_selected_shards\n                and self.explicit_manifest_split\n                and selected_shards_manifest_path is not None\n            ):\n                refreshed_manifest = _load_selected_shards_manifest(selected_shards_manifest_path)\n                refreshed_paths = refreshed_manifest.get(self.explicit_manifest_split, [])\n                if refreshed_paths:\n                    self.shard_paths = [Path(shard_path).resolve() for shard_path in refreshed_paths]\n            return self.shard_paths",
+        "anchor_line": 377,
+        "encoding": "utf-8",
+        "symbol": "run_msms_backend.GeMSShardDataset._current_shard_paths",
+        "match_terms": [
+          "dataset",
+          "list",
+          "manifest",
+          "run",
+          "shard"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 1487,
+        "end_line": 1487,
+        "text": "    dataset_hash = compute_dataset_hash(shard_manifests) if shard_manifests else \"\"",
+        "anchor_line": 1487,
+        "encoding": "utf-8",
+        "symbol": "build_dataset_manifest",
+        "match_terms": [
+          "dataset",
+          "manifest",
+          "run",
+          "shard"
+        ],
+        "operations": [],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

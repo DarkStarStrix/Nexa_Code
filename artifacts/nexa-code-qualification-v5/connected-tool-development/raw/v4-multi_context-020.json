@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/quality.py\":26-66 (anchor 26, blob 2001a0fade2cb3b71dafe24ec730c417be1a5cfd)\n    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )\nimplementation \"nexa_evals/llm/toolproto.py\":180-187 (anchor 180, blob 962b0fcfde72aa60a80378bd045c02d6283dc5a2)\n    def _check_python_result(self, tool_result: ToolResult) -> bool:\n        if not isinstance(tool_result.data, dict):\n            return False\n        stdout = tool_result.data.get(\"stdout\", \"\")\n        if not isinstance(stdout, str):\n            return False\n        numbers = [float(value) for value in re.findall(r\"[-+]?\\d*\\.?\\d+\", stdout)]\n        return all(number > -1e3 for number in numbers)\nimplementation \"nexa_compute/runtime/contracts.py\":161-167 (anchor 161, blob 756c296ce8e5099477104c01210f462603483d25)\n    def validate_overlay_requirements(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = Path(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"image.overlay_requirements must be a repository-relative path\")\n        return value\nimplementation \"nexa_data/adapters/nexa_mol/seal_external.py\":13-30 (anchor 13, blob 89ab950b296ed473089be628a84a8ad471493913)\ndef validate_sealed_targets(qualified_dir: Path) -> tuple[dict, pd.DataFrame]:\n    receipt = json.loads((qualified_dir / \"qualification_receipt.json\").read_text())\n    if receipt.get(\"status\") != \"qualified\" or not receipt.get(\"qualified_for_evaluation\"):\n        raise ValueError(\"Sealed evaluation qualification is required\")\n    source = qualified_dir / \"external_targets.csv\"\n    if hashlib.sha256(source.read_bytes()).hexdigest() != receipt[\"external_table_sha256\"]:\n        raise ValueError(\"Sealed external targets changed\")\n    reference_id = hashlib.sha256(receipt[\"reference\"][\"sequence\"][::-1].encode()).hexdigest()\n    if receipt.get(\"reference_excluded_peptide_id\") != reference_id or not receipt.get(\"parent_qualification_sha256\"):\n        raise ValueError(\"Sealed reference exclusion identity is missing or changed\")\n    frame = pd.read_csv(source)\n    if (\n        reference_id in set(frame.peptide_id)\n        or len(frame) != receipt[\"rows\"]\n        or frame.peptide_id.nunique() != receipt[\"peptides\"]\n    ):\n        raise ValueError(\"Sealed external cohort differs from its qualification\")\n    return receipt, frame",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 26,
+        "blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 66,
+        "match_terms": [
+          "all",
+          "result",
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/data/quality.py",
+        "role": "implementation",
+        "start_line": 26,
+        "symbol": "DataValidator.validate_schema",
+        "text": "    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )"
+      },
+      {
+        "anchor_line": 180,
+        "blob": "962b0fcfde72aa60a80378bd045c02d6283dc5a2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 187,
+        "match_terms": [
+          "all",
+          "result"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/llm/toolproto.py",
+        "role": "implementation",
+        "start_line": 180,
+        "symbol": "ToolProtoEvaluator._check_python_result",
+        "text": "    def _check_python_result(self, tool_result: ToolResult) -> bool:\n        if not isinstance(tool_result.data, dict):\n            return False\n        stdout = tool_result.data.get(\"stdout\", \"\")\n        if not isinstance(stdout, str):\n            return False\n        numbers = [float(value) for value in re.findall(r\"[-+]?\\d*\\.?\\d+\", stdout)]\n        return all(number > -1e3 for number in numbers)"
+      },
+      {
+        "anchor_line": 161,
+        "blob": "756c296ce8e5099477104c01210f462603483d25",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 167,
+        "match_terms": [
+          "requirement"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/runtime/contracts.py",
+        "role": "implementation",
+        "start_line": 161,
+        "symbol": "ImageSpec.validate_overlay_requirements",
+        "text": "    def validate_overlay_requirements(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = Path(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"image.overlay_requirements must be a repository-relative path\")\n        return value"
+      },
+      {
+        "anchor_line": 13,
+        "blob": "89ab950b296ed473089be628a84a8ad471493913",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 30,
+        "match_terms": [
+          "sealed"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/adapters/nexa_mol/seal_external.py",
+        "role": "implementation",
+        "start_line": 13,
+        "symbol": "validate_sealed_targets",
+        "text": "def validate_sealed_targets(qualified_dir: Path) -> tuple[dict, pd.DataFrame]:\n    receipt = json.loads((qualified_dir / \"qualification_receipt.json\").read_text())\n    if receipt.get(\"status\") != \"qualified\" or not receipt.get(\"qualified_for_evaluation\"):\n        raise ValueError(\"Sealed evaluation qualification is required\")\n    source = qualified_dir / \"external_targets.csv\"\n    if hashlib.sha256(source.read_bytes()).hexdigest() != receipt[\"external_table_sha256\"]:\n        raise ValueError(\"Sealed external targets changed\")\n    reference_id = hashlib.sha256(receipt[\"reference\"][\"sequence\"][::-1].encode()).hexdigest()\n    if receipt.get(\"reference_excluded_peptide_id\") != reference_id or not receipt.get(\"parent_qualification_sha256\"):\n        raise ValueError(\"Sealed reference exclusion identity is missing or changed\")\n    frame = pd.read_csv(source)\n    if (\n        reference_id in set(frame.peptide_id)\n        or len(frame) != receipt[\"rows\"]\n        or frame.peptide_id.nunique() != receipt[\"peptides\"]\n    ):\n        raise ValueError(\"Sealed external cohort differs from its qualification\")\n    return receipt, frame"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

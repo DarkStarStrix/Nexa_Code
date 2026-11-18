@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/msms/utils.py\":1466-1532 (anchor 1466, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\ndef build_dataset_manifest(\n    dataset_name: str,\n    output_root: Path,\n    cfg,\n    run_id: Optional[str] = None,\n    mode: str = \"local\",\n    profile: Optional[str] = None,\n    execution_metadata: Optional[Dict] = None,\n) -> Path:\n    shard_manifests = []\n    for split in [\"train\", \"val\", \"test\"]:\n        split_dir = output_root / split\n        if not split_dir.exists():\n            continue\n        pattern = str(split_dir / \"*.manifest.json\")\n        for mf_path in sorted(glob.glob(pattern)):\n            with open(mf_path) as f:\n                manifest = json.load(f)\n                if run_id is None or manifest.get(\"run_id\") == run_id:\n                    shard_manifests.append(manifest)\n\n    dataset_hash = compute_dataset_hash(shard_manifests) if shard_manifests else \"\"\n    config_hash = compute_config_hash(cfg.config_path)\n    hdf5_hashes = compute_hdf5_hashes(cfg.canonical_hdf5)\n    hardware_info = get_hardware_info()\n\n    pipeline_version = \"1.0.0\"\n    metadata_version = f\"{cfg.schema_version}.{pipeline_version}\"\n\n    dataset_manifest = {\n        \"dataset\": dataset_name,\n        \"schema_version\": cfg.schema_version,\n        \"metadata_version\": metadata_version,\n        \"pipeline_version\": pipeline_version,\n        \"created_at\": datetime.utcnow().isoformat(),\n        \"config_file\": str(cfg.config_path) if cfg.config_path else None,\n        \"config_hash\": f\"sha256:{config_hash}\" if config_hash else None,\n        \"run_id\": run_id,\n        \"mode\": mode,\n        \"profile\": profile,\n        \"hardware\": hardware_info,\n        \"hdf5_hashes\": hdf5_hashes,\n        \"shards\": shard_manifests,\n        \"dataset_hash\": f\"sha256:{dataset_hash}\",\n        \"num_shards\": len(shard_manifests),\n        \"status\": \"complete\",\n        \"versioning\": {\n            \"schema_version\": cfg.schema_version,\n            \"metadata_version\": metadata_version,\n            \"pipeline_version\": pipeline_version,\n            \"compatibility\": {\n                \"min_schema_version\": cfg.schema_version,\n                \"max_schema_version\": cfg.schema_version,\n            },\n        },\n    }\n\n    if execution_metadata:\n        dataset_manifest.update(execution_metadata)\n\n    out = output_root / \"dataset_manifest.json\"\n    with open(out, \"w\") as f:\n        json.dump(dataset_manifest, f, indent=2, default=str)\n\n    print(f\"[OK] wrote dataset manifest to {out}\")\n    print(f\"[OK] dataset hash: sha256:{dataset_hash[:16]}...\")\n    return out\nimplementation \"nexa_data/adapters/nexa_sci/source_rights.py\":90-90 (anchor 90, blob ac14c2f086d0061ffe9c21e2babcc5cb5847dbd4)\n    cache.mkdir(parents=True, exist_ok=True, mode=0o700)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 1466,
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1532,
+        "match_terms": [
+          "dataset",
+          "hashe",
+          "metadata",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_data/msms/utils.py",
+        "role": "implementation",
+        "start_line": 1466,
+        "symbol": "build_dataset_manifest",
+        "text": "def build_dataset_manifest(\n    dataset_name: str,\n    output_root: Path,\n    cfg,\n    run_id: Optional[str] = None,\n    mode: str = \"local\",\n    profile: Optional[str] = None,\n    execution_metadata: Optional[Dict] = None,\n) -> Path:\n    shard_manifests = []\n    for split in [\"train\", \"val\", \"test\"]:\n        split_dir = output_root / split\n        if not split_dir.exists():\n            continue\n        pattern = str(split_dir / \"*.manifest.json\")\n        for mf_path in sorted(glob.glob(pattern)):\n            with open(mf_path) as f:\n                manifest = json.load(f)\n                if run_id is None or manifest.get(\"run_id\") == run_id:\n                    shard_manifests.append(manifest)\n\n    dataset_hash = compute_dataset_hash(shard_manifests) if shard_manifests else \"\"\n    config_hash = compute_config_hash(cfg.config_path)\n    hdf5_hashes = compute_hdf5_hashes(cfg.canonical_hdf5)\n    hardware_info = get_hardware_info()\n\n    pipeline_version = \"1.0.0\"\n    metadata_version = f\"{cfg.schema_version}.{pipeline_version}\"\n\n    dataset_manifest = {\n        \"dataset\": dataset_name,\n        \"schema_version\": cfg.schema_version,\n        \"metadata_version\": metadata_version,\n        \"pipeline_version\": pipeline_version,\n        \"created_at\": datetime.utcnow().isoformat(),\n        \"config_file\": str(cfg.config_path) if cfg.config_path else None,\n        \"config_hash\": f\"sha256:{config_hash}\" if config_hash else None,\n        \"run_id\": run_id,\n        \"mode\": mode,\n        \"profile\": profile,\n        \"hardware\": hardware_info,\n        \"hdf5_hashes\": hdf5_hashes,\n        \"shards\": shard_manifests,\n        \"dataset_hash\": f\"sha256:{dataset_hash}\",\n        \"num_shards\": len(shard_manifests),\n        \"status\": \"complete\",\n        \"versioning\": {\n            \"schema_version\": cfg.schema_version,\n            \"metadata_version\": metadata_version,\n            \"pipeline_version\": pipeline_version,\n            \"compatibility\": {\n                \"min_schema_version\": cfg.schema_version,\n                \"max_schema_version\": cfg.schema_version,\n            },\n        },\n    }\n\n    if execution_metadata:\n        dataset_manifest.update(execution_metadata)\n\n    out = output_root / \"dataset_manifest.json\"\n    with open(out, \"w\") as f:\n        json.dump(dataset_manifest, f, indent=2, default=str)\n\n    print(f\"[OK] wrote dataset manifest to {out}\")\n    print(f\"[OK] dataset hash: sha256:{dataset_hash[:16]}...\")\n    return out"
+      },
+      {
+        "anchor_line": 90,
+        "blob": "ac14c2f086d0061ffe9c21e2babcc5cb5847dbd4",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 90,
+        "match_terms": [
+          "byte",
+          "identity",
+          "metadata",
+          "parent",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_data/adapters/nexa_sci/source_rights.py",
+        "role": "implementation",
+        "start_line": 90,
+        "symbol": "resolve_metadata",
+        "text": "    cache.mkdir(parents=True, exist_ok=True, mode=0o700)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

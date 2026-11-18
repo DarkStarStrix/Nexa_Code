@@ -1,0 +1,18 @@
+[project]
+name = "nexa-code"
+version = "0.5.5.dev3"
+description = "Standalone local code evidence MCP with one retrieval tool"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+nexa-code = "nexa_code.cli:main"
+nexa-code-mcp = "nexa_code.cli:serve"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["nexa_code*"]

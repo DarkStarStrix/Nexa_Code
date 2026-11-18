@@ -1,0 +1,170 @@
+{
+  "id": "control-code",
+  "query": "Where does NexaSci telemetry numerical-control verification reject changed model source, and which regression changes model.py before verification?",
+  "events": [
+    {
+      "function": "lexical_pool",
+      "output": [
+        [
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_code_change_cannot_reuse_old_numerical_proof",
+            128,
+            132
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_code_change_cannot_reuse_old_numerical_proof",
+            128,
+            128
+          ],
+          [
+            "tests/nexa_sci/test_telemetry_control.py",
+            "test_code_change_cannot_reuse_old_numerical_proof",
+            129,
+            132
+          ],
+          [
+            "projects/nexa_sci/tools/benchmark_telemetry.py",
+            "verified_numerical_control",
+            84,
+            91
+          ],
+          [
+            "tests/infra/test_experiment_inherited_artifacts.py",
+            "test_inherited_verification_rejects_unverified_or_changed_bytes",
+            45,
+            52
+          ],
+          [
+            "tests/infra/test_experiment_inherited_artifacts.py",
+            "test_inherited_verification_rejects_unverified_or_changed_bytes",
+            61,
+            61
+          ]
+        ],
+        114724,
+        [
+          "py",
+          "model"
+        ]
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "best_evidence_pair",
+      "output": null
+    },
+    {
+      "function": "select_assertion",
+      "output": null
+    },
+    {
+      "function": "fixture_pair",
+      "output": null
+    },
+    {
+      "function": "named_method_pair",
+      "output": null
+    },
+    {
+      "function": "refine_unlinked",
+      "output": [
+        [
+          "projects/nexa_sci/tools/benchmark_telemetry.py",
+          "verified_numerical_control",
+          84,
+          91
+        ],
+        [
+          "tests/nexa_sci/test_training_recovery.py",
+          "test_report_only_training_and_resume_need_no_wandb",
+          171,
+          178
+        ],
+        [
+          "tests/infra/test_experiment_inherited_artifacts.py",
+          "test_inherited_verification_rejects_unverified_or_changed_bytes",
+          53,
+          60
+        ],
+        [
+          "tests/nexa_sci/test_telemetry_control.py",
+          "test_code_change_cannot_reuse_old_numerical_proof",
+          129,
+          132
+        ],
+        [
+          "tests/infra/test_experiment_inherited_artifacts.py",
+          "test_inherited_verification_rejects_unverified_or_changed_bytes",
+          45,
+          52
+        ],
+        [
+          "tests/nexa_sci/test_cycle7_continuation.py",
+          "test_parent_bundle_rejects_changed_checkpoint_before_training",
+          701,
+          705
+        ]
+      ]
+    }
+  ],
+  "response": {
+    "repo": "nexa",
+    "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "projects/nexa_sci/tools/benchmark_telemetry.py",
+        "blob": "f3eab173df698b58e7ffd480abf46e16fd3cd8a6",
+        "role": "candidate",
+        "anchor_line": 84,
+        "start_line": 81,
+        "end_line": 92,
+        "text": "        raise ValueError(\"numerical control identity differs from the declared artifact\")\n    identities = spec.get(\"scientific_metadata\", {}).get(\"numerical_control_code_sha256\", {})\n    for name in (\"model.py\", \"objective.py\", \"telemetry.py\"):\n        source = root / \"repo/nexa_train/adapters/llm\" / name\n        if not source.is_file() or digest_file(source) != identities.get(name):\n            raise ValueError(\"numerical control model/objective/telemetry code changed\")\n    if hashlib.sha256(inspect.getsource(update).strip().encode()).hexdigest() != identities.get(\"benchmark_update\"):\n        raise ValueError(\"numerical control optimizer-update code changed\")\n    value = json.loads(path.read_text())\n    expected = {\n        \"schema\": \"nexa.telemetry_numerical_control.v1\",\n        \"complete\": True,\n",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "tests/nexa_sci/test_training_recovery.py",
+        "blob": "fbe9f0110864907a9bb716796e67ad68cc290503",
+        "role": "candidate",
+        "anchor_line": 171,
+        "start_line": 168,
+        "end_line": 179,
+        "text": "    }\n    if finite_guard_mode is not None:\n        params[\"finite_guard_mode\"] = finite_guard_mode\n    with pytest.raises(RuntimeError, match=\"controlled interruption|synthetic interruption|controlled stop\"):\n        train.run(params)\n    assert signal.getsignal(signal.SIGTERM) == original_handler\n    changed_mode = \"reference\" if finite_guard_mode == \"batched\" else \"batched\"\n    before_rejection = dict(guard_calls)\n    with pytest.raises(ValueError, match=\"frozen data/model/optimizer\"):\n        train.run({**params, \"resume\": \"latest\", \"finite_guard_mode\": changed_mode})\n    assert guard_calls == before_rejection\n    train.run({**params, \"resume\": \"latest\", \"microbatch\": 8})\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

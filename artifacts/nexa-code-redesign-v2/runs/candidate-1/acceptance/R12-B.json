@@ -1,0 +1,81 @@
+{
+  "id": "R12",
+  "approach": "B",
+  "question": "Show BatchPlan.indices validation and the rank-specific sample positions it yields.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 296.87204099900555,
+  "warm_ms": [
+    309.58537500191596,
+    352.0500419981545
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 67,
+        "end_line": 77,
+        "text": "    def indices(self, start, stop, rank):\n        if (\n            any(type(v) is not int for v in (start, stop, rank))\n            or not 0 <= start <= stop\n            or not 0 <= rank < self.world_size\n        ):\n            raise ValueError(\"invalid update interval or rank\")\n        for offset in range(\n            start * self.global_batch_size, stop * self.global_batch_size, self.microbatch_size * self.world_size\n        ):\n            yield from range(offset + rank * self.microbatch_size, offset + (rank + 1) * self.microbatch_size)",
+        "anchor_line": 67,
+        "encoding": "utf-8",
+        "symbol": "BatchPlan.indices",
+        "match_terms": [
+          "batch",
+          "indice",
+          "plan",
+          "rank",
+          "yield"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 67,
+        "end_line": 77,
+        "text": "    def indices(self, start, stop, rank):\n        if (\n            any(type(v) is not int for v in (start, stop, rank))\n            or not 0 <= start <= stop\n            or not 0 <= rank < self.world_size\n        ):\n            raise ValueError(\"invalid update interval or rank\")\n        for offset in range(\n            start * self.global_batch_size, stop * self.global_batch_size, self.microbatch_size * self.world_size\n        ):\n            yield from range(offset + rank * self.microbatch_size, offset + (rank + 1) * self.microbatch_size)",
+        "anchor_line": 67,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.session.BatchPlan.indices",
+        "match_terms": [
+          "batch",
+          "indice",
+          "plan",
+          "rank",
+          "yield"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

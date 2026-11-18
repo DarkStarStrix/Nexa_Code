@@ -1,0 +1,30 @@
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -352,6 +352,18 @@
+         # Without a message to locate, a matching re-raise is stronger evidence
+         # for the test's expected failure than a later summary of the outcome.
+         eligible = [line - fn.lineno for line in sorted(handling)]
++    strength = max(scores[line] for line in eligible)
++    if not messages and not types and not question & FAILURE_TERMS:
++        operations = {}
++        for node in local_nodes(fn):
++            if isinstance(node, ast.Call):
++                name = dotted(node.func).rsplit(".", 1)[-1]
++                if len(name) >= 4 and name.islower() and name in question:
++                    operations.setdefault(name, set()).add(node.lineno - fn.lineno)
++        if len(operations) == 1:
++            named_lines = sorted(next(iter(operations.values())) & set(eligible))
++            if named_lines:
++                eligible = named_lines
+     anchor = max(eligible, key=scores.__getitem__)
+     if scores[anchor] <= 0:
+         return None
+@@ -365,7 +377,7 @@
+         line,
+         lines[line - 1],
+     )
+-    return implrow, scores[anchor]
++    return implrow, strength
+ 
+ 
+ def pair_candidates(sources, rows, question, hints, *, include_wrappers=False):

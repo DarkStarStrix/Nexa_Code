@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+      "line_end": 397,
+      "line_start": 353,
+      "path": "nexa_data/msms/shard_writer.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _records_to_table(self, records: List[Dict]) -> pa.Table:\n        \"\"\"Build a columnar Arrow table to reduce per-row marshaling overhead.\"\"\"\n        preferred_order = [\n            \"sample_id\",\n            \"mzs\",\n            \"ints\",\n            \"intensities\",\n            \"precursor_mz\",\n            \"charge\",\n            \"collision_energy\",\n            \"adduct\",\n            \"instrument_type\",\n            \"smiles\",\n            \"inchikey\",\n            \"formula\",\n            \"adduct_id\",\n            \"instrument_id\",\n            \"processing_engine\",\n            \"reader_engine\",\n            \"peak_count\",\n            \"dropped_peaks\",\n        ]\n        present_keys = set()\n        for record in records:\n            present_keys.update(record.keys())\n        ordered_keys = [key for key in preferred_order if key in present_keys]\n        ordered_keys.extend(sorted(present_keys - set(ordered_keys)))\n\n        columns: Dict[str, List[object]] = {key: [] for key in ordered_keys}\n        for record in records:\n            for key in ordered_keys:\n                if key == \"ints\":\n                    value = record.get(\"ints\", record.get(\"intensities\"))\n                else:\n                    value = record.get(key)\n                columns[key].append(value)\n\n        try:\n            arrays = {key: pa.array(values) for key, values in columns.items()}\n            return pa.Table.from_pydict(arrays)\n        except Exception as e:\n            try:\n                return pa.Table.from_pylist(records)\n            except Exception as fallback_error:\n                raise ValueError(f\"Failed to convert records to Arrow table: {fallback_error}\") from e"
+    },
+    {
+      "git_blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+      "line_end": 132,
+      "line_start": 119,
+      "path": "nexa_data/materials/shard_writer.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(\n        self,\n        dataset_root: Path,\n        *,\n        dataset_version: str = \"v0\",\n        split: str = \"staging/all\",\n        target_shard_size_bytes: int = 2 * 1024**3,\n        source: str = \"unknown\",\n    ):\n        self.dataset_root = dataset_root\n        self.dataset_version = dataset_version\n        self.split = split\n        self.target_shard_size_bytes = target_shard_size_bytes\n        self.source = source"
+    },
+    {
+      "git_blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+      "line_end": 242,
+      "line_start": 201,
+      "path": "nexa_data/materials/shard_writer.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _build_audit(\n        self,\n        table: pa.Table,\n        *,\n        quarantine: list[dict[str, Any]],\n        shard_name: str,\n        manifest: dict[str, Any],\n    ) -> dict[str, Any]:\n        source_counts = (\n            Counter(table.column(\"source_name\").to_pylist()) if \"source_name\" in table.column_names else Counter()\n        )\n        compatibility_counts = Counter()\n        if \"calculation_context\" in table.column_names:\n            for item in table.column(\"calculation_context\").to_pylist():\n                if isinstance(item, dict):\n                    compatibility_counts[str(item.get(\"compatibility_class\") or \"structure_only\")] += 1\n                else:\n                    compatibility_counts[\"structure_only\"] += 1\n        label_density_counts = Counter(\n            \"valid_label\" if value else \"structure_only\" for value in table.column(\"valid_label\").to_pylist()\n        )\n        quality_flag_counts = Counter(\n            flag for flags in table.column(\"quality_flags\").to_pylist() for flag in (flags or [])\n        )\n        leakage_groups = table.column(\"leakage_group\").to_pylist() if \"leakage_group\" in table.column_names else []\n        return {\n            \"shard_name\": shard_name,\n            \"rows\": manifest[\"rows\"],\n            \"byte_size\": manifest[\"byte_size\"],\n            \"content_hash\": manifest[\"content_hash\"],\n            \"source_counts\": dict(source_counts),\n            \"compatibility_class_counts\": dict(compatibility_counts),\n            \"label_density_counts\": dict(label_density_counts),\n            \"quality_flag_counts\": dict(quality_flag_counts),\n            \"rejected_count\": len(quarantine),\n            \"quarantine_count\": len(quarantine),\n            \"duplicate_leakage_group_stats\": {\n                \"unique_groups\": len(set(leakage_groups)),\n                \"duplicate_rows\": len(leakage_groups) - len(set(leakage_groups)),\n            },\n            \"created_at_utc\": now_utc(),\n        }"
+    },
+    {
+      "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+      "line_end": 111,
+      "line_start": 111,
+      "path": "nexa_data/msms/shard_writer.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "        self.writer: Optional[pq.ParquetWriter] = None"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

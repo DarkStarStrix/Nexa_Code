@@ -1,0 +1,76 @@
+{
+  "content": [
+    {
+      "text": "synthetic@a747e242c634fa5c7986ee284eb57f00d0973b1d | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"customs.py\":3-5 (anchor 3, blob 94df71e550e1d5c7de4edcd2e99f2b1076cebb27)\ndef release_customs_hold(crate):\n    if crate[\"customs_fee_paid\"] is True:\n        crate[\"customs_hold\"] = False\nimplementation \"survey.py\":3-5 (anchor 3, blob 06681249d86f692a90d7002d065bd9d33b5f65ef)\ndef stamp_survey(crate):\n    if crate[\"survey_ok\"] is True:\n        crate[\"dispatch_ready\"] = True",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 3,
+        "blob": "94df71e550e1d5c7de4edcd2e99f2b1076cebb27",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 5,
+        "match_terms": [
+          "crate",
+          "custom",
+          "fee",
+          "hold",
+          "paid",
+          "true"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "customs.py",
+        "role": "implementation",
+        "start_line": 3,
+        "symbol": "release_customs_hold",
+        "text": "def release_customs_hold(crate):\n    if crate[\"customs_fee_paid\"] is True:\n        crate[\"customs_hold\"] = False"
+      },
+      {
+        "anchor_line": 3,
+        "blob": "06681249d86f692a90d7002d065bd9d33b5f65ef",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 5,
+        "match_terms": [
+          "crate",
+          "dispatch",
+          "ok",
+          "ready",
+          "survey",
+          "true"
+        ],
+        "operations": [
+          "mutate"
+        ],
+        "path": "survey.py",
+        "role": "implementation",
+        "start_line": 3,
+        "symbol": "stamp_survey",
+        "text": "def stamp_survey(crate):\n    if crate[\"survey_ok\"] is True:\n        crate[\"dispatch_ready\"] = True"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "synthetic",
+    "requested_operations": [
+      "mutate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "a747e242c634fa5c7986ee284eb57f00d0973b1d",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

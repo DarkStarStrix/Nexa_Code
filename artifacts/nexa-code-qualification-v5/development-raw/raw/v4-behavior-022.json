@@ -1,0 +1,78 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/adapters/nexa_sci/prepare.py\":49-84 (anchor 49, blob 9d4702e753645a6f9554d83b6e1c9d31548a2f3c)\ndef selected_batches(raw_root: Path, shard: dict, batch_rows: int, rows_per_shard: int | None, start_offset: int = 0):\n    import pyarrow.ipc as ipc\n\n    with (raw_root / shard[\"path\"]).open(\"rb\") as stream:\n        reader = ipc.open_stream(stream)\n        required = {\"text\", \"document_id\", \"dedupe_hash\", \"source_id\", \"source_name\", \"task_type\", \"split\"}\n        if not required <= set(reader.schema.names):\n            raise ValueError(\"unsupported reservoir Arrow schema\")\n        if start_offset < 0:\n            raise ValueError(\"negative committed row cursor\")\n        offset = 0\n        for batch in reader:\n            if offset + len(batch) <= start_offset:\n                offset += len(batch)\n                continue\n            if offset < start_offset:\n                batch = batch.slice(start_offset - offset)\n                offset = start_offset\n            if rows_per_shard is not None:\n                batch = batch.slice(0, max(0, rows_per_shard - offset))\n            for begin in range(0, len(batch), batch_rows):\n                selected, rejected = [], 0\n                for row in batch.slice(begin, batch_rows).to_pylist():\n                    key = shard[\"path\"] + \":\" + str(offset)\n                    offset += 1\n                    if row[\"split\"] != shard[\"split\"]:\n                        raise ValueError(\"row/shard split mismatch\")\n                    if eligible(row):\n                        selected.append((key, row))\n                    else:\n                        rejected += 1\n                yield selected, rejected, offset\n            if rows_per_shard is not None and offset >= rows_per_shard:\n                return\n        if offset < start_offset:\n            raise ValueError(\"committed row cursor exceeds source shard\")\nimplementation \"nexa_data/materials/canonical.py\":196-205 (anchor 196, blob ee40a323923fb00df60deac2fda7175110333447)\ndef has_nonfinite(value: Any) -> bool:\n    if isinstance(value, float):\n        return not math.isfinite(value)\n    if isinstance(value, int | str | bool) or value is None:\n        return False\n    if isinstance(value, list):\n        return any(has_nonfinite(item) for item in value)\n    if isinstance(value, dict):\n        return any(has_nonfinite(item) for item in value.values())\n    return False\nimplementation \"nexa_evals/core/runner.py\":133-144 (anchor 133, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\n    def measurement(self, record: MeasurementRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"measurement protocol mismatch\")\n        if any(\n            (x.observation_id, x.metric, x.group) == (record.observation_id, record.metric, record.group)\n            for x in self.measurements\n        ):\n            raise ValueError(f\"duplicate measurement: {record.observation_id}/{record.metric}/{record.group}\")\n        self.measurements.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"measurement_committed\", record=asdict(record))",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 49,
+        "blob": "9d4702e753645a6f9554d83b6e1c9d31548a2f3c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 84,
+        "match_terms": [
+          "return",
+          "selected"
+        ],
+        "operations": [],
+        "path": "nexa_data/adapters/nexa_sci/prepare.py",
+        "role": "implementation",
+        "start_line": 49,
+        "symbol": "selected_batches",
+        "text": "def selected_batches(raw_root: Path, shard: dict, batch_rows: int, rows_per_shard: int | None, start_offset: int = 0):\n    import pyarrow.ipc as ipc\n\n    with (raw_root / shard[\"path\"]).open(\"rb\") as stream:\n        reader = ipc.open_stream(stream)\n        required = {\"text\", \"document_id\", \"dedupe_hash\", \"source_id\", \"source_name\", \"task_type\", \"split\"}\n        if not required <= set(reader.schema.names):\n            raise ValueError(\"unsupported reservoir Arrow schema\")\n        if start_offset < 0:\n            raise ValueError(\"negative committed row cursor\")\n        offset = 0\n        for batch in reader:\n            if offset + len(batch) <= start_offset:\n                offset += len(batch)\n                continue\n            if offset < start_offset:\n                batch = batch.slice(start_offset - offset)\n                offset = start_offset\n            if rows_per_shard is not None:\n                batch = batch.slice(0, max(0, rows_per_shard - offset))\n            for begin in range(0, len(batch), batch_rows):\n                selected, rejected = [], 0\n                for row in batch.slice(begin, batch_rows).to_pylist():\n                    key = shard[\"path\"] + \":\" + str(offset)\n                    offset += 1\n                    if row[\"split\"] != shard[\"split\"]:\n                        raise ValueError(\"row/shard split mismatch\")\n                    if eligible(row):\n                        selected.append((key, row))\n                    else:\n                        rejected += 1\n                yield selected, rejected, offset\n            if rows_per_shard is not None and offset >= rows_per_shard:\n                return\n        if offset < start_offset:\n            raise ValueError(\"committed row cursor exceeds source shard\")"
+      },
+      {
+        "anchor_line": 196,
+        "blob": "ee40a323923fb00df60deac2fda7175110333447",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 205,
+        "match_terms": [
+          "nonfinite",
+          "return"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/canonical.py",
+        "role": "implementation",
+        "start_line": 196,
+        "symbol": "has_nonfinite",
+        "text": "def has_nonfinite(value: Any) -> bool:\n    if isinstance(value, float):\n        return not math.isfinite(value)\n    if isinstance(value, int | str | bool) or value is None:\n        return False\n    if isinstance(value, list):\n        return any(has_nonfinite(item) for item in value)\n    if isinstance(value, dict):\n        return any(has_nonfinite(item) for item in value.values())\n    return False"
+      },
+      {
+        "anchor_line": 133,
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 144,
+        "match_terms": [
+          "measurement"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/runner.py",
+        "role": "implementation",
+        "start_line": 133,
+        "symbol": "EvidenceWriter.measurement",
+        "text": "    def measurement(self, record: MeasurementRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"measurement protocol mismatch\")\n        if any(\n            (x.observation_id, x.metric, x.group) == (record.observation_id, record.metric, record.group)\n            for x in self.measurements\n        ):\n            raise ValueError(f\"duplicate measurement: {record.observation_id}/{record.metric}/{record.group}\")\n        self.measurements.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"measurement_committed\", record=asdict(record))"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,88 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -1030,3 +1030,63 @@
+             ),
+             (os.fsencode(ip), data[0], "text", fn.name, line, line, data[1][line - 1]),
+         )
++
++
++def returned_constructor_candidate(sources, rows, topic):
++    if len(rows) < 2:
++        return None
++    test_rows = [r for r in rows[:2] if PurePosixPath(os.fsdecode(r[0])).name.startswith("test_")]
++    source_rows = [r for r in rows[:2] if r not in test_rows]
++    if len(test_rows) != 1 or len(source_rows) != 1:
++        return None
++    tr, sr = test_rows[0], source_rows[0]
++    tp, ip = PurePosixPath(os.fsdecode(tr[0])), PurePosixPath(os.fsdecode(sr[0]))
++    test_src, src = sources.load(tp), sources.load(ip)
++    if not test_src or not src or not any(target.split(".")[0] == ip.parts[0] for target in test_src[3].values()):
++        return None
++    tests = [n for n in test_functions(test_src[2]) if n.lineno <= tr[4] <= n.end_lineno]
++    funcs = [n for n in ast.walk(src[2]) if isinstance(n, ast.FunctionDef) and n.lineno <= sr[4] <= n.end_lineno]
++    if len(tests) != 1 or not funcs:
++        return None
++    test, fn = tests[0], min(funcs, key=lambda n:n.end_lineno-n.lineno)
++    returns = [n for n in local_nodes(fn) if isinstance(n, ast.Return)]
++    if len(returns) != 1 or returns[0] is not fn.body[-1] or fn.decorator_list:
++        return None
++    stable = bindings(fn,ip)[1]
++    def resolve(value):
++        seen = set()
++        while isinstance(value, ast.Name) and value.id in stable and value.id not in seen:
++            seen.add(value.id)
++            assigned = [n.value for n in fn.body if isinstance(n, ast.Assign) and len(n.targets)==1
++                        and dotted(n.targets[0])==value.id and n.end_lineno < returns[0].lineno]
++            if len(assigned)!=1:
++                return None
++            value=assigned[0]
++        return value
++    pairs = set()
++    for check in test.body:
++        if not (isinstance(check,ast.Assert) and isinstance(check.test,ast.Compare) and len(check.test.ops)==1
++                and isinstance(check.test.ops[0],ast.Eq)):
++            continue
++        expr=check.test.left;fields=[]
++        while isinstance(expr,ast.Attribute):
++            fields.insert(0,expr.attr);expr=expr.value
++        if not fields or not isinstance(expr,ast.Name) or not tokens(fields[-1]) & topic:
++            continue
++        value=returns[0].value
++        for field in fields:
++            value=resolve(value)
++            if not isinstance(value,ast.Call) or any(kw.arg is None for kw in value.keywords):
++                value=None;break
++            matching=[kw.value for kw in value.keywords if kw.arg==field]
++            value=matching[0] if len(matching)==1 else None
++        value=resolve(value)
++        if not isinstance(value,ast.IfExp):
++            continue
++        expected=ast.dump(check.test.comparators[0],include_attributes=False)
++        if expected not in {ast.dump(value.body,include_attributes=False),ast.dump(value.orelse,include_attributes=False)}:
++            continue
++        line=value.test.lineno
++        pairs.add(((tr[0],test_src[0],"text",test.name,check.lineno,check.lineno,test_src[1][check.lineno-1]),
++                   (sr[0],src[0],"text",fn.name,line,line,src[1][line-1])))
++    return next(iter(pairs)) if len(pairs)==1 else None
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -16,7 +16,7 @@
+ from .owner_candidates import named_class_candidates
+ from .block_candidates import duplicate_requested, selected_block
+ from .docs_candidates import document_candidate
+-from .observed_candidates import observation_candidates, literal_result_candidates, configured_branch_candidates, declared_script_candidate
++from .observed_candidates import observation_candidates, literal_result_candidates, returned_constructor_candidate, configured_branch_candidates, declared_script_candidate
+ from .routes import independent_route, shortlist_route
+ from .assertions import constructor_diagnostic, refine_unlinked, select_assertion
+ from .receivers import FAILURE_QUERY, branch_result, key_assertion, named_method_pair, receiver_assertion
+@@ -479,6 +479,10 @@
+                     early = configured_branch_candidates(sources, primary[0], tokens(query))
+                     if early:
+                         route_reason = "A test supplies a true configuration option and observes rejection; a directly called helper contains the corresponding branch. Runtime causality is unverified."
++                if not early:
++                    early = returned_constructor_candidate(sources, primary[0], tokens(query))
++                    if early:
++                        route_reason = "The leading assertion's field path matches a returned constructor and a stable local conditional assignment. Invocation and runtime constructor semantics remain unverified; these are unlinked candidates."
+                 if not early:
+                     early, assertion = observation_candidates(sources,primary[0],tokens(query),lambda q:lookup(q,9),query=query)
+                     if early:

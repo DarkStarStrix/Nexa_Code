@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":360-366 (anchor 360, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_success_resets_failure_count(self):\n        cb = CircuitBreaker(failure_threshold=3)\n        cb.on_failure(Exception())\n        cb.on_failure(Exception())\n        cb.on_success()\n        cb.on_failure(Exception())  # only 1 failure after reset\n        assert cb.state == \"closed\"\nimplementation \"nexa_compute/core/circuit_breaker.py\":42-46 (anchor 42, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def on_success(self) -> None:\n        \"\"\"Reset breaker after a successful call.\"\"\"\n        self._failure_count = 0\n        self._half_open_attempts = 0\n        self._state = \"closed\"\ntest \"tests/core/test_core_units.py\":344-350 (anchor 344, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_success_in_half_open_closes_breaker(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_success()\n        assert cb.state == \"closed\"\ntest \"tests/pod/test_pod_ownership.py\":79-89 (anchor 79, blob 7f3376f0be67af33d012d3c195efbf58c132c6ae)\ndef test_default_quorum_two_cannot_reuse_one_worker_cached_success(tmp_path):\n    path = tmp_path / \"pod.db\"\n    first = JobDescriptor(payload={\"content\": \"same\"}, quorum=1)\n    scheduler = scheduler_at(path)\n    assert asyncio.run(scheduler.submit(first)).succeeded\n    stronger = JobDescriptor(payload=first.payload, quorum=2)\n    result = asyncio.run(scheduler.submit(stronger))\n    assert result.succeeded and result.job_id == stronger.job_id\n    assert len(result.node_ids) == 2\n    assert first.idempotency_key != stronger.idempotency_key\n    assert scheduler.store.stats()[\"jobs_total\"] == 2",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 360,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 366,
+        "match_terms": [
+          "breaker",
+          "closed",
+          "reset",
+          "success",
+          "threshold"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 360,
+        "symbol": "TestCircuitBreaker.test_success_resets_failure_count",
+        "text": "    def test_success_resets_failure_count(self):\n        cb = CircuitBreaker(failure_threshold=3)\n        cb.on_failure(Exception())\n        cb.on_failure(Exception())\n        cb.on_success()\n        cb.on_failure(Exception())  # only 1 failure after reset\n        assert cb.state == \"closed\""
+      },
+      {
+        "anchor_line": 42,
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 46,
+        "match_terms": [
+          "breaker",
+          "closed",
+          "reset",
+          "success"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "CircuitBreaker.on_success",
+        "text": "    def on_success(self) -> None:\n        \"\"\"Reset breaker after a successful call.\"\"\"\n        self._failure_count = 0\n        self._half_open_attempts = 0\n        self._state = \"closed\""
+      },
+      {
+        "anchor_line": 344,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 350,
+        "match_terms": [
+          "breaker",
+          "closed",
+          "success",
+          "threshold"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 344,
+        "symbol": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "text": "    def test_success_in_half_open_closes_breaker(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_success()\n        assert cb.state == \"closed\""
+      },
+      {
+        "anchor_line": 79,
+        "blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 89,
+        "match_terms": [
+          "one",
+          "success",
+          "two"
+        ],
+        "operations": [],
+        "path": "tests/pod/test_pod_ownership.py",
+        "role": "test",
+        "start_line": 79,
+        "symbol": "test_default_quorum_two_cannot_reuse_one_worker_cached_success",
+        "text": "def test_default_quorum_two_cannot_reuse_one_worker_cached_success(tmp_path):\n    path = tmp_path / \"pod.db\"\n    first = JobDescriptor(payload={\"content\": \"same\"}, quorum=1)\n    scheduler = scheduler_at(path)\n    assert asyncio.run(scheduler.submit(first)).succeeded\n    stronger = JobDescriptor(payload=first.payload, quorum=2)\n    result = asyncio.run(scheduler.submit(stronger))\n    assert result.succeeded and result.job_id == stronger.job_id\n    assert len(result.node_ids) == 2\n    assert first.idempotency_key != stronger.idempotency_key\n    assert scheduler.store.stats()[\"jobs_total\"] == 2"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source_and_tests",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

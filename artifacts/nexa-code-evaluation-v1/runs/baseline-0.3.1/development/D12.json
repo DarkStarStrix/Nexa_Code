@@ -1,0 +1,35 @@
+{
+  "id": "D12",
+  "question": "Where does inspect_container_state distinguish a missing container from a failed probe?",
+  "kind": "source",
+  "passed": true,
+  "status": "unlinked_candidates",
+  "matched_gold": [
+    "inspect_container_state"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 91.73,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_compute/runtime/host.py",
+        "blob": "36dcb8bb72f28ff0f80c50bfb230455ced12a3ee",
+        "role": "candidate",
+        "anchor_line": 247,
+        "start_line": 244,
+        "end_line": 255,
+        "text": "\ndef inspect_container_state(runner: HostRunner, container_id: str) -> tuple[str, int | None]:\n    result = runner.run(\n        [\"docker\", \"inspect\", \"--format\", \"{{json .State}}\", container_id],\n        check=False,\n    )\n    if result.returncode != 0:\n        error = result.stderr.lower()\n        absent = result.returncode == 1 and any(\n            f\"no such {kind}: {container_id}\".lower() in error for kind in (\"container\", \"object\")\n        )\n        return (\"missing\" if absent else \"unknown\"), None\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

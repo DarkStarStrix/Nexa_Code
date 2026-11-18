@@ -1,0 +1,243 @@
+{
+  "schema": "nexa.real_workflows.v7",
+  "created_utc": "2026-11-04T03:21:36.175563+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "policy": {
+    "gate": "At least 7/8 complete pairs and all 3 controls; no source edits after freeze",
+    "selection": "Eight real obligations across configuration, model defaults, deployment streaming and data partition planning; repeated file families; not whole-repository population coverage",
+    "exposure": "Exact anchors checked against canonical and prior workflow manifests; file families and patterns may be familiar",
+    "negative_basis": "Configuration rejects list roots; registry skips absent manifests; benchmark requires loopback HTTP and has no public provider fallback"
+  },
+  "cases": [
+    {
+      "id": "config-metadata",
+      "group": "platform",
+      "q": "Where does saving resolved training configuration create run metadata, and which regression checks the metadata file exists?",
+      "literal": "run_metadata.json",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_toml_loader.py",
+          "blob": "c893ba4ef39e3c9681494ab5f1e067394316754d",
+          "line": 40,
+          "text": "    assert (tmp_path / \"run_metadata.json\").is_file()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/loader.py",
+          "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+          "line": 132,
+          "text": "    with (output_dir / \"run_metadata.json\").open(\"w\", encoding=\"utf-8\") as handle:"
+        }
+      ]
+    },
+    {
+      "id": "bridge-endpoint",
+      "group": "inference",
+      "q": "Where does the deployment bridge benchmark reject non-loopback HTTP endpoints, and which regression tries non-tunnel addresses?",
+      "literal": "loopback HTTP endpoint",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_deployment_bridge.py",
+          "blob": "e2cc75e3b6c729daf04b3814ef37c50c536c8596",
+          "line": 81,
+          "text": "        probe.benchmark(url, \"model\", \"prompt\", 10, [1], 1)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/core/bridge_benchmark.py",
+          "blob": "e964b414d8644969ddbdedc6adca42def263fc34",
+          "line": 113,
+          "text": "        raise ValueError(\"v0 benchmark requires a loopback HTTP endpoint through an SSH tunnel\")"
+        }
+      ]
+    },
+    {
+      "id": "bridge-size",
+      "group": "inference",
+      "q": "Where does the streaming deployment probe reject an oversized response line, and which regression supplies a one-megabyte line?",
+      "literal": "response size limit",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_deployment_bridge.py",
+          "blob": "e2cc75e3b6c729daf04b3814ef37c50c536c8596",
+          "line": 59,
+          "text": "        probe.parse_stream(io.BytesIO(b\"x\" * 1024 * 1024), time.perf_counter())"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/core/bridge_benchmark.py",
+          "blob": "e964b414d8644969ddbdedc6adca42def263fc34",
+          "line": 27,
+          "text": "            raise ValueError(\"chat stream exceeds response size limit\")"
+        }
+      ]
+    },
+    {
+      "id": "data-attempt-path",
+      "group": "data",
+      "q": "Where does data partition planning place output manifests beneath an attempt-specific path, and which regression checks the attempt placeholder?",
+      "literal": "{attempt_id}",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/data/test_data_runtime.py",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+          "line": 132,
+          "text": "    assert all(\"{attempt_id}\" in item.output_manifest for item in first)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data_runtime/planner.py",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04",
+          "line": 80,
+          "text": "                output_manifest=str(partition_root / \"attempts\" / \"{attempt_id}\" / \"partition_manifest.json\"),"
+        }
+      ]
+    },
+    {
+      "id": "model-args",
+      "group": "training",
+      "q": "Where does model configuration merge legacy args into parameters, and which regression verifies an added dropout value?",
+      "literal": "parameters.update",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_config_units.py",
+          "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+          "line": 100,
+          "text": "    assert model.parameters[\"dropout\"] == pytest.approx(0.1)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/schema.py",
+          "blob": "30032a4a4176dfdd232179926c3eee50f7f572e8",
+          "line": 70,
+          "text": "            self.parameters.update(self.args)"
+        }
+      ]
+    },
+    {
+      "id": "override-missing-equals",
+      "group": "platform",
+      "q": "Where does configuration override parsing reject an option without an equals sign, and which regression supplies only the key?",
+      "literal": "key=value format",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_config_units.py",
+          "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+          "line": 171,
+          "text": "        _parse_override(\"training.optimizer.lr\")"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/loader.py",
+          "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+          "line": 66,
+          "text": "        raise ValueError(f\"Override '{override}' must be in key=value format\")"
+        }
+      ]
+    },
+    {
+      "id": "optimizer-default",
+      "group": "training",
+      "q": "Where is the default optimizer learning rate declared as 0.001, and which regression checks that default?",
+      "literal": "lr: float",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_config_units.py",
+          "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+          "line": 54,
+          "text": "    assert opt.lr == pytest.approx(1e-3)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/schema.py",
+          "blob": "30032a4a4176dfdd232179926c3eee50f7f572e8",
+          "line": 76,
+          "text": "    lr: float = Field(1e-3, gt=0)"
+        }
+      ]
+    },
+    {
+      "id": "bridge-generation-rate",
+      "group": "inference",
+      "q": "Where does the streaming deployment probe calculate generation token rate excluding the first token, and which regression checks the resulting rate?",
+      "literal": "generation_tokens_per_second",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_deployment_bridge.py",
+          "blob": "e2cc75e3b6c729daf04b3814ef37c50c536c8596",
+          "line": 46,
+          "text": "    assert result[\"generation_tokens_per_second\"] == 1"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/core/bridge_benchmark.py",
+          "blob": "e964b414d8644969ddbdedc6adca42def263fc34",
+          "line": 60,
+          "text": "        \"generation_tokens_per_second\": (tokens - 1) / generation if tokens > 1 and generation > 0 else None,"
+        }
+      ]
+    },
+    {
+      "id": "config-wrap-list",
+      "group": "platform",
+      "q": "Where does configuration loading automatically wrap a JSON list into a valid training mapping instead of rejecting it?",
+      "literal": "automatically wrap",
+      "kind": "unsupported",
+      "scope": "nexa_compute/config",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "registry-auto-scaffold",
+      "group": "platform",
+      "q": "Where does the documentation project registry automatically create missing scaffold manifests while refreshing project directories?",
+      "literal": "automatically create",
+      "kind": "unsupported",
+      "scope": "nexa_compute/core",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "bridge-public-https",
+      "group": "inference",
+      "q": "Where does the deployment bridge benchmark automatically switch to a public HTTPS provider when a loopback endpoint is unavailable?",
+      "literal": "public HTTPS provider",
+      "kind": "unsupported",
+      "scope": "nexa_inference/core",
+      "fresh": true,
+      "gold": []
+    }
+  ]
+}

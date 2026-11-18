@@ -1,0 +1,81 @@
+{
+  "id": "F23",
+  "approach": "B_new",
+  "question": "Show SlotPlan.validate and SlotPlan.rounds: layout validation and round-count calculation.",
+  "passed": true,
+  "groups": [
+    true,
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 50.677457998972386,
+  "warm_ms": [
+    50.67183400024078,
+    51.1577090001083
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 6,
+        "end_line": 8,
+        "text": "    def validate(self):\n        if self.width < 1 or self.total % self.width:\n            raise ValueError(\"invalid slot layout\")",
+        "anchor_line": 6,
+        "encoding": "utf-8",
+        "symbol": "SlotPlan.validate",
+        "match_terms": [
+          "layout",
+          "plan",
+          "slot"
+        ],
+        "operations": [
+          "compute",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "catalog/engine.py",
+        "blob": "635065d8b13d5ae17af1691afea474f7cba47f51",
+        "start_line": 10,
+        "end_line": 11,
+        "text": "    def rounds(self):\n        return self.total // self.width",
+        "anchor_line": 10,
+        "encoding": "utf-8",
+        "symbol": "SlotPlan.rounds",
+        "match_terms": [
+          "plan",
+          "round",
+          "slot"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.2",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

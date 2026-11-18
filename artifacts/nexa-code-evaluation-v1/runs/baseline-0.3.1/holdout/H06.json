@@ -1,0 +1,33 @@
+{
+  "id": "H06",
+  "question": "Where does HostInventory.from_machine derive GPU identifiers?",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 40.211,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_compute/runtime/host.py",
+        "blob": "36dcb8bb72f28ff0f80c50bfb230455ced12a3ee",
+        "role": "candidate",
+        "anchor_line": 229,
+        "start_line": 226,
+        "end_line": 237,
+        "text": "    runtimes = docker_info.stdout.lower()\n    hostname = hostname_result.stdout.strip() or (socket.gethostname() if not runner.remote else runner.target)\n\n    return MachineProfile(\n        target=runner.target,\n        hostname=hostname,\n        platform=platform_result.stdout.strip() or \"unknown\",\n        driver_version=driver.stdout.splitlines()[0].strip() if driver.returncode == 0 and driver.stdout else None,\n        docker_version=docker_version.stdout.strip() if docker_version.returncode == 0 else None,\n        docker_available=docker_version.returncode == 0,\n        nvidia_runtime_available=(\"nvidia\" in runtimes) if docker_info.returncode == 0 else False,\n        gpus=devices,\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

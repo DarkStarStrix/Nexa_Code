@@ -1,0 +1,380 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-024",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class PayloadRef:",
+              "uri: str"
+            ],
+            "path": "nexa_evals/core/evidence.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "23ef45d081bb949de28a9baae11d266b5923a9638e893fbf806bd5f32dfe9d75",
+            "symbols": [
+              {
+                "line_end": 24,
+                "line_start": 19,
+                "symbol": "PayloadRef"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "PayloadRef declares uri/digest/bytes/schema plus metadata."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 24,
+        "line_start": 18,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 24,
+        "line_start": 18,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "4fb00dbac9ccbbcd41553230c99816b748771e0bf3ad77d93ba3aaa7009549d6",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "5a8ca0230d3c4ade895cbd86f0e0ac8bb8b12671191a14ab3f72bf7c704c009e",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+            "line_end": 289,
+            "line_start": 279,
+            "path": "nexa_compute/workflows/control_plane.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+            "line_end": 289,
+            "line_start": 279,
+            "path": "nexa_compute/workflows/control_plane.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1d7a11217e7f615273428cc69723e4d6234ea537fa4bd1bda108ad193265ec9a",
+        "state": "pass"
+      },
+      "passage_sha256": "e7f293842eef9b18b9dbcd420247fe012fefe5cc97ef7024bdccf266da3dc2c4",
+      "relevance": {
+        "reason": "Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema. Passage 0 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+            "line_end": 289,
+            "line_start": 279,
+            "path": "nexa_compute/workflows/control_plane.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "80627f83b845be87b599fc02924868d808d40fe3",
+            "line_end": 58,
+            "line_start": 37,
+            "path": "nexa_train/core/shared_pipeline.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "80627f83b845be87b599fc02924868d808d40fe3",
+            "line_end": 58,
+            "line_start": 37,
+            "path": "nexa_train/core/shared_pipeline.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "80627f83b845be87b599fc02924868d808d40fe3",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1c5dcf945f7fe149cab6188a94bd458492b32f809080fedfdca8c9b168813b06",
+        "state": "pass"
+      },
+      "passage_sha256": "0116948c4d8e4ffd1885d03c578501c10a8303707370e6e898569f4e4168e6ae",
+      "relevance": {
+        "reason": "Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "80627f83b845be87b599fc02924868d808d40fe3",
+            "line_end": 58,
+            "line_start": 37,
+            "path": "nexa_train/core/shared_pipeline.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+            "line_end": 45,
+            "line_start": 40,
+            "path": "nexa_infra/pod/worker/executors.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+            "line_end": 45,
+            "line_start": 40,
+            "path": "nexa_infra/pod/worker/executors.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "43fc21ad1e7a35e39f3e199990208f02a72fde0f99641bd2304f5b7eb238183a",
+        "state": "pass"
+      },
+      "passage_sha256": "6c2ee0ab0bc7dadebad547dbb849abfe7538a394b598fc67a1024f8ca1d94972",
+      "relevance": {
+        "reason": "Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+            "line_end": 45,
+            "line_start": 40,
+            "path": "nexa_infra/pod/worker/executors.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+            "line_end": 37,
+            "line_start": 26,
+            "path": "nexa_infra/pod/worker/executors.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+        "source_refs": [
+          {
+            "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+            "line_end": 37,
+            "line_start": 26,
+            "path": "nexa_infra/pod/worker/executors.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ad62e49830e3d0db6c3caec296eb6ff5719f3f300e7c912851aafa47facc96b3",
+        "state": "pass"
+      },
+      "passage_sha256": "0b2d93b05af30c9986c8b3aae93aa661eb1953bf4db068212396b396fab35957",
+      "relevance": {
+        "reason": "Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "ce7e82d6d40996e1790f0a34b5b8df01650bcf82",
+            "line_end": 37,
+            "line_start": 26,
+            "path": "nexa_infra/pod/worker/executors.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Artifact publication, checkpoint-sidecar restoration and URI/inline-input hashing do not supply a payload-reference type carrying URI,digest,bytes,schema.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 24,
+        "line_start": 18,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "13e00c19a35ba8f56ff0d5fe3019244302383aa1f8a51f046bf9ae2f9a61c15f",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

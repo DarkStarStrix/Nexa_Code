@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+      "line_end": 28,
+      "line_start": 19,
+      "path": "nexa_compute/data/versioning.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class DatasetVersion:\n    \"\"\"Immutable record of a dataset version.\"\"\"\n\n    name: str\n    version: str  # sha256 hash of contents\n    files: Dict[str, str]  # path -> sha256\n    metadata: Dict[str, Any]\n    created_at: str\n    created_by: str\n    parent_version: Optional[str] = None"
+    },
+    {
+      "git_blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+      "line_end": 187,
+      "line_start": 170,
+      "path": "nexa_compute/data_runtime/contracts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class DatasetManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    job_name: str\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    output_digest: str = Field(min_length=64, max_length=64)\n    workflow_id: str = Field(min_length=2)\n    partition_attempt_ids: list[str] = Field(min_length=1)\n    partitions: list[PartitionManifest] = Field(min_length=1)\n    quality_summary_path: str\n    quality_summary_digest: str = Field(min_length=64, max_length=64)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    complete: bool = True\n    status: Literal[\"complete\"] = \"complete\"\n    created_at: str = Field(default_factory=utc_now)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,66 @@
+{
+  "candidate": "0.5.5.dev3",
+  "decision": "DO NOT PROMOTE",
+  "goal_complete": false,
+  "user_deferred_live_reconnection": true,
+  "live_connection_changed": false,
+  "agents_running": 0,
+  "primary_300_precision_upper_bound": {
+    "known_relevant": 89,
+    "known_irrelevant": 129,
+    "assume_all_acceptance_passages_relevant": 220,
+    "best_possible": 0.7054794520547946,
+    "required": 0.95
+  },
+  "all_400_precision_upper_bound": {
+    "best_possible": 0.7455621301775148,
+    "required": 0.95
+  },
+  "primary_300_context_upper_bound": {
+    "known_complete": 48,
+    "known_incomplete": 63,
+    "assume_all_acceptance_context_groups_complete": 114,
+    "best_possible": 0.72,
+    "required": 0.9
+  },
+  "bounds_interpretation": "These are optimistic mathematical bounds under the frozen source-reviewed development judgments, not scores assigned to unreviewed answers. Even all-positive acceptance grading cannot qualify this fixed candidate.",
+  "isolated_upgrade_rollback": {
+    "state": "passed_isolated_upgrade_and_rollback",
+    "versions": [
+      "0.5.4",
+      "0.5.5.dev3",
+      "0.5.4"
+    ],
+    "verified_module_counts": [
+      45,
+      48,
+      45
+    ],
+    "tool_lists": [
+      [
+        "read_evidence"
+      ],
+      [
+        "read_evidence"
+      ],
+      [
+        "read_evidence"
+      ]
+    ],
+    "receipt": "isolated-upgrade-rollback/receipt.json",
+    "scope": "Disposable runtime only; does not prove connected app migration."
+  },
+  "frozen_candidate_drift": [],
+  "installed_source_changes": [],
+  "actual_client_identity": "Mismatch remains: connected0.4.1, configured fresh process0.5.4, candidate0.5.5.dev3. User requested leaving connection unchanged.",
+  "remaining_gates": [
+    "Primary relevance and precision",
+    "Context completeness and per-category floor",
+    "Appropriate abstention",
+    "Explicit exclusions and unsupported-proof review",
+    "Controlled MCP latency qualification",
+    "Actual connected runtime verification",
+    "500 real supervised-query trial"
+  ],
+  "grading_policy": "Do not spend further agent grading on this failed fixed candidate merely to refine a score that cannot pass. Preserve unjudged semantic results as unresolved."
+}

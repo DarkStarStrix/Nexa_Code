@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+      "line_end": 177,
+      "line_start": 165,
+      "path": "nexa_evals/cli.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+      "line_end": 136,
+      "line_start": 127,
+      "path": "nexa_infra/pod/store.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _existing_job_result(self, row: sqlite3.Row, job: JobDescriptor) -> JobResult:\n        canonical = JobDescriptor.from_payload(json.loads(row[\"descriptor_json\"]))\n        if canonical.dedup_fingerprint() != job.dedup_fingerprint():\n            raise ValueError(\"idempotency key conflict: workload or execution policy differs\")\n        if row[\"result_json\"]:\n            return JobResult.from_payload(json.loads(row[\"result_json\"]))\n        status = JobStatus(row[\"status\"])\n        if status not in {JobStatus.PENDING, JobStatus.RUNNING}:\n            raise RuntimeError(\"terminal job has no persisted result\")\n        return JobResult(job_id=canonical.job_id, status=status, quorum_decision=\"in_progress\")"
+    },
+    {
+      "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+      "line_end": 129,
+      "line_start": 121,
+      "path": "nexa_compute/cli/main.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def experiment_status_command(\n    experiment_id: str,\n    catalog: Path | None = typer.Option(None, \"--catalog\", exists=True, dir_okay=False, readable=True),\n) -> None:\n    \"\"\"Read status for a catalog experiment from its pinned runtime.\"\"\"\n    try:\n        _emit(experiment_status(_experiment_catalog(catalog), experiment_id, repo_root=REPO_ROOT))\n    except (OSError, RuntimeError, ValueError, ValidationError) as exc:\n        _fail(exc)"
+    },
+    {
+      "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+      "line_end": 661,
+      "line_start": 652,
+      "path": "nexa_compute/cli/main.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def monitoring_stack_status(\n    host: str = typer.Option(\"local\", \"--host\", help=\"local, user@host, or ssh://user@host\"),\n    gpu: bool = typer.Option(True, \"--gpu/--cpu\", help=\"Expect NVIDIA DCGM telemetry\"),\n) -> None:\n    \"\"\"Inspect every managed monitoring service without changing it.\"\"\"\n\n    try:\n        _emit(monitoring_status(HostRunner(host), gpu=gpu))\n    except (RuntimeError, OSError) as exc:\n        _fail(exc)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

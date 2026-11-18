@@ -1,0 +1,46 @@
+{
+  "query": "Within this package, where does performance evidence retention require matching raw observations before writing evidence?",
+  "results": {
+    "nexa_perf": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "nexa_perf",
+      "parser_failure_count": 0,
+      "excerpts": [
+        {
+          "path": "nexa_perf/core/store.py",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a",
+          "role": "candidate",
+          "anchor_line": 62,
+          "start_line": 59,
+          "end_line": 70,
+          "text": "\n    def put(self, evidence: Evidence, observations: ObservationBatch | None = None) -> str:\n        # Revalidate even programmatically constructed/model_copy records before accepting external state.\n        evidence = cast(Evidence, Evidence.model_validate_json(evidence.model_dump_json()))\n        if evidence.evaluation.observations_sha256 is not None:\n            if observations is None or observations.digest() != evidence.evaluation.observations_sha256:\n                raise ValueError(\"matching raw observations are required for retention\")\n            if observations.evaluate() != evidence:\n                raise ValueError(\"observations do not reproduce evidence\")\n        elif observations is not None:\n            raise ValueError(\"observations cannot be attached to unbound evidence\")\n        digest = evidence.digest()\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_perf/README.md",
+          "blob": "48151c66e5edbda2c097c3c6fe06e438b695b4fb",
+          "role": "candidate",
+          "anchor_line": 249,
+          "start_line": 246,
+          "end_line": 257,
+          "text": "`nexa_infra.kernels.intake_kernel_release` remain supported and unchanged.\nRelease verification is separate from research evidence acceptance.\n\n### Durable evidence retention\n\n```bash\nnexa perf retain artifacts/my-project/candidate-evidence.json --output artifacts/my-project/perf-evidence\n```\n\nThis command explicitly writes an externally supplied evidence artifact. For\ncore-assessed evidence with a raw-observation binding, use `assess --output`\nso the required raw batch is retained too. `EvidenceStore` in\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "status": "unlinked_candidates",
+      "link": null,
+      "reason": "No unique static test-to-implementation link established for these candidates."
+    },
+    "nexa_train/adapters/nexa_mol": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "nexa_train/adapters/nexa_mol",
+      "parser_failure_count": 0,
+      "excerpts": [],
+      "status": "insufficient_evidence",
+      "link": null,
+      "reason": "No shortlisted passage sufficiently supports the requested subject in this scope."
+    }
+  }
+}

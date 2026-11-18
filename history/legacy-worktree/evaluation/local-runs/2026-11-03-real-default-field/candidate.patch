@@ -1,0 +1,84 @@
+--- a/nexa_code/owner_candidates.py
++++ b/nexa_code/owner_candidates.py
+@@ -249,3 +249,53 @@
+     order=sorted(choices,key=choices.get,reverse=True)
+     if order and (len(order)==1 or choices[order[0]]>choices[order[1]]):
+         return list(order[0])
++
++
++def default_field_candidates(sources, rows, topic, query):
++    found=set()
++    for row in rows:
++        path=PurePosixPath(os.fsdecode(row[0]));src=sources.load(path)
++        if not src or not path.name.startswith("test_"):
++            continue
++        for test in src[2].body:
++            if not isinstance(test,ast.FunctionDef) or not test.lineno<=row[4]<=test.end_lineno:
++                continue
++            stable,local=bindings(test,path)[1:]
++            assigned={n.targets[0].id:n.value for n in test.body if isinstance(n,ast.Assign) and len(n.targets)==1
++                      and isinstance(n.targets[0],ast.Name) and n.targets[0].id in stable and isinstance(n.value,ast.Call)
++                      and not n.value.args and not n.value.keywords}
++            for check in test.body:
++                if not (isinstance(check,ast.Assert) and isinstance(check.test,ast.Compare) and len(check.test.ops)==1
++                        and isinstance(check.test.ops[0],ast.Eq) and isinstance(check.test.left,ast.Attribute)
++                        and isinstance(check.test.left.value,ast.Name)):
++                    continue
++                expr=check.test.left;call=assigned.get(expr.value.id)
++                if not call or not isinstance(call.func,ast.Name) or call.func.id in local:
++                    continue
++                target=src[3].get(call.func.id,"");module,_,name=target.rpartition(".")
++                if not module or not tokens(name)&topic:
++                    continue
++                ip=PurePosixPath(*module.split(".")).with_suffix(".py");data=sources.load(ip)
++                if not data:
++                    continue
++                classes=[n for n in data[2].body if isinstance(n,ast.ClassDef) and n.name==name and not n.decorator_list]
++                if len(classes)!=1:
++                    continue
++                fields=[n for n in classes[0].body if isinstance(n,ast.AnnAssign) and dotted(n.target)==expr.attr]
++                if len(fields)!=1:
++                    continue
++                value=fields[0].value
++                if isinstance(value,ast.Call) and data[3].get(dotted(value.func))=="pydantic.Field" and value.args:
++                    value=value.args[0]
++                expected=check.test.comparators[0]
++                if isinstance(expected,ast.Call) and dotted(expected.func)=="pytest.approx" and src[3].get("pytest")=="pytest" and "pytest" not in local and len(expected.args)==1:
++                    expected=expected.args[0]
++                numeric = [float(x) for x in re.findall(r"(?<![\w.])[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?(?![\w.])",query)]
++                if numeric and (not isinstance(expected,ast.Constant) or type(expected.value) not in {int,float} or expected.value not in numeric):
++                    continue
++                if not isinstance(expected,ast.Constant) or not isinstance(value,ast.Constant) or type(expected.value)!=type(value.value) or expected.value!=value.value:
++                    continue
++                line=fields[0].lineno
++                found.add(((row[0],src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
++                           (os.fsencode(ip),data[0],"text",name,line,line,data[1][line-1])))
++    return next(iter(found)) if len(found)==1 else None
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -13,7 +13,7 @@
+ import sqlite3
+ 
+ from .obligations import unsupported_action
+-from .owner_candidates import named_class_candidates
++from .owner_candidates import default_field_candidates, named_class_candidates
+ from .block_candidates import duplicate_requested, selected_block
+ from .docs_candidates import document_candidate
+ from .observed_candidates import observation_candidates, literal_result_candidates, declared_mapping_candidate, returned_constructor_candidate, configured_branch_candidates, declared_script_candidate
+@@ -445,9 +445,14 @@
+         primary = None
+         if route_ok:
+             question = tokens(query) | tokens(query.lower())
+-            early = named_class_candidates(sources, query, match,
++            if "default" in question:
++                early = default_field_candidates(sources, lookup(f'path : tests AND name : default AND ({match})',6),question,query)
++                if early:
++                    route_reason = "The test constructs an imported class with no arguments and checks a matching literal field default. Validators and runtime behavior are unverified; these are unlinked candidates."
++            if not early:
++                early = named_class_candidates(sources, query, match,
+                 lambda q: ranked_candidates(db, params, q, 6, "definition"), lambda q: lookup(q, 6))
+-            if early:
++            if early and not route_reason:
+                 route_reason = "The named class is reached through the test import and its method has a matching conditional return. Runtime behavior is unverified."
+             if not early and duplicate_requested(question):
+                 candidates = lookup(f'path : tests AND body : "duplicate" AND ({match})', 6)

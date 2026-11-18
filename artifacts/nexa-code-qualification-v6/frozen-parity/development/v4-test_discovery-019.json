@@ -1,0 +1,45 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":419-424 (anchor 419, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_empty_file(self, tmp_path):\n        import hashlib\n\n        f = tmp_path / \"empty.bin\"\n        f.write_bytes(b\"\")\n        assert _sha256(f) == hashlib.sha256(b\"\").hexdigest()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 419,
+        "end_line": 424,
+        "text": "    def test_empty_file(self, tmp_path):\n        import hashlib\n\n        f = tmp_path / \"empty.bin\"\n        f.write_bytes(b\"\")\n        assert _sha256(f) == hashlib.sha256(b\"\").hexdigest()",
+        "anchor_line": 419,
+        "encoding": "utf-8",
+        "symbol": "TestSha256.test_empty_file",
+        "match_terms": [
+          "empty",
+          "sha256"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

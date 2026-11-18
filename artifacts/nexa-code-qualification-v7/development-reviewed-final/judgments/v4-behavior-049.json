@@ -1,0 +1,200 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 74,
+        "line_start": 59,
+        "path": "nexa_data/distill/utils/texttools.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-049",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 59,
+            "literal_anchors": [
+              "if tiktoken is None:",
+              "approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR",
+              "stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)"
+            ],
+            "path": "nexa_data/distill/utils/texttools.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "698a3779ffdb779b6c1c3a543450a75c3ffc7edb99c59f2ea69017d307257fdb",
+            "symbols": [
+              {
+                "line_end": 74,
+                "line_start": 41,
+                "symbol": "chunk_text"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Both character and token chunk branches use max(1,...) for stride, including overlap>=chunk. Covered: Positive stride in both fallback and tokenizer branches Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 59,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Both character and token branch clamp stride with max(1,...), progressing even if overlap>=chunk."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 74,
+        "line_start": 59,
+        "path": "nexa_data/distill/utils/texttools.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 74,
+        "line_start": 59,
+        "path": "nexa_data/distill/utils/texttools.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "65c4b5da9b0d3c087cd644c1cf597523568e88e517305aba8c59e76abfbd0bb7",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "c4cfb46e74e9bb5ab93888511473cded712d6739759c50f36d1dc1ebf4225537",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 41,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 59,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 41,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 59,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "53665a41b4fb93d2452e2660dbc849e8488838f9a6359b9c6c6361be168691a2",
+        "state": "pass"
+      },
+      "passage_sha256": "2c268ec7303b0a8acfdd72196dd7c9cbdcc3ba8e1929d48566e6b12371940ed3",
+      "relevance": {
+        "reason": "Both character and token chunk branches use max(1,...) for stride, including overlap>=chunk.",
+        "source_refs": [
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 41,
+            "path": "nexa_data/distill/utils/texttools.py"
+          },
+          {
+            "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+            "line_end": 74,
+            "line_start": 59,
+            "path": "nexa_data/distill/utils/texttools.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Both character and token chunk branches use max(1,...) for stride, including overlap>=chunk.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 74,
+        "line_start": 59,
+        "path": "nexa_data/distill/utils/texttools.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "0267dd5e3d6b9ddca438ccd52a132ee16ccde0c2e5cae1876db198067d268398",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "line_end": 74,
+        "line_start": 59,
+        "path": "nexa_data/distill/utils/texttools.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

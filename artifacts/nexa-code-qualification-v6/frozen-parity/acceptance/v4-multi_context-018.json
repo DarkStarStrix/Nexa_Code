@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/aggregate.py\":27-103 (anchor 27, blob 7de5484ad3ff93d47e4da3692d5371f6692bb58b)\ndef aggregate(\n    metric: MetricDefinition, records: Sequence[MeasurementRecord], *, bootstrap: int = 0, seed: int = 0\n) -> Estimate:\n    def numeric(record: MeasurementRecord) -> float:\n        if record.value is None:\n            raise ValueError(\"valid measurement is missing a value\")\n        return float(record.value)\n\n    selected = [r for r in records if r.metric == metric.name]\n    for record in selected:\n        if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:\n            raise ValueError(f\"measurement units do not match metric {metric.name}: {record.units} != {metric.units}\")\n    valid = [r for r in selected if r.status == \"valid\" and r.value is not None and math.isfinite(r.value)]\n    unresolved = sum(r.status in {\"unavailable\", \"unknown\"} for r in selected)\n    if not valid:\n        return Estimate(\n            metric.name, None, 0, len(selected), unresolved, metric.statistical_unit, status=\"insufficient_evidence\"\n        )\n\n    def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:\n        groups: dict[str, list[MeasurementRecord]] = {}\n        for row in rows:\n            groups.setdefault(row.group or row.observation_id, []).append(row)\n        return list(groups.values())\n\n    if metric.reduction == \"paired_difference\":\n        if len(valid) % 2:\n            raise ValueError(\"paired_difference requires an even number of records\")\n        ordered = sorted(valid, key=lambda record: (record.group or \"\", record.observation_id))\n        units = [ordered[i : i + 2] for i in range(0, len(ordered), 2)]\n    elif metric.statistical_unit == \"group\":\n        units = grouped(valid)\n    else:\n        units = [[row] for row in valid]\n\n    def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:\n        if metric.reduction == \"paired_difference\":\n            return mean(numeric(left) - numeric(right) for left, right in draw)\n        rows = [row for unit in draw for row in unit]\n        if metric.reduction == \"macro_mean\":\n            groups = draw if metric.statistical_unit == \"group\" else grouped(rows)\n            return mean(mean(numeric(row) for row in group) for group in groups)\n        if metric.reduction == \"count\":\n            return float(len(rows))\n        if metric.reduction == \"mean\":\n            return mean(numeric(row) for row in rows)\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n            total = sum(weights)\n            if total == 0:\n                raise ValueError(f\"{metric.reduction} requires positive total weight\")\n            return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n        raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n\n    value = reduce(units)\n    uncertainty: dict[str, float | str] = {}\n    if bootstrap:\n        rng = random.Random(seed)\n        population = units\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            population = [unit for unit in units if any(row.weight != 0 for row in unit)]\n        samples = [reduce([population[rng.randrange(len(population))] for _ in population]) for _ in range(bootstrap)]\n        samples.sort()\n        uncertainty = {\n            \"method\": \"bootstrap\",\n            \"lower\": samples[int(0.025 * (len(samples) - 1))],\n            \"upper\": samples[int(0.975 * (len(samples) - 1))],\n        }\n    return Estimate(\n        metric.name,\n        float(value),\n        len(valid),\n        len(selected) - len(valid),\n        unresolved,\n        metric.statistical_unit,\n        uncertainty,\n    )"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/aggregate.py",
+        "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "start_line": 27,
+        "end_line": 103,
+        "text": "def aggregate(\n    metric: MetricDefinition, records: Sequence[MeasurementRecord], *, bootstrap: int = 0, seed: int = 0\n) -> Estimate:\n    def numeric(record: MeasurementRecord) -> float:\n        if record.value is None:\n            raise ValueError(\"valid measurement is missing a value\")\n        return float(record.value)\n\n    selected = [r for r in records if r.metric == metric.name]\n    for record in selected:\n        if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:\n            raise ValueError(f\"measurement units do not match metric {metric.name}: {record.units} != {metric.units}\")\n    valid = [r for r in selected if r.status == \"valid\" and r.value is not None and math.isfinite(r.value)]\n    unresolved = sum(r.status in {\"unavailable\", \"unknown\"} for r in selected)\n    if not valid:\n        return Estimate(\n            metric.name, None, 0, len(selected), unresolved, metric.statistical_unit, status=\"insufficient_evidence\"\n        )\n\n    def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:\n        groups: dict[str, list[MeasurementRecord]] = {}\n        for row in rows:\n            groups.setdefault(row.group or row.observation_id, []).append(row)\n        return list(groups.values())\n\n    if metric.reduction == \"paired_difference\":\n        if len(valid) % 2:\n            raise ValueError(\"paired_difference requires an even number of records\")\n        ordered = sorted(valid, key=lambda record: (record.group or \"\", record.observation_id))\n        units = [ordered[i : i + 2] for i in range(0, len(ordered), 2)]\n    elif metric.statistical_unit == \"group\":\n        units = grouped(valid)\n    else:\n        units = [[row] for row in valid]\n\n    def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:\n        if metric.reduction == \"paired_difference\":\n            return mean(numeric(left) - numeric(right) for left, right in draw)\n        rows = [row for unit in draw for row in unit]\n        if metric.reduction == \"macro_mean\":\n            groups = draw if metric.statistical_unit == \"group\" else grouped(rows)\n            return mean(mean(numeric(row) for row in group) for group in groups)\n        if metric.reduction == \"count\":\n            return float(len(rows))\n        if metric.reduction == \"mean\":\n            return mean(numeric(row) for row in rows)\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n            total = sum(weights)\n            if total == 0:\n                raise ValueError(f\"{metric.reduction} requires positive total weight\")\n            return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n        raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n\n    value = reduce(units)\n    uncertainty: dict[str, float | str] = {}\n    if bootstrap:\n        rng = random.Random(seed)\n        population = units\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            population = [unit for unit in units if any(row.weight != 0 for row in unit)]\n        samples = [reduce([population[rng.randrange(len(population))] for _ in population]) for _ in range(bootstrap)]\n        samples.sort()\n        uncertainty = {\n            \"method\": \"bootstrap\",\n            \"lower\": samples[int(0.025 * (len(samples) - 1))],\n            \"upper\": samples[int(0.975 * (len(samples) - 1))],\n        }\n    return Estimate(\n        metric.name,\n        float(value),\n        len(valid),\n        len(selected) - len(valid),\n        unresolved,\n        metric.statistical_unit,\n        uncertainty,\n    )",
+        "anchor_line": 27,
+        "encoding": "utf-8",
+        "symbol": "aggregate",
+        "match_terms": [
+          "bootstrap",
+          "difference",
+          "paired",
+          "unit"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

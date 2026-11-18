@@ -1,0 +1,106 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/materials/metastability_teacher_v2.py\":102-120 (anchor 102, blob b5e7267f990dfa0bec219d5afd70805818165a56)\n    levels = (\n        tuple(ScalingLevel(*values) for values in DEFAULT_SCALING_LEVELS)\n        if scaling_levels is None\n        else tuple(scaling_levels)\n    )\n    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\"\nimplementation \"nexa_compute/data_runtime/contracts.py\":142-145 (anchor 142, blob 9dcec114a94cee1f64ef058204eada076f5685b5)\n    def validate_sha256(cls, value: str) -> str:\n        if any(character not in \"0123456789abcdef\" for character in value.lower()):\n            raise ValueError(\"sha256 must be hexadecimal\")\n        return value.lower()\nimplementation \"nexa_compute/workflows/readiness.py\":43-89 (anchor 43, blob dae2b8191aafdfdd41f628ab129972c239ecd286)\ndef validate_attempt_outputs(attempt: AttemptSpec, runner: HostRunner) -> ReadinessRecord:\n    errors: list[str] = []\n    outputs = [contract.path for contract in attempt.output_contracts]\n    for contract in attempt.output_contracts:\n        if not _exists(runner, contract.path):\n            errors.append(f\"missing output: {contract.path}\")\n            continue\n        if not contract.manifest_required:\n            continue\n        raw = _read_text(runner, contract.path)\n        if raw is None:\n            errors.append(f\"unreadable output manifest: {contract.path}\")\n            continue\n        try:\n            manifest = json.loads(raw)\n        except json.JSONDecodeError as exc:\n            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")\n            continue\n        if not isinstance(manifest, dict):\n            errors.append(f\"output manifest must be an object: {contract.path}\")\n            continue\n        if manifest.get(\"complete\") is False or manifest.get(\"partial\") is True:\n            errors.append(f\"output manifest is partial: {contract.path}\")\n        if manifest.get(\"quarantined\") is True:\n            errors.append(f\"output manifest is quarantined: {contract.path}\")\n        if manifest.get(\"status\") not in {None, \"complete\", \"ready\"}:\n            errors.append(f\"output manifest has non-ready status: {contract.path}\")\n        artifacts = manifest.get(\"artifacts\", [])\n        if isinstance(artifacts, list):\n            for artifact in artifacts:\n                if not isinstance(artifact, dict) or not isinstance(artifact.get(\"path\"), str):\n                    errors.append(f\"malformed artifact entry in {contract.path}\")\n                    continue\n                artifact_path = artifact[\"path\"]\n                if not _exists(runner, artifact_path):\n                    errors.append(f\"manifest artifact is missing: {artifact_path}\")\n                    continue\n                expected = artifact.get(\"sha256\")\n                if isinstance(expected, str) and _sha256(runner, artifact_path) != expected:\n                    errors.append(f\"manifest checksum mismatch: {artifact_path}\")\n    return ReadinessRecord(\n        task_id=attempt.task_id,\n        attempt_id=attempt.attempt_id,\n        ready=not errors,\n        outputs=outputs,\n        errors=errors,\n    )\nimplementation \"nexa_data/adapters/materials/teacher.py\":225-267 (anchor 225, blob 15c341b40e101033ed62072ea13652419a398954)\n    rows = sorted(rows, key=_teacher_training_priority)\n    stability_evidence = _stability_evidence_summary(rows)\n    rollout_evidence = _rollout_evidence_summary(rows)\n    split_summary: dict[str, Any] | None = None\n    if (train_jsonl is None) != (validation_jsonl is None):\n        raise ValueError(\"--train-jsonl and --validation-jsonl must be provided together\")\n    if train_jsonl is not None and validation_jsonl is not None:\n        train_rows, validation_rows, split_summary = split_teacher_rows_source_disjoint(\n            rows,\n            validation_fraction=validation_fraction,\n            seed=split_seed,\n        )\n        _write_jsonl(train_jsonl, train_rows)\n        _write_jsonl(validation_jsonl, validation_rows)\n    summary = {\n        \"source_name\": source_name,\n        \"input_manifest\": str(input_manifest.expanduser()) if input_manifest is not None else None,\n        \"profile_set\": str(Path(profile_set).expanduser()),\n        \"teacher_rows\": len(rows),\n        \"quarantine_rows\": len(quarantine_rows),\n        \"source_inventory_rows\": len(inventory),\n        \"profile_counts\": dict(sorted(profile_counts.items())),\n        \"role_counts\": dict(sorted(role_counts.items())),\n        \"label_counts\": dict(sorted(label_counts.items())),\n        \"stability_evidence\": stability_evidence,\n        \"rollout_evidence\": rollout_evidence,\n        \"source_disjoint_split\": split_summary,\n        \"role_weights\": role_weights,\n        \"allow_structure_only\": bool(allow_structure_only),\n        \"outputs\": {\n            \"jsonl\": str(output_jsonl),\n            \"csv\": str(output_csv),\n            \"summary_json\": str(summary_json),\n            \"source_inventory_json\": str(source_inventory_json),\n            \"profile_balance_csv\": str(profile_balance_csv),\n            \"quarantine_jsonl\": str(quarantine_jsonl),\n            \"train_jsonl\": str(train_jsonl) if train_jsonl is not None else None,\n            \"validation_jsonl\": str(validation_jsonl) if validation_jsonl is not None else None,\n        },\n    }\n\n    _write_jsonl(output_jsonl, rows)\n    _write_teacher_csv(output_csv, rows)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 102,
+        "blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 120,
+        "match_terms": [
+          "level",
+          "output",
+          "teacher"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "role": "implementation",
+        "start_line": 102,
+        "symbol": "build_metastability_teacher_v2",
+        "text": "    levels = (\n        tuple(ScalingLevel(*values) for values in DEFAULT_SCALING_LEVELS)\n        if scaling_levels is None\n        else tuple(scaling_levels)\n    )\n    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\""
+      },
+      {
+        "anchor_line": 142,
+        "blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 145,
+        "match_terms": [
+          "lower",
+          "output"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "role": "implementation",
+        "start_line": 142,
+        "symbol": "OutputArtifact.validate_sha256",
+        "text": "    def validate_sha256(cls, value: str) -> str:\n        if any(character not in \"0123456789abcdef\" for character in value.lower()):\n            raise ValueError(\"sha256 must be hexadecimal\")\n        return value.lower()"
+      },
+      {
+        "anchor_line": 43,
+        "blob": "dae2b8191aafdfdd41f628ab129972c239ecd286",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 89,
+        "match_terms": [
+          "output"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/workflows/readiness.py",
+        "role": "implementation",
+        "start_line": 43,
+        "symbol": "validate_attempt_outputs",
+        "text": "def validate_attempt_outputs(attempt: AttemptSpec, runner: HostRunner) -> ReadinessRecord:\n    errors: list[str] = []\n    outputs = [contract.path for contract in attempt.output_contracts]\n    for contract in attempt.output_contracts:\n        if not _exists(runner, contract.path):\n            errors.append(f\"missing output: {contract.path}\")\n            continue\n        if not contract.manifest_required:\n            continue\n        raw = _read_text(runner, contract.path)\n        if raw is None:\n            errors.append(f\"unreadable output manifest: {contract.path}\")\n            continue\n        try:\n            manifest = json.loads(raw)\n        except json.JSONDecodeError as exc:\n            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")\n            continue\n        if not isinstance(manifest, dict):\n            errors.append(f\"output manifest must be an object: {contract.path}\")\n            continue\n        if manifest.get(\"complete\") is False or manifest.get(\"partial\") is True:\n            errors.append(f\"output manifest is partial: {contract.path}\")\n        if manifest.get(\"quarantined\") is True:\n            errors.append(f\"output manifest is quarantined: {contract.path}\")\n        if manifest.get(\"status\") not in {None, \"complete\", \"ready\"}:\n            errors.append(f\"output manifest has non-ready status: {contract.path}\")\n        artifacts = manifest.get(\"artifacts\", [])\n        if isinstance(artifacts, list):\n            for artifact in artifacts:\n                if not isinstance(artifact, dict) or not isinstance(artifact.get(\"path\"), str):\n                    errors.append(f\"malformed artifact entry in {contract.path}\")\n                    continue\n                artifact_path = artifact[\"path\"]\n                if not _exists(runner, artifact_path):\n                    errors.append(f\"manifest artifact is missing: {artifact_path}\")\n                    continue\n                expected = artifact.get(\"sha256\")\n                if isinstance(expected, str) and _sha256(runner, artifact_path) != expected:\n                    errors.append(f\"manifest checksum mismatch: {artifact_path}\")\n    return ReadinessRecord(\n        task_id=attempt.task_id,\n        attempt_id=attempt.attempt_id,\n        ready=not errors,\n        outputs=outputs,\n        errors=errors,\n    )"
+      },
+      {
+        "anchor_line": 225,
+        "blob": "15c341b40e101033ed62072ea13652419a398954",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 267,
+        "match_terms": [
+          "output",
+          "teacher"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "role": "implementation",
+        "start_line": 225,
+        "symbol": "build_stable_manifold_teacher_set",
+        "text": "    rows = sorted(rows, key=_teacher_training_priority)\n    stability_evidence = _stability_evidence_summary(rows)\n    rollout_evidence = _rollout_evidence_summary(rows)\n    split_summary: dict[str, Any] | None = None\n    if (train_jsonl is None) != (validation_jsonl is None):\n        raise ValueError(\"--train-jsonl and --validation-jsonl must be provided together\")\n    if train_jsonl is not None and validation_jsonl is not None:\n        train_rows, validation_rows, split_summary = split_teacher_rows_source_disjoint(\n            rows,\n            validation_fraction=validation_fraction,\n            seed=split_seed,\n        )\n        _write_jsonl(train_jsonl, train_rows)\n        _write_jsonl(validation_jsonl, validation_rows)\n    summary = {\n        \"source_name\": source_name,\n        \"input_manifest\": str(input_manifest.expanduser()) if input_manifest is not None else None,\n        \"profile_set\": str(Path(profile_set).expanduser()),\n        \"teacher_rows\": len(rows),\n        \"quarantine_rows\": len(quarantine_rows),\n        \"source_inventory_rows\": len(inventory),\n        \"profile_counts\": dict(sorted(profile_counts.items())),\n        \"role_counts\": dict(sorted(role_counts.items())),\n        \"label_counts\": dict(sorted(label_counts.items())),\n        \"stability_evidence\": stability_evidence,\n        \"rollout_evidence\": rollout_evidence,\n        \"source_disjoint_split\": split_summary,\n        \"role_weights\": role_weights,\n        \"allow_structure_only\": bool(allow_structure_only),\n        \"outputs\": {\n            \"jsonl\": str(output_jsonl),\n            \"csv\": str(output_csv),\n            \"summary_json\": str(summary_json),\n            \"source_inventory_json\": str(source_inventory_json),\n            \"profile_balance_csv\": str(profile_balance_csv),\n            \"quarantine_jsonl\": str(quarantine_jsonl),\n            \"train_jsonl\": str(train_jsonl) if train_jsonl is not None else None,\n            \"validation_jsonl\": str(validation_jsonl) if validation_jsonl is not None else None,\n        },\n    }\n\n    _write_jsonl(output_jsonl, rows)\n    _write_teacher_csv(output_csv, rows)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

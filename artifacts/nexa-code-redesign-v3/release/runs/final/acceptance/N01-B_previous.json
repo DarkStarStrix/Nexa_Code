@@ -1,0 +1,80 @@
+{
+  "id": "N01",
+  "approach": "B_previous",
+  "question": "Show BatchPlan.accumulation_steps arithmetic alongside the validation in BatchPlan.__post_init__.",
+  "passed": false,
+  "groups": [
+    true,
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 231.75112500030082,
+  "warm_ms": [
+    213.5223329969449,
+    211.01295799962827
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 57,
+        "end_line": 61,
+        "text": "    def __post_init__(self):\n        if any(type(v) is not int or v < 1 for v in asdict(self).values()):\n            raise ValueError(\"batch sizes and rank count must be positive integers\")\n        if self.global_batch_size % (self.microbatch_size * self.world_size):\n            raise ValueError(\"global batch must be divisible by microbatch times world size\")",
+        "anchor_line": 57,
+        "encoding": "utf-8",
+        "symbol": "BatchPlan.__post_init__",
+        "match_terms": [
+          "batch",
+          "init",
+          "plan",
+          "post"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 57,
+        "end_line": 61,
+        "text": "    def __post_init__(self):\n        if any(type(v) is not int or v < 1 for v in asdict(self).values()):\n            raise ValueError(\"batch sizes and rank count must be positive integers\")\n        if self.global_batch_size % (self.microbatch_size * self.world_size):\n            raise ValueError(\"global batch must be divisible by microbatch times world size\")",
+        "anchor_line": 57,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.session.BatchPlan.__post_init__",
+        "match_terms": [
+          "batch",
+          "init",
+          "plan",
+          "post"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

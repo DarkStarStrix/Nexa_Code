@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "690a5e4f8e4b718bc9914989fec0a45de16cb9ce",
+      "line_end": 341,
+      "line_start": 305,
+      "path": "nexa_data/materials/scale_runner.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _aggregate_tolerance_for_shards(\n    *,\n    dataset_root: Path,\n    dataset_manifest_path: Path,\n    source: str,\n    shard_count: int,\n    run_id: str,\n) -> dict[str, Any]:\n    tolerance_reports = []\n    audit_dir = dataset_root / \"canonical\" / \"v0\" / \"audits\"\n    quarantine_dir = dataset_root / \"canonical\" / \"v0\" / \"quarantine\" / source\n    for index in range(shard_count):\n        shard_prefix = f\"{source}-{index:05d}\"\n        summary = aggregate_checkpoint_part_tolerances(\n            audit_dir=audit_dir,\n            dataset_manifest_path=dataset_manifest_path,\n            quarantine_dir=quarantine_dir,\n            shard_prefix=shard_prefix,\n            output_json=audit_dir / f\"{shard_prefix}.checkpoint_parts.tolerance_summary.json\",\n        )\n        tolerance_reports.append(summary)\n    accepted_rows = sum(int(report[\"accepted_rows\"]) for report in tolerance_reports)\n    quarantined_rows = sum(int(report[\"quarantined_rows\"]) for report in tolerance_reports)\n    tolerance_summary = {\n        \"dataset\": \"Nexa_Mat\",\n        \"decision\": \"promote\"\n        if tolerance_reports and all(report[\"decision\"] == \"promote\" for report in tolerance_reports)\n        else \"do_not_promote\",\n        \"shard_count\": shard_count,\n        \"accepted_rows\": accepted_rows,\n        \"quarantined_rows\": quarantined_rows,\n        \"total_input_rows\": accepted_rows + quarantined_rows,\n        \"quarantine_rate\": quarantined_rows / max(accepted_rows + quarantined_rows, 1),\n        \"reports\": tolerance_reports,\n    }\n    atomic_write_json(audit_dir / f\"{run_id}.tolerance_summary.json\", tolerance_summary)\n    return tolerance_summary"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 1733,
+      "line_start": 1729,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _normalise_confidence(self, value: str) -> str:\n        cleaned = value.strip().lower()\n        if cleaned not in _VALID_CONFIDENCE:\n            return \"medium\"\n        return cleaned"
+    },
+    {
+      "git_blob": "1daef0e58852c8832de023d2243c2f006169d294",
+      "line_end": 202,
+      "line_start": 138,
+      "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def build_force_comparison_benchmark(\n    *,\n    surfaces: Mapping[str, tuple[str, list[dict[str, Any]], list[dict[str, Any]]]],\n    rows_per_source_profile: int = 128,\n    required_profiles: tuple[str, ...] = V27_REQUIRED_PROFILES,\n) -> tuple[list[dict[str, Any]], dict[str, Any]]:\n    \"\"\"Freeze a balanced force bridge while preserving each row's source surface.\"\"\"\n\n    if rows_per_source_profile <= 0:\n        raise ValueError(\"rows_per_source_profile must be positive\")\n    canonical_surfaces = {\n        comparison_source: (\n            _canonical_rows(train_rows, comparison_source=comparison_source, expected_surface=expected_surface),\n            _canonical_rows(validation_rows, comparison_source=comparison_source, expected_surface=expected_surface),\n        )\n        for comparison_source, (expected_surface, train_rows, validation_rows) in surfaces.items()\n    }\n    selected: list[dict[str, Any]] = []\n    coverage: dict[str, dict[str, int]] = {}\n    split_checks: dict[str, bool] = {}\n    for source, (train_rows, validation_rows) in canonical_surfaces.items():\n        train_ids = {force_comparison_record_identity(row) for row in train_rows}\n        validation_ids = {force_comparison_record_identity(row) for row in validation_rows}\n        split_checks[source] = not bool(train_ids & validation_ids)\n        if not split_checks[source]:\n            raise ValueError(f\"{source} force comparison surface leaks train rows into validation\")\n        grouped = _group(validation_rows)\n        coverage[source] = {}\n        for profile in required_profiles:\n            rows = grouped[(source, profile)]\n            coverage[source][profile] = len(rows)\n            if len(rows) < rows_per_source_profile:\n                raise ValueError(\n                    f\"{source} profile {profile!r} has {len(rows)} validation rows; requires {rows_per_source_profile}\"\n                )\n            selected.extend(rows[:rows_per_source_profile])\n    selected.sort(\n        key=lambda row: (\n            str(row[\"force_comparison_source\"]),\n            _profile(row),\n            force_comparison_record_identity(row),\n        )\n    )\n    source_counts = Counter(str(row[\"force_comparison_source\"]) for row in selected)\n    profile_counts = Counter(_profile(row) for row in selected)\n    contract_id = _contract_id(selected, rows_per_source_profile=rows_per_source_profile)\n    manifest = {\n        \"schema\": SCHEMA,\n        \"contract_id\": contract_id,\n        \"metric_contract\": METRIC_CONTRACT,\n        \"aggregation\": \"macro_mean_over_equal_source_profile_cells\",\n        \"sources\": list(canonical_surfaces),\n        \"source_surfaces\": {source: expected for source, (expected, _, _) in surfaces.items()},\n        \"required_profiles\": list(required_profiles),\n        \"rows_per_source_profile\": rows_per_source_profile,\n        \"rows\": len(selected),\n        \"source_counts\": dict(sorted(source_counts.items())),\n        \"profile_counts\": dict(sorted(profile_counts.items())),\n        \"source_profile_available_validation_rows\": coverage,\n        \"split_checks\": split_checks,\n        \"source_disjoint\": all(split_checks.values()),\n        \"force_units\": \"eV/angstrom\",\n        \"energy_reference_policy\": \"force_metrics_only; energy references are not compared\",\n    }\n    return selected, manifest"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

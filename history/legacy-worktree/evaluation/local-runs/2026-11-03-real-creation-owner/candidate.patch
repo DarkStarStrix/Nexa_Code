@@ -1,0 +1,36 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -394,7 +394,7 @@
+         w for w in terms if w not in ignored and not w.endswith("ly") and tokens(w)
+     ][:4]
+     asks_actor = re.search(r"\bwhich\s+([a-z]+)\s+", query.lower())
+-    scoped_subject = re.search(r"\bwhere\s+(?:does|do)\s+(.+?)\s+(?:reject\w*|enforc\w*|validat\w*|load\w*|stor\w*|return\w*|preserv\w*)\b", query.lower())
++    scoped_subject = re.search(r"\bwhere\s+(?:does|do)\s+(.+?)\s+(?:(?:automatically\s+)?creat\w*|reject\w*|enforc\w*|validat\w*|load\w*|stor\w*|return\w*|preserv\w*)\b", query.lower())
+     required_subject = (tokens(scoped_subject[1]) - {"the", "this", "that", "selected", "local", "shared", "its"}) if scoped_subject else set()
+ 
+     requirement = re.search(r"\bwhere\s+(?:does|do)\s+(.+?)\s+requir\w*\b", query.lower())
+@@ -433,6 +433,7 @@
+     with revision_snapshot(revision, scope, limit) as (db, params, result):
+         pair = None
+         assertion = None
++        hints = {word.lower() for word in re.findall(r"\b[A-Z]{2,}\b", query)}
+         route_reason = None
+         units = conversion_request(query)
+         explicit = re.search(r"\b(?:silently|automatically)\s+([a-z]+)\b", query.lower())
+@@ -526,7 +527,6 @@
+                     reason="No candidate passage shows an explicit call supporting the requested action.",
+                 )
+         elif limit >= 2 and not early:
+-            hints = {word.lower() for word in re.findall(r"\b[A-Z]{2,}\b", query)}
+             lexical_tests = [row for row in primary[0][:12]
+                              if PurePosixPath(os.fsdecode(row[0])).name.startswith("test_")] if primary else []
+             seeds = list(dict.fromkeys([*lexical_tests, *rows[:12]]))
+@@ -657,7 +657,7 @@
+                 if len(calls) == 1:
+                     line = calls[0].lineno
+                     rows[index] = (row[0],row[1],"text",fn.name,line,line,data[1][line-1])
+-        if evidence_only and scope and not (pair or assertion or units or explicit):
++        if evidence_only and scope and not (pair or assertion or units) and (not explicit or explicit[1].startswith("creat")):
+             if not supports_scoped_question(rows, terms, query, hints):
+                 rows = []
+                 result["reason"] = "No shortlisted passage sufficiently supports the requested subject in this scope."

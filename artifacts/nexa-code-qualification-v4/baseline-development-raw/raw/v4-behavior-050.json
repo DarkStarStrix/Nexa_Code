@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/distill/sample_gate.py\":37-38 (anchor 37, blob 183877ee19bb52c5333127d6cf0679bc71798a78)\n    def rejection_rate(self) -> float:\n        return 1.0 - self.acceptance_rate\nimplementation \"nexa_data/distill/sample_gate.py\":31-34 (anchor 31, blob 183877ee19bb52c5333127d6cf0679bc71798a78)\n    def acceptance_rate(self) -> float:\n        if self.total_samples == 0:\n            return 0.0\n        return self.accepted / self.total_samples",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 37,
+        "blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 38,
+        "match_terms": [
+          "acceptance",
+          "filter",
+          "rejection",
+          "sample",
+          "stat"
+        ],
+        "operations": [],
+        "path": "nexa_data/distill/sample_gate.py",
+        "role": "implementation",
+        "start_line": 37,
+        "symbol": "FilterStats.rejection_rate",
+        "text": "    def rejection_rate(self) -> float:\n        return 1.0 - self.acceptance_rate"
+      },
+      {
+        "anchor_line": 31,
+        "blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 34,
+        "match_terms": [
+          "acceptance",
+          "filter",
+          "sample",
+          "stat"
+        ],
+        "operations": [],
+        "path": "nexa_data/distill/sample_gate.py",
+        "role": "implementation",
+        "start_line": 31,
+        "symbol": "FilterStats.acceptance_rate",
+        "text": "    def acceptance_rate(self) -> float:\n        if self.total_samples == 0:\n            return 0.0\n        return self.accepted / self.total_samples"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 23,
+        "path": "nexa_compute/data/qa/dedup.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-014",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "literal_anchors": [
+              "def minhash_deduplicate(",
+              "records: Iterable[Mapping[str, object]],",
+              "*,"
+            ],
+            "path": "nexa_compute/data/qa/dedup.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "94359a00a6b29b9d6158717811938a16234ab97b1f3760f03037d0648c7c0609",
+            "symbols": [
+              {
+                "line_end": 37,
+                "line_start": 23,
+                "symbol": "minhash_deduplicate"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The named MinHash stub only counts records and returns zero duplicates; key_fn and threshold have no use in its body. Covered: No signature comparison or threshold application in current stub Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Current implementation counts the iterable and reports zero duplicates; key_fn and threshold unused."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 23,
+        "path": "nexa_compute/data/qa/dedup.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 23,
+        "path": "nexa_compute/data/qa/dedup.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5fb355fe0bc784364ab5ce364f221dd39a55136cacda1e28731fb0ff4b1b98ec",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "388260593dd9a511b8ba65fb0bd578204c6037d36d54743ae4603b911ab4c1a0",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "94359a00a6b29b9d6158717811938a16234ab97b1f3760f03037d0648c7c0609",
+        "state": "pass"
+      },
+      "passage_sha256": "9874eb6f4687f9e6429f3addfc24e4ca90302c833f90da27cd777bd3481f4fcb",
+      "relevance": {
+        "reason": "The named MinHash stub only counts records and returns zero duplicates; key_fn and threshold have no use in its body.",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The named MinHash stub only counts records and returns zero duplicates; key_fn and threshold have no use in its body.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 23,
+        "path": "nexa_compute/data/qa/dedup.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "9cb44fd0ae866621b792805eb50b7d407dc42777f77c1696576dd30387e0b639",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 23,
+        "path": "nexa_compute/data/qa/dedup.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

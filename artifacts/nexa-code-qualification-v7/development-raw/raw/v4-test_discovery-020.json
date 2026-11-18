@@ -1,0 +1,63 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/production/test_production_contracts.py\":34-51 (anchor 34, blob d0554cff910c6bed615fce46e81f6c6471b2d81a)\ndef test_project_contract_creates_standard_work_order_payload() -> None:\n    contract = ProjectProductionContract(project_slug=\"Demo_Project\", bucket=\"demo-bucket\")\n\n    payload = contract.make_work_order(\n        work_order_id=\"demo-0001\",\n        input_refs=[\"raw/demo/input.jsonl\"],\n        shard_index=7,\n        source=\"demo_source\",\n        source_version=\"2026\",\n        phase=\"phase_000_smoke\",\n    )\n\n    assert payload[\"project_slug\"] == \"Demo_Project\"\n    assert payload[\"work_order_id\"] == \"demo-0001\"\n    assert payload[\"source\"] == \"demo_source\"\n    assert payload[\"split\"] == \"staging/all\"\n    assert payload[\"target_shard_size_bytes\"] == DEFAULT_TARGET_SHARD_SIZE_BYTES\n    assert payload[\"created_at_utc\"].endswith(\"Z\")\ntest \"tests/core/test_core_units.py\":441-447 (anchor 441, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_raises_on_size_mismatch(self, tmp_path):\n        src = tmp_path / \"src.bin\"\n        dst = tmp_path / \"dst.bin\"\n        src.write_bytes(b\"abc\")\n        dst.write_bytes(b\"ab\")\n        with pytest.raises(IOError, match=\"size mismatch\"):\n            _verify_checksum(src, dst)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 34,
+        "blob": "d0554cff910c6bed615fce46e81f6c6471b2d81a",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 51,
+        "match_terms": [
+          "byte",
+          "size"
+        ],
+        "operations": [],
+        "path": "tests/production/test_production_contracts.py",
+        "role": "test",
+        "start_line": 34,
+        "symbol": "test_project_contract_creates_standard_work_order_payload",
+        "text": "def test_project_contract_creates_standard_work_order_payload() -> None:\n    contract = ProjectProductionContract(project_slug=\"Demo_Project\", bucket=\"demo-bucket\")\n\n    payload = contract.make_work_order(\n        work_order_id=\"demo-0001\",\n        input_refs=[\"raw/demo/input.jsonl\"],\n        shard_index=7,\n        source=\"demo_source\",\n        source_version=\"2026\",\n        phase=\"phase_000_smoke\",\n    )\n\n    assert payload[\"project_slug\"] == \"Demo_Project\"\n    assert payload[\"work_order_id\"] == \"demo-0001\"\n    assert payload[\"source\"] == \"demo_source\"\n    assert payload[\"split\"] == \"staging/all\"\n    assert payload[\"target_shard_size_bytes\"] == DEFAULT_TARGET_SHARD_SIZE_BYTES\n    assert payload[\"created_at_utc\"].endswith(\"Z\")"
+      },
+      {
+        "anchor_line": 441,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 447,
+        "match_terms": [
+          "byte",
+          "checksum",
+          "size"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 441,
+        "symbol": "TestVerifyChecksum.test_raises_on_size_mismatch",
+        "text": "    def test_raises_on_size_mismatch(self, tmp_path):\n        src = tmp_path / \"src.bin\"\n        dst = tmp_path / \"dst.bin\"\n        src.write_bytes(b\"abc\")\n        dst.write_bytes(b\"ab\")\n        with pytest.raises(IOError, match=\"size mismatch\"):\n            _verify_checksum(src, dst)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

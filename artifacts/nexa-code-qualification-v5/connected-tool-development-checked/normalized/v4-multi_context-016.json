@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8117d2919b3e5bb1ffe5b82320c35993df6e5bbb",
+      "line_end": 665,
+      "line_start": 612,
+      "path": "nexa_evals/adapters/materials/relaxability.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _relaxation_result_row(\n    *,\n    entry: dict[str, Any],\n    structure_index: int,\n    final_atoms: Any | None,\n    energy: float | None,\n    converged: bool,\n    evaluated: bool,\n    allowed_numbers: set[int],\n    lemat_radius_margin: float,\n    np: Any,\n) -> dict[str, Any]:\n    row: dict[str, Any] = {\n        \"structure_index\": int(structure_index),\n        \"cif_path\": str(entry[\"cif_path\"]),\n        \"formula\": entry[\"formula\"],\n        \"evaluated\": bool(evaluated),\n        \"converged\": bool(converged),\n        \"energy_ev\": energy,\n    }\n    structure = entry[\"structure\"]\n    if final_atoms is not None:\n        from pymatgen.io.ase import AseAtomsAdaptor\n\n        structure = AseAtomsAdaptor.get_structure(final_atoms)\n        row[\"formula\"] = structure.composition.reduced_formula\n        row[\"max_force_ev_per_angstrom\"] = _safe_max_force(final_atoms, np=np)\n        row[\"stress_norm\"] = _safe_stress_norm(final_atoms, np=np)\n    atom_count = int(structure.num_sites)\n    atomic_numbers = [int(site.specie.Z) for site in structure]\n    geometry = _structure_geometry_metrics(structure, np=np)\n    lemat = _structure_lemat_radius_metrics(structure, margin=float(lemat_radius_margin), np=np)\n    allowed = _allowed_elements(atomic_numbers, allowed_numbers)\n    charge = _charge_neutral(atomic_numbers)\n    benchmark_valid = bool(\n        allowed and charge and lemat[\"lemat_distance_valid\"] and geometry[\"valid_geometry_rate\"] >= 1.0\n    )\n    row[\"atom_count\"] = atom_count\n    if energy is not None and atom_count > 0:\n        row[\"energy_per_atom_ev\"] = float(energy) / atom_count\n    row[\"post_relax_validity\"] = {\n        \"allowed_elements\": allowed,\n        \"charge_neutral\": charge,\n        \"strict_valid\": bool(geometry[\"valid_geometry_rate\"] >= 1.0),\n        \"lemat_distance_valid\": bool(lemat[\"lemat_distance_valid\"]),\n        \"benchmark_valid\": benchmark_valid,\n        \"atom_count\": atom_count,\n        \"unique_element_count\": len(structure.composition.elements),\n        \"min_distance_angstrom\": float(geometry[\"min_distance_angstrom\"]),\n        \"valid_geometry_rate\": float(geometry[\"valid_geometry_rate\"]),\n        \"lemat_radius_min_ratio\": float(lemat[\"lemat_radius_min_ratio\"]),\n        \"lemat_radius_violation_rate\": float(lemat[\"lemat_radius_violation_rate\"]),\n    }\n    return row"
+    },
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 64,
+      "line_start": 58,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.metric:\n            raise ValueError(\"measurement identity is invalid\")\n        if self.status == \"valid\" and (self.value is None or not math.isfinite(self.value)):\n            raise ValueError(\"valid measurements require finite values\")\n        if self.weight is not None and (not math.isfinite(self.weight) or self.weight < 0):\n            raise ValueError(\"measurement weight must be finite and non-negative\")"
+    },
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 5095,
+      "line_start": 5079,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _profile_native_no_repair_accounting(selection: dict[str, Any]) -> bool:\n    contract = str(selection.get(\"generator_contract\", \"native\"))\n    learned_contract_valid = contract != LEARNED_FACTORIZED_NATIVE_CONTRACT or (\n        selection.get(\"learned_factorized_decoders\") == [\"autoregressive_element_count_v1\"]\n        and bool(selection.get(\"learned_factorized_native_unconstrained\"))\n        and selection.get(\"generation_claim_scope\")\n        == \"fully_chemistry_masked_template_geometry_conditioned_composition\"\n    )\n    return (\n        contract in {\"native\", LEARNED_FACTORIZED_NATIVE_CONTRACT}\n        and learned_contract_valid\n        and bool(selection.get(\"sampler_composition_first\")) is False\n        and bool(selection.get(\"sampler_lemat_projection\")) is False\n        and bool(selection.get(\"lemat_geometry_bridge\")) is False\n        and bool(selection.get(\"volume_lattice_scale_bridge\")) is False\n        and bool(selection.get(\"project_allowed_elements\")) is False\n    )"
+    },
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 25,
+      "line_start": 24,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def report(self) -> str:\n        return \"\\n\".join(self.messages)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

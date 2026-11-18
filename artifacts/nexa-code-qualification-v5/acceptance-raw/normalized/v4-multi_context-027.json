@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 88,
+      "line_start": 74,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        seen: set[str] = set()\n        for record in self.observations:\n            record.validate()\n            if record.observation_id in seen:\n                raise ValueError(f\"duplicate observation: {record.observation_id}\")\n            seen.add(record.observation_id)\n            if record.protocol_id and record.protocol_id != self.protocol_id:\n                raise ValueError(\"observation protocol does not match bundle\")\n        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")"
+    },
+    {
+      "git_blob": "e320588fe305dea20a06303ba13e1a8d0a6d4da6",
+      "line_end": 78,
+      "line_start": 25,
+      "path": "docs/projects/Nexa_Sci/results/reports/cycle6-20261014/evidence/final-integrity-verifier.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def verify_final_integrity(root, expected_manifest_sha=EXPECTED_PREPARED_SHA):\n    from nexa_compute.core.readiness import digest_file, require_ready\n\n    prepared = root / \"inputs/prepared\"\n    if digest_file(prepared / \"manifest.json\") != expected_manifest_sha:\n        raise ValueError(\"prepared manifest changed after original admission\")\n    manifest = require_ready(prepared, \"nexa.prepared_data.v1\")\n    sync = json.loads((root / \"receipts/required_sync_verification.json\").read_text())\n    if sync.get(\"passed\") is not True:\n        raise ValueError(\"native durable verification is incomplete\")\n    durable = sync[\"required_paths\"][\"artifacts\"]\n    checkpoints = {}\n    for arm in (\"D11\", \"M11\"):\n        relative = f\"outputs/arms/{arm}/pretrain/step-007629.pt\"\n        checkpoint = root / relative\n        observed = digest_file(checkpoint)\n        evaluation = json.loads((root / f\"outputs/campaign/eval-{arm}-7629.json\").read_text())\n        completion = json.loads((root / f\"outputs/campaign/continuation-{arm}-7629.json\").read_text())\n        result = json.loads((root / f\"outputs/arms/{arm}/pretrain/result.json\").read_text())\n        if (\n            evaluation.get(\"arm\") != arm\n            or evaluation.get(\"step\") != 7629\n            or evaluation.get(\"prepared_manifest_sha256\") != expected_manifest_sha\n            or evaluation.get(\"checkpoint_sha256\") != observed\n            or evaluation[\"validation\"].get(\"predicted_tokens\") != 4999168\n        ):\n            raise ValueError(\"final evaluation is not bound to current checkpoint and data\")\n        contract = root / f\"repo/projects/nexa_sci/manifests/{root.name}-{arm}.json\"\n        if (\n            completion.get(\"arm\") != arm\n            or completion.get(\"step\") != 7629\n            or completion.get(\"checkpoint_sha256\") != observed\n            or completion.get(\"contract_sha256\") != digest_file(contract)\n        ):\n            raise ValueError(\"final checkpoint or continuation contract changed\")\n        if (\n            result.get(\"passed\") is not True\n            or result.get(\"steps\") != 7629\n            or result.get(\"prepared_manifest_sha256\") != expected_manifest_sha\n        ):\n            raise ValueError(\"final training result is incomplete or stale\")\n        if not any(\n            row.get(\"path\") == relative and row.get(\"verified\") is True and row.get(\"sha256\") == observed\n            for row in durable\n        ):\n            raise ValueError(\"final checkpoint identity does not match durable verification\")\n        checkpoints[arm] = {\"sha256\": observed, \"bytes\": checkpoint.stat().st_size}\n    return {\n        \"passed\": True,\n        \"prepared_manifest_sha256\": expected_manifest_sha,\n        \"prepared_payloads_rehashed\": len(manifest.get(\"files\", [])),\n        \"final_checkpoints\": checkpoints,\n        \"verification_scope\": \"fresh VM-side hashes against admission, evaluation, continuation and native durable receipts\",\n    }"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/lineage.py\":39-40 (anchor 39, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def add_edge(self, source: str, target: str, type: str) -> None:\n        self.edges.append(LineageEdge(source, target, type))\nimplementation \"nexa_infra/experiments/lineage.py\":90-99 (anchor 90, blob 3819f266abfb7f9dc1a47b18d17fad4e2f37c058)\n    def record_artifact(self, *, role: str, path: Path, uri: str | None = None) -> dict[str, Any]:\n        record = {\n            \"role\": role,\n            \"path\": str(path),\n            \"uri\": uri,\n            \"bytes\": path.stat().st_size,\n            \"sha256\": sha256_file(path),\n        }\n        self.append(\"artifact_recorded\", record)\n        return record\nimplementation \"nexa_infra/experiments/lineage.py\":101-107 (anchor 101, blob 3819f266abfb7f9dc1a47b18d17fad4e2f37c058)\n    def record_receipt(self, name: str, path: Path) -> dict[str, Any]:\n        record = self.record_artifact(role=f\"receipt:{name}\", path=path)\n        manifest = self.read_manifest()\n        manifest.receipts[name] = str(path)\n        manifest.updated_at_utc = utc_now()\n        atomic_write_json(self.manifest_path, manifest.model_dump(mode=\"json\"))\n        return record\nimplementation \"nexa_models/adapters/materials/foundation_residual_field.py\":281-281 (anchor 281, blob 1f20deeb861b1f0b19755a6ff7c70e89ae647d8e)\n        return _Field()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/lineage.py",
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "start_line": 39,
+        "end_line": 40,
+        "text": "    def add_edge(self, source: str, target: str, type: str) -> None:\n        self.edges.append(LineageEdge(source, target, type))",
+        "anchor_line": 39,
+        "encoding": "utf-8",
+        "symbol": "LineageGraph.add_edge",
+        "match_terms": [
+          "edge",
+          "lineage"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/lineage.py",
+        "blob": "3819f266abfb7f9dc1a47b18d17fad4e2f37c058",
+        "start_line": 90,
+        "end_line": 99,
+        "text": "    def record_artifact(self, *, role: str, path: Path, uri: str | None = None) -> dict[str, Any]:\n        record = {\n            \"role\": role,\n            \"path\": str(path),\n            \"uri\": uri,\n            \"bytes\": path.stat().st_size,\n            \"sha256\": sha256_file(path),\n        }\n        self.append(\"artifact_recorded\", record)\n        return record",
+        "anchor_line": 90,
+        "encoding": "utf-8",
+        "symbol": "LineageLedger.record_artifact",
+        "match_terms": [
+          "lineage",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/lineage.py",
+        "blob": "3819f266abfb7f9dc1a47b18d17fad4e2f37c058",
+        "start_line": 101,
+        "end_line": 107,
+        "text": "    def record_receipt(self, name: str, path: Path) -> dict[str, Any]:\n        record = self.record_artifact(role=f\"receipt:{name}\", path=path)\n        manifest = self.read_manifest()\n        manifest.receipts[name] = str(path)\n        manifest.updated_at_utc = utc_now()\n        atomic_write_json(self.manifest_path, manifest.model_dump(mode=\"json\"))\n        return record",
+        "anchor_line": 101,
+        "encoding": "utf-8",
+        "symbol": "LineageLedger.record_receipt",
+        "match_terms": [
+          "lineage",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "blob": "1f20deeb861b1f0b19755a6ff7c70e89ae647d8e",
+        "start_line": 281,
+        "end_line": 281,
+        "text": "        return _Field()",
+        "anchor_line": 281,
+        "encoding": "utf-8",
+        "symbol": "FoundationResidualField.build",
+        "match_terms": [
+          "direction",
+          "field"
+        ],
+        "operations": [],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

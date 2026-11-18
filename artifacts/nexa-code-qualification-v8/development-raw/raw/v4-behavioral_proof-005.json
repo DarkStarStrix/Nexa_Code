@@ -1,0 +1,44 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_nexamat_metastability_first.py\":318-343 (anchor 318, blob 7ec804402b88661beaaaff5db67f34d91628eeab)\ndef test_metastability_causal_gate_and_checkpoint_key_are_evidence_first() -> None:\n    passing = {\n        \"frozen_critic_hash_unchanged\": True,\n        \"frozen_critic_gradient_parameters\": 0,\n        \"coordinate_rms_from_baseline\": 0.01,\n        \"mean_preference_delta\": 0.02,\n        \"coordinate_contraction\": 0.1,\n        \"lattice_contraction\": 0.1,\n        \"pair_distance_contraction\": 0.1,\n    }\n    assert metastability_causal_gate(passing)[\"passed\"] is True\n\n    external_winner = {\n        \"external_evidence_available\": True,\n        \"external_msun_count\": 1,\n        \"external_near_hull_count\": 1,\n        \"external_metastable_count\": 1,\n        \"external_mean_e_above_hull\": 0.2,\n        \"val_loss\": 100.0,\n    }\n    proxy_winner = {\n        \"external_evidence_available\": False,\n        \"frozen_critic_enrichment\": 1.0,\n        \"val_loss\": 0.0,\n    }\n    assert metastability_checkpoint_key(external_winner) > metastability_checkpoint_key(proxy_winner)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 318,
+        "blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 343,
+        "match_terms": [
+          "key"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_metastability_first.py",
+        "role": "test",
+        "start_line": 318,
+        "symbol": "test_metastability_causal_gate_and_checkpoint_key_are_evidence_first",
+        "text": "def test_metastability_causal_gate_and_checkpoint_key_are_evidence_first() -> None:\n    passing = {\n        \"frozen_critic_hash_unchanged\": True,\n        \"frozen_critic_gradient_parameters\": 0,\n        \"coordinate_rms_from_baseline\": 0.01,\n        \"mean_preference_delta\": 0.02,\n        \"coordinate_contraction\": 0.1,\n        \"lattice_contraction\": 0.1,\n        \"pair_distance_contraction\": 0.1,\n    }\n    assert metastability_causal_gate(passing)[\"passed\"] is True\n\n    external_winner = {\n        \"external_evidence_available\": True,\n        \"external_msun_count\": 1,\n        \"external_near_hull_count\": 1,\n        \"external_metastable_count\": 1,\n        \"external_mean_e_above_hull\": 0.2,\n        \"val_loss\": 100.0,\n    }\n    proxy_winner = {\n        \"external_evidence_available\": False,\n        \"frozen_critic_enrichment\": 1.0,\n        \"val_loss\": 0.0,\n    }\n    assert metastability_checkpoint_key(external_winner) > metastability_checkpoint_key(proxy_winner)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

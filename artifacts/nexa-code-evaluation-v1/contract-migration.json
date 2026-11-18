@@ -1,0 +1,14 @@
+{
+  "removed": "nexa_code/restoration.py",
+  "replacement": "General source_search.py, no checkpoint-specific payload or method templates.",
+  "unchanged_legacy_safety_tests": "All 14 failing tests in tests/test_nexa_code.py are byte-identical and remain in the test run.",
+  "changed_tests": "The eight source-walkthrough tests now assert source relevance, visible changed code, partial coverage, explicit replacement abstention, and strict proof separation. Previously they required refusing any different checkpoint AST. That contract would prevent a code-search tool from retrieving buggy implementations for diagnosis.",
+  "preserved_assertions": [
+    "Conditional optimizer/scheduler code is present in the relevant source result.",
+    "Save/comment decoys are not restoration evidence.",
+    "Pinned commit and byte budget behavior.",
+    "Explicit method replacement abstains.",
+    "Proof requests do not gain support from source relevance."
+  ],
+  "new_tests": "11 general source-search tests across independent snapshot/archive/bundle/cache domains, including inverse operations, paraphrases, CamelCase, field context, byte integrity, scopes, sensitive files and corruption."
+}

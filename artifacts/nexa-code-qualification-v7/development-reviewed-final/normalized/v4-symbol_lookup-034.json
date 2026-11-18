@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "c19797cb149d5053d594c0d5635382257baa2125",
+      "line_end": 82,
+      "line_start": 57,
+      "path": "nexa_data/distill/utils/filters.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags"
+    },
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 2156,
+      "line_start": 2129,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    if logits.ndim != 3:\n        raise ValueError(\"native allowed-only sampler expects atom_logits with shape [batch, atoms, classes]\")\n    mask = atom_mask.to(device=logits.device, dtype=torch.bool)\n    sampled = logits.argmax(dim=-1).masked_fill(~mask, 0).detach().clone()\n    frac = torch.as_tensor(fractional_positions).detach().cpu()\n    cells = torch.as_tensor(lattice).detach().cpu()\n    allowed = [int(value) for value in sorted(allowed_numbers) if 0 <= int(value) < int(logits.shape[-1])]\n\n    records: list[dict[str, Any]] = []\n    success_count = 0\n    changed_site_count = 0\n    total_active_sites = 0\n    charge_neutral_count = 0\n    lemat_valid_count = 0\n\n    if not allowed:\n        row_count = int(logits.shape[0])\n        return sampled, {\n            \"policy\": \"native_sampler_allowed_only\",\n            \"applied\": False,\n            \"row_count\": row_count,\n            \"failure_reason\": \"no_allowed_numbers_in_logits\",\n            \"projection_success_count\": 0,\n            \"projection_success_rate\": 0.0,\n            \"records\": [],\n        }\n\n    allowed_tensor = torch.as_tensor(allowed, dtype=torch.long, device=logits.device)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

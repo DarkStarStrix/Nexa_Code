@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+      "line_end": 40,
+      "line_start": 29,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1"
+    },
+    {
+      "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+      "line_end": 131,
+      "line_start": 109,
+      "path": "nexa_compute/clients/openrouter.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self, config: OpenRouterConfig) -> None:\n        self._config = config\n        self._session = requests.Session()\n        self._session.headers.update(\n            {\n                \"Authorization\": f\"Bearer {self._config.resolved_api_key()}\",\n                \"Content-Type\": \"application/json\",\n            }\n        )\n        self._session.headers.update(config.headers)\n        self._retry_policy = RetryPolicy(\n            max_attempts=max(1, config.max_retries),\n            base_delay=max(0.1, config.retry_backoff),\n            max_delay=max(0.1, config.retry_backoff * 8),\n            jitter=min(max(config.retry_jitter, 0.0), 1.0),\n            retry_exceptions=(requests.RequestException, OpenRouterTransientError),\n            non_retry_exceptions=(OpenRouterFatalError,),\n        )\n        self._breaker = CircuitBreaker(\n            failure_threshold=config.circuit_breaker_failure_threshold,\n            recovery_timeout=config.circuit_breaker_recovery_seconds,\n            half_open_max_calls=config.circuit_breaker_half_open_max_calls,\n        )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

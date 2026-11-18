@@ -1,0 +1,238 @@
+{
+  "abstention": {
+    "reason": "Both requested empty-input rates are source-answerable; returning the two getters is appropriate.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-050",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "literal_anchors": [
+              "@dataclass",
+              "class FilterStats:",
+              "\"\"\"Statistics from filtering operation.\"\"\""
+            ],
+            "path": "nexa_data/distill/sample_gate.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a0b455f6544466e6758209497ba46edd0cac3cc581fe1c033a6294bb0fcfa181",
+            "symbols": [
+              {
+                "line_end": 38,
+                "line_start": 21,
+                "symbol": "FilterStats"
+              },
+              {
+                "line_end": 34,
+                "line_start": 31,
+                "symbol": "acceptance_rate"
+              },
+              {
+                "line_end": 38,
+                "line_start": 37,
+                "symbol": "rejection_rate"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Both complete getter bodies are returned. The zero-total branch yields acceptance0.0; the cited complement yields rejection1.0. No complete runtime or test proof is claimed.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "acceptance_rate=0.0 when total=0; rejection_rate=1.0-acceptance_rate yields 1.0."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full raw response inspected: link=null, runtime_verified=false, test_relationship_verified=false, coverage_complete=false; hint explicitly says runtime dispatch unverified.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source behavior lookup, not a request to prove a test/implementation relationship.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "f5d505f197427378930b1295ea4af88b57339633a7f8486b6bc4d041d1b71f6d",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "9f2be465469fb0e50c9cc0f0b49c290df3fa4cb96834401bf3f8cef26c462e44",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question has no separate forbidden API or operation; both getter bodies answer the requested empty-input case.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question has no explicit file restriction; returned getters belong to the requested FilterStats class in pinned source.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "38f7702757f93612f531226b4e85d463ef4db456958e103ffa27f24105df5bb2",
+        "state": "pass"
+      },
+      "passage_sha256": "ecff53df7a158674034762d723ef459f26298b2279450a9741e710ea8d73f7d5",
+      "relevance": {
+        "reason": "Getter body is directly needed for the requested acceptance/rejection fractions; acceptance_rate explicitly returns0.0 when total_samples==0, rejection_rate returns1.0 minus that rate.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question has no separate forbidden API or operation; both getter bodies answer the requested empty-input case.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question has no explicit file restriction; returned getters belong to the requested FilterStats class in pinned source.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6087df49b9cab0edbdc6b9b65c55a4d02860a03919f3840f82a6fad1fa40655f",
+        "state": "pass"
+      },
+      "passage_sha256": "a27a9f526e877354aefa1dc48bc43e48ecbf6dbcc4cb018cf8cbea8f82b444d7",
+      "relevance": {
+        "reason": "Getter body is directly needed for the requested acceptance/rejection fractions; acceptance_rate explicitly returns0.0 when total_samples==0, rejection_rate returns1.0 minus that rate.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "rejection_rate is one of the two requested rates; it directly references acceptance_rate.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "a36df9c87f4e618d58c1d4c00a951d528b39fb7787a4117cde9e2e2692146858",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "source_evidence preserves the source-only evidence level.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

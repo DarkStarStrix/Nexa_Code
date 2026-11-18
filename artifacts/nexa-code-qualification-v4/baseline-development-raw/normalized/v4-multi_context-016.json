@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 5095,
+      "line_start": 5079,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "def _profile_native_no_repair_accounting(selection: dict[str, Any]) -> bool:\n    contract = str(selection.get(\"generator_contract\", \"native\"))\n    learned_contract_valid = contract != LEARNED_FACTORIZED_NATIVE_CONTRACT or (\n        selection.get(\"learned_factorized_decoders\") == [\"autoregressive_element_count_v1\"]\n        and bool(selection.get(\"learned_factorized_native_unconstrained\"))\n        and selection.get(\"generation_claim_scope\")\n        == \"fully_chemistry_masked_template_geometry_conditioned_composition\"\n    )\n    return (\n        contract in {\"native\", LEARNED_FACTORIZED_NATIVE_CONTRACT}\n        and learned_contract_valid\n        and bool(selection.get(\"sampler_composition_first\")) is False\n        and bool(selection.get(\"sampler_lemat_projection\")) is False\n        and bool(selection.get(\"lemat_geometry_bridge\")) is False\n        and bool(selection.get(\"volume_lattice_scale_bridge\")) is False\n        and bool(selection.get(\"project_allowed_elements\")) is False\n    )"
+    },
+    {
+      "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+      "line_end": 94,
+      "line_start": 77,
+      "path": "nexa_data/distill/filter_pairs.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "def run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")"
+    },
+    {
+      "git_blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+      "line_end": 61,
+      "line_start": 49,
+      "path": "nexa_data/distill/filter_pairs.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "def apply_filters(df: pd.DataFrame, config: LegacyFilterConfig) -> pd.DataFrame:\n    \"\"\"Apply heuristic filters to the DataFrame.\"\"\"\n\n    results, passes = [], []\n    for _, row in df.iterrows():\n        flags = basic_filters(row.to_dict(), config=config)\n        passes.append(flags[\"passes_all\"])\n        results.append(flags)\n\n    flags_df = pd.DataFrame(results)\n    combined = pd.concat([df.reset_index(drop=True), flags_df], axis=1)\n    combined[\"quality_pass\"] = passes\n    return combined"
+    },
+    {
+      "git_blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+      "line_end": 149,
+      "line_start": 143,
+      "path": "nexa_perf/core/research.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "    def accounting(self) -> Self:\n        ids = [attempt.attempt_id for attempt in self.attempts]\n        if len(ids) != len(set(ids)):\n            raise ValueError(\"duplicate attempt identity\")\n        if self.status == \"open\" and self.exhausted():\n            raise ValueError(\"exhausted campaign cannot remain open\")\n        return self"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

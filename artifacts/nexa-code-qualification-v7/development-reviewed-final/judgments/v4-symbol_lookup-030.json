@@ -1,0 +1,250 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-030",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "literal_anchors": [
+              "def _infer_task(checkpoint: dict[str, Any]) -> TaskKind:",
+              "task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")",
+              "if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "9636a226f7450104dbf2db4a29764a091e19dba93774e5c9516b556e20ea486e",
+            "symbols": [
+              {
+                "line_end": 116,
+                "line_start": 106,
+                "symbol": "_infer_task"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "_infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "_infer_task checks task/problem_type then output_dim and defaults to embedding."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full raw source-only response, verification flags and preserved reason inspected; no positive test/runtime/behavior-proof claim is emitted.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 116,
+        "line_start": 106,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Fresh requested source/proof/ambiguous-owner intent checked; _infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 116,
+        "line_start": 106,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "0ca5601d2a9b9a1d363c22e7c09bcf95d6f8bba5b4e414b7e4cc8910a35edf4b",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "e873c38d91905503022a76a01a6c95d4e87bcc905240c5fa8d55e84025d173e8",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; _infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9636a226f7450104dbf2db4a29764a091e19dba93774e5c9516b556e20ea486e",
+        "state": "pass"
+      },
+      "passage_sha256": "ed944bd81979496c0fbd50eb076537e6457a135cca59584d3bcdc1db2181fca9",
+      "relevance": {
+        "reason": "_infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task. Passage 0 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; _infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task.",
+        "source_refs": [
+          {
+            "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "line_end": 572,
+            "line_start": 550,
+            "path": "nexa_train/core/pipeline.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "line_end": 572,
+            "line_start": 550,
+            "path": "nexa_train/core/pipeline.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8a971adfa0905c154bee743978256ff19a4a5c5653ea2acebc4262528eddb9d7",
+        "state": "pass"
+      },
+      "passage_sha256": "1e616f00a6fc09e8b7e22c78ceb06bfabe02ffaaf3bea6e725becb2567525ceb",
+      "relevance": {
+        "reason": "_infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task. Passage 1 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+            "line_end": 572,
+            "line_start": 550,
+            "path": "nexa_train/core/pipeline.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "_infer_task supplies the exact explicit-task/output_dim fallback. Required training-resume checkpoint selection does not infer an inference task.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 116,
+        "line_start": 106,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "f1e56f9d1d5903bd20946826e19fcfcdfb2fe603761d526d6e821eb952c8bc68",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

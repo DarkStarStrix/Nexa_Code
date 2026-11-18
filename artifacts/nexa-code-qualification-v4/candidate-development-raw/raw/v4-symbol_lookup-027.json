@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_inference/serving/capabilities.py\":17-33 (anchor 17, blob bd35dda7519db15c542182cb2a4b2f2851a82224)\nclass ModelCapabilities(BaseModel):\n    \"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"\n\n    model_name: str\n    task: TaskKind = \"embedding\"\n    backend: BackendKind = \"hf_runtime\"\n    framework: str = \"torch\"\n    input_dim: Optional[int] = None\n    output_dim: Optional[int] = None\n    max_batch_size: int = 32\n    timeout_s: int = 30\n    device: Optional[str] = None\n    labels: list[str] = Field(default_factory=list)\n    architecture: Optional[str] = None\n    architecture_kwargs: dict[str, Any] = Field(default_factory=dict)\n    generation_kwargs: dict[str, Any] = Field(default_factory=dict)\n    metadata: dict[str, Any] = Field(default_factory=dict)\nimplementation \"nexa_compute/runtime/backends.py\":23-27 (anchor 23, blob 02152832e285f4b753ee8e3da4e338a321a665a6)\nclass BackendCapabilities(Protocol):\n    name: str\n    supports_gpu_uuid_allocation: bool\n    supports_managed_environment: bool\n    supports_remote_transport: bool\nimplementation \"nexa_evals/core/task.py\":35-38 (anchor 35, blob 9c10bac8eb5cbd2c10d767925508b689095b6bf6)\nclass EvalTask(Protocol):\n    \"\"\"Contract implemented by every evaluation task.\"\"\"\n\n    name: str\nimplementation \"nexa_evals/core/task.py\":46-49 (anchor 46, blob 9c10bac8eb5cbd2c10d767925508b689095b6bf6)\nclass EvidenceTask(Protocol):\n    \"\"\"Protocol task that produces immutable observations.\"\"\"\n\n    name: str",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 17,
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 33,
+        "match_terms": [
+          "backend",
+          "inference",
+          "name",
+          "task"
+        ],
+        "operations": [],
+        "path": "nexa_inference/serving/capabilities.py",
+        "role": "implementation",
+        "start_line": 17,
+        "symbol": "ModelCapabilities",
+        "text": "class ModelCapabilities(BaseModel):\n    \"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"\n\n    model_name: str\n    task: TaskKind = \"embedding\"\n    backend: BackendKind = \"hf_runtime\"\n    framework: str = \"torch\"\n    input_dim: Optional[int] = None\n    output_dim: Optional[int] = None\n    max_batch_size: int = 32\n    timeout_s: int = 30\n    device: Optional[str] = None\n    labels: list[str] = Field(default_factory=list)\n    architecture: Optional[str] = None\n    architecture_kwargs: dict[str, Any] = Field(default_factory=dict)\n    generation_kwargs: dict[str, Any] = Field(default_factory=dict)\n    metadata: dict[str, Any] = Field(default_factory=dict)"
+      },
+      {
+        "anchor_line": 23,
+        "blob": "02152832e285f4b753ee8e3da4e338a321a665a6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 27,
+        "match_terms": [
+          "backend",
+          "name"
+        ],
+        "operations": [],
+        "path": "nexa_compute/runtime/backends.py",
+        "role": "implementation",
+        "start_line": 23,
+        "symbol": "BackendCapabilities",
+        "text": "class BackendCapabilities(Protocol):\n    name: str\n    supports_gpu_uuid_allocation: bool\n    supports_managed_environment: bool\n    supports_remote_transport: bool"
+      },
+      {
+        "anchor_line": 35,
+        "blob": "9c10bac8eb5cbd2c10d767925508b689095b6bf6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 38,
+        "match_terms": [
+          "name",
+          "task"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/task.py",
+        "role": "implementation",
+        "start_line": 35,
+        "symbol": "EvalTask",
+        "text": "class EvalTask(Protocol):\n    \"\"\"Contract implemented by every evaluation task.\"\"\"\n\n    name: str"
+      },
+      {
+        "anchor_line": 46,
+        "blob": "9c10bac8eb5cbd2c10d767925508b689095b6bf6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 49,
+        "match_terms": [
+          "name",
+          "task"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/task.py",
+        "role": "implementation",
+        "start_line": 46,
+        "symbol": "EvidenceTask",
+        "text": "class EvidenceTask(Protocol):\n    \"\"\"Protocol task that produces immutable observations.\"\"\"\n\n    name: str"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

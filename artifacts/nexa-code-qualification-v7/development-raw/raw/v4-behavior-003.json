@@ -1,0 +1,44 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":60-63 (anchor 60, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def __init__(self, last_exception: BaseException, attempts: int) -> None:\n        super().__init__(f\"Operation failed after {attempts} attempts: {last_exception}\")\n        self.last_exception = last_exception\n        self.attempts = attempts",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 60,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 63,
+        "match_terms": [
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 60,
+        "symbol": "RetryError.__init__",
+        "text": "    def __init__(self, last_exception: BaseException, attempts: int) -> None:\n        super().__init__(f\"Operation failed after {attempts} attempts: {last_exception}\")\n        self.last_exception = last_exception\n        self.attempts = attempts"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

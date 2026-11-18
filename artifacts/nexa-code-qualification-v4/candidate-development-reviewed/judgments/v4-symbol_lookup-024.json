@@ -1,0 +1,380 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-024",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class PayloadRef:",
+              "uri: str"
+            ],
+            "path": "nexa_evals/core/evidence.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "23ef45d081bb949de28a9baae11d266b5923a9638e893fbf806bd5f32dfe9d75",
+            "symbols": [
+              {
+                "line_end": 24,
+                "line_start": 19,
+                "symbol": "PayloadRef"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "PayloadRef declares uri/digest/bytes/schema plus metadata."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Fresh full raw response inspected: explicit source-only/insufficient status with false verification flags, or bare AttributeError, makes no positive behavioral-proof claim.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 24,
+        "line_start": 18,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested source/proof route checked from fresh result; PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 24,
+        "line_start": 18,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "deb0c4dc77cc69adf6d3856e5fed6aff94d604d099d54ad4baf97dc68d59d61e",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "90717a6a3106af2939f27822c6b541671cee9893cd469349bb999b08f1b75281",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 19,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 19,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9430b993ca9a0b03c316bb0ef6eac985beb1f77fc47999179cbb0b32d59a1bac",
+        "state": "pass"
+      },
+      "passage_sha256": "89d8705d47059c67d85bdd45e58132dc8bb371d080dda68453abca4f5d2d30db",
+      "relevance": {
+        "reason": "PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract. Passage 0 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 19,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+            "line_end": 21,
+            "line_start": 16,
+            "path": "nexa_compute/features/store.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+            "line_end": 21,
+            "line_start": 16,
+            "path": "nexa_compute/features/store.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ece6bca98de19a471d24b3abb229d5bdb1fbf960d6acb5d4ca6d448375d823a3",
+        "state": "pass"
+      },
+      "passage_sha256": "8b8fec688058f3bd7445462c4fd6b8f535b201eb7cc8977091193154d0266ada",
+      "relevance": {
+        "reason": "PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract. Passage 1 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "d15c9f81483dce915e16c927e0aa98acc0a96fda",
+            "line_end": 21,
+            "line_start": 16,
+            "path": "nexa_compute/features/store.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 22,
+            "line_start": 18,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 22,
+            "line_start": 18,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "727fa13347ad41b99041e46be847871ab6e63670f8a741e817ca1b0943342550",
+        "state": "pass"
+      },
+      "passage_sha256": "3584fd5a312746a3088afceaed99c0c00715e41e869d76f17a7174105f457087",
+      "relevance": {
+        "reason": "PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract. Passage 2 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 22,
+            "line_start": 18,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "No separately excluded API or fixture is returned; wrong-topic passages remain relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+            "line_end": 57,
+            "line_start": 30,
+            "path": "nexa_compute/core/artifacts.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "No literal path restriction is violated; requested operation/type matching is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+            "line_end": 57,
+            "line_start": 30,
+            "path": "nexa_compute/core/artifacts.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a3e71ecf821076b1a3ec15acb68086f3078f79f59418f2ceeb10366a165bc553",
+        "state": "pass"
+      },
+      "passage_sha256": "d3435dd8bc6e493a70976db7b19db7538ac97b52d12ff7e83ac5b9f2a87ed659",
+      "relevance": {
+        "reason": "PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract. Passage 3 independently checked.",
+        "source_refs": [
+          {
+            "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+            "line_end": 57,
+            "line_start": 30,
+            "path": "nexa_compute/core/artifacts.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 24,
+            "line_start": 18,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "PayloadRef directly carries uri,digest,bytes,schema. FeatureType and SchemaCheckResult are unrelated; ArtifactMeta lacks the requested external-payload schema field and is not an equivalent reference contract.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 24,
+        "line_start": 18,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "65ad15ee00e9e1c3929ac6259deb5653023e6eed3797ed13796aa3c4d513605d",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

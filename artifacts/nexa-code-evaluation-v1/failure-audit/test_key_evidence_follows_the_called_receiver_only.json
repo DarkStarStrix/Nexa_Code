@@ -1,0 +1,19 @@
+{
+  "test": "test_key_evidence_follows_the_called_receiver_only",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where are packet IDs written to the manifest and which assertion compares the rows?",
+      "status": "insufficient_evidence",
+      "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "E\n======================================================================\nERROR: test_key_evidence_follows_the_called_receiver_only (test_nexa_code.SnapshotTests.test_key_evidence_follows_the_called_receiver_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 973, in test_key_evidence_follows_the_called_receiver_only\n    trace = result[\"assertion_match\"]\n            ~~~~~~^^^^^^^^^^^^^^^^^^^\nKeyError: 'assertion_match'\n\n----------------------------------------------------------------------\nRan 1 test in 0.139s\n\nFAILED (errors=1)\n",
+  "category": "Unresolved proof coverage",
+  "audit_evidence": "The fixture writes a dictionary returned by publish into manifest and asserts packet_ids. The old test expects assertion_match although that candidate is no longer proof-qualified.",
+  "smallest_defensible_followup": "Add field-write/return identity proof, retaining its mutation negatives.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

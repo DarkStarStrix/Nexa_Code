@@ -1,0 +1,332 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-016",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "literal_anchors": [
+              "def validate_jsonl_file(",
+              "path: Path,",
+              "*,"
+            ],
+            "path": "nexa_compute/data/qa/schema.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "ac8b29a90336e00f662f3a2907181c02d7de8aea61b73f5ec1bfebacf69326a9",
+            "symbols": [
+              {
+                "line_end": 73,
+                "line_start": 52,
+                "symbol": "validate_jsonl_file"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "validate_jsonl_file enumerates physical lines, skips blanks, catches JSONDecodeError and includes line_number in the failing result. Covered: Blank skipping and physical syntax-error line reporting are present in the primary; partial alternate iterator is separately bounded Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Blank lines are skipped; enumerate counts physical lines and invalid JSON returns an immediate failing result."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5b4de30d01e138f76aaaac9069a13398b5385b8c90bdfda72e7d6d46dcdfc9cd",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "fcf3afa5a47f9a72081a39b385640fb0dba45a4f18676eb0f2ae10c8181b6ea0",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ac8b29a90336e00f662f3a2907181c02d7de8aea61b73f5ec1bfebacf69326a9",
+        "state": "pass"
+      },
+      "passage_sha256": "f4f6252a221c1bd70b82a4dd49085b4fd52888e4cd8afa3535ae7ff89be29097",
+      "relevance": {
+        "reason": "validate_jsonl_file enumerates physical lines, skips blanks, catches JSONDecodeError and includes line_number in the failing result.",
+        "source_refs": [
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+            "line_end": 246,
+            "line_start": 144,
+            "path": "nexa_data/materials/metastability_teacher_v2_prepare.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+            "line_end": 246,
+            "line_start": 144,
+            "path": "nexa_data/materials/metastability_teacher_v2_prepare.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "45351537000c7074730dfa5d5d886d34ab47c83c61734e03887e743b83df018f",
+        "state": "pass"
+      },
+      "passage_sha256": "698c2fdddaf06ec1725116dc7d4a78357774a83efce206000ec9117b87f96740",
+      "relevance": {
+        "reason": "Physical-material preparation/materialization has no JSONL blank-line or syntax-line-number handling.",
+        "source_refs": [
+          {
+            "git_blob": "4261aa891690a235f6b0bcbc8194bf7c69982c47",
+            "line_end": 246,
+            "line_start": 144,
+            "path": "nexa_data/materials/metastability_teacher_v2_prepare.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 324,
+            "line_start": 315,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 324,
+            "line_start": 315,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6f9daafda2567b6a6411397f1c75e41ee9ebda448f8299341d3caf2d39810bb9",
+        "state": "pass"
+      },
+      "passage_sha256": "e3b9f83e451a17f0a02125d6fbddc5b80b080f73462b23a41e5add2365fdd171",
+      "relevance": {
+        "reason": "The additional JSONL iterator explicitly skips blanks and enumerates physical lines, directly addressing that requested subclause; it is partial alternative context and does not establish the schema validator error behavior.",
+        "source_refs": [
+          {
+            "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+            "line_end": 324,
+            "line_start": 315,
+            "path": "nexa_data/materials/metastability_teacher_v2.py"
+          },
+          {
+            "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+            "line_end": 73,
+            "line_start": 52,
+            "path": "nexa_compute/data/qa/schema.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "validate_jsonl_file enumerates physical lines, skips blanks, catches JSONDecodeError and includes line_number in the failing result.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "d32847e32ab083b9cd740795c25cef0a7b7b4aec02c6149f5152c8f360daa1a1",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "line_end": 73,
+        "line_start": 52,
+        "path": "nexa_compute/data/qa/schema.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

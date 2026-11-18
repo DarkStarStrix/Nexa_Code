@@ -1,0 +1,109 @@
+{
+  "id": "H02",
+  "question": "Show checkpoint loading rather than checkpoint saving.",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "load_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 534.908,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_models/core/checkpoints.py",
+        "blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+        "start_line": 21,
+        "end_line": 38,
+        "text": "    # Security fix (CWE-502): weights_only=True prevents arbitrary code\n    # execution from malicious pickle payloads inside checkpoint files.\n    # Nexa_Mat checkpoints are plain dicts of tensors, so this is safe.\n    payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n    if not isinstance(payload, dict):\n        raise ValueError(f\"Nexa_Mat checkpoint payload must be a mapping: {path}\")\n    if expected_model_architecture is not None:\n        declared_architecture = checkpoint_model_architecture(payload)\n        if declared_architecture is None:\n            raise ValueError(\n                \"Nexa_Mat checkpoint does not declare its model architecture: \"\n                f\"path={path} expected={expected_model_architecture}\"\n            )\n        if declared_architecture != expected_model_architecture:\n            raise ValueError(\n                \"Nexa_Mat checkpoint architecture mismatch: \"\n                f\"path={path} expected={expected_model_architecture} declared={declared_architecture}\"\n            )",
+        "anchor_line": 21,
+        "encoding": "utf-8",
+        "symbol": "load_model_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "start_line": 32,
+        "end_line": 40,
+        "text": "def load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n        raise FileNotFoundError(f\"Checkpoint not found: {path}\")\n    # Security fix (CWE-502): use weights_only=True to prevent arbitrary code\n    # execution via maliciously crafted checkpoint files.  torch.load with the\n    # default weights_only=False uses pickle under the hood, which can execute\n    # arbitrary Python during deserialization.\n    return torch.load(path, map_location=map_location, weights_only=True)",
+        "anchor_line": 32,
+        "encoding": "utf-8",
+        "symbol": "load_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/production.py",
+        "blob": "2205e77b63cbd303f788184fb423f2941ba0b39c",
+        "start_line": 117,
+        "end_line": 120,
+        "text": "def load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))",
+        "anchor_line": 117,
+        "encoding": "utf-8",
+        "symbol": "load_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 1399,
+        "end_line": 1403,
+        "text": "    def load(self) -> Optional[Dict]:\n        if not self.checkpoint_file.exists():\n            return None\n        with open(self.checkpoint_file) as f:\n            return json.load(f)",
+        "anchor_line": 1399,
+        "encoding": "utf-8",
+        "symbol": "CheckpointManager.load",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [
+      "save"
+    ],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

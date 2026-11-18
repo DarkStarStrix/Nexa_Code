@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+      "line_end": 88,
+      "line_start": 83,
+      "path": "nexa_data/core/datasets/dataset.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def checkpoint_identity(self):\n        digest = hashlib.sha256()\n        for tensor in (self.features, self.labels):\n            digest.update(str((tuple(tensor.shape), str(tensor.dtype))).encode())\n            digest.update(tensor.contiguous().numpy().tobytes())\n        return {\"class\": type(self).__name__, \"sha256\": digest.hexdigest()}"
+    },
+    {
+      "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+      "line_end": 34,
+      "line_start": 29,
+      "path": "nexa_data/core/datasets/dataset.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def checkpoint_identity(self):\n        digest = hashlib.sha256()\n        for tensor in (self.features, self.labels):\n            digest.update(str((tuple(tensor.shape), str(tensor.dtype))).encode())\n            digest.update(tensor.contiguous().numpy().tobytes())\n        return {\"class\": type(self).__name__, \"sha256\": digest.hexdigest()}"
+    },
+    {
+      "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+      "line_end": 18,
+      "line_start": 11,
+      "path": "nexa_data/core/datasets/sampling.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def dataset_identity(dataset):\n    identity = getattr(dataset, \"checkpoint_identity\", None)\n    if isinstance(dataset, IterableDataset) or not callable(identity):\n        raise ValueError(\"exact recovery requires a deterministic map-style dataset with checkpoint_identity\")\n    value = identity()\n    if not isinstance(value, dict) or not value:\n        raise ValueError(\"dataset identity must be a nonempty mapping\")\n    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))"
+    },
+    {
+      "git_blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+      "line_end": 281,
+      "line_start": 277,
+      "path": "nexa_data/adapters/materials/batches.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _identity_allowed(self, row: dict[str, Any]) -> bool:\n        if self.identity_allowlist is None:\n            return True\n        identity = str(row.get(\"material_identity\") or row.get(\"record_id\") or \"\").strip()\n        return identity in self.identity_allowlist"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

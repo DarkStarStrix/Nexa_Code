@@ -1,0 +1,55 @@
+{
+  "id": "F26",
+  "approach": "B_new",
+  "question": "Show catalog test source for malformed records, including the raises assertion.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 72.02533300005598,
+  "warm_ms": [
+    70.87612500254181,
+    72.65824999922188
+  ],
+  "result": {
+    "repo": "fixture",
+    "sha": "0c8399f2fd4548ced63f115418ff8b5792ec5ff6",
+    "scope": "catalog",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "catalog/tests/test_engine.py",
+        "blob": "ae544546c252ee259b201fb76e61187fb58b3884",
+        "start_line": 5,
+        "end_line": 8,
+        "text": "def test_invalid_record_keeps_target():\n    target = object()\n    with pytest.raises(ValueError):\n        apply_catalog(target, {})",
+        "anchor_line": 5,
+        "encoding": "utf-8",
+        "symbol": "test_invalid_record_keeps_target",
+        "match_terms": [
+          "catalog",
+          "raise",
+          "record",
+          "test"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

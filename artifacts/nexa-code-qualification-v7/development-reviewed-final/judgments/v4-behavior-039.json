@@ -1,0 +1,197 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-039",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "literal_anchors": [
+              "def set_epoch(self, epoch):",
+              "if type(epoch) is not int or epoch < 0:",
+              "raise ValueError(\"invalid sampler epoch\")"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "68a792107dcd1fc2050c8be4e981b73a1ce1f7bad93985700407fb61d5516784",
+            "symbols": [
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 54,
+                "line_start": 50,
+                "symbol": "set_epoch"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "set_epoch rejects invalid epochs and resets next_batch only on an epoch change; an equal epoch leaves both assignments untouched.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Invalid epochs rejected; changed epoch sets epoch and next_batch=0; unchanged leaves cursor."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "81f936456ceecec4215d95b022f431c623aca2d9246efb376e809f91d6c62e69",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "dc8c0134e6af0df1779681dd68f124748666ac3a64315925ea99ab815fa6ee07",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "68a792107dcd1fc2050c8be4e981b73a1ce1f7bad93985700407fb61d5516784",
+        "state": "pass"
+      },
+      "passage_sha256": "3030f2a70dd7c0ac0f63a9f3f992a4c10a05d380460efa7d41605f58511d7593",
+      "relevance": {
+        "reason": "set_epoch rejects invalid epochs and resets next_batch only on an epoch change; an equal epoch leaves both assignments untouched. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "set_epoch rejects invalid epochs and resets next_batch only on an epoch change; an equal epoch leaves both assignments untouched.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "c6fe3598969bd073b99093e0dea3323b1edf0e367dd0796e8e4df6182795a1f4",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

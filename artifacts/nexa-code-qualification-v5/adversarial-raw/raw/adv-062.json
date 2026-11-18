@@ -1,0 +1,50 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":234-243 (anchor 234, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\ndef _verify_checksum(source: Path, destination: Path) -> None:\n    \"\"\"Ensure source and destination files share the same SHA256 checksum.\"\"\"\n    if not destination.exists():\n        raise FileNotFoundError(f\"Destination checkpoint missing after copy: {destination}\")\n    if source.stat().st_size != destination.stat().st_size:\n        raise IOError(\n            f\"Checkpoint copy incomplete (size mismatch) {source.stat().st_size} != {destination.stat().st_size}\"\n        )\n    if _sha256(source) != _sha256(destination):\n        raise IOError(\"Checkpoint copy corrupted: checksum mismatch\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 234,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 243,
+        "match_terms": [
+          "checksum",
+          "core",
+          "mismatch",
+          "nexa",
+          "py",
+          "size",
+          "storage"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 234,
+        "symbol": "_verify_checksum",
+        "text": "def _verify_checksum(source: Path, destination: Path) -> None:\n    \"\"\"Ensure source and destination files share the same SHA256 checksum.\"\"\"\n    if not destination.exists():\n        raise FileNotFoundError(f\"Destination checkpoint missing after copy: {destination}\")\n    if source.stat().st_size != destination.stat().st_size:\n        raise IOError(\n            f\"Checkpoint copy incomplete (size mismatch) {source.stat().st_size} != {destination.stat().st_size}\"\n        )\n    if _sha256(source) != _sha256(destination):\n        raise IOError(\"Checkpoint copy corrupted: checksum mismatch\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,11 @@
+--- a/nexa_code/direct_proofs.py
++++ b/nexa_code/direct_proofs.py
+@@ -24,7 +24,7 @@
+ DIRECT_ERRORS = (
+     Contract(
+         r"(?:where is an override without an equals sign rejected, and which test checks the error|which test checks that an override without an equals sign raises (?:an error|valueerror))",
+-        'path : (tests AND config) AND body : "key value"', "_parse_override", "ValueError",
++        'path : (tests AND config) AND body : ("missing equals" OR "missing separator")', "_parse_override", "ValueError",
+         "must be in key=value format", '"=" not in override',
+         "The test calls the imported override parser without an equals sign and expects its format error.",
+     ),

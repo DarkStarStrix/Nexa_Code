@@ -1,0 +1,266 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-013",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "literal_anchors": [
+              "def project_root(current_file: Path) -> Path:",
+              "path = current_file.resolve()",
+              "for ancestor in (path, *path.parents):"
+            ],
+            "path": "nexa_compute/core/paths.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "021dbe6e2427efee3bacd859bcc99acae55c03d25882131ce72179c45f8175ae",
+            "symbols": [
+              {
+                "line_end": 11,
+                "line_start": 6,
+                "symbol": "project_root"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Core project_root exhausts resolved ancestors and raises FileNotFoundError. Covered: Both returned project_root variants show their actual missing-marker outcome; neither silently chooses cwd Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "It raises FileNotFoundError after resolving and exhausting ancestors."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "fede0e4dccadfa450f01a2ea5138f32ef6a0ded81fd7cffa3452fa1ed1674edc",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "c57411afa0952a1188f00750f4e4a2f388d334f55fd8d3ac72d88834f3c0fca6",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "021dbe6e2427efee3bacd859bcc99acae55c03d25882131ce72179c45f8175ae",
+        "state": "pass"
+      },
+      "passage_sha256": "b7b023f3d01f9bd5eaf8dfbe2dd6924137a4d670460b15517d31c49d2cd6775c",
+      "relevance": {
+        "reason": "Core project_root exhausts resolved ancestors and raises FileNotFoundError.",
+        "source_refs": [
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "e138a34ca01285e3eb421601192d99daf03b369b",
+            "line_end": 15,
+            "line_start": 8,
+            "path": "scripts/repo/python.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "e138a34ca01285e3eb421601192d99daf03b369b",
+            "line_end": 15,
+            "line_start": 8,
+            "path": "scripts/repo/python.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e138a34ca01285e3eb421601192d99daf03b369b",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c1cecd033ca69758822b0eb7001a7ebf205d8d130f0de2437656d81eeee3d9a3",
+        "state": "pass"
+      },
+      "passage_sha256": "99ec454ff75f1cb9fdf849a7300147ca73f0650b87770d0c7ae2143f4b00caa7",
+      "relevance": {
+        "reason": "Independent same-named scripts helper also answers missing-marker behavior: it falls back to path.parents[2], rather than current directory; this is a valid disclosed API variant, not an unrelated gold miss.",
+        "source_refs": [
+          {
+            "git_blob": "e138a34ca01285e3eb421601192d99daf03b369b",
+            "line_end": 15,
+            "line_start": 8,
+            "path": "scripts/repo/python.py"
+          },
+          {
+            "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+            "line_end": 11,
+            "line_start": 6,
+            "path": "nexa_compute/core/paths.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Core project_root exhausts resolved ancestors and raises FileNotFoundError.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "239d6b8462ef8c5303e724b593a96801a56e9954601ff12a29665341bf0aa486",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "line_end": 11,
+        "line_start": 6,
+        "path": "nexa_compute/core/paths.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

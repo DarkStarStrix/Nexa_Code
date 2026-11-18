@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/circuit_breaker.py\":65-66 (anchor 65, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def state(self) -> str:\n        return self._state\nimplementation \"nexa_compute/core/circuit_breaker.py\":19-27 (anchor 19, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def __post_init__(self) -> None:\n        if self.failure_threshold < 1:\n            raise ValueError(\"failure_threshold must be >= 1\")\n        if self.half_open_max_calls < 1:\n            raise ValueError(\"half_open_max_calls must be >= 1\")\n        self._state = \"closed\"\n        self._failure_count = 0\n        self._last_failure_timestamp = 0.0\n        self._half_open_attempts = 0\nimplementation \"nexa_compute/core/retry.py\":25-25 (anchor 25, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def before_call(self) -> None: ...\nimplementation \"nexa_compute/core/retry.py\":29-29 (anchor 29, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def on_failure(self, exc: BaseException) -> None: ...",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 65,
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 66,
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "property"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "role": "implementation",
+        "start_line": 65,
+        "symbol": "CircuitBreaker.state",
+        "text": "    def state(self) -> str:\n        return self._state"
+      },
+      {
+        "anchor_line": 19,
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 27,
+        "match_terms": [
+          "breaker",
+          "circuit"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "role": "implementation",
+        "start_line": 19,
+        "symbol": "CircuitBreaker.__post_init__",
+        "text": "    def __post_init__(self) -> None:\n        if self.failure_threshold < 1:\n            raise ValueError(\"failure_threshold must be >= 1\")\n        if self.half_open_max_calls < 1:\n            raise ValueError(\"half_open_max_calls must be >= 1\")\n        self._state = \"closed\"\n        self._failure_count = 0\n        self._last_failure_timestamp = 0.0\n        self._half_open_attempts = 0"
+      },
+      {
+        "anchor_line": 25,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 25,
+        "match_terms": [
+          "breaker",
+          "circuit"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 25,
+        "symbol": "CircuitBreakerLike.before_call",
+        "text": "    def before_call(self) -> None: ..."
+      },
+      {
+        "anchor_line": 29,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 29,
+        "match_terms": [
+          "breaker",
+          "circuit"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 29,
+        "symbol": "CircuitBreakerLike.on_failure",
+        "text": "    def on_failure(self, exc: BaseException) -> None: ..."
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

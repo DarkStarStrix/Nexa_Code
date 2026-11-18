@@ -1,0 +1,19 @@
+{
+  "test": "test_read_evidence_budget_counts_encoded_whole_lines",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "budgetmarker",
+      "status": "insufficient_evidence",
+      "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_read_evidence_budget_counts_encoded_whole_lines (test_nexa_code.SnapshotTests.test_read_evidence_budget_counts_encoded_whole_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 900, in test_read_evidence_budget_counts_encoded_whole_lines\n    self.assertEqual(result[\"status\"], expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'insufficient_evidence' != 'budget_exceeded'\n- insufficient_evidence\n+ budget_exceeded\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.135s\n\nFAILED (failures=1)\n",
+  "category": "Legacy literal-retrieval defect",
+  "audit_evidence": "A scoped single-token literal is rejected by the semantic overlap gate before excerpt budget handling runs. The test therefore never exercises the byte-boundary case.",
+  "smallest_defensible_followup": "Exercise literal retrieval and byte budgeting separately; preserve this legacy API failure until fixed.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

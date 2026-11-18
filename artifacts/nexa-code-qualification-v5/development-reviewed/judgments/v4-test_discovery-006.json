@@ -1,0 +1,332 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-006",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "literal_anchors": [
+              "def test_on_retry_callback_invoked(self):",
+              "events = []",
+              "def flaky():"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "d6c37fbbed8dd2a4ed54c7f35caca25a91ca713d596d74a3d0d17a22e2aeb3c3",
+            "symbols": [
+              {
+                "line_end": 176,
+                "line_start": 93,
+                "symbol": "TestRetryCall"
+              },
+              {
+                "line_end": 151,
+                "line_start": 138,
+                "symbol": "test_on_retry_callback_invoked"
+              },
+              {
+                "line_end": 142,
+                "line_start": 141,
+                "symbol": "flaky"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Runtime stop retry, pod quorum reuse and Wandb run-info population do not assert retry callback attempt events or absence of a final-failure callback.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "on_retry appends attempts and expected events is [1,2] for max_attempts=3."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "143659119d231bc8288990f492e1e44b5f83169c5603caaa1afdd795280fa985",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "df5ad0215c02d4077d6f46b99ecc09ce3fb3898b8d9bcd6ae2fe54b1cf415233",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+            "line_end": 361,
+            "line_start": 270,
+            "path": "tests/runtime/test_runtime_correctness.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+            "line_end": 361,
+            "line_start": 270,
+            "path": "tests/runtime/test_runtime_correctness.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "642651f19bb76f27b5b20a217a98219675101ec7cad282619b9c0491d87e4a9f",
+        "state": "pass"
+      },
+      "passage_sha256": "afc93757e3dc26ab8addef24a3cfa6a75526d9e47259158d5b680997364bee1d",
+      "relevance": {
+        "reason": "Runtime stop retry, pod quorum reuse and Wandb run-info population do not assert retry callback attempt events or absence of a final-failure callback. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "d39ad2e8d95f03fa0df55974f58460b26746e4df",
+            "line_end": 361,
+            "line_start": 270,
+            "path": "tests/runtime/test_runtime_correctness.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e2ac70265531423909281c84f28c4bbbbf7208446482e12007ad520b632c76af",
+        "state": "pass"
+      },
+      "passage_sha256": "84cd6bfaaa25a70e44891d9fd5065e6598b07c1d2a2d5b92be06e63629d748d9",
+      "relevance": {
+        "reason": "Runtime stop retry, pod quorum reuse and Wandb run-info population do not assert retry callback attempt events or absence of a final-failure callback. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+            "line_end": 89,
+            "line_start": 79,
+            "path": "tests/pod/test_pod_ownership.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 440,
+            "line_start": 427,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 440,
+            "line_start": 427,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ce36a8aa01cd8c5f77466c93a921ac5c904d2638422008b00e36aaeb5e0f437b",
+        "state": "pass"
+      },
+      "passage_sha256": "229f96e388e5cdc76a0210b0e708123892dfee1b736401f0c3778ed6b4ef1fbf",
+      "relevance": {
+        "reason": "Runtime stop retry, pod quorum reuse and Wandb run-info population do not assert retry callback attempt events or absence of a final-failure callback. Returned passage 2 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+            "line_end": 440,
+            "line_start": 427,
+            "path": "tests/coverage/test_coverage_boost_d.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 151,
+            "line_start": 138,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Runtime stop retry, pod quorum reuse and Wandb run-info population do not assert retry callback attempt events or absence of a final-failure callback.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 151,
+        "line_start": 138,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "fc7461f375b4c63d35d7a325d93df0722510ae60ede60859a087ffa1da4146fb",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

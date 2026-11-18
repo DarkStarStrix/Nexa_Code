@@ -1,0 +1,21 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -130,9 +130,16 @@
+                 for method in cls.body:
+                     if isinstance(method, ast.FunctionDef) and method.name == "__init__" and not method.decorator_list:
+                         return path, data, method
+-            # Only the default dataclass initializer guarantees a post-init call here.
++            # Frozen changes assignment semantics, but preserves generated init/post-init.
++            decorator = cls.decorator_list[0] if len(cls.decorator_list) == 1 else None
++            if isinstance(decorator, ast.Call):
++                if (decorator.args or any(k.arg != "frozen" or not isinstance(k.value, ast.Constant)
++                                          or type(k.value.value) is not bool for k in decorator.keywords)):
++                    decorator = None
++                else:
++                    decorator = decorator.func
+             if (not cls.bases and not cls.keywords and len(cls.decorator_list) == 1
+-                    and data[3].get(dotted(cls.decorator_list[0])) == "dataclasses.dataclass"
++                    and data[3].get(dotted(decorator)) == "dataclasses.dataclass"
+                     and "__init__" not in bindings(cls, path)[2]
+                     and "__post_init__" in bindings(cls, path)[1]):
+                 for method in cls.body:

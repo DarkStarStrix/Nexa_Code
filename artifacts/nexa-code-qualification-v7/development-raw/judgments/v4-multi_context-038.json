@@ -1,0 +1,203 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-038",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+            "line_end": 17,
+            "line_start": 8,
+            "literal_anchors": [
+              "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:",
+              "\"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.",
+              "The environment variable is a comma-separated list of exact model IDs. The wildcard"
+            ],
+            "path": "nexa_compute/security/hf_remote_code.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "b062675ddc68b44eeb961f44adaa488b552b4e1cb1c14432584d860e2b6d9ff6",
+            "symbols": [
+              {
+                "line_end": 17,
+                "line_start": 8,
+                "symbol": "should_trust_remote_code"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+            "line_end": 116,
+            "line_start": 112,
+            "literal_anchors": [
+              "def test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:",
+              "monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")",
+              "assert should_trust_remote_code(\"trusted/model\") is True"
+            ],
+            "path": "tests/security/test_priority_security_controls.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "fde34655fd0d99650a0c6fac0507a93a7ec2fb9799828d039fc13c0af9432adf",
+            "symbols": [
+              {
+                "line_end": 116,
+                "line_start": 112,
+                "symbol": "test_hf_remote_code_helper_requires_exact_allowlist_match"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Need exact allowlist membership AND environment setup trusted/model vs trusted/model-extra assertions; test discovery is context for source behavior."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "multi_context_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "acbdf1d052c8d34d3eff950ff1b54e4e3f4889aaa7fa68ad0a64e9fea0fb858e",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b41b75760bf48d93722769d45404e53efeba0f02a8b5df7f6dd4555b207ca5d9",
+        "state": "pass"
+      },
+      "passage_sha256": "faed2a50a827b7a6a39888a07ba666b5c4af830fd8c14b8b8f7d92d0703c3c07",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "91d6be7bda70e3460bab5e5c925efb0bb587d24bb03aaf428901e1882b2661a3",
+        "state": "pass"
+      },
+      "passage_sha256": "1696880f73edad5436e9cb038d1629ba62abe839605b6ed89bba9391871ea381",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "830b8c28a716b5c4512232bb6d2225d7ba512cbe",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "154e8bbc55d47a0d757a1cd50864df85aa59276dd3ce88bfa1eb2e6aa18e9099",
+        "state": "pass"
+      },
+      "passage_sha256": "01722fd7d05d5d1c0faf377011905e2a35fdb157e54efec297e48e31cc96127d",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [],
+    "fully_covered_anchor_indices": [],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "dee96c67fc7c967f0c8e0426ae0621dc4c95100ec708b1ccc6c993857b2972a7",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

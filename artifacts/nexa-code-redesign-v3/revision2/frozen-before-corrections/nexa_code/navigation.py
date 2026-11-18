@@ -1,0 +1,338 @@
+"""Small, static navigation queries over policy-eligible Git blobs."""
+
+import ast
+import io
+import os
+import subprocess
+import tokenize
+from functools import lru_cache
+from pathlib import PurePosixPath
+
+from .evidence import result_size, verified_blob
+from .pairing import bindings, dotted, local_nodes
+from .receivers import assigned_value, replaced_method
+from .repository import Revision, valid_scope
+
+FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
+DEFINITION = (*FUNCTION, ast.ClassDef)
+
+
+class Stop(Exception):
+    """An expected boundary in the static evidence."""
+
+
+class File:
+    def __init__(self, entry, data):
+        self.entry = entry
+        self.path = PurePosixPath(entry.path)
+        self.lines = data.split(b"\n")
+        self.tree = None
+        if self.path.suffix == ".py":
+            try:
+                encoding = tokenize.detect_encoding(io.BytesIO(data).readline)[0]
+                text = data.decode(encoding)
+                if "\r" not in text.replace("\r\n", ""):
+                    self.tree = ast.parse(text)
+            except (SyntaxError, ValueError, LookupError, RecursionError):
+                pass
+
+    def cite(self, line, role, end=None):
+        raw = b"\n".join(self.lines[line - 1:(end or line)])
+        try:
+            text = raw.decode()
+        except UnicodeDecodeError:
+            text = raw.decode("latin-1")
+        return dict(role=role, path=str(self.path), blob=self.entry.oid, start_line=line,
+                    end_line=end or line, text=text)
+
+
+class Query:
+    def __init__(self, config, repo, sha, scope, max_bytes, *, revision=None, verified=None):
+        self.rev = revision or Revision(config, repo, sha)
+        self.verified = verified or {}
+        self.scope = valid_scope(scope)
+        if type(max_bytes) is not int or not 1024 <= max_bytes <= 65536:
+            raise ValueError("max_bytes must be between 1024 and 65536")
+        self.limit = max_bytes
+        self.excerpts = []
+        self.entries = {}
+        self.load = lru_cache(maxsize=48)(self._load)
+
+    def locate(self, *paths):
+        missing = {p for p in paths if p not in self.entries and
+                   (not self.scope or p.startswith(self.scope + "/"))}
+        if missing:
+            found = {e.path: e for e in self.rev.entries(*sorted(missing)) if e.path in missing}
+            self.entries.update((p, found.get(p)) for p in missing)
+
+    def _load(self, path):
+        if self.scope and not path.startswith(self.scope + "/"):
+            return None
+        if path in self.verified:
+            return File(*self.verified[path])
+        self.locate(path)
+        entry = self.entries[path]
+        if entry:
+            data = verified_blob(lambda e: self.rev.git("cat-file", "blob", e.oid), entry)
+            return File(entry, data)
+        return None
+
+    def origin(self, path, line, *, python=True):
+        if not isinstance(path, str) or any(x in {"", ".", ".."} for x in path.split("/")):
+            raise ValueError("Provide a repository-relative path")
+        if type(line) is not int or line < 1:
+            raise ValueError("line must be a positive integer")
+        src = self.load(path)
+        if not src:
+            raise ValueError("No eligible file in scope at this revision")
+        if line > len(src.lines) - int(src.lines[-1] == b""):
+            raise ValueError("Line outside the file")
+        if python and src.tree is None:
+            raise Stop("The origin has no supported Python syntax tree.")
+        return src
+
+    def add(self, src, line, role, end=None):
+        self.excerpts.append(src.cite(line, role, end))
+
+    def finish(self, status, reason, **fields):
+        out = dict(repo=self.rev.repo, sha=self.rev.sha, scope=self.scope, status=status,
+                   reason=reason, excerpts=self.excerpts, **fields)
+        if result_size(out) > self.limit:
+            out = dict(repo=self.rev.repo, sha=self.rev.sha, scope=self.scope, status="budget_exceeded",
+                       reason="Evidence exceeds max_bytes. Request a larger budget.", excerpts=[])
+            if result_size(out) > self.limit:
+                raise ValueError("Result metadata exceeds max_bytes")
+        return out
+
+
+def owner_at(src, line):
+    owners = [n for n in ast.walk(src.tree) if isinstance(n, DEFINITION) and n.lineno <= line <= n.end_lineno]
+    return max(owners, key=lambda n: (n.lineno, -n.end_lineno), default=src.tree)
+
+
+def imported(src, owner, name):
+    head, _, tail = name.partition(".")
+    if not head:
+        raise Stop("Dynamic receiver construction.")
+    for frame in (owner, src.tree) if owner is not src.tree else (src.tree,):
+        imports, stable, names = bindings(frame, src.path)
+        if any(isinstance(n, (ast.Global, ast.Nonlocal)) and head in n.names for n in local_nodes(frame)):
+            raise Stop("Scoped name is externally rebound.")
+        if any(isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names) for n in frame.body):
+            raise Stop("Wildcard import prevents unique resolution.")
+        if head in imports:
+            stmt = next(s for s in frame.body if isinstance(s, (ast.Import, ast.ImportFrom))
+                        and any((a.asname or a.name.split(".")[0]) == head for a in s.names))
+            return ".".join(filter(None, [imports[head], tail])), stmt
+        if head in names:
+            if head in stable and frame is src.tree and not tail:
+                return None, None
+            raise Stop("Name is local, ambiguous or rebound.")
+    raise Stop("No explicit binding in this file.")
+
+
+def redirect(src):
+    """Recognize only a complete import-only module with one final literal redirect."""
+    body = src.tree.body
+    if not body or not isinstance(body[-1], ast.Assign):
+        return None
+    stmt = body[-1]
+    if len(stmt.targets) != 1 or not isinstance(stmt.targets[0], ast.Subscript):
+        return None
+    target, call = stmt.targets[0], stmt.value
+    if dotted(target.value) != "sys.modules" or dotted(target.slice) != "__name__":
+        return None
+    if not isinstance(call, ast.Call) or len(call.args) != 1 or call.keywords:
+        return None
+    imports, _, _ = bindings(src.tree, src.path)
+    if imports.get("sys") != "sys" or imports.get(dotted(call.func)) != "importlib.import_module":
+        return None
+    if any(not isinstance(s, (ast.Import, ast.ImportFrom)) for s in body[int(ast.get_docstring(src.tree) is not None):-1]):
+        return None
+    arg = call.args[0]
+    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and all(p.isidentifier() for p in arg.value.split(".")):
+        return arg.value, stmt.lineno
+    return None
+
+
+def static_target(q, src, owner, name, method=None, use_line=None):
+    target, stmt = imported(src, owner, name)
+    if stmt and use_line is not None and stmt.end_lineno >= use_line and (owner is src.tree or stmt in owner.body):
+        raise Stop("Binding does not precede this source use.")
+    symbol = name
+    seen = set()
+    while target:
+        if target in seen or len(seen) == 6:
+            raise Stop("Import chain cycles or exceeds six hops.")
+        seen.add(target)
+        if stmt:
+            q.add(src, stmt.lineno, "import", stmt.end_lineno)
+        module, _, symbol = target.rpartition(".")
+        if not module or not all(p.isidentifier() for p in module.split(".")):
+            raise Stop("No supported repository-relative module.")
+        stem = module.replace(".", "/")
+        candidates = (stem + ".py", stem + "/__init__.py")
+        parent_path = stem.rpartition("/")[0] + "/__init__.py" if "/" in stem else None
+        q.locate(*candidates, *([parent_path] if parent_path else []))
+        files = [f for p in candidates if (f := q.load(p))]
+        if len(files) != 1 or files[0].tree is None:
+            raise Stop("Target module is missing, ambiguous, unparseable or outside scope.")
+        src = files[0]
+        parent = q.load(parent_path) if parent_path else None
+        if parent and parent.tree:
+            pi, _, names = bindings(parent.tree, parent.path)
+            if (stem.split("/")[-1] in names or "__getattr__" in names) and pi.get(stem.split("/")[-1]) != module:
+                raise Stop("Package attribute can shadow the module.")
+        if route := redirect(src):
+            dest, line = route
+            q.add(src, line, "module_redirect")
+            target, stmt = dest + "." + symbol, None
+        else:
+            if any(isinstance(n, ast.Subscript) and dotted(n.value) == "sys.modules" and
+                   isinstance(n.ctx, (ast.Store, ast.Del)) for n in local_nodes(src.tree)):
+                raise Stop("Conditional or unrecognized module redirect.")
+            target, stmt = imported(src, src.tree, symbol)
+    defs = [n for n in src.tree.body if isinstance(n, DEFINITION) and n.name == symbol]
+    if method:
+        if len(defs) != 1 or not isinstance(defs[0], ast.ClassDef) or defs[0].decorator_list or defs[0].keywords:
+            raise Stop("Receiver has no unique plain class definition.")
+        cls = defs[0]
+        if replaced_method(src.tree, method, float("inf"), cls.name):
+            raise Stop("Source contains an explicit replacement of this method.")
+        defs = [n for n in cls.body if isinstance(n, FUNCTION) and n.name == method
+                and method in bindings(cls, src.path)[1]]
+    if len(defs) != 1 or defs[0].decorator_list:
+        raise Stop("No unique undecorated definition.")
+    return src, defs[0]
+
+
+def target_for_call(q, src, call):
+    owner = owner_at(src, call.lineno)
+    if any(isinstance(n, FUNCTION) and n is not owner and n.lineno <= call.lineno <= n.end_lineno
+           for n in ast.walk(src.tree)):
+        raise Stop("Nested lexical scope is unsupported.")
+    if any(isinstance(n, (ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp))
+           and n.lineno <= call.lineno <= n.end_lineno for n in ast.walk(owner)):
+        raise Stop("Expression-local binding is unsupported.")
+    name = dotted(call.func)
+    if not name:
+        raise Stop("Dynamic call target.")
+    if isinstance(call.func, ast.Attribute) and isinstance(call.func.value, ast.Name) and isinstance(owner, FUNCTION):
+        receiver = call.func.value.id
+        if receiver in bindings(owner, src.path)[2]:
+            ctor = assigned_value(owner, receiver, call.lineno, src.path)
+            if not isinstance(ctor, ast.Call) or replaced_method(owner, call.func.attr, call.lineno, receiver):
+                raise Stop("The receiver or method binding is dynamic.")
+            if replaced_method(owner, call.func.attr, call.lineno, dotted(ctor.func)):
+                raise Stop("Class method is replaced before use.")
+            q.add(src, ctor.lineno, "receiver_assignment")
+            return static_target(q, src, owner, dotted(ctor.func), method=call.func.attr, use_line=ctor.lineno)
+    return static_target(q, src, owner, name, use_line=call.lineno)
+
+
+def choose_call(src, line, symbol):
+    calls = [n for n in ast.walk(src.tree) if isinstance(n, ast.Call) and n.lineno <= line <= n.end_lineno
+             and (not symbol or symbol in (dotted(n.func), dotted(n.func).split(".")[-1]))]
+    if len(calls) != 1:
+        raise Stop("No unique call on this line. Select its dotted symbol when several calls share it.")
+    return calls[0]
+
+
+def cite_guard_helper(q, dest, fn):
+    """A direct self guard can lead from a method excerpt to the policy it applies."""
+    if type(fn) is not ast.FunctionDef or not fn.args.args:
+        return
+    receiver = fn.args.args[0].arg
+    container = next((n for n in ast.walk(dest.tree) if isinstance(n, ast.ClassDef) and fn in n.body), None)
+    if not container or container.decorator_list or container.keywords:
+        return
+    candidates = []
+    for cond in local_nodes(fn):
+        if not isinstance(cond, ast.If) or cond.lineno > fn.lineno + 11:
+            continue
+        call = cond.test.operand if isinstance(cond.test, ast.UnaryOp) and isinstance(cond.test.op, ast.Not) else cond.test
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and dotted(call.func.value) == receiver:
+            candidates.append(call)
+    if len(candidates) != 1:
+        return
+    call = candidates[0]
+    name = call.func.attr
+    if name not in bindings(container, dest.path)[1] or replaced_method(fn, name, call.lineno, receiver):
+        return
+    if replaced_method(dest.tree, name, float("inf"), container.name):
+        return
+    if any(replaced_method(m, name, float("inf"), m.args.args[0].arg) for m in container.body
+           if isinstance(m, FUNCTION) and m.args.args):
+        return
+    helpers = [n for n in container.body if type(n) is ast.FunctionDef and n.name == name and not n.decorator_list]
+    if len(helpers) == 1 and helpers[0] is not fn:
+        helper = helpers[0]
+        q.add(dest, helper.lineno, "candidate_guard_helper", min(helper.lineno + 11, helper.end_lineno))
+
+
+def follow_symbol(config, repo, sha, path, line, symbol="", relation="definition", scope="", max_bytes=8192):
+    """Follow a Python call or definition. References are bounded, statically resolved call sites."""
+    q = Query(config, repo, sha, scope, max_bytes)
+    return follow_in_query(q, path, line, symbol, relation)
+
+
+def follow_in_query(q, path, line, symbol, relation):
+    if relation not in {"definition", "implementation", "references"}:
+        raise ValueError("Unknown symbol relation")
+    try:
+        src = q.origin(path, line)
+        q.add(src, line, "origin")
+        defs = [n for n in ast.walk(src.tree) if isinstance(n, DEFINITION) and n.lineno == line
+                and (not symbol or n.name == symbol)]
+        if len(defs) == 1:
+            dest, node = src, defs[0]
+        else:
+            dest, node = target_for_call(q, src, choose_call(src, line, symbol))
+        q.add(dest, node.lineno, "definition", min(node.end_lineno, node.lineno + (11 if relation == "implementation" else 0)))
+        if relation == "implementation":
+            cite_guard_helper(q, dest, node)
+        if relation == "references":
+            return static_references(q, src, dest, node)
+        return q.finish("static_target", "Source-level candidate. Runtime dispatch is unverified.")
+    except Stop as exc:
+        return q.finish("unresolved", str(exc))
+
+
+def static_references(q, origin, dest, node):
+    """Git filters by spelling; return only calls resolved to the exact definition."""
+    args = ["git", "--literal-pathspecs", "grep", "-I", "-w", "-l", "-z", "--no-textconv",
+            "-F", "-e", node.name, q.rev.sha, "--"]
+    if q.scope:
+        args.append(q.scope)
+    try:
+        proc = subprocess.run(args, cwd=q.rev.root, env=q.rev.env, capture_output=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        raise Stop("Reference search exceeded its five-second Git budget.") from None
+    if proc.returncode not in (0, 1):
+        raise Stop("Local Git reference search failed.")
+    files = [str(origin.path)]
+    for record in proc.stdout.split(b"\0"):
+        if record.startswith((q.rev.sha + ":").encode()):
+            path = os.fsdecode(record[len(q.rev.sha) + 1:])
+            if path != files[0] and path.endswith(".py"):
+                files.append(path)
+    examined = matches = 0
+    for path in files[:32]:
+        src = q.load(path)
+        if not src or not src.tree:
+            continue
+        for call in (n for n in ast.walk(src.tree) if isinstance(n, ast.Call)):
+            examined += 1
+            if examined > 256 or matches >= 8:
+                return q.finish("partial_references", "Stopped at the call or match limit.")
+            prev = len(q.excerpts)
+            try:
+                found = target_for_call(q, src, call)
+            except Stop:
+                found = None
+            del q.excerpts[prev:]
+            if found and (found[0].path, found[1].lineno) == (dest.path, node.lineno):
+                matches += 1
+                q.add(src, call.lineno, "static_call_reference")
+    status = "partial_references" if len(files) > 32 else "references"
+    return q.finish(status, "Scoped calls with verified static bindings. Spelling-based discovery can miss alias chains or dynamic references.")

@@ -1,0 +1,28 @@
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -369,7 +369,7 @@
+ 
+ 
+ def pair_candidates(sources, rows, question, hints, *, include_wrappers=False):
+-    wants_failure = bool(question & FAILURE_TERMS)
++    wants_failure = bool(question & FAILURE_TERMS) or {"require", "without"} <= question
+     for rank, row in enumerate(rows):
+         path = PurePosixPath(os.fsdecode(row[0]))
+         if not path.name.startswith("test_") or path.suffix != ".py":
+@@ -493,6 +493,16 @@
+                 - rank / 4
+                 - min(2, abs(call.lineno - row[4]) / 16)
+             )
++            if {"require", "without"} <= question and (expected[0] or expected[1]):
++                args = fn.args.posonlyargs + fn.args.args
++                defaults = {arg.arg: value for arg, value in zip(args[-len(fn.args.defaults):], fn.args.defaults)} if fn.args.defaults else {}
++                params = args[1:] if method and args else args
++                supplied = {arg.arg for arg in params[:len(call.args)]} | {kw.arg for kw in call.keywords}
++                if not any(isinstance(arg, ast.Starred) for arg in call.args) and None not in supplied:
++                    missing = [name for name, default in defaults.items() if name not in supplied
++                               and isinstance(default, ast.Constant) and default.value is None and tokens(name) & question]
++                    if missing:
++                        value += 4
+             if include_wrappers and call in observed_calls:
+                 value += 4 + (min(4, 2 * (observed_calls[call] - 1)) if call in passed_calls.values() else 0)
+             if include_wrappers and any(

@@ -1,0 +1,401 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-020",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "literal_anchors": [
+              "def test_raises_on_content_mismatch(self, tmp_path):",
+              "src = tmp_path / \"src.bin\"",
+              "dst = tmp_path / \"dst.bin\""
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f38cf09b6d20cf5348ce26ce229855a9428cfcf85a4f68138e51c872b895c46b",
+            "symbols": [
+              {
+                "line_end": 455,
+                "line_start": 427,
+                "symbol": "TestVerifyChecksum"
+              },
+              {
+                "line_end": 455,
+                "line_start": 449,
+                "symbol": "test_raises_on_content_mismatch"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Balancing total input file sizes is unrelated to checksum comparison. Covered: Alternative equal-size changed-content checksum regression found in passage2; primary remains wrong Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "aaa and bbb yield IOError checksum mismatch, distinct from size mismatch."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "acaf680be062ac2d571a9f8cfbf34d5c2390c3d779944c8809ca7682e8f2676c",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "35cfc37cf9c01f75e5c795ad2b1997ef7df957209eb7cac236df25ca24576e94",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+            "line_end": 797,
+            "line_start": 787,
+            "path": "tests/materials/test_materials_production.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+            "line_end": 797,
+            "line_start": 787,
+            "path": "tests/materials/test_materials_production.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0e3cda063d101d3dc40f675d8d24724b053d33229e6c22b566c5794418154c93",
+        "state": "pass"
+      },
+      "passage_sha256": "779be78dfaa02384a7a8c151f9fbba4209b8e19b6c38c96692e06950ccfd08a7",
+      "relevance": {
+        "reason": "Balancing total input file sizes is unrelated to checksum comparison.",
+        "source_refs": [
+          {
+            "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+            "line_end": 797,
+            "line_start": 787,
+            "path": "tests/materials/test_materials_production.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "The fixture deliberately uses different sizes, violating the explicit same-size condition.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 447,
+            "line_start": 441,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 447,
+            "line_start": 441,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3fb5ec5d4c333b70d605de35a665beb9b03f3ee657fc52654da2eaa7111152bc",
+        "state": "pass"
+      },
+      "passage_sha256": "036664faf66ce9edbc45cbe156032312347599ef167052036a7016b9c61f3374",
+      "relevance": {
+        "reason": "abc versus ab is the inverse fixture: different sizes, not the requested same-size different-content test.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 447,
+            "line_start": 441,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd",
+            "line_end": 61,
+            "line_start": 53,
+            "path": "tests/infra/test_experiment_mirror_scan_cache.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd",
+            "line_end": 61,
+            "line_start": 53,
+            "path": "tests/infra/test_experiment_mirror_scan_cache.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7c4d8066b38f8600423f6b28a93031a62bed851235200aad3131725dab0b38ed",
+        "state": "pass"
+      },
+      "passage_sha256": "1ad88030f34f27875e648977ad026e3e17501389bcd5e279bfe0fdb596de5d55",
+      "relevance": {
+        "reason": "This independent mirror regression changes checkpoint content while asserting unchanged size/mtime and observes a second upload; pinned mirror helper and scan_and_process use SHA256. It is a valid alternative content-change checksum regression, not excluded for differing from the unit-test gold.",
+        "source_refs": [
+          {
+            "git_blob": "29f3748d48bf6a26cbb08651fefadc0dc6a8d2fd",
+            "line_end": 61,
+            "line_start": 53,
+            "path": "tests/infra/test_experiment_mirror_scan_cache.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "65c3c28cf09a9e1b0ff01272e57bbff97cbb0100",
+            "line_end": 339,
+            "line_start": 298,
+            "path": "tests/msms/test_msms_frontend.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "65c3c28cf09a9e1b0ff01272e57bbff97cbb0100",
+            "line_end": 339,
+            "line_start": 298,
+            "path": "tests/msms/test_msms_frontend.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "65c3c28cf09a9e1b0ff01272e57bbff97cbb0100",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c23f0ddf0b7f9129c9bba4cccb6ac29e4bbb81a939fed6b2b23b0b97732f13ae",
+        "state": "pass"
+      },
+      "passage_sha256": "547ca00d040f92795f766753218a218a615d575b46e0e1bda25dadf060522d6e",
+      "relevance": {
+        "reason": "HDF5 selection byte caps do not validate checksum differences.",
+        "source_refs": [
+          {
+            "git_blob": "65c3c28cf09a9e1b0ff01272e57bbff97cbb0100",
+            "line_end": 339,
+            "line_start": 298,
+            "path": "tests/msms/test_msms_frontend.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 455,
+            "line_start": 449,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Balancing total input file sizes is unrelated to checksum comparison.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "43638b50c8d45145d319a16fd68e93ebc36ebe2662ff70d74dfcb6231963f030",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 455,
+        "line_start": 449,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

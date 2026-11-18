@@ -1,0 +1,93 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/adapters/nexa_mol/experiment.py\":697-717 (anchor 697, blob e8a5e38652fe5f6d28a6c285944efe6a0e510af1)\ndef bootstrap_improvement(\n    test_frame: pd.DataFrame,\n    actual: np.ndarray,\n    atom: np.ndarray,\n    reference: np.ndarray,\n    target_std: np.ndarray,\n) -> dict[str, object]:\n    atom_error = np.mean(np.abs(actual - atom) / target_std, axis=1)\n    reference_error = np.mean(np.abs(actual - reference) / target_std, axis=1)\n    groups = list(test_frame.groupby(\"peptide_id\").indices.values())\n    rng = np.random.default_rng(2026)\n    improvements = []\n    for _ in range(2000):\n        selected = rng.integers(0, len(groups), len(groups))\n        indices = np.concatenate([groups[index] for index in selected])\n        improvements.append(1 - atom_error[indices].mean() / reference_error[indices].mean())\n    return {\n        \"resamples\": 2000,\n        \"seed\": 2026,\n        \"improvement_95_ci\": [float(value) for value in np.quantile(improvements, [0.025, 0.975])],\n    }\nimplementation \"nexa_data/materials/cli.py\":60-68 (anchor 60, blob 87320168831666b758623169b75831b92741bdcf)\ndef _scaling_level(value: str) -> ScalingLevel:\n    parts = value.split(\":\")\n    if len(parts) != 4:\n        raise argparse.ArgumentTypeError(\"scaling levels use NAME:PHYSICAL:TRAJECTORY:ENDPOINT\")\n    name, physical, trajectory, endpoint = parts\n    try:\n        return ScalingLevel(name, int(physical), int(trajectory), int(endpoint))\n    except ValueError as exc:\n        raise argparse.ArgumentTypeError(\"scaling level row counts must be integers\") from exc\nimplementation \"nexa_compute/compat/legacy_modules/infra/provisioning/ssh_bootstrap.py\":134-186 (anchor 134, blob 4d118793e235ccbd5eb7ac208b71ec5c8ebc855e)\n    def bootstrap(self, timeout: int = 600) -> bool:\n        \"\"\"\n        Bootstrap the remote worker.\n\n        Args:\n            timeout: Maximum time to wait for bootstrap (seconds)\n\n        Returns:\n            True if successful, False otherwise\n        \"\"\"\n        try:\n            logger.info(f\"Bootstrapping worker at {self.ssh_host}\")\n\n            # 1. Wait for SSH to be available\n            logger.info(\"Waiting for SSH...\")\n            start = time.time()\n            while time.time() - start < timeout:\n                result = self._ssh_cmd(\"echo 'SSH ready'\", check=False)\n                if result.returncode == 0:\n                    logger.info(\"SSH connection established\")\n                    break\n                time.sleep(5)\n            else:\n                logger.error(\"SSH connection timeout\")\n                return False\n\n            # 2. Upload and execute bootstrap script\n            logger.info(\"Uploading bootstrap script...\")\n            script_content = BOOTSTRAP_SCRIPT.format(repo_url=shlex.quote(self.repo_url))\n            local_script = Path(\"/tmp/nexa_bootstrap.sh\")\n            local_script.write_text(script_content)\n\n            self._scp_upload(local_script, \"/tmp/nexa_bootstrap.sh\")\n\n            logger.info(\"Executing bootstrap script...\")\n            result = self._ssh_cmd(\"bash /tmp/nexa_bootstrap.sh\")\n            logger.info(f\"Bootstrap output:\\n{result.stdout}\")\n\n            if result.returncode != 0:\n                logger.error(f\"Bootstrap failed:\\n{result.stderr}\")\n                return False\n\n            # 3. Verify installation\n            logger.info(\"Verifying installation...\")\n            result = self._ssh_cmd(\"python3 -c 'import sys; print(sys.version)'\")\n            logger.info(f\"Python version: {result.stdout.strip()}\")\n\n            logger.info(\" Bootstrap successful\")\n            return True\n\n        except Exception as e:\n            logger.error(f\"Bootstrap failed: {e}\")\n            return False\nimplementation \"nexa_data/adapters/materials/batches.py\":1338-1347 (anchor 1338, blob 857c1ee581d19e9f68314bd7649845b6140f7995)\ndef _source_name_from_shard_group(group: str) -> str:\n    if group.startswith((\"aimd-\", \"rattled\")):\n        return \"omat24\"\n    if group.startswith(\"lemat_bulk\"):\n        return \"lemat_bulk\"\n    if group.startswith(\"mptrj\"):\n        return \"mptrj_chgnet\"\n    if group.startswith(\"jarvis\"):\n        return \"jarvis_dft_3d\"\n    return group or \"unknown\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/adapters/nexa_mol/experiment.py",
+        "blob": "e8a5e38652fe5f6d28a6c285944efe6a0e510af1",
+        "start_line": 697,
+        "end_line": 717,
+        "text": "def bootstrap_improvement(\n    test_frame: pd.DataFrame,\n    actual: np.ndarray,\n    atom: np.ndarray,\n    reference: np.ndarray,\n    target_std: np.ndarray,\n) -> dict[str, object]:\n    atom_error = np.mean(np.abs(actual - atom) / target_std, axis=1)\n    reference_error = np.mean(np.abs(actual - reference) / target_std, axis=1)\n    groups = list(test_frame.groupby(\"peptide_id\").indices.values())\n    rng = np.random.default_rng(2026)\n    improvements = []\n    for _ in range(2000):\n        selected = rng.integers(0, len(groups), len(groups))\n        indices = np.concatenate([groups[index] for index in selected])\n        improvements.append(1 - atom_error[indices].mean() / reference_error[indices].mean())\n    return {\n        \"resamples\": 2000,\n        \"seed\": 2026,\n        \"improvement_95_ci\": [float(value) for value in np.quantile(improvements, [0.025, 0.975])],\n    }",
+        "anchor_line": 697,
+        "encoding": "utf-8",
+        "symbol": "bootstrap_improvement",
+        "match_terms": [
+          "bootstrap",
+          "group"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/cli.py",
+        "blob": "87320168831666b758623169b75831b92741bdcf",
+        "start_line": 60,
+        "end_line": 68,
+        "text": "def _scaling_level(value: str) -> ScalingLevel:\n    parts = value.split(\":\")\n    if len(parts) != 4:\n        raise argparse.ArgumentTypeError(\"scaling levels use NAME:PHYSICAL:TRAJECTORY:ENDPOINT\")\n    name, physical, trajectory, endpoint = parts\n    try:\n        return ScalingLevel(name, int(physical), int(trajectory), int(endpoint))\n    except ValueError as exc:\n        raise argparse.ArgumentTypeError(\"scaling level row counts must be integers\") from exc",
+        "anchor_line": 60,
+        "encoding": "utf-8",
+        "symbol": "_scaling_level",
+        "match_terms": [
+          "level"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/compat/legacy_modules/infra/provisioning/ssh_bootstrap.py",
+        "blob": "4d118793e235ccbd5eb7ac208b71ec5c8ebc855e",
+        "start_line": 134,
+        "end_line": 186,
+        "text": "    def bootstrap(self, timeout: int = 600) -> bool:\n        \"\"\"\n        Bootstrap the remote worker.\n\n        Args:\n            timeout: Maximum time to wait for bootstrap (seconds)\n\n        Returns:\n            True if successful, False otherwise\n        \"\"\"\n        try:\n            logger.info(f\"Bootstrapping worker at {self.ssh_host}\")\n\n            # 1. Wait for SSH to be available\n            logger.info(\"Waiting for SSH...\")\n            start = time.time()\n            while time.time() - start < timeout:\n                result = self._ssh_cmd(\"echo 'SSH ready'\", check=False)\n                if result.returncode == 0:\n                    logger.info(\"SSH connection established\")\n                    break\n                time.sleep(5)\n            else:\n                logger.error(\"SSH connection timeout\")\n                return False\n\n            # 2. Upload and execute bootstrap script\n            logger.info(\"Uploading bootstrap script...\")\n            script_content = BOOTSTRAP_SCRIPT.format(repo_url=shlex.quote(self.repo_url))\n            local_script = Path(\"/tmp/nexa_bootstrap.sh\")\n            local_script.write_text(script_content)\n\n            self._scp_upload(local_script, \"/tmp/nexa_bootstrap.sh\")\n\n            logger.info(\"Executing bootstrap script...\")\n            result = self._ssh_cmd(\"bash /tmp/nexa_bootstrap.sh\")\n            logger.info(f\"Bootstrap output:\\n{result.stdout}\")\n\n            if result.returncode != 0:\n                logger.error(f\"Bootstrap failed:\\n{result.stderr}\")\n                return False\n\n            # 3. Verify installation\n            logger.info(\"Verifying installation...\")\n            result = self._ssh_cmd(\"python3 -c 'import sys; print(sys.version)'\")\n            logger.info(f\"Python version: {result.stdout.strip()}\")\n\n            logger.info(\" Bootstrap successful\")\n            return True\n\n        except Exception as e:\n            logger.error(f\"Bootstrap failed: {e}\")\n            return False",
+        "anchor_line": 134,
+        "encoding": "utf-8",
+        "symbol": "SSHBootstrap.bootstrap",
+        "match_terms": [
+          "bootstrap"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/materials/batches.py",
+        "blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+        "start_line": 1338,
+        "end_line": 1347,
+        "text": "def _source_name_from_shard_group(group: str) -> str:\n    if group.startswith((\"aimd-\", \"rattled\")):\n        return \"omat24\"\n    if group.startswith(\"lemat_bulk\"):\n        return \"lemat_bulk\"\n    if group.startswith(\"mptrj\"):\n        return \"mptrj_chgnet\"\n    if group.startswith(\"jarvis\"):\n        return \"jarvis_dft_3d\"\n    return group or \"unknown\"",
+        "anchor_line": 1338,
+        "encoding": "utf-8",
+        "symbol": "_source_name_from_shard_group",
+        "match_terms": [
+          "group"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

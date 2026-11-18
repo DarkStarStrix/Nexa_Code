@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+      "line_end": 111,
+      "line_start": 105,
+      "path": "nexa_data/materials/finalizer.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __post_init__(self) -> None:\n        version_root = self.dataset_root / \"canonical\" / self.dataset_version\n        self.parquet_path = version_root / \"shards\" / self.split / f\"{self.shard_name}.parquet\"\n        self.tmp_path = self.parquet_path.with_suffix(\".parquet.tmp\")\n        self.manifest_path = version_root / \"manifests\" / f\"{self.shard_name}.manifest.json\"\n        self.audit_path = version_root / \"audits\" / f\"{self.shard_name}.audit.json\"\n        self.quarantine_path = version_root / \"quarantine\" / self.source / f\"{self.shard_name}.quarantine.jsonl\""
+    },
+    {
+      "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+      "line_end": 143,
+      "line_start": 139,
+      "path": "nexa_data/materials/finalizer.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _first_column_value(self, table: pa.Table, column: str, *, default: str) -> str:\n        if column not in table.column_names or table.num_rows == 0:\n            return default\n        values = table.column(column).slice(0, 1).to_pylist()\n        return str(values[0] or default) if values else default"
+    },
+    {
+      "git_blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+      "line_end": 132,
+      "line_start": 119,
+      "path": "nexa_data/materials/shard_writer.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(\n        self,\n        dataset_root: Path,\n        *,\n        dataset_version: str = \"v0\",\n        split: str = \"staging/all\",\n        target_shard_size_bytes: int = 2 * 1024**3,\n        source: str = \"unknown\",\n    ):\n        self.dataset_root = dataset_root\n        self.dataset_version = dataset_version\n        self.split = split\n        self.target_shard_size_bytes = target_shard_size_bytes\n        self.source = source"
+    },
+    {
+      "git_blob": "a2d42377d610f898a9d49a7e5aa3d14a57aef322",
+      "line_end": 199,
+      "line_start": 176,
+      "path": "nexa_data/materials/shard_writer.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _build_manifest(\n        self,\n        parquet_path: Path,\n        table: pa.Table,\n        *,\n        shard_name: str,\n        work_order_id: str | None,\n    ) -> dict[str, Any]:\n        return {\n            \"dataset\": \"Nexa_Mat\",\n            \"dataset_version\": self.dataset_version,\n            \"schema_version\": \"0.1.0\",\n            \"source\": self.source,\n            \"work_order_id\": work_order_id,\n            \"split\": self.split,\n            \"shard_name\": shard_name,\n            \"parquet_path\": str(parquet_path),\n            \"rows\": int(table.num_rows),\n            \"columns\": int(table.num_columns),\n            \"byte_size\": parquet_path.stat().st_size,\n            \"target_shard_size_bytes\": self.target_shard_size_bytes,\n            \"content_hash\": f\"sha256:{sha256_file(parquet_path)}\",\n            \"created_at_utc\": now_utc(),\n        }"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

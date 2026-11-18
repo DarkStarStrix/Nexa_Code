@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+      "line_end": 2095,
+      "line_start": 2073,
+      "path": "nexa_data/msms/utils.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def run_all_checks(self) -> Tuple[bool, List[DoctorCheck]]:\n        self.checks = []\n        self.checks.append(self.check_config_schema())\n        self.checks.append(self.check_machine_compatibility())\n        self.checks.append(self.check_dependencies())\n\n        cfg = None\n        if self.config_path and self.config_path.exists():\n            try:\n                _, _, load_config = _get_config()\n                cfg = load_config(self.config_path)\n            except Exception:\n                pass\n\n        if cfg:\n            self.checks.append(self.check_hdf5_sample_read(cfg))\n            self.checks.append(self.check_disk_ram(cfg))\n\n        self.checks.append(self.check_rust_validation())\n        self.checks.append(self.check_arrow_write())\n\n        all_passed = all(check.passed for check in self.checks)\n        return all_passed, self.checks"
+    },
+    {
+      "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+      "line_end": 434,
+      "line_start": 432,
+      "path": "nexa_compute/cli/main.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _fail(exc: Exception) -> None:\n    typer.echo(f\"error: {exc}\", err=True)\n    raise typer.Exit(code=1)"
+    },
+    {
+      "git_blob": "d6e1417bec52e81c036c8172a76941d5c9431350",
+      "line_end": 660,
+      "line_start": 566,
+      "path": "nexa_data/msms/cli.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    if not total_estimate and hasattr(source, \"__len__\"):\n        try:\n            total_estimate = len(source)\n        except Exception:\n            pass\n\n    if not total_estimate:\n        # Try to estimate from HDF5 file size (rough estimate)\n        try:\n            hdf5_size = sum(os.path.getsize(p) for p in cfg.canonical_hdf5 if os.path.exists(p))\n            # Rough estimate: 900 bytes per spectrum (based on GeMS_C.9 ~850B avg)\n            total_estimate = int(hdf5_size / 900) if hdf5_size > 0 else None\n        except Exception:\n            total_estimate = None\n\n    # Initialize observability and start components\n    with obs_manager:\n        # Use tqdm for detailed progress tracking if enabled\n        pbar = None\n        progress_refresh_interval = 0.5\n        last_progress_refresh = [time.time()]\n        last_metrics_export = [time.time()]\n        metrics_export_interval = 1.0  # Limit JSON writes to once per second\n        progress_samples: deque[tuple[float, int, int, int]] = deque(maxlen=240)\n        telemetry_shards_written = [0]\n        upstream_on_shard_closed = getattr(args, \"on_shard_closed\", None)\n\n        def handle_shard_closed(shard_path, manifest_path, manifest_payload) -> None:\n            metrics.mark_stage(\"first_shard_close\")\n            telemetry.mark_stage(\"first_shard_close\")\n            if upstream_on_shard_closed is not None:\n                upstream_on_shard_closed(shard_path, manifest_path, manifest_payload)\n\n        writer.on_shard_closed = handle_shard_closed\n\n        def update_progress_display(batch_len: int = 0, force: bool = False) -> None:\n            if not pbar:\n                return\n            now = time.time()\n            if not force and now - last_progress_refresh[0] < progress_refresh_interval:\n                return\n            progress_samples.append((now, processed_count, metrics.bytes_written, metrics.shards_written))\n            window_start = progress_samples[0]\n            window_seconds = max(now - window_start[0], 1e-6)\n            moving_sps = (processed_count - window_start[1]) / window_seconds\n            moving_bps = (metrics.bytes_written - window_start[2]) / window_seconds\n            avg_sps = processed_count / max(now - metrics.start_time, 1e-6)\n            written_gb = metrics.bytes_written / (1024**3)\n            bp_stats = backpressure.get_stats()\n            source_stats_getter = getattr(source, \"get_stage_stats\", None)\n            source_stats = source_stats_getter() if callable(source_stats_getter) else {}\n            pbar.set_postfix_str(\n                \" \"\n                + \" \".join(\n                    [\n                        f\"avg={_format_count_rate(avg_sps)}\",\n                        f\"win={_format_count_rate(moving_sps)}\",\n                        f\"io={_format_bytes_per_second(moving_bps)}\",\n                        f\"written={metrics.samples_written}\",\n                        f\"gb={written_gb:.2f}\",\n                        f\"shards={metrics.shards_written}\",\n                        f\"rq={source_stats.get('prefetch_queue_batches', bp_stats['read']['queue_size'])}\",\n                        f\"wq={bp_stats['write']['queue_size']}\",\n                        f\"uq={bp_stats['upload']['queue_size']}\",\n                        f\"errors={sum(metrics.integrity_errors.values())}\",\n                        f\"batch={batch_len}\",\n                    ]\n                )\n            )\n            pbar.refresh()\n            sys.stdout.flush()\n            last_progress_refresh[0] = now\n\n        if obs_manager.should_use_tqdm():\n            # Ensure tqdm shows up properly with real-time updates\n            pbar = tqdm(\n                total=total_estimate,\n                desc=\"Processing spectra\",\n                unit=\"spectra\",\n                ncols=120,\n                file=sys.stdout,  # Use stdout for better visibility\n                bar_format=\"{desc}: {percentage:3.0f}%|{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, {rate_fmt}]\",\n                dynamic_ncols=True,\n                mininterval=0.05,\n                maxinterval=0.2,\n                miniters=1,\n                smoothing=0.1,\n            )\n        elif obs_manager.should_use_minimal_output():\n            # Minimal output for args mode - just log progress periodically\n            console.print(\"[cyan]Starting processing...[/cyan]\")\n\n    batch = []\n    processed_count = start_processed\n    last_sample_id = None"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

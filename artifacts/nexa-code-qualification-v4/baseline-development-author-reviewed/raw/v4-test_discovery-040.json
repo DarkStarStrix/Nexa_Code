@@ -1,0 +1,93 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":45-50 (anchor 45, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_register_compute_and_duplicate_guard(self) -> None:\n        registry = MetricRegistry()\n        registry.register(\"double\", lambda x: x * 2)\n        assert registry.compute([\"double\"], 2.0) == {\"double\": 4.0}\n        with pytest.raises(ValueError, match=\"already registered\"):\n            registry.register(\"double\", lambda x: x)\ntest \"tests/materials/test_benchmark_candidates.py\":498-514 (anchor 498, blob 2262087ecd70e247dd7a6c105c1b7380438bc5d5)\ndef test_charge_and_lemat_radius_metrics_track_contract_validity() -> None:\n    candidate = _candidate()\n    crowded = {\n        **candidate,\n        \"fractional_positions\": [\n            [0.0, 0.0, 0.0],\n            [0.02, 0.0, 0.0],\n            [0.25, 0.25, 0.25],\n            [0.75, 0.25, 0.25],\n            [0.25, 0.75, 0.25],\n        ],\n    }\n\n    assert _charge_neutral([3, 3, 3, 15, 8, 8, 8, 8]) is True\n    assert _charge_neutral([3, 3, 3]) is False\n    assert _candidate_lemat_radius_metrics(candidate)[\"lemat_distance_valid\"] is True\n    assert _candidate_lemat_radius_metrics(crowded)[\"lemat_distance_valid\"] is False\ntest \"tests/materials/test_nexamat_relaxability_selection.py\":1030-1038 (anchor 1030, blob fb8b7991466620711bc823cf81e1af5eac4747cd)\ndef test_mattergen_metrics_error_writer_creates_auditable_payload(tmp_path: Path) -> None:\n    metrics_path = tmp_path / \"bounded_mattergen_metrics.json\"\n\n    payload = _write_mattergen_metrics_error(metrics_path=metrics_path, exc=ModuleNotFoundError(\"mattergen\"))\n\n    assert payload[\"metrics_available\"] is False\n    assert payload[\"error_type\"] == \"ModuleNotFoundError\"\n    stored = json.loads(metrics_path.read_text(encoding=\"utf-8\"))\n    assert stored == payload\ntest \"tests/coverage/test_coverage_boost_f.py\":169-176 (anchor 169, blob 74e4388491cf594a2dd6c83c425d690c015c81d6)\n    def test_missing_metrics_not_promotable(self):\n        from nexa_compute.evaluation.multimodal_alignment import multimodal_alignment_report\n\n        report = multimodal_alignment_report({})\n        assert report[\"multimodal_alignment_promotable\"] is False\n        assert report[\"multimodal_alignment_metric_count\"] == 0\n        assert report[\"multimodal_alignment_gate_pass_count\"] == 0\n        assert report[\"multimodal_alignment_score\"] == 0.0",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 45,
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 50,
+        "match_terms": [
+          "duplicate",
+          "metric"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_evals_core.py",
+        "role": "test",
+        "start_line": 45,
+        "symbol": "TestMetricRegistry.test_register_compute_and_duplicate_guard",
+        "text": "    def test_register_compute_and_duplicate_guard(self) -> None:\n        registry = MetricRegistry()\n        registry.register(\"double\", lambda x: x * 2)\n        assert registry.compute([\"double\"], 2.0) == {\"double\": 4.0}\n        with pytest.raises(ValueError, match=\"already registered\"):\n            registry.register(\"double\", lambda x: x)"
+      },
+      {
+        "anchor_line": 498,
+        "blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 514,
+        "match_terms": [
+          "metric"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_benchmark_candidates.py",
+        "role": "test",
+        "start_line": 498,
+        "symbol": "test_charge_and_lemat_radius_metrics_track_contract_validity",
+        "text": "def test_charge_and_lemat_radius_metrics_track_contract_validity() -> None:\n    candidate = _candidate()\n    crowded = {\n        **candidate,\n        \"fractional_positions\": [\n            [0.0, 0.0, 0.0],\n            [0.02, 0.0, 0.0],\n            [0.25, 0.25, 0.25],\n            [0.75, 0.25, 0.25],\n            [0.25, 0.75, 0.25],\n        ],\n    }\n\n    assert _charge_neutral([3, 3, 3, 15, 8, 8, 8, 8]) is True\n    assert _charge_neutral([3, 3, 3]) is False\n    assert _candidate_lemat_radius_metrics(candidate)[\"lemat_distance_valid\"] is True\n    assert _candidate_lemat_radius_metrics(crowded)[\"lemat_distance_valid\"] is False"
+      },
+      {
+        "anchor_line": 1030,
+        "blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1038,
+        "match_terms": [
+          "metric"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_relaxability_selection.py",
+        "role": "test",
+        "start_line": 1030,
+        "symbol": "test_mattergen_metrics_error_writer_creates_auditable_payload",
+        "text": "def test_mattergen_metrics_error_writer_creates_auditable_payload(tmp_path: Path) -> None:\n    metrics_path = tmp_path / \"bounded_mattergen_metrics.json\"\n\n    payload = _write_mattergen_metrics_error(metrics_path=metrics_path, exc=ModuleNotFoundError(\"mattergen\"))\n\n    assert payload[\"metrics_available\"] is False\n    assert payload[\"error_type\"] == \"ModuleNotFoundError\"\n    stored = json.loads(metrics_path.read_text(encoding=\"utf-8\"))\n    assert stored == payload"
+      },
+      {
+        "anchor_line": 169,
+        "blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 176,
+        "match_terms": [
+          "metric"
+        ],
+        "operations": [],
+        "path": "tests/coverage/test_coverage_boost_f.py",
+        "role": "test",
+        "start_line": 169,
+        "symbol": "TestMultimodalAlignment.test_missing_metrics_not_promotable",
+        "text": "    def test_missing_metrics_not_promotable(self):\n        from nexa_compute.evaluation.multimodal_alignment import multimodal_alignment_report\n\n        report = multimodal_alignment_report({})\n        assert report[\"multimodal_alignment_promotable\"] is False\n        assert report[\"multimodal_alignment_metric_count\"] == 0\n        assert report[\"multimodal_alignment_gate_pass_count\"] == 0\n        assert report[\"multimodal_alignment_score\"] == 0.0"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

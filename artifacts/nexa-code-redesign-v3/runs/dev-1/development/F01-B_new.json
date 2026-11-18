@@ -1,0 +1,119 @@
+{
+  "id": "F01",
+  "approach": "B_new",
+  "question": "Locate the code that restores NumPy and PyTorch randomness along with Python and CUDA generator states.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 473.34829199826345,
+  "warm_ms": [
+    442.7938330009056,
+    650.3818749988568
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 336,
+        "end_line": 366,
+        "text": "    def resume_from_checkpoint(self, model: nn.Module, payload: Dict[str, Any], *, strict: bool = True) -> None:\n        \"\"\"Restore model weights and trainer state from checkpoint payload.\n\n        By default (`reset_optimizer_on_resume=True`) the optimizer and\n        scheduler are NOT restored \u2014 each resume starts with a fresh optimizer.\n        This is the designed behaviour for the foundational and refinement\n        training phases: a clean momentum state forces the model to prove its\n        representations are robust without relying on accumulated gradients.\n\n        Set `reset_optimizer_on_resume=False` in CheckpointConfig for the\n        polish phase, where the model is already settled and continuity of the\n        optimisation trajectory is preferable over the hard-reset pressure.\n        \"\"\"\n        state_dict = payload.get(\"model_state\")\n        if state_dict is not None:\n            model.load_state_dict(state_dict, strict=strict)\n        trainer_state = payload.get(\"trainer_state\") or {}\n        last_epoch = trainer_state.get(\"epoch\", -1)\n        self.state.epoch = max(0, last_epoch + 1)\n        self.state.global_step = trainer_state.get(\"global_step\", 0)\n        self.state.best_metric = trainer_state.get(\"best_metric\")\n        self.state.should_stop = False\n        rng_state = payload.get(\"rng_state\")\n        if rng_state is not None:\n            torch.set_rng_state(rng_state)\n        cuda_rng_state = payload.get(\"cuda_rng_state\")\n        if cuda_rng_state is not None and torch.cuda.is_available():\n            torch.cuda.set_rng_state_all(cuda_rng_state)\n        if not self.config.training.checkpoint.reset_optimizer_on_resume:\n            self._stashed_optimizer_state = payload.get(\"optimizer_state\")\n            self._stashed_scheduler_state = payload.get(\"scheduler_state\")",
+        "anchor_line": 336,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.resume_from_checkpoint",
+        "match_terms": [
+          "cuda",
+          "py",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 122,
+        "end_line": 136,
+        "text": "def _restore_rng(context, value):\n    torch.set_rng_state(value[\"torch\"].cpu())\n    if context.policy.device == \"cuda\":\n        torch.cuda.set_rng_state(value[\"cuda\"].cpu(), context.device)\n    random.setstate(value[\"python\"])\n    state = value[\"numpy\"]\n    np.random.set_state(\n        (\n            state[\"name\"],\n            state[\"state\"].cpu().numpy().astype(np.uint32),\n            state[\"position\"],\n            state[\"gaussian\"],\n            state[\"cached\"],\n        )\n    )",
+        "anchor_line": 122,
+        "encoding": "utf-8",
+        "symbol": "_restore_rng",
+        "match_terms": [
+          "cuda",
+          "py",
+          "python",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 117,
+        "end_line": 128,
+        "text": "        if self._stashed_optimizer_state is not None:\n            optimizer.load_state_dict(self._stashed_optimizer_state)\n        scheduler = self._build_scheduler(optimizer)\n        if self._stashed_scheduler_state is not None and scheduler is not None:\n            scheduler.load_state_dict(self._stashed_scheduler_state)\n        self.callbacks.set_optimizer(optimizer, scheduler)\n        use_cuda_amp = self.mixed_precision and self.device.type == \"cuda\" and torch.cuda.is_available()\n        # Use new torch.amp API to avoid deprecation warning\n        if use_cuda_amp:\n            scaler = torch.amp.GradScaler(\"cuda\", enabled=True)\n        else:\n            scaler = None",
+        "anchor_line": 117,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.fit",
+        "match_terms": [
+          "cuda",
+          "py",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true,
+        "relationship_hint": "same_class_field_use; execution order and dispatch unverified"
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 79,
+        "end_line": 85,
+        "text": "def load_torch_classification_registry() -> MetricRegistry:\n    from nexa_compute.core.classification_metrics import DEFAULT_REGISTRY as legacy\n\n    registry = MetricRegistry()\n    for name in legacy.available():\n        registry.register(name, legacy._metrics[name])  # noqa: SLF001\n    return registry",
+        "anchor_line": 79,
+        "encoding": "utf-8",
+        "symbol": "load_torch_classification_registry",
+        "match_terms": [
+          "py",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

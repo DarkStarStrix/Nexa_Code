@@ -1,0 +1,81 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/security/hf_remote_code.py\":8-17 (anchor 8, blob 421e2d804e205bbeef9339dc5cffdbf0d6c9113c)\ndef should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted\nimplementation \"nexa_inference/ssb/ssb_screening.py\":189-231 (anchor 189, blob 04b87e6d6208c1fc3eda47a8da121486bff7d287)\ndef load_ssb_model(\n    model_repo: str,\n    *,\n    token: str,\n    cache_dir: Path,\n    device: str = \"cpu\",\n) -> tuple[nn.Module, Dict[str, Any]]:\n    \"\"\"Download and load the SSB classifier from Hugging Face.\"\"\"\n    config_path = hf_hub_download(\n        repo_id=model_repo,\n        repo_type=\"model\",\n        filename=\"config_resolved.yaml\",\n        token=token,\n        local_dir=str(cache_dir),\n    )\n    checkpoint_path = hf_hub_download(\n        repo_id=model_repo,\n        repo_type=\"model\",\n        filename=\"checkpoint_epoch45.pt\",\n        token=token,\n        local_dir=str(cache_dir),\n    )\n    config = yaml.safe_load(Path(config_path).read_text(encoding=\"utf-8\"))\n    params = config[\"model\"][\"parameters\"]\n    model = SSBMLPClassifier(\n        input_dim=int(params[\"input_dim\"]),\n        hidden_dims=list(params[\"hidden_dims\"]),\n        num_classes=int(params[\"num_classes\"]),\n        dropout=float(params[\"dropout\"]),\n    )\n    # Security fix (CWE-502): weights_only=True prevents arbitrary code\n    # execution from malicious pickle payloads inside checkpoint files.\n    payload = torch.load(checkpoint_path, map_location=\"cpu\", weights_only=True)\n    model_state = _strip_module_prefix(payload[\"model_state\"])\n    model.load_state_dict(model_state, strict=True)\n    model.eval()\n    model.to(torch.device(device))\n    metadata = {\n        \"config_path\": str(config_path),\n        \"checkpoint_path\": str(checkpoint_path),\n        \"model_parameters\": params,\n    }\n    return model, metadata\nimplementation \"nexa_inference/control/controller.py\":32-33 (anchor 32, blob 915e593409f8de8621d685e18b80bb2c241b4e56)\n    def generate(self, messages: Sequence[Dict[str, str]]) -> str:\n        \"\"\"Return the assistant response for the provided conversation.\"\"\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 8,
+        "blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 17,
+        "match_terms": [
+          "model",
+          "remote",
+          "trust"
+        ],
+        "operations": [],
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "role": "implementation",
+        "start_line": 8,
+        "symbol": "should_trust_remote_code",
+        "text": "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted"
+      },
+      {
+        "anchor_line": 189,
+        "blob": "04b87e6d6208c1fc3eda47a8da121486bff7d287",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 231,
+        "match_terms": [
+          "face",
+          "hugging",
+          "model"
+        ],
+        "operations": [],
+        "path": "nexa_inference/ssb/ssb_screening.py",
+        "role": "implementation",
+        "start_line": 189,
+        "symbol": "load_ssb_model",
+        "text": "def load_ssb_model(\n    model_repo: str,\n    *,\n    token: str,\n    cache_dir: Path,\n    device: str = \"cpu\",\n) -> tuple[nn.Module, Dict[str, Any]]:\n    \"\"\"Download and load the SSB classifier from Hugging Face.\"\"\"\n    config_path = hf_hub_download(\n        repo_id=model_repo,\n        repo_type=\"model\",\n        filename=\"config_resolved.yaml\",\n        token=token,\n        local_dir=str(cache_dir),\n    )\n    checkpoint_path = hf_hub_download(\n        repo_id=model_repo,\n        repo_type=\"model\",\n        filename=\"checkpoint_epoch45.pt\",\n        token=token,\n        local_dir=str(cache_dir),\n    )\n    config = yaml.safe_load(Path(config_path).read_text(encoding=\"utf-8\"))\n    params = config[\"model\"][\"parameters\"]\n    model = SSBMLPClassifier(\n        input_dim=int(params[\"input_dim\"]),\n        hidden_dims=list(params[\"hidden_dims\"]),\n        num_classes=int(params[\"num_classes\"]),\n        dropout=float(params[\"dropout\"]),\n    )\n    # Security fix (CWE-502): weights_only=True prevents arbitrary code\n    # execution from malicious pickle payloads inside checkpoint files.\n    payload = torch.load(checkpoint_path, map_location=\"cpu\", weights_only=True)\n    model_state = _strip_module_prefix(payload[\"model_state\"])\n    model.load_state_dict(model_state, strict=True)\n    model.eval()\n    model.to(torch.device(device))\n    metadata = {\n        \"config_path\": str(config_path),\n        \"checkpoint_path\": str(checkpoint_path),\n        \"model_parameters\": params,\n    }\n    return model, metadata"
+      },
+      {
+        "anchor_line": 32,
+        "blob": "915e593409f8de8621d685e18b80bb2c241b4e56",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 33,
+        "match_terms": [
+          "control",
+          "model"
+        ],
+        "operations": [],
+        "path": "nexa_inference/control/controller.py",
+        "role": "implementation",
+        "start_line": 32,
+        "symbol": "ModelClient.generate",
+        "text": "    def generate(self, messages: Sequence[Dict[str, str]]) -> str:\n        \"\"\"Return the assistant response for the provided conversation.\"\"\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

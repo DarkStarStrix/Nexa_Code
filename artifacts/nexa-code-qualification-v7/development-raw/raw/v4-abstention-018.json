@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/infra/test_experiment_runtime.py\":82-112 (anchor 82, blob 36f47ab3c322c310fece89d9047b8848da1eaad5)\ndef test_experiment_spec_rejects_mutable_images_and_provider_credentials() -> None:\n    payload = _spec_payload()\n    payload[\"image\"] = {**payload[\"image\"], \"ref\": \"ghcr.io/example/nexa:stable\"}  # type: ignore[arg-type]\n    with pytest.raises(ValidationError, match=\"pinned\"):\n        ExperimentSpec.model_validate(payload)\n\n    payload = _spec_payload()\n    payload[\"sync\"] = {\n        \"wasabi_prefix\": \"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/runs/v0.1.0/run-001\",\n        \"checkpoint_prefix\": \"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/checkpoints/v0.1.0/run-001\",\n        \"closeout_policy\": \"all_current_artifacts_verified\",\n    }\n    spec = ExperimentSpec.model_validate(payload)\n    assert spec.sync.checkpoint_prefix.endswith(\"checkpoints/v0.1.0/run-001\")\n    with pytest.raises(ValidationError):\n        ExperimentSpec.model_validate(\n            {**payload, \"sync\": {**payload[\"sync\"], \"closeout_policy\": \"required_paths_only\"}}\n        )\n\n    payload = _spec_payload()\n    payload[\"secret_allowlist\"] = [\"WANDB_API_KEY\", \"RUNPOD_API_KEY\"]\n    with pytest.raises(ValidationError, match=\"control-plane\"):\n        ExperimentSpec.model_validate(payload)\n\n    payload = _spec_payload()\n    payload[\"train\"] = {\n        \"command\": [\"python\", \"-m\", \"nexa_train.train\"],\n        \"secrets\": [\"UNDECLARED_SECRET\"],\n    }\n    with pytest.raises(ValidationError, match=\"outside secret_allowlist\"):\n        ExperimentSpec.model_validate(payload)\ntest \"tests/materials/test_nexamat_v11_mechanism_grid.py\":708-744 (anchor 708, blob 90472e1ed93183e3408940aa4030f6d3a4f49c4c)\ndef test_result_requires_geometry_gate_when_declared() -> None:\n    arm = GridArm(\"arm\", 4.0, 2.0, 1.0, 1.0, 2e-4, 5, geometry_weight=1.0)\n    report = {\n        \"metrics\": {\n            \"coordinate_contraction\": 0.30,\n            \"lattice_contraction\": 0.01,\n            \"pair_distance_contraction\": -0.01,\n        },\n        \"stratified_force\": {\n            \"source\": {\"omat24\": {\"force_atoms\": 100.0, \"force_mae\": 0.19, \"force_cosine\": 0.41}},\n            \"target_force_norm\": {\n                \"(0,0.1]\": {\"force_atoms\": 50.0, \"force_mae\": 0.10},\n                \"(0.1,0.5]\": {\"force_atoms\": 50.0, \"force_mae\": 0.14},\n            },\n        },\n    }\n    result = _result_from_report(\n        arm,\n        report,\n        config={\n            \"gates\": {\n                \"force_transfer\": {\n                    \"practical_maximum_source_disjoint_force_mae\": 0.20,\n                    \"minimum_source_disjoint_force_cosine\": 0.40,\n                    \"maximum_low_force_mae\": 0.14289,\n                },\n                \"trajectory_contraction\": {\n                    \"minimum_coordinate_contraction\": 0.25,\n                    \"minimum_lattice_contraction\": 0.0,\n                    \"minimum_pair_distance_contraction\": 0.0,\n                },\n            }\n        },\n    )\n    assert result[\"practical_force_gate\"] is True\n    assert result[\"trajectory_contraction_gate\"] is False\n    assert result[\"practical_stability_gate\"] is False\ntest \"tests/infra/test_experiment_catalog.py\":46-65 (anchor 46, blob 94aa99ad28f50fb7f71c57d947a622d691372099)\ndef test_catalog_validation_and_planning_are_side_effect_free() -> None:\n    before = (\n        REPO_ROOT\n        / \".nexa\"\n        / \"experiments\"\n        / \"template\"\n        / \"project_template_prime_plan\"\n        / \"project-template-prime-plan-v1\"\n    )\n    assert not before.exists()\n\n    validation = validate_experiment(CATALOG, \"project_template_prime_plan\", repo_root=REPO_ROOT)\n    first = plan_experiment(CATALOG, \"project_template_prime_plan\", repo_root=REPO_ROOT)\n    second = plan_experiment(CATALOG, \"project_template_prime_plan\", repo_root=REPO_ROOT)\n\n    assert validation[\"valid\"] is True\n    assert first.plan_sha256 == second.plan_sha256\n    assert first.spec_sha256 == second.spec_sha256\n    assert first.stages == (\"smoke\", \"train\")\n    assert not before.exists()\ntest \"tests/materials/test_nexamat_factorized_composition.py\":72-102 (anchor 72, blob 616217407dfb6ce8e53fca6d7d1652ac1b1343c0)\ndef test_autoregressive_planner_enforces_only_exact_size() -> None:\n    class FakePlanner:\n        def sample(self, _context, *, atom_count, sampling_seed=None):\n            assert atom_count == 3\n            return {\n                \"counts\": {3: 2, 8: 1},\n                \"exact_size\": True,\n                \"raw_steps\": [{\"element\": 3, \"count\": 2}, {\"element\": 8, \"count\": 1}],\n            }\n\n    atom_mask = torch.tensor([[True, True, True]])\n    atom_logits = torch.zeros((1, 3, 20))\n    atom_logits[0, :, 3] = 1.0\n    sampled, metadata = _sample_autoregressive_factorized_native_batch(\n        planner=FakePlanner(),\n        atom_logits=atom_logits,\n        atom_mask=atom_mask,\n        composition_context=torch.zeros((1, 5)),\n        fractional_positions=torch.tensor([[[0.0, 0.0, 0.0], [0.5, 0.5, 0.0], [0.25, 0.25, 0.5]]]),\n        lattice=torch.eye(3).reshape(1, 3, 3) * 4.0,\n        allowed_numbers={3},\n        sampling_seed=17,\n    )\n\n    assert sampled[0].tolist().count(3) == 2\n    assert sampled[0].tolist().count(8) == 1\n    assert metadata[\"decoder\"] == \"autoregressive_element_count_v1\"\n    assert metadata[\"exact_size_constraint\"] is True\n    assert metadata[\"allowed_element_constraint\"] is False\n    assert metadata[\"charge_neutral_constraint\"] is False\n    assert metadata[\"records\"][0][\"unconstrained_plan\"][\"allowed_elements\"] is False",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 82,
+        "blob": "36f47ab3c322c310fece89d9047b8848da1eaad5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 112,
+        "match_terms": [
+          "spec"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/infra/test_experiment_runtime.py",
+        "role": "test",
+        "start_line": 82,
+        "symbol": "test_experiment_spec_rejects_mutable_images_and_provider_credentials",
+        "text": "def test_experiment_spec_rejects_mutable_images_and_provider_credentials() -> None:\n    payload = _spec_payload()\n    payload[\"image\"] = {**payload[\"image\"], \"ref\": \"ghcr.io/example/nexa:stable\"}  # type: ignore[arg-type]\n    with pytest.raises(ValidationError, match=\"pinned\"):\n        ExperimentSpec.model_validate(payload)\n\n    payload = _spec_payload()\n    payload[\"sync\"] = {\n        \"wasabi_prefix\": \"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/runs/v0.1.0/run-001\",\n        \"checkpoint_prefix\": \"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/checkpoints/v0.1.0/run-001\",\n        \"closeout_policy\": \"all_current_artifacts_verified\",\n    }\n    spec = ExperimentSpec.model_validate(payload)\n    assert spec.sync.checkpoint_prefix.endswith(\"checkpoints/v0.1.0/run-001\")\n    with pytest.raises(ValidationError):\n        ExperimentSpec.model_validate(\n            {**payload, \"sync\": {**payload[\"sync\"], \"closeout_policy\": \"required_paths_only\"}}\n        )\n\n    payload = _spec_payload()\n    payload[\"secret_allowlist\"] = [\"WANDB_API_KEY\", \"RUNPOD_API_KEY\"]\n    with pytest.raises(ValidationError, match=\"control-plane\"):\n        ExperimentSpec.model_validate(payload)\n\n    payload = _spec_payload()\n    payload[\"train\"] = {\n        \"command\": [\"python\", \"-m\", \"nexa_train.train\"],\n        \"secrets\": [\"UNDECLARED_SECRET\"],\n    }\n    with pytest.raises(ValidationError, match=\"outside secret_allowlist\"):\n        ExperimentSpec.model_validate(payload)"
+      },
+      {
+        "anchor_line": 708,
+        "blob": "90472e1ed93183e3408940aa4030f6d3a4f49c4c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 744,
+        "match_terms": [
+          "result"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/materials/test_nexamat_v11_mechanism_grid.py",
+        "role": "test",
+        "start_line": 708,
+        "symbol": "test_result_requires_geometry_gate_when_declared",
+        "text": "def test_result_requires_geometry_gate_when_declared() -> None:\n    arm = GridArm(\"arm\", 4.0, 2.0, 1.0, 1.0, 2e-4, 5, geometry_weight=1.0)\n    report = {\n        \"metrics\": {\n            \"coordinate_contraction\": 0.30,\n            \"lattice_contraction\": 0.01,\n            \"pair_distance_contraction\": -0.01,\n        },\n        \"stratified_force\": {\n            \"source\": {\"omat24\": {\"force_atoms\": 100.0, \"force_mae\": 0.19, \"force_cosine\": 0.41}},\n            \"target_force_norm\": {\n                \"(0,0.1]\": {\"force_atoms\": 50.0, \"force_mae\": 0.10},\n                \"(0.1,0.5]\": {\"force_atoms\": 50.0, \"force_mae\": 0.14},\n            },\n        },\n    }\n    result = _result_from_report(\n        arm,\n        report,\n        config={\n            \"gates\": {\n                \"force_transfer\": {\n                    \"practical_maximum_source_disjoint_force_mae\": 0.20,\n                    \"minimum_source_disjoint_force_cosine\": 0.40,\n                    \"maximum_low_force_mae\": 0.14289,\n                },\n                \"trajectory_contraction\": {\n                    \"minimum_coordinate_contraction\": 0.25,\n                    \"minimum_lattice_contraction\": 0.0,\n                    \"minimum_pair_distance_contraction\": 0.0,\n                },\n            }\n        },\n    )\n    assert result[\"practical_force_gate\"] is True\n    assert result[\"trajectory_contraction_gate\"] is False\n    assert result[\"practical_stability_gate\"] is False"
+      },
+      {
+        "anchor_line": 46,
+        "blob": "94aa99ad28f50fb7f71c57d947a622d691372099",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 65,
+        "match_terms": [
+          "effect",
+          "spec"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/infra/test_experiment_catalog.py",
+        "role": "test",
+        "start_line": 46,
+        "symbol": "test_catalog_validation_and_planning_are_side_effect_free",
+        "text": "def test_catalog_validation_and_planning_are_side_effect_free() -> None:\n    before = (\n        REPO_ROOT\n        / \".nexa\"\n        / \"experiments\"\n        / \"template\"\n        / \"project_template_prime_plan\"\n        / \"project-template-prime-plan-v1\"\n    )\n    assert not before.exists()\n\n    validation = validate_experiment(CATALOG, \"project_template_prime_plan\", repo_root=REPO_ROOT)\n    first = plan_experiment(CATALOG, \"project_template_prime_plan\", repo_root=REPO_ROOT)\n    second = plan_experiment(CATALOG, \"project_template_prime_plan\", repo_root=REPO_ROOT)\n\n    assert validation[\"valid\"] is True\n    assert first.plan_sha256 == second.plan_sha256\n    assert first.spec_sha256 == second.spec_sha256\n    assert first.stages == (\"smoke\", \"train\")\n    assert not before.exists()"
+      },
+      {
+        "anchor_line": 72,
+        "blob": "616217407dfb6ce8e53fca6d7d1652ac1b1343c0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 102,
+        "match_terms": [
+          "size"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/materials/test_nexamat_factorized_composition.py",
+        "role": "test",
+        "start_line": 72,
+        "symbol": "test_autoregressive_planner_enforces_only_exact_size",
+        "text": "def test_autoregressive_planner_enforces_only_exact_size() -> None:\n    class FakePlanner:\n        def sample(self, _context, *, atom_count, sampling_seed=None):\n            assert atom_count == 3\n            return {\n                \"counts\": {3: 2, 8: 1},\n                \"exact_size\": True,\n                \"raw_steps\": [{\"element\": 3, \"count\": 2}, {\"element\": 8, \"count\": 1}],\n            }\n\n    atom_mask = torch.tensor([[True, True, True]])\n    atom_logits = torch.zeros((1, 3, 20))\n    atom_logits[0, :, 3] = 1.0\n    sampled, metadata = _sample_autoregressive_factorized_native_batch(\n        planner=FakePlanner(),\n        atom_logits=atom_logits,\n        atom_mask=atom_mask,\n        composition_context=torch.zeros((1, 5)),\n        fractional_positions=torch.tensor([[[0.0, 0.0, 0.0], [0.5, 0.5, 0.0], [0.25, 0.25, 0.5]]]),\n        lattice=torch.eye(3).reshape(1, 3, 3) * 4.0,\n        allowed_numbers={3},\n        sampling_seed=17,\n    )\n\n    assert sampled[0].tolist().count(3) == 2\n    assert sampled[0].tolist().count(8) == 1\n    assert metadata[\"decoder\"] == \"autoregressive_element_count_v1\"\n    assert metadata[\"exact_size_constraint\"] is True\n    assert metadata[\"allowed_element_constraint\"] is False\n    assert metadata[\"charge_neutral_constraint\"] is False\n    assert metadata[\"records\"][0][\"unconstrained_plan\"][\"allowed_elements\"] is False"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

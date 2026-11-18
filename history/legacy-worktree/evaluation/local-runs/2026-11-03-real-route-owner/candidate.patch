@@ -1,0 +1,32 @@
+--- a/nexa_code/routes.py
++++ b/nexa_code/routes.py
+@@ -11,6 +11,20 @@
+ from .state_candidates import state_candidates
+ 
+ 
++
++def named_owner_matches(sources, query, rows):
++    names = {name.lower().replace(" ", "_") for name in re.findall(
++        r"\b[A-Z][a-zA-Z0-9]+(?: [A-Z][a-zA-Z0-9]+)+\b|\b[a-zA-Z][a-zA-Z0-9]*_[a-zA-Z0-9_]+\b", query)}
++    owners = set()
++    for name in names:
++        if sources.db.execute("""SELECT 1 FROM variants v JOIN members m ON m.variant=v.id
++            WHERE m.snapshot=? AND substr(v.path,1,length(?))=?
++            AND instr('/' || lower(CAST(v.path AS TEXT)), '/' || ? || '/') > 0 LIMIT 1""",
++            (*sources.params, name)).fetchone():
++            owners.add(name)
++    return not owners or any(owners & set(row[0].decode().lower().split('/')) for row in rows)
++
++
+ def independent_route(sources, query, match, lookup):
+     direct = direct_rust_candidates(sources, query, match, lookup)
+     if direct:
+@@ -18,7 +32,7 @@
+     if re.search(r"\b(?:compare\w*|reference|parity)\b", query, re.I):
+         tests = lookup(f'path : tests AND body : "getattr" AND ({match})', 6)
+         candidate = parameterized_candidates(sources, tests, query)
+-        if candidate:
++        if candidate and named_owner_matches(sources, query, candidate):
+             return candidate, "The parameterized test names candidate methods on its imported class. The selected method supplies a matching source operation; runtime dispatch is unverified."
+     if "symlink" in tokens(query):
+         tests = lookup(f'path : tests AND body : "symlink to" AND ({match})', 6)

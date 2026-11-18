@@ -1,0 +1,52 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/versioning.py\":86-100 (anchor 86, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\n    def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:\n        \"\"\"Restore a dataset version to a directory.\"\"\"\n        version = self._load_version_meta(name, version_hash)\n        target_dir = target_dir.resolve()\n        target_dir.mkdir(parents=True, exist_ok=True)\n\n        for rel_path, blob_hash in version.files.items():\n            blob_path = self._get_blob_path(blob_hash)\n            dest_path = target_dir / rel_path\n            dest_path.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copy2(blob_path, dest_path)\n\n        LOGGER.info(\n            \"dataset_checkout\", extra={\"dataset_name\": name, \"version\": version_hash, \"target\": str(target_dir)}\n        )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 86,
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 100,
+        "match_terms": [
+          "checkout",
+          "control",
+          "data",
+          "version"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_compute/data/versioning.py",
+        "role": "implementation",
+        "start_line": 86,
+        "symbol": "DataVersionControl.checkout",
+        "text": "    def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:\n        \"\"\"Restore a dataset version to a directory.\"\"\"\n        version = self._load_version_meta(name, version_hash)\n        target_dir = target_dir.resolve()\n        target_dir.mkdir(parents=True, exist_ok=True)\n\n        for rel_path, blob_hash in version.files.items():\n            blob_path = self._get_blob_path(blob_hash)\n            dest_path = target_dir / rel_path\n            dest_path.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copy2(blob_path, dest_path)\n\n        LOGGER.info(\n            \"dataset_checkout\", extra={\"dataset_name\": name, \"version\": version_hash, \"target\": str(target_dir)}\n        )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

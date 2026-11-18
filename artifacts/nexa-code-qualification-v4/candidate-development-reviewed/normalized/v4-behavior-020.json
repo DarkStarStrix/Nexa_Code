@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+      "line_end": 119,
+      "line_start": 118,
+      "path": "nexa_data/adapters/materials/input_manifest.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _existing(paths: list[Path]) -> list[Path]:\n    return [Path(path).expanduser() for path in paths if Path(path).expanduser().exists()]"
+    },
+    {
+      "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+      "line_end": 206,
+      "line_start": 195,
+      "path": "nexa_data/msms/utils.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _load_existing_ids(self) -> None:\n        if not self.bloom_filter:\n            return\n        try:\n            cursor = self.conn.execute(\"SELECT sample_id FROM seen_ids\")\n            count = 0\n            for (sample_id,) in cursor:\n                self.bloom_filter.add(sample_id)\n                count += 1\n            logger.info(f\"Loaded {count} existing IDs into Bloom filter\")\n        except Exception as e:\n            logger.warning(f\"Failed to load existing IDs: {e}\")"
+    },
+    {
+      "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+      "line_end": 136,
+      "line_start": 127,
+      "path": "nexa_infra/pod/store.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _existing_job_result(self, row: sqlite3.Row, job: JobDescriptor) -> JobResult:\n        canonical = JobDescriptor.from_payload(json.loads(row[\"descriptor_json\"]))\n        if canonical.dedup_fingerprint() != job.dedup_fingerprint():\n            raise ValueError(\"idempotency key conflict: workload or execution policy differs\")\n        if row[\"result_json\"]:\n            return JobResult.from_payload(json.loads(row[\"result_json\"]))\n        status = JobStatus(row[\"status\"])\n        if status not in {JobStatus.PENDING, JobStatus.RUNNING}:\n            raise RuntimeError(\"terminal job has no persisted result\")\n        return JobResult(job_id=canonical.job_id, status=status, quorum_decision=\"in_progress\")"
+    },
+    {
+      "git_blob": "4d413573c525f077763c289d87209985f8cc7b87",
+      "line_end": 44,
+      "line_start": 40,
+      "path": "nexa_train/adapters/llm/task_data.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def target_count(self, index: int) -> int:\n        if not 0 <= index < len(self):\n            raise IndexError(index)\n        offset = index * self.sequence_length\n        return int(self.masks[offset + 1 : offset + self.sequence_length + 1].sum())"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

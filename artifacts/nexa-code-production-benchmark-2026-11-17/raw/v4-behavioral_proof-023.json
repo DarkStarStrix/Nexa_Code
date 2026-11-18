@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":52-55 (anchor 52, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_unknown_metric_lists_available(self) -> None:\n        registry = MetricRegistry({\"a\": lambda: 1.0})\n        with pytest.raises(KeyError, match=\"Available: a\"):\n            registry.compute([\"missing\"])\ntest \"tests/coverage/test_coverage_boost_d.py\":484-493 (anchor 484, blob 6d2e3ca54c4a30461512c933ce6281658419b95c)\n    def test_compute_metrics_accuracy(self):\n        from nexa_compute.evaluation.metrics import compute_metrics\n        import numpy as np\n\n        # Stub torch tensors with numpy arrays via MagicMock\n        outputs = MagicMock()\n        targets = MagicMock()\n\n        # compute_metrics is torch-heavy; just verify it imports and is callable\n        assert callable(compute_metrics)\ntest \"tests/materials/test_nexamat_relaxability_selection.py\":1058-1084 (anchor 1058, blob fb8b7991466620711bc823cf81e1af5eac4747cd)\ndef test_mattergen_detailed_metrics_augmentation_adds_metastable_counts(tmp_path: Path) -> None:\n    detailed_path = tmp_path / \"bounded_mattergen_detailed.json\"\n    detailed_path.write_text(\n        json.dumps(\n            {\n                \"energy_above_hull_per_atom\": {\n                    \"0\": -0.01,\n                    \"1\": 0.08,\n                    \"2\": 0.31,\n                },\n                \"novel_unique_stable\": {\n                    \"0\": True,\n                    \"1\": False,\n                    \"2\": False,\n                },\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n\n    payload = _augment_mattergen_metrics(metrics={}, detailed_path=detailed_path)\n\n    assert payload[\"metrics_available\"] is True\n    assert payload[\"energy_above_hull_per_atom_values\"] == [-0.01, 0.08, 0.31]\n    assert payload[\"stable_count\"] == 1\n    assert payload[\"metastable_count\"] == 2\n    assert payload[\"novel_unique_metastable_count\"] == 1\ntest \"tests/materials/test_nexamat_relaxability_selection.py\":1030-1038 (anchor 1030, blob fb8b7991466620711bc823cf81e1af5eac4747cd)\ndef test_mattergen_metrics_error_writer_creates_auditable_payload(tmp_path: Path) -> None:\n    metrics_path = tmp_path / \"bounded_mattergen_metrics.json\"\n\n    payload = _write_mattergen_metrics_error(metrics_path=metrics_path, exc=ModuleNotFoundError(\"mattergen\"))\n\n    assert payload[\"metrics_available\"] is False\n    assert payload[\"error_type\"] == \"ModuleNotFoundError\"\n    stored = json.loads(metrics_path.read_text(encoding=\"utf-8\"))\n    assert stored == payload"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/evals/test_evals_core.py",
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "start_line": 52,
+        "end_line": 55,
+        "text": "    def test_unknown_metric_lists_available(self) -> None:\n        registry = MetricRegistry({\"a\": lambda: 1.0})\n        with pytest.raises(KeyError, match=\"Available: a\"):\n            registry.compute([\"missing\"])",
+        "anchor_line": 52,
+        "encoding": "utf-8",
+        "symbol": "TestMetricRegistry.test_unknown_metric_lists_available",
+        "match_terms": [
+          "available",
+          "list",
+          "metric",
+          "unknown"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/coverage/test_coverage_boost_d.py",
+        "blob": "6d2e3ca54c4a30461512c933ce6281658419b95c",
+        "start_line": 484,
+        "end_line": 493,
+        "text": "    def test_compute_metrics_accuracy(self):\n        from nexa_compute.evaluation.metrics import compute_metrics\n        import numpy as np\n\n        # Stub torch tensors with numpy arrays via MagicMock\n        outputs = MagicMock()\n        targets = MagicMock()\n\n        # compute_metrics is torch-heavy; just verify it imports and is callable\n        assert callable(compute_metrics)",
+        "anchor_line": 484,
+        "encoding": "utf-8",
+        "symbol": "TestEvaluationMetrics.test_compute_metrics_accuracy",
+        "match_terms": [
+          "callable",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_relaxability_selection.py",
+        "blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+        "start_line": 1058,
+        "end_line": 1084,
+        "text": "def test_mattergen_detailed_metrics_augmentation_adds_metastable_counts(tmp_path: Path) -> None:\n    detailed_path = tmp_path / \"bounded_mattergen_detailed.json\"\n    detailed_path.write_text(\n        json.dumps(\n            {\n                \"energy_above_hull_per_atom\": {\n                    \"0\": -0.01,\n                    \"1\": 0.08,\n                    \"2\": 0.31,\n                },\n                \"novel_unique_stable\": {\n                    \"0\": True,\n                    \"1\": False,\n                    \"2\": False,\n                },\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n\n    payload = _augment_mattergen_metrics(metrics={}, detailed_path=detailed_path)\n\n    assert payload[\"metrics_available\"] is True\n    assert payload[\"energy_above_hull_per_atom_values\"] == [-0.01, 0.08, 0.31]\n    assert payload[\"stable_count\"] == 1\n    assert payload[\"metastable_count\"] == 2\n    assert payload[\"novel_unique_metastable_count\"] == 1",
+        "anchor_line": 1058,
+        "encoding": "utf-8",
+        "symbol": "test_mattergen_detailed_metrics_augmentation_adds_metastable_counts",
+        "match_terms": [
+          "available",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_relaxability_selection.py",
+        "blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+        "start_line": 1030,
+        "end_line": 1038,
+        "text": "def test_mattergen_metrics_error_writer_creates_auditable_payload(tmp_path: Path) -> None:\n    metrics_path = tmp_path / \"bounded_mattergen_metrics.json\"\n\n    payload = _write_mattergen_metrics_error(metrics_path=metrics_path, exc=ModuleNotFoundError(\"mattergen\"))\n\n    assert payload[\"metrics_available\"] is False\n    assert payload[\"error_type\"] == \"ModuleNotFoundError\"\n    stored = json.loads(metrics_path.read_text(encoding=\"utf-8\"))\n    assert stored == payload",
+        "anchor_line": 1030,
+        "encoding": "utf-8",
+        "symbol": "test_mattergen_metrics_error_writer_creates_auditable_payload",
+        "match_terms": [
+          "available",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

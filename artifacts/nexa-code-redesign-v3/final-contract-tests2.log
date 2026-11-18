@@ -1,0 +1,31 @@
+======================================================================
+FAIL: test_each_named_subject_has_its_own_operation_constraint (test_query_contract.QueryContractTests.test_each_named_subject_has_its_own_operation_constraint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/candidate-source/tests/test_query_contract.py", line 167, in test_each_named_subject_has_its_own_operation_constraint
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        {h["symbol"] for h in r["excerpts"]}, {"Panel.validate", "Panel.pages"}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: Items in the second set but not the first:
+'Panel.validate'
+'Panel.pages'
+
+======================================================================
+FAIL: test_literal_field_references_seed_test_discovery (test_query_contract.QueryContractTests.test_literal_field_references_seed_test_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-redesign-v3/candidate-source/tests/test_query_contract.py", line 202, in test_literal_field_references_seed_test_discovery
+    self.assertEqual(r["status"], "source_evidence")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'source_evidence'
+- insufficient_evidence
++ source_evidence
+
+
+----------------------------------------------------------------------
+Ran 40 tests in 7.122s
+
+FAILED (failures=2)

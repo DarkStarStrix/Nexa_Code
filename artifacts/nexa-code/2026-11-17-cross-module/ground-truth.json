@@ -1,0 +1,167 @@
+{
+  "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+  "questions": {
+    "Where is an override without an equals sign rejected, and which test checks the error?": [
+      {
+        "path": "nexa_compute/config/loader.py",
+        "required_line": 66,
+        "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+        "start": 58,
+        "end": 74,
+        "text": "58:             base[key] = _merge_dict(deepcopy(base[key]), value)\n59:         else:\n60:             base[key] = deepcopy(value)\n61:     return base\n62: \n63: \n64: def _parse_override(override: str) -> Dict[str, Any]:\n65:     if \"=\" not in override:\n66:         raise ValueError(f\"Override '{override}' must be in key=value format\")\n67:     key, raw_value = override.split(\"=\", 1)\n68:     # Try to interpret JSON so we can support numbers, lists, bools\n69:     try:\n70:         value = json.loads(raw_value)\n71:     except json.JSONDecodeError:\n72:         value = raw_value\n73:     nested_keys = key.split(\".\")\n74:     _validate_override_path(nested_keys)"
+      },
+      {
+        "path": "tests/config/test_config_units.py",
+        "required_line": 170,
+        "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+        "start": 162,
+        "end": 178,
+        "text": "162: \n163: \n164: def test_parse_override_bool_json():\n165:     result = _parse_override(\"data.shuffle=false\")\n166:     assert result[\"data\"][\"shuffle\"] is False\n167: \n168: \n169: def test_parse_override_missing_equals_raises():\n170:     with pytest.raises(ValueError, match=\"key=value\"):\n171:         _parse_override(\"training.optimizer.lr\")\n172: \n173: \n174: def test_parse_override_list_json():\n175:     result = _parse_override('evaluation.metrics=[\"accuracy\"]')\n176:     assert result[\"evaluation\"][\"metrics\"] == [\"accuracy\"]\n177: \n178: "
+      }
+    ],
+    "How are extra equals signs retained in an override value, and which assertion verifies the value?": [
+      {
+        "path": "nexa_compute/config/loader.py",
+        "required_line": 67,
+        "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+        "start": 59,
+        "end": 75,
+        "text": "59:         else:\n60:             base[key] = deepcopy(value)\n61:     return base\n62: \n63: \n64: def _parse_override(override: str) -> Dict[str, Any]:\n65:     if \"=\" not in override:\n66:         raise ValueError(f\"Override '{override}' must be in key=value format\")\n67:     key, raw_value = override.split(\"=\", 1)\n68:     # Try to interpret JSON so we can support numbers, lists, bools\n69:     try:\n70:         value = json.loads(raw_value)\n71:     except json.JSONDecodeError:\n72:         value = raw_value\n73:     nested_keys = key.split(\".\")\n74:     _validate_override_path(nested_keys)\n75:     current: Dict[str, Any] = {}"
+      },
+      {
+        "path": "tests/config/test_config_units.py",
+        "required_line": 161,
+        "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+        "start": 153,
+        "end": 169,
+        "text": "153: def test_parse_override_string():\n154:     result = _parse_override(\"experiment.name=my_run\")\n155:     assert result[\"experiment\"][\"name\"] == \"my_run\"\n156: \n157: \n158: def test_parse_override_value_with_equals_sign():\n159:     # value itself contains '=' \u2014 only the first '=' is the separator\n160:     result = _parse_override(\"experiment.notes=a=b\")\n161:     assert result[\"experiment\"][\"notes\"] == \"a=b\"\n162: \n163: \n164: def test_parse_override_bool_json():\n165:     result = _parse_override(\"data.shuffle=false\")\n166:     assert result[\"data\"][\"shuffle\"] is False\n167: \n168: \n169: def test_parse_override_missing_equals_raises():"
+      }
+    ],
+    "Where does insufficient destination disk space raise StorageError, and which test simulates low free space?": [
+      {
+        "path": "nexa_compute/core/storage.py",
+        "required_line": 52,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "start": 44,
+        "end": 60,
+        "text": "44:     determined (e.g. permission errors on exotic filesystems).\n45:     \"\"\"\n46:     try:\n47:         required = sum(f.stat().st_size for f in src.rglob(\"*\") if f.is_file()) if src.is_dir() else src.stat().st_size\n48:         free = shutil.disk_usage(dst_parent).free\n49:     except (OSError, PermissionError):\n50:         return  # non-fatal: cannot stat, skip check\n51:     if free < required * 1.1:\n52:         raise StorageError(\n53:             f\"Insufficient disk space at {dst_parent}: \"\n54:             f\"{free // (1024**2)} MB free, need at least \"\n55:             f\"{int(required * 1.1) // (1024**2)} MB \"\n56:             f\"(source {required // (1024**2)} MB + 10% headroom)\"\n57:         )\n58: \n59: \n60: def _resolve_root(value: Optional[str | Path], env_key: str, fallback: str) -> Path:"
+      },
+      {
+        "path": "tests/core/test_storage_disk_guard.py",
+        "required_line": 18,
+        "blob": "7c811d66b148ad6a71424a90b3d4454c037f86a8",
+        "start": 10,
+        "end": 26,
+        "text": "10: def test_check_disk_space_raises_storage_error_when_low(tmp_path):\n11:     src = tmp_path / \"ckpt\"\n12:     src.mkdir()\n13:     (src / \"weights.bin\").write_bytes(b\"x\" * 4096)\n14:     with mock.patch(\n15:         \"nexa_compute.core.storage.shutil.disk_usage\",\n16:         return_value=mock.Mock(free=128),  # far less than source + 10%\n17:     ):\n18:         with pytest.raises(StorageError, match=\"Insufficient disk space\"):\n19:             _check_disk_space(src, tmp_path)\n20: \n21: \n22: def test_storage_error_is_not_oserror():\n23:     \"\"\"AC: StorageError is distinct from OSError so the copy retry policy\n24:     (which retries transient OSError) does not retry a disk-full precondition.\"\"\"\n25:     assert not issubclass(StorageError, OSError)\n26: "
+      }
+    ],
+    "Where does the embedding adapter reject output with the wrong batch shape, and which test sends two inputs to a vector-output model?": [
+      {
+        "path": "nexa_inference/serving/runtime.py",
+        "required_line": 150,
+        "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+        "start": 142,
+        "end": 158,
+        "text": "142:         scalar_task = self.capabilities.task in {\"regression\", \"scoring\"}\n143:         if outputs.ndim == 0 and scalar_task and sample_count == 1:\n144:             outputs = outputs.reshape(1, 1)\n145:         elif outputs.ndim == 1:\n146:             if sample_count == 1:\n147:                 outputs = outputs.reshape(1, -1)\n148:             elif scalar_task and width in {None, 1} and outputs.size == sample_count:\n149:                 outputs = outputs.reshape(sample_count, 1)\n150:         if outputs.ndim != 2 or outputs.shape[0] != sample_count or (width is not None and outputs.shape[1] != width):\n151:             raise ValueError(\n152:                 f\"Unexpected model output shape {outputs.shape} for {sample_count} items and width {width}\"\n153:             )\n154:         return cast(list[list[float]], outputs.tolist())\n155: \n156: \n157: def build_model_architecture(capabilities: ModelCapabilities) -> nn.Module:\n158:     architecture = capabilities.architecture or \"linear\""
+      },
+      {
+        "path": "tests/inference/test_scalar_batch_cardinality.py",
+        "required_line": 30,
+        "blob": "ce06b305993228c66f2c11453138b61a0bba4659",
+        "start": 22,
+        "end": 30,
+        "text": "22: def test_vector_output_is_one_embedding_only_for_one_input(tmp_path):\n23:     path = tmp_path / \"vector.pt\"\n24:     torch.jit.trace(lambda x: x[0], torch.zeros((1, 2))).save(str(path))\n25:     _, adapter = build_runtime_and_adapter(\n26:         path, ModelCapabilities(model_name=\"vector\", task=\"embedding\", input_dim=2, output_dim=2, device=\"cpu\")\n27:     )\n28:     assert adapter.embed([[1, 2]])[\"data\"][0][\"embedding\"] == [1, 2]\n29:     with pytest.raises(ValueError, match=\"shape\"):\n30:         adapter.embed([[1, 2], [3, 4]])"
+      }
+    ],
+    "How does rate bootstrap reuse observation weights, and which assertion verifies the weighted point estimate?": [
+      {
+        "path": "nexa_evals/core/aggregate.py",
+        "required_line": 78,
+        "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "start": 70,
+        "end": 86,
+        "text": "70:             return float(len(rows))\n71:         if metric.reduction == \"mean\":\n72:             return mean(numeric(row) for row in rows)\n73:         if metric.reduction in {\"weighted_mean\", \"rate\"}:\n74:             weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n75:             total = sum(weights)\n76:             if total == 0:\n77:                 raise ValueError(f\"{metric.reduction} requires positive total weight\")\n78:             return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n79:         raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n80: \n81:     value = reduce(units)\n82:     uncertainty: dict[str, float | str] = {}\n83:     if bootstrap:\n84:         rng = random.Random(seed)\n85:         population = units\n86:         if metric.reduction in {\"weighted_mean\", \"rate\"}:"
+      },
+      {
+        "path": "tests/evals/test_bootstrap_estimators.py",
+        "required_line": 29,
+        "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "start": 21,
+        "end": 37,
+        "text": "21:     rows = [MeasurementRecord(str(i), \"m\", float(i == 9), weight=50 if i == 9 else 1) for i in range(10)]\n22:     result = aggregate(MetricDefinition(\"m\", \"success\", \"rate\"), rows, bootstrap=500, seed=17)\n23:     rng = random.Random(17)\n24:     samples = []\n25:     for _ in range(500):\n26:         hits = sum(rng.randrange(10) == 9 for _ in range(10))\n27:         samples.append(50 * hits / (50 * hits + 10 - hits))\n28:     samples.sort()\n29:     assert result.value == 50 / 59\n30:     assert result.uncertainty[\"upper\"] == samples[int(0.975 * 499)]\n31: \n32: \n33: def test_constant_paired_difference_has_no_bootstrap_variation():\n34:     rows = [\n35:         MeasurementRecord(f\"{g}-{arm}\", \"m\", base + offset, group=g)\n36:         for g, base in [(\"first\", 0), (\"second\", 100)]\n37:         for arm, offset in [(\"a\", 3), (\"b\", 0)]"
+      }
+    ],
+    "Where is an unknown model architecture rejected by the shared registry, and which test checks the spectral loader propagates the error?": [
+      {
+        "path": "nexa_models/reference/base.py",
+        "required_line": 23,
+        "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a",
+        "start": 15,
+        "end": 30,
+        "text": "15:     def __init__(self) -> None:\n16:         self._builders: Dict[str, ModelBuilder] = {}\n17: \n18:     def register(self, name: str, builder: ModelBuilder) -> None:\n19:         self._builders[name] = builder\n20: \n21:     def build(self, config: ModelConfig) -> nn.Module:\n22:         if config.name not in self._builders:\n23:             raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")\n24:         return self._builders[config.name](config)\n25: \n26:     def available(self) -> Dict[str, ModelBuilder]:\n27:         return dict(self._builders)\n28: \n29: \n30: DEFAULT_MODEL_REGISTRY = ModelRegistry()"
+      },
+      {
+        "path": "tests/inference/test_shared_model_registry.py",
+        "required_line": 32,
+        "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce",
+        "start": 24,
+        "end": 33,
+        "text": "24:     inputs = torch.randn(2, 3, 4)\n25:     torch.testing.assert_close(loaded.model(inputs), original(inputs), rtol=0, atol=0)\n26:     assert tuple(loaded.embed(inputs).shape) == (2, 2)\n27: \n28: \n29: def test_unknown_architecture_fails_explicitly(tmp_path) -> None:\n30:     checkpoint = tmp_path / \"model.pt\"\n31:     torch.save({\"model_config\": {\"name\": \"unknown\"}, \"state_dict\": {}}, checkpoint)\n32:     with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):\n33:         EmbeddingEngine(checkpoint, device=\"cpu\")"
+      }
+    ],
+    "Where is a changed local input artifact size rejected, and which test mutates the input before loading its manifest?": [
+      {
+        "path": "nexa_compute/data_runtime/planner.py",
+        "required_line": 34,
+        "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04",
+        "start": 26,
+        "end": 42,
+        "text": "26:     payload = json.loads(path.read_text(encoding=\"utf-8\"))\n27:     manifest = cast(InputManifest, InputManifest.model_validate(payload))\n28:     for artifact in manifest.artifacts:\n29:         candidate = Path(artifact.uri)\n30:         if candidate.is_absolute():\n31:             if not candidate.is_file():\n32:                 raise ValueError(f\"local input artifact is missing: {candidate}\")\n33:             if candidate.stat().st_size != artifact.bytes:\n34:                 raise ValueError(f\"local input artifact size changed: {candidate}\")\n35:             digest = _sha256_file(candidate)\n36:             if digest != artifact.sha256:\n37:                 raise ValueError(f\"local input artifact digest changed: {candidate}\")\n38:     return manifest\n39: \n40: \n41: def input_manifest_digest(manifest: InputManifest) -> str:\n42:     return canonical_json_digest(manifest.model_dump(mode=\"json\"))"
+      },
+      {
+        "path": "tests/data/test_data_runtime.py",
+        "required_line": 134,
+        "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+        "start": 126,
+        "end": 142,
+        "text": "126:     job_path = _write_job(tmp_path)\n127:     job, manifest, _ = load_job(job_path)\n128:     first = plan_partitions(job, manifest)\n129:     second = plan_partitions(job, manifest)\n130:     assert [item.partition_id for item in first] == [item.partition_id for item in second]\n131:     assert [item.ordinal for item in first] == [0, 1, 2]\n132:     assert all(\"{attempt_id}\" in item.output_manifest for item in first)\n133:     Path(manifest.artifacts[0].uri).write_bytes(b\"changed\")\n134:     with pytest.raises(ValueError, match=\"size changed\"):\n135:         load_input_manifest(tmp_path / \"input.json\")\n136: \n137: \n138: def test_data_runtime_rejects_manifest_paths_that_escape_staging(tmp_path: Path) -> None:\n139:     kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n140:     kernel.job = kernel.job.model_copy(update={\"input_manifest\": \"../escaped.json\"})\n141: \n142:     with pytest.raises(ValueError, match=\"contained by the job staging directory\"):"
+      }
+    ],
+    "How does releasing an old lease avoid revoking its replacement, and which assertion checks both remaining lease IDs?": [
+      {
+        "path": "nexa_compute/workflows/control_plane.py",
+        "required_line": 266,
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start": 258,
+        "end": 274,
+        "text": "258:                 attempt_id=attempt.attempt_id,\n259:                 expires_at=(datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat(),\n260:             )\n261:             self._save(path, [*leases, lease])\n262:             return allocation\n263: \n264:     def release(self, inventory: HostInventory, lease_id: str) -> None:\n265:         with self._locked(inventory) as path:\n266:             self._save(path, [lease for lease in self._load(path) if lease.allocation.lease_id != lease_id])\n267: \n268:     def active(self, inventory: HostInventory) -> list[AllocationLease]:\n269:         with self._locked(inventory) as path:\n270:             leases = self._load(path)\n271:             self._save(path, leases)\n272:             return leases\n273: \n274: "
+      },
+      {
+        "path": "tests/workflows/test_resource_lease_ownership.py",
+        "required_line": 127,
+        "blob": "00d1a90b77da47eadacb5c63547a3e6a5b85f7e9",
+        "start": 119,
+        "end": 135,
+        "text": "119:     clock(10800)\n120:     restarted = ResourceBroker(tmp_path)\n121:     restarted.release(inventory, first.lease_id)\n122:     assert [lease.allocation for lease in restarted.active(inventory)] == [other]\n123:     replacement = restarted.allocate(inventory, _attempt(\"replacement\", gpus=1))\n124:     assert replacement.gpu_ids == first.gpu_ids and replacement.lease_id != first.lease_id\n125:     clock(10800)\n126:     broker.release(inventory, first.lease_id)\n127:     assert {lease.allocation.lease_id for lease in restarted.active(inventory)} == {\n128:         other.lease_id,\n129:         replacement.lease_id,\n130:     }\n131:     assert restarted.allocate(inventory, _attempt(\"blocked\", gpus=1)) is None\n132: \n133: \n134: def test_unknown_release_preserves_expired_reservation(tmp_path, clock):\n135:     inventory = HostInventory(host=\"local\", fingerprint=\"f\" * 64, cpu_total=1)"
+      }
+    ],
+    "How does a bounded sync outbox batch reserve room for ordinary history alongside priority artifacts, and which test checks that order?": [
+      {
+        "path": "nexa_infra/experiments/outbox.py",
+        "required_line": 460,
+        "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933",
+        "start": 452,
+        "end": 468,
+        "text": "452:                     if isinstance(priority_sources, list)\n453:                     else dict.fromkeys(priority_sources, 0)\n454:                 )\n455:                 pending.sort(key=lambda row: ranks.get(str(row[1][\"source\"]), len(ranks) + 1))\n456:                 if maximum_items is not None:\n457:                     preferred = [row for row in pending if str(row[1][\"source\"]) in priority_sources]\n458:                     ordinary = [row for row in pending if str(row[1][\"source\"]) not in priority_sources]\n459:                     priority_count = max(1, maximum_items // 2)\n460:                     pending = preferred[:priority_count] + ordinary + preferred[priority_count:]\n461:             if maximum_items is not None:\n462:                 counts[\"pending\"] += max(0, len(pending) - maximum_items)\n463:                 pending = pending[:maximum_items]\n464:             futures = {\n465:                 pool.submit(self._transfer, item_id, item, transport): (item_id, item) for item_id, item in pending\n466:             }\n467:             for future in as_completed(futures):\n468:                 item_id, item = futures[future]"
+      },
+      {
+        "path": "tests/infra/test_bounded_mirror.py",
+        "required_line": 26,
+        "blob": "9b4b1009f71598efa19ad6e6fdf72d75bb0da56c",
+        "start": 18,
+        "end": 34,
+        "text": "18:         source = tmp_path / f\"checkpoint-{i}.pt\"\n19:         source.write_bytes(str(i).encode())\n20:         outbox.enqueue(source, f\"wasabi:synthetic/{i}\")\n21:         paths.append(source)\n22:     transport = RecordingTransport()\n23:     result = outbox.process(\n24:         transport, maximum_items=4, priority_sources={str(p) for p in paths[4:]}, base_delay_seconds=0\n25:     )\n26:     assert transport.names == [\"checkpoint-4.pt\", \"checkpoint-5.pt\", \"checkpoint-0.pt\", \"checkpoint-1.pt\"]\n27:     assert result[\"pending\"] == 4\n28:     assert len(outbox.state()) == 8\n29:     outbox.process(transport, base_delay_seconds=0, workers=2)\n30:     assert len(set(transport.names)) == 8\n31:     assert all(row[\"event\"] == \"verified\" for row in outbox.state().values())\n32: \n33: \n34: def test_mirror_bounded_scan_publishes_new_checkpoint_before_historical_backlog(tmp_path):"
+      }
+    ]
+  }
+}

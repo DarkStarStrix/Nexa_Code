@@ -1,0 +1,53 @@
+{
+  "cases": 150,
+  "unchanged_except_version": 147,
+  "changed_cases": [
+    {
+      "case_id": "v4-abstention-031",
+      "raw_equal_except_version": false,
+      "normalized_equal_except_version": false,
+      "prior_semantic_judgment_reusable": false,
+      "baseline_raw_sha256": "af8b89535132226ef072213693b551fdd80e9fb3e9f9a6d25ac44e96b7e01a6a",
+      "candidate_raw_sha256": "c55b83c6dee84b9f97b3b521a8fbab239a6fdfe28edb7af40e69f2619e3efb75",
+      "old_symbols": [
+        "ResumableBatchSampler.commit",
+        "ResumableBatchSampler.validate_state_dict"
+      ],
+      "new_symbols": [
+        "resumable_dataloader",
+        "ResumableBatchSampler.commit"
+      ]
+    },
+    {
+      "case_id": "v4-abstention-035",
+      "raw_equal_except_version": false,
+      "normalized_equal_except_version": false,
+      "prior_semantic_judgment_reusable": false,
+      "baseline_raw_sha256": "cf820b9b976e81ec96686ca4b3304344bd3e844d047c1d11b02a311d89ecf5fe",
+      "candidate_raw_sha256": "229f07dc0c195cdf0a759769cea4dc77808878b0034b1d71f6beb59a27952418",
+      "old_symbols": [
+        "SlackBackend.send"
+      ],
+      "new_symbols": [
+        "SlackBackend.send",
+        "OpenRouterClient._raise_for_status"
+      ]
+    },
+    {
+      "case_id": "v4-behavior-003",
+      "raw_equal_except_version": false,
+      "normalized_equal_except_version": false,
+      "prior_semantic_judgment_reusable": false,
+      "baseline_raw_sha256": "4af50de6217afd222cbf8d889019b86de25c4a540100bb8f9a4310d0680940e2",
+      "candidate_raw_sha256": "d972095922ac989b92091c289dafd56e33013b7b787b5dd4c3578cf60042b2bc",
+      "old_symbols": [
+        "RetryError.__init__"
+      ],
+      "new_symbols": [
+        "async_retry_call"
+      ]
+    }
+  ],
+  "equivalence_rule": "Delete only server_version inside structuredContent and identity_metadata. Compare every remaining raw and normalized value, including readable text and list order.",
+  "semantic_judgments_for_changed_cases": "Require fresh source review; never inherit via gold overlap."
+}

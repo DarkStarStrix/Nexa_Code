@@ -1,0 +1,66 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/monitoring/alerts.py\":116-142 (anchor 116, blob 9ba149c9dfdce6db3ca2e755508d62e418b2a56f)\n    def alert(\n        self,\n        title: str,\n        message: str,\n        severity: AlertSeverity = AlertSeverity.INFO,\n        source: str = \"nexa-compute\",\n        metadata: Optional[Dict[str, Any]] = None,\n    ) -> None:\n        from datetime import datetime, timezone\n\n        alert_obj = Alert(\n            title=title,\n            message=message,\n            severity=severity,\n            source=source,\n            metadata=metadata or {},\n            timestamp=datetime.now(timezone.utc).isoformat(),\n        )\n\n        for backend in self._backends:\n            try:\n                backend.send(alert_obj)\n            except Exception as exc:\n                LOGGER.error(\n                    \"alert_backend_failed\",\n                    extra={\"backend\": type(backend).__name__, \"error\": str(exc)},\n                )\nimplementation \"nexa_compute/monitoring/alerts.py\":153-161 (anchor 153, blob 9ba149c9dfdce6db3ca2e755508d62e418b2a56f)\ndef send_alert(\n    title: str,\n    message: str,\n    severity: AlertSeverity = AlertSeverity.INFO,\n    source: str = \"nexa-compute\",\n    metadata: Optional[Dict[str, Any]] = None,\n) -> None:\n    \"\"\"Convenience function to send an alert via the global manager.\"\"\"\n    get_alert_manager().alert(title, message, severity, source, metadata)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 116,
+        "blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 142,
+        "match_terms": [
+          "alert",
+          "manager"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/alerts.py",
+        "role": "implementation",
+        "start_line": 116,
+        "symbol": "AlertManager.alert",
+        "text": "    def alert(\n        self,\n        title: str,\n        message: str,\n        severity: AlertSeverity = AlertSeverity.INFO,\n        source: str = \"nexa-compute\",\n        metadata: Optional[Dict[str, Any]] = None,\n    ) -> None:\n        from datetime import datetime, timezone\n\n        alert_obj = Alert(\n            title=title,\n            message=message,\n            severity=severity,\n            source=source,\n            metadata=metadata or {},\n            timestamp=datetime.now(timezone.utc).isoformat(),\n        )\n\n        for backend in self._backends:\n            try:\n                backend.send(alert_obj)\n            except Exception as exc:\n                LOGGER.error(\n                    \"alert_backend_failed\",\n                    extra={\"backend\": type(backend).__name__, \"error\": str(exc)},\n                )"
+      },
+      {
+        "anchor_line": 153,
+        "blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 161,
+        "match_terms": [
+          "alert",
+          "convenience",
+          "global",
+          "manager"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/alerts.py",
+        "role": "implementation",
+        "start_line": 153,
+        "symbol": "send_alert",
+        "text": "def send_alert(\n    title: str,\n    message: str,\n    severity: AlertSeverity = AlertSeverity.INFO,\n    source: str = \"nexa-compute\",\n    metadata: Optional[Dict[str, Any]] = None,\n) -> None:\n    \"\"\"Convenience function to send an alert via the global manager.\"\"\"\n    get_alert_manager().alert(title, message, severity, source, metadata)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": [
+      "accessor"
+    ]
+  }
+}

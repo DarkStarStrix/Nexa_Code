@@ -1,0 +1,45 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":419-424 (anchor 419, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_empty_file(self, tmp_path):\n        import hashlib\n\n        f = tmp_path / \"empty.bin\"\n        f.write_bytes(b\"\")\n        assert _sha256(f) == hashlib.sha256(b\"\").hexdigest()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 419,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 424,
+        "match_terms": [
+          "empty",
+          "sha256"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 419,
+        "symbol": "TestSha256.test_empty_file",
+        "text": "    def test_empty_file(self, tmp_path):\n        import hashlib\n\n        f = tmp_path / \"empty.bin\"\n        f.write_bytes(b\"\")\n        assert _sha256(f) == hashlib.sha256(b\"\").hexdigest()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "id": "telemetry-detach",
+  "query": "Where does metric accumulation detach loss tensors before storing them, and which regression verifies the accumulated total retains no autograd graph?",
+  "events": [
+    {
+      "function": "lexical_pool",
+      "output": [
+        [
+          [
+            "tests/nexa_sci/test_telemetry.py",
+            "test_schema_changes_fail_and_metrics_never_keep_a_graph",
+            27,
+            32
+          ],
+          [
+            "tests/nexa_sci/test_telemetry.py",
+            "test_nonfinite_metrics_are_preserved_instead_of_becoming_valid",
+            36,
+            39
+          ],
+          [
+            "nexa_train/materials/backend.py",
+            "_update_source_metric_accumulators",
+            4354,
+            4361
+          ],
+          [
+            "nexa_train/materials/backend.py",
+            "_loss_group_gradient_metrics",
+            3838,
+            3872
+          ],
+          [
+            "tests/training/test_gradient_accumulation.py",
+            "test_validation_observes_flushed_epoch_tail.ValidationObserver.on_validation_end",
+            207,
+            207
+          ],
+          [
+            "scripts/materials/train_nexamat_v10_feature_distillation.py",
+            "train",
+            356,
+            363
+          ]
+        ],
+        114724,
+        []
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "shortlist_route",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "observation_candidates",
+      "output": [
+        null,
+        null
+      ]
+    },
+    {
+      "function": "best_evidence_pair",
+      "output": [
+        [
+          "tests/nexa_sci/test_telemetry.py",
+          "test_schema_changes_fail_and_metrics_never_keep_a_graph",
+          27,
+          32
+        ],
+        [
+          "nexa_train/adapters/llm/telemetry.py",
+          "add",
+          32,
+          32
+        ],
+        {
+          "call_line": 29,
+          "expression": "accumulator.add",
+          "target_path": "nexa_train/adapters/llm/telemetry.py"
+        }
+      ]
+    },
+    {
+      "function": "select_assertion",
+      "output": null
+    },
+    {
+      "function": "fixture_pair",
+      "output": null
+    },
+    {
+      "function": "named_method_pair",
+      "output": null
+    },
+    {
+      "function": "branch_result",
+      "output": [
+        [
+          "tests/nexa_sci/test_telemetry.py",
+          "test_schema_changes_fail_and_metrics_never_keep_a_graph",
+          27,
+          32
+        ],
+        [
+          "nexa_train/adapters/llm/telemetry.py",
+          "add",
+          32,
+          32
+        ],
+        {
+          "call_line": 29,
+          "expression": "accumulator.add",
+          "target_path": "nexa_train/adapters/llm/telemetry.py"
+        }
+      ]
+    }
+  ],
+  "response": {
+    "repo": "nexa",
+    "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "tests/nexa_sci/test_telemetry.py",
+        "blob": "86dba9f7b07e1200e6a48ceb4f97ca3f22c9e893",
+        "role": "test",
+        "anchor_line": 29,
+        "start_line": 24,
+        "end_line": 35,
+        "text": "\n\ndef test_schema_changes_fail_and_metrics_never_keep_a_graph():\n    accumulator = MetricAccumulator(2)\n    loss = torch.tensor(3.0, requires_grad=True)\n    accumulator.add({\"loss\": loss}, ())\n    assert not accumulator._total.requires_grad\n    with pytest.raises(ValueError, match=\"schema changed\"):\n        accumulator.add({\"ce\": loss}, ())\n\n\ndef test_nonfinite_metrics_are_preserved_instead_of_becoming_valid():\n",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "nexa_train/adapters/llm/telemetry.py",
+        "blob": "ed3299b2279763cd414b14d31dc23bf90d33ea2e",
+        "role": "implementation",
+        "anchor_line": 32,
+        "start_line": 29,
+        "end_line": 40,
+        "text": "                    values[f\"{prefix}/{name}/{slot}\"] = scalar.detach()\n        keys = tuple(values)\n        if self._keys is not None and keys != self._keys:\n            raise ValueError(\"metric schema changed within optimizer update\")\n        self._keys = keys\n        if self.mode == \"reference\":\n            for key, value in values.items():\n                self._reference[key] = self._reference.get(key, 0.0) + float(value) / self.accumulation\n        else:\n            vector = torch.stack(list(values.values())).to(torch.float64) / self.accumulation\n            self._total = vector if self._total is None else self._total + vector\n\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "static_pair",
+    "link": {
+      "test_path": "tests/nexa_sci/test_telemetry.py",
+      "call_line": 29,
+      "expression": "accumulator.add",
+      "target_path": "nexa_train/adapters/llm/telemetry.py",
+      "definition_line": 20,
+      "definition_end": 39
+    },
+    "reason": "The source links the test call to this definition. Its relevance to the requested behavior is unverified."
+  }
+}

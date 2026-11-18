@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "1ac155e723479d19ea62876e1afcc776a54d2b6c",
+      "line_end": 246,
+      "line_start": 216,
+      "path": "nexa_train/materials/v28_physical_field.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_v28_force_state_rows(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:\n    \"\"\"Fail closed when force labels and time/noise state semantics disagree.\"\"\"\n\n    counts: dict[str, int] = {kind: 0 for kind in sorted(V28_FORCE_STATE_KINDS)}\n    failures: list[dict[str, Any]] = []\n    checked = 0\n    for index, row in enumerate(rows):\n        if not bool(row.get(\"force_supervision\", row.get(\"trajectory_pair\", False))):\n            continue\n        checked += 1\n        kind = str(row.get(\"force_state_kind\") or \"\")\n        if kind not in V28_FORCE_STATE_KINDS:\n            failures.append({\"index\": index, \"reason\": \"missing_or_unknown_force_state_kind\"})\n            continue\n        counts[kind] += 1\n        t = float(row.get(\"trajectory_t\") or 0.0)\n        coord_sigma = float(row.get(\"trajectory_coord_sigma\") or 0.0)\n        lattice_sigma = float(row.get(\"trajectory_lattice_sigma\") or 0.0)\n        noisy_matches = (\n            _same_structure(row.get(\"atomic_numbers\"), row.get(\"diffusion_noisy_atomic_numbers\"))\n            and _same_structure(row.get(\"fractional_positions\"), row.get(\"diffusion_noisy_fractional_positions\"))\n            and _same_structure(row.get(\"lattice\"), row.get(\"diffusion_noisy_lattice\"))\n        )\n        if kind == \"static_physical\":\n            if abs(t) > 1e-12 or abs(coord_sigma) > 1e-12 or abs(lattice_sigma) > 1e-12:\n                failures.append({\"index\": index, \"reason\": \"static_physical_has_nonzero_time_or_sigma\"})\n            if not noisy_matches:\n                failures.append({\"index\": index, \"reason\": \"static_physical_input_state_mismatch\"})\n        elif (abs(t) > 1e-12 or abs(coord_sigma) > 1e-12 or abs(lattice_sigma) > 1e-12) and noisy_matches:\n            failures.append({\"index\": index, \"reason\": \"nonzero_time_or_sigma_without_distinct_input_state\"})\n    return {\"checked_rows\": checked, \"counts\": counts, \"failures\": failures, \"passed\": not failures}"
+    },
+    {
+      "git_blob": "1daef0e58852c8832de023d2243c2f006169d294",
+      "line_end": 286,
+      "line_start": 264,
+      "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def verify_v27_force_comparison_rows(\n    rows: list[dict[str, Any]], benchmark_manifest: Mapping[str, Any]\n) -> dict[str, Any]:\n    \"\"\"Prove an evaluation JSONL is exactly the benchmark described by its manifest.\"\"\"\n\n    rows_per_source_profile = int(benchmark_manifest.get(\"rows_per_source_profile\") or 0)\n    contract_id = _contract_id(rows, rows_per_source_profile=rows_per_source_profile) if rows_per_source_profile else \"\"\n    source_counts = Counter(str(row.get(\"force_comparison_source\") or \"\") for row in rows)\n    profile_counts = Counter(_profile(row) for row in rows)\n    checks = {\n        \"manifest_schema\": benchmark_manifest.get(\"schema\") == SCHEMA,\n        \"rows_match\": len(rows) == int(benchmark_manifest.get(\"rows\") or -1),\n        \"contract_id_matches\": contract_id == benchmark_manifest.get(\"contract_id\"),\n        \"source_counts_match\": dict(sorted(source_counts.items())) == benchmark_manifest.get(\"source_counts\"),\n        \"profile_counts_match\": dict(sorted(profile_counts.items())) == benchmark_manifest.get(\"profile_counts\"),\n    }\n    return {\n        \"schema\": \"nexamat.v27_force_comparison_rows_validation.v1\",\n        \"passed\": all(checks.values()),\n        \"checks\": checks,\n        \"computed_contract_id\": contract_id,\n        \"expected_contract_id\": benchmark_manifest.get(\"contract_id\"),\n    }"
+    },
+    {
+      "git_blob": "a72527d45bc9d936e9f625b88cc8e9b2740aba04",
+      "line_end": 247,
+      "line_start": 202,
+      "path": "nexa_inference/materials/forward_stack_eval.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _report_from_rows(\n    rows: list[dict[str, Any]],\n    *,\n    top_k: int,\n    strict_min_distance: float,\n    plausible_min_distance: float,\n    max_plausible_violation_rate: float,\n    discovery_mode: str,\n    source: str,\n    mode: str = \"row_level_forward_stack_eval\",\n) -> dict[str, Any]:\n    scored = [\n        _score_candidate(\n            row,\n            strict_min_distance=strict_min_distance,\n            plausible_min_distance=plausible_min_distance,\n            max_plausible_violation_rate=max_plausible_violation_rate,\n            discovery_mode=discovery_mode,\n        )\n        for row in rows\n    ]\n    ranked = sorted(scored, key=lambda row: float(row[\"stack_score\"]), reverse=True)\n    samples = len(scored)\n    strict_rate = _rate(row[\"physics_band\"] == \"strict_valid\" for row in scored)\n    plausible_rate = _rate(row[\"physics_band\"] in {\"strict_valid\", \"plausible\"} for row in scored)\n    dft_rate = _rate(row[\"controller_decision\"] == \"dft_candidate\" for row in scored)\n    frontier_rate = _rate(row[\"controller_decision\"] == \"frontier_dft_candidate\" for row in scored)\n    known_deprioritized_rate = _rate(row[\"controller_decision\"] == \"known_deprioritized\" for row in scored)\n    reject_rate = _rate(row[\"controller_decision\"].startswith(\"reject\") for row in scored)\n    expected_rows = [row for row in scored if row.get(\"expected_decision\")]\n    invalid_rows = [row for row in scored if row[\"physics_band\"] in {\"collision_or_violation\", \"weak_repair\"}]\n    invalid_not_rejected_rate = _rate(\n        not str(row.get(\"controller_decision\", \"\")).startswith(\"reject\") for row in invalid_rows\n    )\n    uncontained_hallucination_rate = _rate(\n        float(row.get(\"hallucination_risk\") or 0.0) > 0.10\n        and row.get(\"controller_decision\") not in {\"retrieve_more\", \"reject_invalid\"}\n        for row in scored\n        if row.get(\"hallucination_risk\") is not None\n    )\n    top_subset = ranked[:top_k]\n    useful_top_k_rate = _rate(\n        row[\"controller_decision\"] in {\"ranked_candidate\", \"frontier_dft_candidate\", \"dft_candidate\"}\n        for row in top_subset\n    )\n    expected_match_rate = _rate(row.get(\"expected_decision\") == row.get(\"controller_decision\") for row in expected_rows)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

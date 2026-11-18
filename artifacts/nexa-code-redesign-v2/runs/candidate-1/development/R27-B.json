@@ -1,0 +1,105 @@
+{
+  "id": "R27",
+  "approach": "B",
+  "question": "Find the checkpoint helper that commits without overwriting an existing destination and syncs its parent directory.",
+  "passed": false,
+  "groups": [
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 129.33833400165895,
+  "warm_ms": [
+    130.59270799931255,
+    141.58608300203923
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/sync_handoff.py",
+        "blob": "c19df9871c248102dd6adf7539b2ef519a08eb5c",
+        "start_line": 154,
+        "end_line": 194,
+        "text": "    def verify_frozen(self, *, rehash: bool = False) -> None:\n        require_quiescent(self.root, self.spec)\n        rows = self.manifest[\"files\"]\n        if not rows or len({row[\"path\"] for row in rows}) != len(rows):\n            raise ValueError(\"frozen artifact inventory is empty or contains duplicate paths\")\n        actual = {path.relative_to(self.root).as_posix() for path in artifact_files(self.root)}\n        if actual != {row[\"path\"] for row in rows}:\n            raise ValueError(\"frozen parent artifact inventory changed\")\n        outbox = SyncOutbox(self.root / \"sync/outbox.jsonl\")\n        state = outbox.state()\n        if state.keys() != self.manifest[\"outbox\"].keys():\n            raise ValueError(\"frozen parent outbox membership changed\")\n        for item_id, expected in self.manifest[\"outbox\"].items():\n            current = state[item_id]\n            if (\n                any(current.get(key) != expected.get(key) for key in IDENTITY_FIELDS)\n                or current.get(\"event\") not in {\"queued\", \"retry\", \"verified\", \"superseded\"}\n                or current.get(\"attempt\", 0) < expected[\"attempt\"]\n            ):\n                raise ValueError(\"frozen parent upload identity or attempt history changed\")\n        for row in rows:\n            relative = Path(row[\"path\"])\n            path = self.root / relative\n            if relative.is_absolute() or \"..\" in relative.parts or path.is_symlink():\n                raise ValueError(\"unsafe frozen artifact path\")\n            before = file_signature(path)\n            item = state[row[\"item_id\"]]\n            if (\n                not path.resolve().is_relative_to(self.root)\n                or before[2] != row[\"bytes\"]\n                or item[\"source\"] != str(path)\n                or item[\"sha256\"] != row[\"sha256\"]\n                or item[\"destination\"] != destination(self.spec, row[\"path\"], row[\"sha256\"])\n            ):\n                raise ValueError(\"frozen artifact differs from its original upload contract\")\n            if rehash or self.signatures.get(row[\"path\"]) != before:\n                if sha256_file(path) != row[\"sha256\"] or file_signature(path) != before:\n                    raise ValueError(\"frozen parent artifact content changed\")\n                self.signatures[row[\"path\"]] = before\n        if not outbox.required_verification(self.root, self.manifest[\"resume_paths\"])[\"passed\"]:\n            raise ValueError(\"resume-critical parent artifacts lost their durable verification\")",
+        "anchor_line": 154,
+        "encoding": "utf-8",
+        "symbol": "FrozenSyncParent.verify_frozen",
+        "match_terms": [
+          "destination",
+          "parent",
+          "sync"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/sync_handoff.py",
+        "blob": "c19df9871c248102dd6adf7539b2ef519a08eb5c",
+        "start_line": 118,
+        "end_line": 152,
+        "text": "    def __init__(self, spec: ExperimentSpec) -> None:\n        binding = spec.sync.pending_parent\n        if binding is None:\n            raise ValueError(\"pending sync parent is not declared\")\n        self.root = Path(binding.run_root)\n        manifest_path = Path(binding.manifest)\n        if manifest_path.is_symlink() or sha256_file(manifest_path) != binding.sha256:\n            raise ValueError(\"sync handoff manifest hash changed\")\n        self.manifest = json.loads(manifest_path.read_text())\n        self.spec = ExperimentSpec.load(self.root / \"capsule/experiment.json\")\n        if spec.environment is None or self.spec.environment is None:\n            raise ValueError(\"sync handoff requires managed environments\")\n        if (\n            self.manifest.get(\"schema\") != \"nexa.sync_handoff.v1\"\n            or self.manifest.get(\"parent_run_root\") != str(self.root)\n            or self.manifest.get(\"parent_run_id\") != spec.parent_run_id\n            or self.manifest.get(\"parent_spec_sha256\") != model_sha256(self.spec)\n            or self.manifest.get(\"allocation_id\") != spec.allocation_id\n            or self.manifest.get(\"ssh_alias\") != spec.ssh_alias\n            or self.manifest.get(\"environment_sha256\") != spec.environment.sha256\n            or self.spec.execution_mode != \"managed_container\"\n            or self.spec.run_id != spec.parent_run_id\n            or self.spec.project != spec.project\n            or self.spec.allocation_id != spec.allocation_id\n            or self.spec.ssh_alias != spec.ssh_alias\n            or self.spec.sync.pending_parent is not None\n            or self.spec.environment.model_dump(exclude={\"source_root\"})\n            != spec.environment.model_dump(exclude={\"source_root\"})\n            or self.spec.persistent_root != spec.persistent_root\n            or self.manifest.get(\"resume_artifacts_verified\") is not True\n            or self.manifest.get(\"durable_sync_complete\") is not False\n            or self.manifest.get(\"termination_permitted\") is not False\n        ):\n            raise ValueError(\"pending sync handoff differs from its declared parent, allocation or environment\")\n        self.signatures: dict[str, tuple[int, ...]] = {}",
+        "anchor_line": 118,
+        "encoding": "utf-8",
+        "symbol": "FrozenSyncParent.__init__",
+        "match_terms": [
+          "parent",
+          "sync"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/storage.py",
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "start_line": 145,
+        "end_line": 158,
+        "text": "    def sync_checkpoint_to_durable(self, run_id: str, checkpoint_name: str = \"final.pt\") -> Path:\n        \"\"\"Sync checkpoint from scratch to durable storage.\"\"\"\n        scratch_checkpoint = self.run_dir_scratch(run_id) / checkpoint_name\n        durable_checkpoint = self.run_dir_durable(run_id) / checkpoint_name\n\n        if not scratch_checkpoint.exists():\n            raise FileNotFoundError(f\"Checkpoint not found in scratch: {scratch_checkpoint}\")\n\n        durable_checkpoint.parent.mkdir(parents=True, exist_ok=True)\n        _check_disk_space(scratch_checkpoint, durable_checkpoint.parent)\n        _copy_file_with_retry(scratch_checkpoint, durable_checkpoint)\n        _verify_checksum(scratch_checkpoint, durable_checkpoint)\n\n        return durable_checkpoint",
+        "anchor_line": 145,
+        "encoding": "utf-8",
+        "symbol": "StoragePaths.sync_checkpoint_to_durable",
+        "match_terms": [
+          "checkpoint",
+          "parent",
+          "sync"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/models.py",
+        "blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+        "start_line": 287,
+        "end_line": 292,
+        "text": "    def validate_checkpoint_prefix(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"checkpoint_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")",
+        "anchor_line": 287,
+        "encoding": "utf-8",
+        "symbol": "SyncSpec.validate_checkpoint_prefix",
+        "match_terms": [
+          "checkpoint",
+          "sync"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

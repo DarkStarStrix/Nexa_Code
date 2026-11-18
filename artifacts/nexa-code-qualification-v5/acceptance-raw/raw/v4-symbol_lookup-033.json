@@ -1,0 +1,71 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"scripts/msms/inspect_msms_checkpoint_structure.py\":65-89 (anchor 65, blob 0b362ecafe05ffb64fb3ae3771d0042ba0e25d9f)\ndef _rank_rows(scores: torch.Tensor, query_identities: list[str], bank_identities: list[str]) -> list[dict[str, Any]]:\n    reports: list[dict[str, Any]] = []\n    for row_idx, identity in enumerate(query_identities):\n        order = torch.argsort(scores[row_idx], descending=True)\n        positives = [idx for idx, candidate_id in enumerate(bank_identities) if candidate_id == identity]\n        positive_set = set(positives)\n        rank = None\n        for pos, candidate_idx in enumerate(order.tolist(), start=1):\n            if candidate_idx in positive_set:\n                rank = pos\n                break\n        top_scores = scores[row_idx, order[:5]].detach().cpu().tolist()\n        gap = float(top_scores[0] - top_scores[1]) if len(top_scores) > 1 else 0.0\n        reports.append(\n            {\n                \"rank\": rank,\n                \"hit1\": rank is not None and rank <= 1,\n                \"hit5\": rank is not None and rank <= 5,\n                \"hit10\": rank is not None and rank <= 10,\n                \"hit20\": rank is not None and rank <= 20,\n                \"top1_top2_gap\": gap,\n                \"candidate_count\": int(scores.shape[1]),\n            }\n        )\n    return reports\nimplementation \"nexa_data/core/datasets/pipeline.py\":126-145 (anchor 126, blob 2553feb90da4e734e3b915591526963a36623942)\n    def _build_sampler(\n        self,\n        split: str,\n        dataset,\n        distributed_context: \"DistributedContext\" | None,\n    ) -> Optional[Sampler]:\n        if distributed_context is None or not distributed_context.is_distributed:\n            return None\n        if split != \"train\":\n            from .sampling import EvaluationSampler\n\n            return EvaluationSampler(dataset, distributed_context.rank, distributed_context.world_size)\n        shuffle = self.config.shuffle\n        return distributed.DistributedSampler(\n            dataset,\n            num_replicas=distributed_context.world_size,\n            rank=distributed_context.rank,\n            shuffle=shuffle,\n            drop_last=split == \"train\",\n        )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 65,
+        "blob": "0b362ecafe05ffb64fb3ae3771d0042ba0e25d9f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 89,
+        "match_terms": [
+          "rank",
+          "rows"
+        ],
+        "operations": [
+          "compute",
+          "mutate"
+        ],
+        "path": "scripts/msms/inspect_msms_checkpoint_structure.py",
+        "role": "implementation",
+        "start_line": 65,
+        "symbol": "_rank_rows",
+        "text": "def _rank_rows(scores: torch.Tensor, query_identities: list[str], bank_identities: list[str]) -> list[dict[str, Any]]:\n    reports: list[dict[str, Any]] = []\n    for row_idx, identity in enumerate(query_identities):\n        order = torch.argsort(scores[row_idx], descending=True)\n        positives = [idx for idx, candidate_id in enumerate(bank_identities) if candidate_id == identity]\n        positive_set = set(positives)\n        rank = None\n        for pos, candidate_idx in enumerate(order.tolist(), start=1):\n            if candidate_idx in positive_set:\n                rank = pos\n                break\n        top_scores = scores[row_idx, order[:5]].detach().cpu().tolist()\n        gap = float(top_scores[0] - top_scores[1]) if len(top_scores) > 1 else 0.0\n        reports.append(\n            {\n                \"rank\": rank,\n                \"hit1\": rank is not None and rank <= 1,\n                \"hit5\": rank is not None and rank <= 5,\n                \"hit10\": rank is not None and rank <= 10,\n                \"hit20\": rank is not None and rank <= 20,\n                \"top1_top2_gap\": gap,\n                \"candidate_count\": int(scores.shape[1]),\n            }\n        )\n    return reports"
+      },
+      {
+        "anchor_line": 126,
+        "blob": "2553feb90da4e734e3b915591526963a36623942",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 145,
+        "match_terms": [
+          "rank",
+          "sampler"
+        ],
+        "operations": [
+          "compute",
+          "mutate"
+        ],
+        "path": "nexa_data/core/datasets/pipeline.py",
+        "role": "implementation",
+        "start_line": 126,
+        "symbol": "DataPipeline._build_sampler",
+        "text": "    def _build_sampler(\n        self,\n        split: str,\n        dataset,\n        distributed_context: \"DistributedContext\" | None,\n    ) -> Optional[Sampler]:\n        if distributed_context is None or not distributed_context.is_distributed:\n            return None\n        if split != \"train\":\n            from .sampling import EvaluationSampler\n\n            return EvaluationSampler(dataset, distributed_context.rank, distributed_context.world_size)\n        shuffle = self.config.shuffle\n        return distributed.DistributedSampler(\n            dataset,\n            num_replicas=distributed_context.world_size,\n            rank=distributed_context.rank,\n            shuffle=shuffle,\n            drop_last=split == \"train\",\n        )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "compute",
+      "mutate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "D11",
+  "question": "How does the artifact cache load and verify cached content?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "ArtifactCache.load"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 705.812,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 309,
+        "end_line": 329,
+        "text": "    def load(self, key: str) -> list[ArtifactRef] | None:\n        path = self.path(key)\n        if not path.exists():\n            return None\n        records = [ArtifactRef.model_validate(item) for item in json.loads(path.read_text(encoding=\"utf-8\"))]\n        if not records or any(not item.complete or item.quarantined for item in records):\n            return None\n        for record in records:\n            if urlparse(record.uri).scheme:\n                return None\n            candidate = Path(record.uri)\n            try:\n                if not candidate.is_file():\n                    return None\n                with candidate.open(\"rb\") as handle:\n                    digest = hashlib.file_digest(handle, \"sha256\").hexdigest()\n            except OSError:\n                return None\n            if digest != record.digest:\n                return None\n        return records",
+        "anchor_line": 309,
+        "encoding": "utf-8",
+        "symbol": "ArtifactCache.load",
+        "match_terms": [
+          "artifact",
+          "cache"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/artifacts.py",
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "start_line": 237,
+        "end_line": 244,
+        "text": "def load_artifact_meta(artifact_path: Path) -> ArtifactMeta:\n    \"\"\"Load artifact metadata from ``meta.json``.\"\"\"\n\n    meta_path = artifact_path / META_FILENAME\n    if not meta_path.exists():\n        raise ArtifactError(f\"missing metadata file: {meta_path}\")\n    payload = json.loads(meta_path.read_text())\n    return ArtifactMeta.from_dict(payload)",
+        "anchor_line": 237,
+        "encoding": "utf-8",
+        "symbol": "load_artifact_meta",
+        "match_terms": [
+          "artifact"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/repo/validate_repo_structure.py",
+        "blob": "255ad95316340ef900642b73bd527027a10cd1ef",
+        "start_line": 112,
+        "end_line": 126,
+        "text": "def _validate_no_python_cache_artifacts() -> None:\n    import subprocess\n\n    cp = subprocess.run(\n        [\"git\", \"ls-files\", \"*.pyc\", \"__pycache__\"],\n        cwd=REPO_ROOT,\n        text=True,\n        capture_output=True,\n        check=False,\n    )\n    if cp.returncode not in (0, 1):\n        _fail(cp.stderr or \"git ls-files failed while checking for Python cache artifacts\")\n    offenders = sorted(line.strip() for line in cp.stdout.splitlines() if line.strip())\n    if offenders:\n        _fail(\"Found forbidden tracked Python cache artifacts:\\n- \" + \"\\n- \".join(offenders))",
+        "anchor_line": 112,
+        "encoding": "utf-8",
+        "symbol": "_validate_no_python_cache_artifacts",
+        "match_terms": [
+          "artifact",
+          "cache"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "start_line": 36,
+        "end_line": 39,
+        "text": "    def validate_sha256(cls, value: str) -> str:\n        if any(character not in \"0123456789abcdef\" for character in value.lower()):\n            raise ValueError(\"sha256 must be hexadecimal\")\n        return value.lower()",
+        "anchor_line": 36,
+        "encoding": "utf-8",
+        "symbol": "InputArtifact.validate_sha256",
+        "match_terms": [
+          "artifact"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

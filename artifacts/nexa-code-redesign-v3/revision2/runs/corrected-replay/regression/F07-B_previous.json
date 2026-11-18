@@ -1,0 +1,77 @@
+{
+  "id": "F07",
+  "approach": "B_previous",
+  "question": "Find code for NativeOptimizerState.validate parameter group validation and NativeOptimizerState.restore state loading.",
+  "passed": false,
+  "groups": [
+    false,
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 271.8719160002365,
+  "warm_ms": [
+    273.69583299878286,
+    301.58762499922886
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 95,
+        "end_line": 96,
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)",
+        "anchor_line": 95,
+        "encoding": "utf-8",
+        "symbol": "NativeOptimizerState.restore",
+        "match_terms": [
+          "native",
+          "optimizer"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 95,
+        "end_line": 96,
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)",
+        "anchor_line": 95,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.recovery.NativeOptimizerState.restore",
+        "match_terms": [
+          "native",
+          "optimizer"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

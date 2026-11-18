@@ -1,0 +1,67 @@
+{
+  "id": "D12",
+  "question": "Where does inspect_container_state distinguish a missing container from a failed probe?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "inspect_container_state"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 519.518,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/runtime/host.py",
+        "blob": "36dcb8bb72f28ff0f80c50bfb230455ced12a3ee",
+        "start_line": 245,
+        "end_line": 264,
+        "text": "def inspect_container_state(runner: HostRunner, container_id: str) -> tuple[str, int | None]:\n    result = runner.run(\n        [\"docker\", \"inspect\", \"--format\", \"{{json .State}}\", container_id],\n        check=False,\n    )\n    if result.returncode != 0:\n        error = result.stderr.lower()\n        absent = result.returncode == 1 and any(\n            f\"no such {kind}: {container_id}\".lower() in error for kind in (\"container\", \"object\")\n        )\n        return (\"missing\" if absent else \"unknown\"), None\n    try:\n        state = json.loads(result.stdout)\n    except json.JSONDecodeError:\n        return \"unknown\", None\n    if not isinstance(state, dict):\n        return \"unknown\", None\n    status = str(state.get(\"Status\", \"unknown\"))\n    exit_code = state.get(\"ExitCode\")\n    return status, int(exit_code) if isinstance(exit_code, int) else None",
+        "anchor_line": 245,
+        "encoding": "utf-8",
+        "symbol": "inspect_container_state",
+        "match_terms": [
+          "container",
+          "inspect"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/runtime/host.py",
+        "blob": "36dcb8bb72f28ff0f80c50bfb230455ced12a3ee",
+        "start_line": 245,
+        "end_line": 264,
+        "text": "def inspect_container_state(runner: HostRunner, container_id: str) -> tuple[str, int | None]:\n    result = runner.run(\n        [\"docker\", \"inspect\", \"--format\", \"{{json .State}}\", container_id],\n        check=False,\n    )\n    if result.returncode != 0:\n        error = result.stderr.lower()\n        absent = result.returncode == 1 and any(\n            f\"no such {kind}: {container_id}\".lower() in error for kind in (\"container\", \"object\")\n        )\n        return (\"missing\" if absent else \"unknown\"), None\n    try:\n        state = json.loads(result.stdout)\n    except json.JSONDecodeError:\n        return \"unknown\", None\n    if not isinstance(state, dict):\n        return \"unknown\", None\n    status = str(state.get(\"Status\", \"unknown\"))\n    exit_code = state.get(\"ExitCode\")\n    return status, int(exit_code) if isinstance(exit_code, int) else None",
+        "anchor_line": 245,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.runtime.host.inspect_container_state",
+        "match_terms": [
+          "container",
+          "inspect"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

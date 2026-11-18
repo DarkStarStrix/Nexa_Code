@@ -1,0 +1,64 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/versioning.py\":19-28 (anchor 19, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\nclass DatasetVersion:\n    \"\"\"Immutable record of a dataset version.\"\"\"\n\n    name: str\n    version: str  # sha256 hash of contents\n    files: Dict[str, str]  # path -> sha256\n    metadata: Dict[str, Any]\n    created_at: str\n    created_by: str\n    parent_version: Optional[str] = None\nimplementation \"nexa_compute/data_runtime/contracts.py\":170-187 (anchor 170, blob 9dcec114a94cee1f64ef058204eada076f5685b5)\nclass DatasetManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    job_name: str\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    output_digest: str = Field(min_length=64, max_length=64)\n    workflow_id: str = Field(min_length=2)\n    partition_attempt_ids: list[str] = Field(min_length=1)\n    partitions: list[PartitionManifest] = Field(min_length=1)\n    quality_summary_path: str\n    quality_summary_digest: str = Field(min_length=64, max_length=64)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    complete: bool = True\n    status: Literal[\"complete\"] = \"complete\"\n    created_at: str = Field(default_factory=utc_now)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/versioning.py",
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "start_line": 19,
+        "end_line": 28,
+        "text": "class DatasetVersion:\n    \"\"\"Immutable record of a dataset version.\"\"\"\n\n    name: str\n    version: str  # sha256 hash of contents\n    files: Dict[str, str]  # path -> sha256\n    metadata: Dict[str, Any]\n    created_at: str\n    created_by: str\n    parent_version: Optional[str] = None",
+        "anchor_line": 19,
+        "encoding": "utf-8",
+        "symbol": "DatasetVersion",
+        "match_terms": [
+          "dataset",
+          "version"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "start_line": 170,
+        "end_line": 187,
+        "text": "class DatasetManifest(DataModel):\n    schema_version: Literal[1] = 1\n    dataset_name: str\n    dataset_version: str\n    job_name: str\n    input_manifest_digest: str = Field(min_length=64, max_length=64)\n    output_digest: str = Field(min_length=64, max_length=64)\n    workflow_id: str = Field(min_length=2)\n    partition_attempt_ids: list[str] = Field(min_length=1)\n    partitions: list[PartitionManifest] = Field(min_length=1)\n    quality_summary_path: str\n    quality_summary_digest: str = Field(min_length=64, max_length=64)\n    accepted_records: int = Field(ge=0)\n    quarantined_records: int = Field(ge=0)\n    bytes_written: int = Field(ge=0)\n    complete: bool = True\n    status: Literal[\"complete\"] = \"complete\"\n    created_at: str = Field(default_factory=utc_now)",
+        "anchor_line": 170,
+        "encoding": "utf-8",
+        "symbol": "DatasetManifest",
+        "match_terms": [
+          "dataset",
+          "field",
+          "record",
+          "version"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

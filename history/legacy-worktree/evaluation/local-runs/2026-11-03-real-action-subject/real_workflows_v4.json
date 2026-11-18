@@ -1,0 +1,250 @@
+{
+  "schema": "nexa.real_workflows.v4",
+  "created_utc": "2026-11-04T02:09:22.306114+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "policy": {
+    "gate": "At least 7/8 complete pairs and all 3 controls; no source edits after freeze",
+    "selection": "Eight real behavioral obligations across six groups, pinned before retrieval; not a population accuracy estimate",
+    "exposure": "New exact anchors checked against earlier canonical manifests and real workflow v1/v2; related file families may be familiar"
+  },
+  "cases": [
+    {
+      "id": "override-equals",
+      "group": "platform",
+      "q": "When passing a dotted configuration override whose value contains another equals sign, where is only the first separator split and which regression preserves the rest of the value?",
+      "literal": "experiment.notes=a=b",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_config_units.py",
+          "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+          "line": 161,
+          "text": "    assert result[\"experiment\"][\"notes\"] == \"a=b\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/loader.py",
+          "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+          "line": 67,
+          "text": "    key, raw_value = override.split(\"=\", 1)"
+        }
+      ]
+    },
+    {
+      "id": "nested-config-merge",
+      "group": "platform",
+      "q": "Where does configuration merging recurse into a nested dictionary while preserving an untouched sibling, and which regression changes b while retaining c?",
+      "literal": "_merge_dict",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_config_units.py",
+          "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+          "line": 189,
+          "text": "    assert result[\"a\"][\"c\"] == 2  # untouched nested key preserved"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/loader.py",
+          "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+          "line": 58,
+          "text": "            base[key] = _merge_dict(deepcopy(base[key]), value)"
+        }
+      ]
+    },
+    {
+      "id": "missing-dataset-version",
+      "group": "data",
+      "q": "During dataset version checkout, where does missing version metadata raise a not-found error, and which regression requests an unknown content hash?",
+      "literal": "not found",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/data/test_data_units.py",
+          "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+          "line": 261,
+          "text": "        dvc.checkout(\"ds\", \"a\" * 64, tmp_path / \"out\")"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data/versioning.py",
+          "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+          "line": 148,
+          "text": "            raise ValueError(f\"Version {version_hash} for dataset {name} not found\")"
+        }
+      ]
+    },
+    {
+      "id": "tracked-training-mode",
+      "group": "training",
+      "q": "Where are the v1 v2 and v3 training modes mapped to tracked TOML configuration files, and which regression checks that every resolved path has a TOML suffix?",
+      "literal": "get_base_config_path",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_tracked_pipeline_modes.py",
+          "blob": "78eb3947e1841527c3b38062bd44fdca2fc95d83",
+          "line": 11,
+          "text": "    assert path.suffix == \".toml\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/backends/pipeline.py",
+          "blob": "8651812e256ee2b1a5aabbf68524da47cb963859",
+          "line": 23,
+          "text": "    config_map = {\"v1\": \"v1_stability.toml\", \"v2\": \"v2_performance.toml\", \"v3\": \"v3_full_train.toml\"}"
+        }
+      ]
+    },
+    {
+      "id": "query-expansion-base",
+      "group": "serving-evaluation",
+      "q": "When expanding a query embedding into two extra variants with zero noise, where is the original embedding retained first and which regression checks that first variant?",
+      "literal": "variants",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_inference_features.py",
+          "blob": "3d07d4391815bf339e43b512486b0445e949240a",
+          "line": 73,
+          "text": "    assert np.array_equal(variants[0], base)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/query_expansion.py",
+          "blob": "5e9b0dc9c07cf7337f6f1df1981ff286abff82bd",
+          "line": 18,
+          "text": "        variants = [query_embedding]"
+        }
+      ]
+    },
+    {
+      "id": "materials-selectable",
+      "group": "serving-evaluation",
+      "q": "For Materials candidate reselection without ranked fill, where are too few selectable candidates rejected, and which adapter regression asks for four when only one is accepted?",
+      "literal": "selectable",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/evals/test_materials_adapter.py",
+          "blob": "278e2427a98e32143cc8a679fe7f64e091389f75",
+          "line": 149,
+          "text": "        with pytest.raises(ValueError, match=\"selectable\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_evals/adapters/materials/tasks.py",
+          "blob": "f161ea18f345c40c860d72afd8d3523fc46a9743",
+          "line": 115,
+          "text": "            f\"Only {len(candidate_pool)} candidates are selectable; need {args.target_cif_count}. \""
+        }
+      ]
+    },
+    {
+      "id": "ssh-allocation",
+      "group": "infrastructure",
+      "q": "Where does pinned SSH binding validation reject a different allocation identity, and which regression supplies a different pod ID?",
+      "literal": "another allocation",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_ssh_binding.py",
+          "blob": "44ec8adad32d383a80df47393bd330e9dbd69574",
+          "line": 75,
+          "text": "        ssh.validate_binding(binding, current_pod_id=\"different-pod\", current_host=binding.host)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/ssh_binding.py",
+          "blob": "1c4283a8794676af134cba902542c60875536bfa",
+          "line": 73,
+          "text": "        raise ValueError(\"SSH binding belongs to another allocation\")"
+        }
+      ]
+    },
+    {
+      "id": "dependency-check-mode",
+      "group": "rust-scripts",
+      "q": "Where does dependency resolution select the explicit lock check flag, and which regression verifies the command is uv lock check rather than a resolution update?",
+      "literal": "--check",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_resolve_deps.py",
+          "blob": "5ba5fb2626ed930012b7e96c0d522cb3b6cab35e",
+          "line": 55,
+          "text": "    assert calls == [[\"uv\", \"lock\", \"--check\"]]"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/repo/resolve_deps.py",
+          "blob": "ce74d985d938aee61fd41b5fc96076c467f153fa",
+          "line": 40,
+          "text": "                (args.check, \"--check\"),"
+        }
+      ]
+    },
+    {
+      "id": "foreign-version-checkout",
+      "group": "training",
+      "q": "Within this package, where does dataset version checkout reject missing content-hash metadata?",
+      "literal": "Version",
+      "kind": "unsupported",
+      "scope": "nexa_train",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data/versioning.py",
+          "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+          "line": 148,
+          "text": "            raise ValueError(f\"Version {version_hash} for dataset {name} not found\")"
+        }
+      ]
+    },
+    {
+      "id": "ssh-auto-key-fallback",
+      "group": "infrastructure",
+      "q": "Which pinned SSH binding validator automatically falls back to a default key after the configured identity fingerprint changes?",
+      "literal": "automatically falls back to a default key",
+      "kind": "unsupported",
+      "scope": "",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "query-unit-normalization",
+      "group": "serving-evaluation",
+      "q": "Which query expansion method normalizes every generated embedding variant to unit norm before returning the variants?",
+      "literal": "unit norm",
+      "kind": "unsupported",
+      "scope": "",
+      "fresh": true,
+      "gold": []
+    }
+  ]
+}

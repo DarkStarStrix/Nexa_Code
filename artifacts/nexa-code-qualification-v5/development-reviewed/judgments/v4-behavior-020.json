@@ -1,0 +1,327 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-020",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "literal_anchors": [
+              "def checkout(self, name: str, version_hash: str, target_dir: Path) -> None:",
+              "\"\"\"Restore a dataset version to a directory.\"\"\"",
+              "version = self._load_version_meta(name, version_hash)"
+            ],
+            "path": "nexa_compute/data/versioning.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "9ff9c4cb01f30457f1cc016046be18e1b2c9426aa3c56858075647312394d844",
+            "symbols": [
+              {
+                "line_end": 161,
+                "line_start": 31,
+                "symbol": "DataVersionControl"
+              },
+              {
+                "line_end": 100,
+                "line_start": 86,
+                "symbol": "checkout"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Loading seen IDs, validating an NPZ split and resuming an MSMS build do not implement dataset checkout into a target directory or establish its cleanup behavior.",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "It creates directories and copy2s declared files; it performs no target cleanup."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "dc2329dee2ba7003f5fca97ff597bc1911ddd67ca491a482e39f9c49e91f48ec",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "c18b6997c45b76f25f98dba0f9e979008113fda02f75484edb787231cc076765",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 206,
+            "line_start": 195,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 206,
+            "line_start": 195,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0f75fff0512d2eff43bc4a4c8d91998a45027651014fd202b8a81d6144ddb55a",
+        "state": "pass"
+      },
+      "passage_sha256": "c337d050c92e3f65b2206adc0fd6f117461f420230142d91e5c0e9c4598a4dbe",
+      "relevance": {
+        "reason": "Loading seen IDs, validating an NPZ split and resuming an MSMS build do not implement dataset checkout into a target directory or establish its cleanup behavior. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "line_end": 206,
+            "line_start": 195,
+            "path": "nexa_data/msms/utils.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+            "line_end": 81,
+            "line_start": 54,
+            "path": "nexa_data/core/datasets/dataset.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+            "line_end": 81,
+            "line_start": 54,
+            "path": "nexa_data/core/datasets/dataset.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "78a08658f4cad9c95cc88d0fa2657b9cee8484d5853b22fdfa6680224ccbe21c",
+        "state": "pass"
+      },
+      "passage_sha256": "cae7f436674e6698842b26001e79f224248f137b0dcb027fd919350635b98f79",
+      "relevance": {
+        "reason": "Loading seen IDs, validating an NPZ split and resuming an MSMS build do not implement dataset checkout into a target directory or establish its cleanup behavior. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+            "line_end": 81,
+            "line_start": 54,
+            "path": "nexa_data/core/datasets/dataset.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "d6e1417bec52e81c036c8172a76941d5c9431350",
+            "line_end": 347,
+            "line_start": 312,
+            "path": "nexa_data/msms/cli.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d6e1417bec52e81c036c8172a76941d5c9431350",
+            "line_end": 347,
+            "line_start": 312,
+            "path": "nexa_data/msms/cli.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d6e1417bec52e81c036c8172a76941d5c9431350",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "4ce4554f58187810c89ed0a43b38883f2aeae37b11e45611ce9b18123187c1db",
+        "state": "pass"
+      },
+      "passage_sha256": "5aa91d143e5b40b2ac597c0c8244a072e83dad22bddaa537e6f6873cdc7a1bfc",
+      "relevance": {
+        "reason": "Loading seen IDs, validating an NPZ split and resuming an MSMS build do not implement dataset checkout into a target directory or establish its cleanup behavior. Returned passage 2 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "d6e1417bec52e81c036c8172a76941d5c9431350",
+            "line_end": 347,
+            "line_start": 312,
+            "path": "nexa_data/msms/cli.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 100,
+            "line_start": 86,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Loading seen IDs, validating an NPZ split and resuming an MSMS build do not implement dataset checkout into a target directory or establish its cleanup behavior.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 100,
+        "line_start": 86,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "3436a4aa8cd5031548ef52a2a8e534904c712a704cf49e049f6e71b0639028ec",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

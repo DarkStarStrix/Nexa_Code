@@ -1,0 +1,58 @@
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -416,6 +416,7 @@
+                     if isinstance(arg, ast.Name):
+                         passed_calls[arg.id] = stmt.value
+             elif isinstance(stmt, ast.Assert):
++                observed_calls.update({node for node in ast.walk(stmt.test) if isinstance(node, ast.Call)})
+                 used = {n.id for n in ast.walk(stmt.test) if isinstance(n, ast.Name)}
+                 observed_calls.update({passed_calls.get(name, assigned_calls.get(name))
+                                        for name in used if name in passed_calls or name in assigned_calls})
+@@ -455,6 +456,8 @@
+             expected = expected_errors(test, call)
+             evidence = dict(
+                 test_path=str(path),
++                test_definition_line=test.lineno,
++                test_definition_end=test.end_lineno,
+                 call_line=call.lineno,
+                 expression=dotted(call.func),
+                 target_path=str(impl),
+@@ -462,6 +465,12 @@
+                 definition_end=fn.end_lineno,
+             )
+             scored = implementation_anchor(resolved, question, context, expected)
++            if not scored and fn.name.lower() in question and isinstance(fn.body[-1],ast.Return):
++                asserted = any(isinstance(node,ast.Assert) and any(child is call for child in ast.walk(node.test))
++                               for node in local_nodes(test))
++                if asserted:
++                    line=fn.body[-1].lineno
++                    scored=((os.fsencode(impl),oid,"text",fn.name,line,line,lines[line-1]),1.0)
+             if not scored or len(shared) < 2:
+                 if include_wrappers and expected[0]:
+                     placeholder = (
+--- a/nexa_code/evidence.py
++++ b/nexa_code/evidence.py
+@@ -16,9 +16,11 @@
+     return len(json.dumps(result, separators=(",", ":")).encode())
+ 
+ 
+-def git_window(data, hit, anchor):
++def git_window(data, hit, anchor, bounds=None):
+     lo = max(1, min(hit["start_line"] - 3, anchor))
+     lo = max(lo, anchor - 8)
++    if bounds and bounds[0] <= anchor <= bounds[1]:
++        lo = max(bounds[0], min(lo, bounds[1] - 11))
+     lines = deque(maxlen=12)
+     end = 0
+     for number, line in enumerate(BytesIO(data), 1):
+@@ -152,7 +154,9 @@
+                 verified[entry.path] = (entry, data)
+             role = ("test", "implementation")[i] if edge else "candidate"
+             anchor = edge["call_line"] if edge and i == 0 else hit["start_line"]
+-            lo, lines = git_window(data, hit, anchor)
++            bounds = ((edge["test_definition_line"], edge["test_definition_end"])
++                      if edge and i == 0 and "test_definition_line" in edge else None)
++            lo, lines = git_window(data, hit, anchor, bounds)
+             windows.append((hit, role, anchor, lo, lines))
+         if doc:
+             entry = entries.get(doc["path"])

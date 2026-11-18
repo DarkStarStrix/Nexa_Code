@@ -1,0 +1,55 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+      "line_end": 81,
+      "line_start": 7,
+      "path": "nexa_models/core/checkpoints.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def load_model_checkpoint(\n    path: Path,\n    *,\n    model: Any,\n    torch: Any,\n    ignore_mismatched_shapes: bool = False,\n    strict_model_state: bool = False,\n    expected_model_architecture: str | None = None,\n    allowed_missing_prefixes: tuple[str, ...] = (),\n) -> dict[str, Any]:\n    if not path.exists():\n        raise FileNotFoundError(f\"Nexa_Mat checkpoint not found: {path}\")\n    if strict_model_state and ignore_mismatched_shapes:\n        raise ValueError(\"strict_model_state cannot be combined with ignore_mismatched_shapes\")\n    # Security fix (CWE-502): weights_only=True prevents arbitrary code\n    # execution from malicious pickle payloads inside checkpoint files.\n    # Nexa_Mat checkpoints are plain dicts of tensors, so this is safe.\n    payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n    if not isinstance(payload, dict):\n        raise ValueError(f\"Nexa_Mat checkpoint payload must be a mapping: {path}\")\n    if expected_model_architecture is not None:\n        declared_architecture = checkpoint_model_architecture(payload)\n        if declared_architecture is None:\n            raise ValueError(\n                \"Nexa_Mat checkpoint does not declare its model architecture: \"\n                f\"path={path} expected={expected_model_architecture}\"\n            )\n        if declared_architecture != expected_model_architecture:\n            raise ValueError(\n                \"Nexa_Mat checkpoint architecture mismatch: \"\n                f\"path={path} expected={expected_model_architecture} declared={declared_architecture}\"\n            )\n    model_state = payload.get(\"model\") or payload.get(\"model_state\")\n    if not model_state:\n        raise ValueError(f\"Nexa_Mat checkpoint has no model state: {path}\")\n    if ignore_mismatched_shapes:\n        current_state = model.state_dict()\n        skipped_shapes: list[tuple[str, tuple[int, ...], tuple[int, ...]]] = []\n        filtered_state = {}\n        for key, value in model_state.items():\n            current_value = current_state.get(key)\n            if current_value is not None and tuple(current_value.shape) != tuple(value.shape):\n                skipped_shapes.append((key, tuple(value.shape), tuple(current_value.shape)))\n                continue\n            filtered_state[key] = value\n        if skipped_shapes:\n            print(\n                \"[nexa-train][materials] checkpoint_shape_mismatch_ignored=\"\n                + \",\".join(f\"{key}:{old}->{new}\" for key, old, new in skipped_shapes)\n            )\n        model_state = filtered_state\n    state_result = model.load_state_dict(\n        model_state,\n        strict=bool(strict_model_state and not allowed_missing_prefixes),\n    )\n    if strict_model_state and allowed_missing_prefixes:\n        disallowed_missing = [\n            key\n            for key in state_result.missing_keys\n            if not any(\n                key.startswith(prefix) if prefix.endswith(\".\") else key == prefix for prefix in allowed_missing_prefixes\n            )\n        ]\n        if disallowed_missing or state_result.unexpected_keys:\n            raise ValueError(\n                \"Nexa_Mat checkpoint state mismatch outside reviewed initialization allowlist: \"\n                f\"missing={disallowed_missing} unexpected={list(state_result.unexpected_keys)} \"\n                f\"allowed_missing_prefixes={list(allowed_missing_prefixes)}\"\n            )\n    if state_result.missing_keys or state_result.unexpected_keys:\n        print(\n            \"[nexa-train][materials] checkpoint_state_mismatch=\"\n            f\"missing={list(state_result.missing_keys)} unexpected={list(state_result.unexpected_keys)}\"\n        )\n    return payload"
+    },
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 446,
+      "line_start": 429,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    encoder = build_material_model(\n        model_family=\"directional_potential\",\n        hidden_dim=args.hidden_dim,\n        egnn_layers=args.egnn_layers,\n        max_neighbors=args.max_neighbors,\n        energy_mode=\"atomwise_sum\",\n        use_absolute_coords=False,\n        radial_basis=args.radial_basis,\n        cutoff_angstrom=args.cutoff_angstrom,\n        pair_energy_scale=1.5,\n        angular_energy_scale=1.0,\n        atom_energy_scale=1.0,\n        element_reference_scale=0.0,\n        message_aggregation=\"learned\",\n        source_conditioning_buckets=0,\n        source_conditioning_scale=0.0,\n    )\n    _load_checkpoint(args.encoder_checkpoint.expanduser().resolve(), model=encoder, torch=torch)"
+    },
+    {
+      "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+      "line_end": 2138,
+      "line_start": 2100,
+      "path": "nexa_train/backends/msms.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _load_checkpoint(\n        path: Path,\n        model: nn.Module,\n        optimizer: torch.optim.Optimizer | None = None,\n        *,\n        reset_structure_head: bool = False,\n        reset_retrieval_head: bool = False,\n    ) -> dict[str, Any]:\n        payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n        module = model.module if hasattr(model, \"module\") else model\n        model_state = dict(payload[\"model_state\"])\n        if reset_structure_head:\n            prefixes = (\n                \"structure_head.\",\n                \"structure_query.\",\n                \"target_projection.\",\n                \"retrieval_bilinear.\",\n                \"retrieval_pair_mlp.\",\n                \"local_rerank_mlp.\",\n            )\n            model_state = {k: v for k, v in model_state.items() if not k.startswith(prefixes)}\n        elif reset_retrieval_head:\n            prefixes = (\n                \"structure_query.\",\n                \"target_projection.\",\n                \"retrieval_bilinear.\",\n                \"retrieval_pair_mlp.\",\n                \"local_rerank_mlp.\",\n            )\n            model_state = {k: v for k, v in model_state.items() if not k.startswith(prefixes)}\n        state_result = module.load_state_dict(model_state, strict=False)\n        if state_result.missing_keys or state_result.unexpected_keys:\n            print(\n                \"[nexa-train][msms] checkpoint_state_mismatch=\"\n                f\"missing={list(state_result.missing_keys)} unexpected={list(state_result.unexpected_keys)}\"\n            )\n        if optimizer is not None and \"optimizer_state\" in payload:\n            optimizer.load_state_dict(payload[\"optimizer_state\"])\n        return payload"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

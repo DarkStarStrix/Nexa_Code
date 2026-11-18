@@ -1,0 +1,69 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":153-159 (anchor 153, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_circuit_breaker_hooks_called(self):\n        cb = MagicMock()\n        with patch(\"time.sleep\"):\n            retry_call(lambda: \"x\", policy=RetryPolicy(), circuit_breaker=cb)\n        cb.before_call.assert_called_once()\n        cb.on_success.assert_called_once()\n        cb.on_failure.assert_not_called()\ntest \"tests/core/test_core_units.py\":94-99 (anchor 94, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_success_first_attempt(self):\n        calls = []\n        with patch(\"time.sleep\"):\n            result = retry_call(lambda: calls.append(1) or 42, policy=RetryPolicy())\n        assert result == 42\n        assert len(calls) == 1"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 153,
+        "end_line": 159,
+        "text": "    def test_circuit_breaker_hooks_called(self):\n        cb = MagicMock()\n        with patch(\"time.sleep\"):\n            retry_call(lambda: \"x\", policy=RetryPolicy(), circuit_breaker=cb)\n        cb.before_call.assert_called_once()\n        cb.on_success.assert_called_once()\n        cb.on_failure.assert_not_called()",
+        "anchor_line": 153,
+        "encoding": "utf-8",
+        "symbol": "TestRetryCall.test_circuit_breaker_hooks_called",
+        "match_terms": [
+          "assert",
+          "breaker",
+          "call",
+          "circuit",
+          "hook",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 94,
+        "end_line": 99,
+        "text": "    def test_success_first_attempt(self):\n        calls = []\n        with patch(\"time.sleep\"):\n            result = retry_call(lambda: calls.append(1) or 42, policy=RetryPolicy())\n        assert result == 42\n        assert len(calls) == 1",
+        "anchor_line": 94,
+        "encoding": "utf-8",
+        "symbol": "TestRetryCall.test_success_first_attempt",
+        "match_terms": [
+          "assert",
+          "attempt",
+          "call",
+          "first",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

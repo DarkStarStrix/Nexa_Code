@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 73,
+      "line_start": 52,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_jsonl_file(\n    path: Path,\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate a JSONL document against simple schema constraints.\"\"\"\n\n    records: list[Mapping[str, object]] = []\n    with Path(path).open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            line = line.strip()\n            if not line:\n                continue\n            try:\n                payload = json.loads(line)\n            except json.JSONDecodeError as exc:\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: invalid JSON ({exc})\"])\n            if not isinstance(payload, Mapping):\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: expected object record\"])\n            records.append(payload)\n    return validate_records(records, required_fields=required_fields, minimum_rows=minimum_rows)"
+    },
+    {
+      "git_blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+      "line_end": 490,
+      "line_start": 460,
+      "path": "nexa_data/adapters/materials/batches.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __iter__(self):\n        import json\n\n        paths = list(self.shard_paths)\n        worker = get_worker_info() if get_worker_info is not None else None\n        line_shard_single_file = worker is not None and len(paths) == 1\n        if worker is not None and not line_shard_single_file:\n            paths = paths[worker.id :: worker.num_workers]\n        if self.shuffle_files:\n            rng = random.Random(self.seed + (worker.id if worker is not None else 0))\n            rng.shuffle(paths)\n        rows_yielded = 0\n        for path in paths:\n            with path.open(\"r\", encoding=\"utf-8\") as handle:\n                for line_index, line in enumerate(handle):\n                    if line_shard_single_file and line_index % worker.num_workers != worker.id:\n                        continue\n                    if not line.strip():\n                        continue\n                    prepared = prepare_material_row(json.loads(line), source_shard=str(path))\n                    if prepared is None:\n                        continue\n                    if self.min_atoms_per_record > 0 and len(prepared[\"atomic_numbers\"]) < self.min_atoms_per_record:\n                        continue\n                    if self.require_trajectory_pairs and prepared.get(\"trajectory_pair\") is not True:\n                        continue\n                    prepared[\"source_name\"] = prepared.get(\"source_name\") or self.source_name\n                    yield prepared\n                    rows_yielded += 1\n                    if self.max_rows > 0 and rows_yielded >= self.max_rows:\n                        return"
+    },
+    {
+      "git_blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+      "line_end": 324,
+      "line_start": 315,
+      "path": "nexa_data/materials/metastability_teacher_v2.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _iter_jsonl(paths: Sequence[Path]) -> Iterator[tuple[Path, int, dict[str, Any]]]:\n    for path in paths:\n        with path.open(\"r\", encoding=\"utf-8\") as handle:\n            for line_number, line in enumerate(handle, start=1):\n                if not line.strip():\n                    continue\n                value = json.loads(line)\n                if not isinstance(value, dict):\n                    raise ValueError(f\"{path}:{line_number} is not a JSON object\")\n                yield path, line_number, value"
+    },
+    {
+      "git_blob": "14f87b09eabd090d42b3be724de64dbc6e2ca7d9",
+      "line_end": 47,
+      "line_start": 37,
+      "path": "nexa_evals/adapters/materials/evidence_ingestion.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _read_jsonl(path: Path) -> list[dict[str, Any]]:\n    rows: list[dict[str, Any]] = []\n    with path.open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            if not line.strip():\n                continue\n            value = json.loads(line)\n            if not isinstance(value, dict):\n                raise ValueError(f\"expected JSON object at {path}:{line_number}\")\n            rows.append(value)\n    return rows"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

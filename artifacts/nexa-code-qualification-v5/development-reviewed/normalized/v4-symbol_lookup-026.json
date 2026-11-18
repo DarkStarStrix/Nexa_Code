@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 64,
+      "line_start": 58,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.metric:\n            raise ValueError(\"measurement identity is invalid\")\n        if self.status == \"valid\" and (self.value is None or not math.isfinite(self.value)):\n            raise ValueError(\"valid measurements require finite values\")\n        if self.weight is not None and (not math.isfinite(self.weight) or self.weight < 0):\n            raise ValueError(\"measurement weight must be finite and non-negative\")"
+    },
+    {
+      "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+      "line_end": 144,
+      "line_start": 133,
+      "path": "nexa_evals/core/runner.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def measurement(self, record: MeasurementRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"measurement protocol mismatch\")\n        if any(\n            (x.observation_id, x.metric, x.group) == (record.observation_id, record.metric, record.group)\n            for x in self.measurements\n        ):\n            raise ValueError(f\"duplicate measurement: {record.observation_id}/{record.metric}/{record.group}\")\n        self.measurements.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"measurement_committed\", record=asdict(record))"
+    },
+    {
+      "git_blob": "ff1e5b4eca8d8d686d171f7302c666df7cb292fd",
+      "line_end": 167,
+      "line_start": 125,
+      "path": "nexa_compute/data_runtime/kernel.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _validated_published_evidence(self, receipt: DataRuntimeReceipt) -> None:\n        if receipt.workflow_id is None or receipt.dataset_manifest is None or receipt.quality_summary is None:\n            raise ValueError(\"published data evidence is incomplete\")\n        dataset_path = Path(receipt.dataset_manifest)\n        quality_path = Path(receipt.quality_summary)\n        try:\n            dataset = DatasetManifest.model_validate_json(dataset_path.read_text(encoding=\"utf-8\"))\n            quality = QualitySummary.model_validate_json(quality_path.read_text(encoding=\"utf-8\"))\n        except (OSError, ValueError) as exc:\n            raise ValueError(f\"published data evidence is invalid: {exc}\") from exc\n        if dataset.workflow_id != receipt.workflow_id or quality.workflow_id != receipt.workflow_id:\n            raise ValueError(\"published data evidence workflow identity mismatch\")\n        if dataset.quality_summary_path != str(quality_path):\n            raise ValueError(\"dataset manifest quality summary path mismatch\")\n        if canonical_json_digest(quality.model_dump(mode=\"json\")) != dataset.quality_summary_digest:\n            raise ValueError(\"dataset manifest quality summary digest mismatch\")\n        workflow = self.workflow_store.load(receipt.workflow_id)\n        partitions = {item.partition_id: item for item in plan_partitions(self.job, self.input_manifest)}\n        manifests = []\n        for task_id, task in workflow.tasks.items():\n            attempt_id = task.current_attempt_id\n            if attempt_id is None or not task.attempts:\n                raise ValueError(f\"published task {task_id} has no attempt identity\")\n            lease = task.attempts[-1].allocation or {}\n            manifest = validate_partition_manifest(\n                self.job,\n                partitions[task_id.removeprefix(\"partition-\")],\n                attempt_id=attempt_id,\n                allocation_lease_id=cast(str | None, lease.get(\"lease_id\")),\n            )\n            manifests.append(manifest)\n        expected = build_dataset_manifest(\n            self.job,\n            manifests,\n            workflow_id=receipt.workflow_id,\n            quality_summary_path=str(quality_path),\n            quality_summary_digest=dataset.quality_summary_digest,\n        )\n        if (\n            expected.output_digest != dataset.output_digest\n            or expected.partition_attempt_ids != dataset.partition_attempt_ids\n        ):\n            raise ValueError(\"published dataset evidence no longer matches validated partitions\")"
+    },
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 73,
+      "line_start": 52,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_jsonl_file(\n    path: Path,\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate a JSONL document against simple schema constraints.\"\"\"\n\n    records: list[Mapping[str, object]] = []\n    with Path(path).open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            line = line.strip()\n            if not line:\n                continue\n            try:\n                payload = json.loads(line)\n            except json.JSONDecodeError as exc:\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: invalid JSON ({exc})\"])\n            if not isinstance(payload, Mapping):\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: expected object record\"])\n            records.append(payload)\n    return validate_records(records, required_fields=required_fields, minimum_rows=minimum_rows)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

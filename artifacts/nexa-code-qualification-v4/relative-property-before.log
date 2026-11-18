@@ -1,0 +1,22 @@
+======================================================================
+ERROR: test_property_navigation_handles_relative_module_imports (test_source_search.SourceSearchTests.test_property_navigation_handles_relative_module_imports)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_source_search.py", line 264, in test_property_navigation_handles_relative_module_imports
+    result = self.query("Show the public state property of the lamp.")
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_source_search.py", line 55, in query
+    return retrieve(self.config, q, **kwargs)
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/nexa_code/service.py", line 89, in retrieve
+    return source_search(revision, question, scope, max_bytes)
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/nexa_code/source_search.py", line 700, in source_search
+    bindings(src.tree, path) if property_request else ({}, set(), set())
+    ~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/nexa_code/pairing.py", line 76, in bindings
+    parts = list(path.parent.parts)
+                 ^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'parent'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.165s
+
+FAILED (errors=1)

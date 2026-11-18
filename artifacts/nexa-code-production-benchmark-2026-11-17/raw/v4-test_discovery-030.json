@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_nexamat_v27_force_foundation_teacher.py\":248-266 (anchor 248, blob 1486227c22343d30b1b953364857d3b73de33a4d)\ndef test_material_jsonl_preserves_v27_identifiability_metadata(tmp_path: Path) -> None:\n    train_path = tmp_path / \"trajectory_train.jsonl\"\n    validation_path = tmp_path / \"trajectory_validation.jsonl\"\n    _write_jsonl(train_path, _identifiability_rows(\"train-source\"))\n    _write_jsonl(validation_path, _identifiability_rows(\"validation-source\"))\n\n    train_rows = list(MaterialJsonlDataset([train_path], require_trajectory_pairs=True))\n    validation_rows = list(MaterialJsonlDataset([validation_path], require_trajectory_pairs=True))\n\n    assert train_rows[0][\"metadata\"][\"trajectory_input_frame_index\"] == 0\n    report = audit_target_identifiability(\n        train_rows,\n        validation_rows,\n        minimum_train_rows=3,\n        minimum_validation_rows=3,\n    )\n    assert report[\"verdict\"] == \"pass\"\n    assert report[\"train\"][\"rows\"] == 3\n    assert report[\"validation\"][\"rows\"] == 3\ntest \"tests/materials/test_materials_training_adapter.py\":357-372 (anchor 357, blob 296360056d5bef94cd16d3797f754afdd9b640ab)\ndef test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\"\ntest \"tests/materials/test_nexamat_stable_manifold_teacher_set.py\":252-314 (anchor 252, blob 2387a87811970d114fe80c2e8efa0f3066c6fea2)\ndef test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher(tmp_path) -> None:\n    candidate_root = tmp_path / \"candidates\" / \"run\"\n    candidate_root.mkdir(parents=True)\n    _write_jsonl(\n        candidate_root / \"candidate_scores.jsonl\",\n        [\n            {\n                \"sample_index\": 4,\n                \"formula\": \"LiF\",\n                \"candidate\": _candidate(),\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"energy_above_hull_ev\": 0.18,\n            }\n        ],\n    )\n\n    summary = build_dataset(\n        output_root=tmp_path / \"teacher_out\",\n        profile_set=Path(\"projects/materials/configs/materials_alignment_profiles.json\"),\n        source_jsonl=[],\n        source_parquet=[],\n        source_parquet_list=[],\n        candidate_root=[tmp_path / \"candidates\"],\n        label_root=[],\n        candidate_uri_list=\"\",\n        label_uri_list=\"\",\n        staging_root=None,\n        candidate_scores_jsonl=[],\n        mattersim_singlepoint_jsonl=[],\n        bounded_relaxability_summary_json=[],\n        mattergen_metrics_json=[],\n        max_rows=0,\n        allow_structure_only=False,\n        source_name=\"nexa_data_dataset_test\",\n        role_weights={\n            \"stable_positive\": 4.0,\n            \"metastable_positive\": 6.0,\n            \"relaxable_positive\": 3.0,\n            \"near_hull_positive\": 1.5,\n            \"hard_negative\": 0.25,\n            \"unlabeled_context\": 0.25,\n        },\n        evidence_thresholds={\n            \"positive_or_near_rows\": 1,\n            \"stable_or_metastable_rows\": 1,\n            \"non_ssb_positive_or_near_profile_count\": 0,\n            \"relaxation_labeled_rows\": 0,\n            \"hull_labeled_rows\": 1,\n            \"trainable_energy_labeled_rows\": 0,\n        },\n    )\n    manifest = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_input_manifest.json\").read_text())\n    gate = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_dataset_gate.json\").read_text())\n    row = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_teacher.jsonl\").read_text().strip())\n\n    assert summary[\"gate_summary\"][\"passed\"] is True\n    assert manifest[\"counts\"][\"candidate_scores_jsonl\"] == 1\n    assert gate[\"observed\"][\"positive_or_near_rows\"] == 1\n    assert row[\"source_name\"] == \"nexa_data_dataset_test\"\n    assert row[\"stable_manifold_role\"] == \"metastable_positive\"\n    assert row[\"training_weight\"] == 6.0\ntest \"tests/materials/test_nexamat_v3_scaling.py\":44-54 (anchor 44, blob 4c9f440edb5e0a604410aa26bb32f3f5c8af0868)\ndef test_material_shard_dataset_filters_by_identity_allowlist(tmp_path: Path) -> None:\n    train = tmp_path / \"train\"\n    train.mkdir()\n    pq.write_table(pa.Table.from_pylist([_row(\"mat-1\", \"a\"), _row(\"mat-2\", \"b\")]), train / \"part.parquet\")\n    allowlist = tmp_path / \"tier.json\"\n    allowlist.write_text(json.dumps({\"rows\": 1, \"material_identities\": [\"mat-2\"]}), encoding=\"utf-8\")\n\n    dataset = MaterialShardDataset(tmp_path, split=\"train\", identity_allowlist_path=allowlist)\n\n    assert [row[\"material_identity\"] for row in dataset] == [\"mat-2\"]\n    assert dataset.identity_allowlist == frozenset({\"mat-2\"})"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_v27_force_foundation_teacher.py",
+        "blob": "1486227c22343d30b1b953364857d3b73de33a4d",
+        "start_line": 248,
+        "end_line": 266,
+        "text": "def test_material_jsonl_preserves_v27_identifiability_metadata(tmp_path: Path) -> None:\n    train_path = tmp_path / \"trajectory_train.jsonl\"\n    validation_path = tmp_path / \"trajectory_validation.jsonl\"\n    _write_jsonl(train_path, _identifiability_rows(\"train-source\"))\n    _write_jsonl(validation_path, _identifiability_rows(\"validation-source\"))\n\n    train_rows = list(MaterialJsonlDataset([train_path], require_trajectory_pairs=True))\n    validation_rows = list(MaterialJsonlDataset([validation_path], require_trajectory_pairs=True))\n\n    assert train_rows[0][\"metadata\"][\"trajectory_input_frame_index\"] == 0\n    report = audit_target_identifiability(\n        train_rows,\n        validation_rows,\n        minimum_train_rows=3,\n        minimum_validation_rows=3,\n    )\n    assert report[\"verdict\"] == \"pass\"\n    assert report[\"train\"][\"rows\"] == 3\n    assert report[\"validation\"][\"rows\"] == 3",
+        "anchor_line": 248,
+        "encoding": "utf-8",
+        "symbol": "test_material_jsonl_preserves_v27_identifiability_metadata",
+        "match_terms": [
+          "dataset",
+          "metadata"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "blob": "296360056d5bef94cd16d3797f754afdd9b640ab",
+        "start_line": 357,
+        "end_line": 372,
+        "text": "def test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\"",
+        "anchor_line": 357,
+        "encoding": "utf-8",
+        "symbol": "test_material_shard_dataset_can_filter_source_keys_before_batching",
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_stable_manifold_teacher_set.py",
+        "blob": "2387a87811970d114fe80c2e8efa0f3066c6fea2",
+        "start_line": 252,
+        "end_line": 314,
+        "text": "def test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher(tmp_path) -> None:\n    candidate_root = tmp_path / \"candidates\" / \"run\"\n    candidate_root.mkdir(parents=True)\n    _write_jsonl(\n        candidate_root / \"candidate_scores.jsonl\",\n        [\n            {\n                \"sample_index\": 4,\n                \"formula\": \"LiF\",\n                \"candidate\": _candidate(),\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"energy_above_hull_ev\": 0.18,\n            }\n        ],\n    )\n\n    summary = build_dataset(\n        output_root=tmp_path / \"teacher_out\",\n        profile_set=Path(\"projects/materials/configs/materials_alignment_profiles.json\"),\n        source_jsonl=[],\n        source_parquet=[],\n        source_parquet_list=[],\n        candidate_root=[tmp_path / \"candidates\"],\n        label_root=[],\n        candidate_uri_list=\"\",\n        label_uri_list=\"\",\n        staging_root=None,\n        candidate_scores_jsonl=[],\n        mattersim_singlepoint_jsonl=[],\n        bounded_relaxability_summary_json=[],\n        mattergen_metrics_json=[],\n        max_rows=0,\n        allow_structure_only=False,\n        source_name=\"nexa_data_dataset_test\",\n        role_weights={\n            \"stable_positive\": 4.0,\n            \"metastable_positive\": 6.0,\n            \"relaxable_positive\": 3.0,\n            \"near_hull_positive\": 1.5,\n            \"hard_negative\": 0.25,\n            \"unlabeled_context\": 0.25,\n        },\n        evidence_thresholds={\n            \"positive_or_near_rows\": 1,\n            \"stable_or_metastable_rows\": 1,\n            \"non_ssb_positive_or_near_profile_count\": 0,\n            \"relaxation_labeled_rows\": 0,\n            \"hull_labeled_rows\": 1,\n            \"trainable_energy_labeled_rows\": 0,\n        },\n    )\n    manifest = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_input_manifest.json\").read_text())\n    gate = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_dataset_gate.json\").read_text())\n    row = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_teacher.jsonl\").read_text().strip())\n\n    assert summary[\"gate_summary\"][\"passed\"] is True\n    assert manifest[\"counts\"][\"candidate_scores_jsonl\"] == 1\n    assert gate[\"observed\"][\"positive_or_near_rows\"] == 1\n    assert row[\"source_name\"] == \"nexa_data_dataset_test\"\n    assert row[\"stable_manifold_role\"] == \"metastable_positive\"\n    assert row[\"training_weight\"] == 6.0",
+        "anchor_line": 252,
+        "encoding": "utf-8",
+        "symbol": "test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher",
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_v3_scaling.py",
+        "blob": "4c9f440edb5e0a604410aa26bb32f3f5c8af0868",
+        "start_line": 44,
+        "end_line": 54,
+        "text": "def test_material_shard_dataset_filters_by_identity_allowlist(tmp_path: Path) -> None:\n    train = tmp_path / \"train\"\n    train.mkdir()\n    pq.write_table(pa.Table.from_pylist([_row(\"mat-1\", \"a\"), _row(\"mat-2\", \"b\")]), train / \"part.parquet\")\n    allowlist = tmp_path / \"tier.json\"\n    allowlist.write_text(json.dumps({\"rows\": 1, \"material_identities\": [\"mat-2\"]}), encoding=\"utf-8\")\n\n    dataset = MaterialShardDataset(tmp_path, split=\"train\", identity_allowlist_path=allowlist)\n\n    assert [row[\"material_identity\"] for row in dataset] == [\"mat-2\"]\n    assert dataset.identity_allowlist == frozenset({\"mat-2\"})",
+        "anchor_line": 44,
+        "encoding": "utf-8",
+        "symbol": "test_material_shard_dataset_filters_by_identity_allowlist",
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

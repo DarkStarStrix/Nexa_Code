@@ -1,0 +1,403 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-040",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "literal_anchors": [
+              "def test_register_compute_and_duplicate_guard(self) -> None:",
+              "registry = MetricRegistry()",
+              "registry.register(\"double\", lambda x: x * 2)"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "25b1e89a6eb6d69cf910e8018117fc0618789f294efe69b2d1d9191c3a482453",
+            "symbols": [
+              {
+                "line_end": 55,
+                "line_start": 44,
+                "symbol": "TestMetricRegistry"
+              },
+              {
+                "line_end": 50,
+                "line_start": 45,
+                "symbol": "test_register_compute_and_duplicate_guard"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The test computes double(2)==4 then rejects duplicate double registration. Covered: Computation and duplicate guard in one test Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "double computes4 from2; duplicate raises ValueError already registered."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "2aa939cdc95de6d62a6c12602072b4fb6718f3c7446a40b3ef06130e1239ad3b",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "2e3f9eb11ae20742066fb218511e2278aa8dc1375d1684e541f7e5090a6ccfbe",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "25b1e89a6eb6d69cf910e8018117fc0618789f294efe69b2d1d9191c3a482453",
+        "state": "pass"
+      },
+      "passage_sha256": "75a7bbea650337b403946953e10f4ae535296d4be7e1dffcfcf87b843f39278a",
+      "relevance": {
+        "reason": "The test computes double(2)==4 then rejects duplicate double registration.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+            "line_end": 514,
+            "line_start": 498,
+            "path": "tests/materials/test_benchmark_candidates.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+            "line_end": 514,
+            "line_start": 498,
+            "path": "tests/materials/test_benchmark_candidates.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "fb5cb7fc4f0ee8285f9a57f6a5b552d4c5e7be1514d9b702b72050d53110487e",
+        "state": "pass"
+      },
+      "passage_sha256": "4ea3bbe6ab1c2ab45b2d8c9d461f7e28b13b7f1dcbc1024947d333947a906160",
+      "relevance": {
+        "reason": "Physical charge/radius metrics do not register callables twice.",
+        "source_refs": [
+          {
+            "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+            "line_end": 514,
+            "line_start": 498,
+            "path": "tests/materials/test_benchmark_candidates.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+            "line_end": 1038,
+            "line_start": 1030,
+            "path": "tests/materials/test_nexamat_relaxability_selection.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+            "line_end": 1038,
+            "line_start": 1030,
+            "path": "tests/materials/test_nexamat_relaxability_selection.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c673138367a5d50a4398132fb1d67b077e5886962f4f727db22bc2d66d335da6",
+        "state": "pass"
+      },
+      "passage_sha256": "1889b1f51a6fa3acf44f2524ed829ff5b79bd4e46a3693f24c09b616f8802215",
+      "relevance": {
+        "reason": "Writing unavailable-metrics error payload is not callable registry registration.",
+        "source_refs": [
+          {
+            "git_blob": "fb8b7991466620711bc823cf81e1af5eac4747cd",
+            "line_end": 1038,
+            "line_start": 1030,
+            "path": "tests/materials/test_nexamat_relaxability_selection.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 176,
+            "line_start": 169,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 176,
+            "line_start": 169,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "00163f7086b60ee535c064489f589567a96ce9b79747019ed4548f0296b1d60a",
+        "state": "pass"
+      },
+      "passage_sha256": "1bb726562807f5a8e7dfe194ec63c125f530e734471b3fd47980f23ed1136880",
+      "relevance": {
+        "reason": "Missing multimodal metrics promotion is not duplicate callable registration.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 176,
+            "line_start": 169,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The test computes double(2)==4 then rejects duplicate double registration.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "b6a77b331faa08f083e962c53e5c51da51781a12e76eeedd1e9885a353ab2354",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 50,
+        "line_start": 45,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

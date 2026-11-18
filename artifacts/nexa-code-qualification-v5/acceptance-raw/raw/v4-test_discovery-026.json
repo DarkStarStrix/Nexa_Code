@@ -1,0 +1,63 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_materials_training_adapter.py\":357-372 (anchor 357, blob 296360056d5bef94cd16d3797f754afdd9b640ab)\ndef test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\"\ntest \"tests/data/test_data_units.py\":201-220 (anchor 201, blob ad298f03e02d8918fc6603ea586f7d112cd64126)\ndef test_dvc_dedup_same_content_same_hash(tmp_path):\n    \"\"\"Storing the same file twice must produce the same blob hash (dedup).\"\"\"\n    storage = tmp_path / \"store\"\n    src_a = tmp_path / \"a\"\n    src_b = tmp_path / \"b\"\n    src_a.mkdir()\n    src_b.mkdir()\n    (src_a / \"f.txt\").write_text(\"identical content\")\n    (src_b / \"f.txt\").write_text(\"identical content\")\n\n    dvc = DataVersionControl(storage)\n    v1 = dvc.commit(\"ds\", src_a)\n    v2 = dvc.commit(\"ds2\", src_b)\n\n    # Both versions reference the same blob hash\n    assert v1.files[\"f.txt\"] == v2.files[\"f.txt\"]\n    # Blob store should have exactly one blob file for this content\n    blob_hash = v1.files[\"f.txt\"]\n    blob_path = storage / \"blobs\" / blob_hash[:2] / blob_hash[2:]\n    assert blob_path.exists()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 357,
+        "blob": "296360056d5bef94cd16d3797f754afdd9b640ab",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 372,
+        "match_terms": [
+          "dataset",
+          "name"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_materials_training_adapter.py",
+        "role": "test",
+        "start_line": 357,
+        "symbol": "test_material_shard_dataset_can_filter_source_keys_before_batching",
+        "text": "def test_material_shard_dataset_can_filter_source_keys_before_batching(tmp_path: Path) -> None:\n    _write_split_source(tmp_path, \"train\", \"aimd-from-PBE-3000-npt\", \"omat24\")\n    _write_split_source(tmp_path, \"train\", \"lemat_bulk\", \"lemat\")\n\n    dataset = MaterialShardDataset(\n        tmp_path,\n        split=\"train\",\n        batch_read_size=2,\n        source_allow_regex=r\"^omat24(:|$)\",\n    )\n    rows = list(dataset)\n\n    assert len(dataset.shard_paths) == 1\n    assert \"aimd-from-PBE-3000-npt\" in str(dataset.shard_paths[0])\n    assert len(rows) == 1\n    assert rows[0][\"source_name\"] == \"omat24\""
+      },
+      {
+        "anchor_line": 201,
+        "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 220,
+        "match_terms": [
+          "blob",
+          "hash",
+          "identical"
+        ],
+        "operations": [],
+        "path": "tests/data/test_data_units.py",
+        "role": "test",
+        "start_line": 201,
+        "symbol": "test_dvc_dedup_same_content_same_hash",
+        "text": "def test_dvc_dedup_same_content_same_hash(tmp_path):\n    \"\"\"Storing the same file twice must produce the same blob hash (dedup).\"\"\"\n    storage = tmp_path / \"store\"\n    src_a = tmp_path / \"a\"\n    src_b = tmp_path / \"b\"\n    src_a.mkdir()\n    src_b.mkdir()\n    (src_a / \"f.txt\").write_text(\"identical content\")\n    (src_b / \"f.txt\").write_text(\"identical content\")\n\n    dvc = DataVersionControl(storage)\n    v1 = dvc.commit(\"ds\", src_a)\n    v2 = dvc.commit(\"ds2\", src_b)\n\n    # Both versions reference the same blob hash\n    assert v1.files[\"f.txt\"] == v2.files[\"f.txt\"]\n    # Blob store should have exactly one blob file for this content\n    blob_hash = v1.files[\"f.txt\"]\n    blob_path = storage / \"blobs\" / blob_hash[:2] / blob_hash[2:]\n    assert blob_path.exists()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

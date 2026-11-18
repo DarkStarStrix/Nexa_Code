@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 25,
+      "line_start": 24,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def report(self) -> str:\n        return \"\\n\".join(self.messages)"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 1682,
+      "line_start": 1667,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def _extract_string_field(self, text: str, key: str, next_keys: list[str] | None = None) -> str:\n        next_keys = next_keys or []\n        if next_keys:\n            anchored = re.compile(\n                rf'\"{key}\"\\s*:\\s*\"(.*)\"\\s*,\\s*\"(?:{\"|\".join(re.escape(item) for item in next_keys)})\"',\n                re.DOTALL,\n            )\n            match = anchored.search(text)\n            if match:\n                return self._clean_json_string(match.group(1))\n\n        fallback = re.compile(rf'\"{key}\"\\s*:\\s*\"(.*?)\"\\s*(?:,|\\}}|$)', re.DOTALL)\n        match = fallback.search(text)\n        if match:\n            return self._clean_json_string(match.group(1))\n        return \"\""
+    },
+    {
+      "git_blob": "d98e0a255572d42fb6a49695c45abbd5e92672ed",
+      "line_end": 52,
+      "line_start": 49,
+      "path": "nexa_compute/workflows/controller.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "    def record_human_decision(self, run_id: str, decision: HumanDecision) -> Path:\n        if self.store is None:\n            raise RuntimeError(\"a ReceiptStore is required to write human judgement\")\n        return write_human_decision(self.store.evidence_path(run_id, \"human_judgement.toml\"), decision)"
+    },
+    {
+      "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+      "line_end": 290,
+      "line_start": 285,
+      "path": "nexa_compute/clients/openrouter.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "def _format_messages(prompt: str, system_prompt: Optional[str]) -> List[Dict[str, str]]:\n    messages: List[Dict[str, str]] = []\n    if system_prompt:\n        messages.append({\"role\": \"system\", \"content\": system_prompt})\n    messages.append({\"role\": \"user\", \"content\": prompt})\n    return messages"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

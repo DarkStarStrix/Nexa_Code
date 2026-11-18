@@ -1,0 +1,19 @@
+{
+  "test": "test_state_route_requires_one_matching_package_diagnostic",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Which test shows a dependent task is blocked when its packet signature is invalid, and where is the error recorded?",
+      "status": "insufficient_evidence",
+      "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_state_route_requires_one_matching_package_diagnostic (test_nexa_code.SnapshotTests.test_state_route_requires_one_matching_package_diagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 214, in test_state_route_requires_one_matching_package_diagnostic\n    self.assertIn(\"state assertion\",result.get(\"reason\",\"\"))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'state assertion' not found in 'No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.'\n\n----------------------------------------------------------------------\nRan 1 test in 0.134s\n\nFAILED (failures=1)\n",
+  "category": "Requested claim exceeds fixture",
+  "audit_evidence": "The fixture asserts State.BLOCKED after an exception; the query also asks where the error is recorded. The shown worker returns a state but does not record the error.",
+  "smallest_defensible_followup": "Separate blocked-state evidence from error-recording evidence and provide a recording assertion before claiming both.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

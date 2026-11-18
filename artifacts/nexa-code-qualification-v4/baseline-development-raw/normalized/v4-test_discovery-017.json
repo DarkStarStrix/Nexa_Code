@@ -1,0 +1,40 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 374,
+      "line_start": 368,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def test_half_open_trial_limit(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0, half_open_max_calls=1)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()  # transitions to half_open, uses first slot\n        with pytest.raises(CircuitBreakerOpenError, match=\"half-open trial limit\"):\n            cb.before_call()"
+    },
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 334,
+      "line_start": 330,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

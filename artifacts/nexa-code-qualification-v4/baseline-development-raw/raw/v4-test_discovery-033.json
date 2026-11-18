@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_protocol_core.py\":16-19 (anchor 16, blob d3d81a5a5526be4a5660d8888b9e0d8597e74153)\ndef test_protocol_identity_is_stable_and_changes_with_content() -> None:\n    base = Protocol(\"claim\", {\"population\": \"p\"}, {\"model\": \"m\"}, ({\"id\": \"t\"},), ({\"name\": \"score\"},))\n    assert base.identity() == base.identity()\n    assert base.identity() != Protocol(\"other\", base.population, base.subject, base.trials, base.metrics).identity()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 16,
+        "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 19,
+        "match_terms": [
+          "change",
+          "claim",
+          "identity",
+          "other",
+          "protocol"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_protocol_core.py",
+        "role": "test",
+        "start_line": 16,
+        "symbol": "test_protocol_identity_is_stable_and_changes_with_content",
+        "text": "def test_protocol_identity_is_stable_and_changes_with_content() -> None:\n    base = Protocol(\"claim\", {\"population\": \"p\"}, {\"model\": \"m\"}, ({\"id\": \"t\"},), ({\"name\": \"score\"},))\n    assert base.identity() == base.identity()\n    assert base.identity() != Protocol(\"other\", base.population, base.subject, base.trials, base.metrics).identity()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "8d5b870b5ec53250dbd40a1d5307cfb1e61611d1",
+      "line_end": 117,
+      "line_start": 34,
+      "path": "nexa_data/adapters/nexa_sci/benchmark.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def benchmark(config: dict, source: Path) -> dict:\n    from transformers import AutoTokenizer\n\n    root = require_remote_root()\n    require_ready(root / \"receipts/environment\", \"nexa.environment.v1\")\n    source = validate_source(root, source)\n    raw = require_ready(source / \"inputs/raw\", \"nexa.raw_inputs.v1\")\n    with sqlite3.connect(root / \"cache/token_index.sqlite\") as db:\n        completed = {row[0] for row in db.execute(\"SELECT path FROM shards\")}\n    remaining = [shard for shard in raw[\"files\"] if shard[\"path\"] not in completed]\n    if not remaining:\n        raise ValueError(\"worker scaling benchmark requires an unfinished shard\")\n    shard = remaining[0]\n    batches = list(selected_batches(source / \"inputs/raw\", shard, 256, 2048))\n    if not batches or not sum(len(selected) for selected, _, _ in batches):\n        raise ValueError(\"worker scaling slice has no eligible records\")\n    settings = config[\"tokenizer\"]\n    tokenizer = AutoTokenizer.from_pretrained(\n        settings[\"repo_id\"],\n        revision=settings[\"revision\"],\n        cache_dir=str(root / \"cache/tokenizer\"),\n        token=False,\n        trust_remote_code=False,\n    )\n    if len(tokenizer) != settings[\"vocab_size\"] or tokenizer.eos_token_id != settings[\"eos_id\"]:\n        raise ValueError(\"benchmark tokenizer identity mismatch\")\n    measurements = []\n    for workers in (1, 2, 4, 8):\n        executor = (\n            ProcessPoolExecutor(\n                max_workers=workers,\n                mp_context=get_context(\"spawn\"),\n                initializer=initialize_token_worker,\n                initargs=(tokenizer, len(tokenizer), tokenizer.eos_token_id, 1),\n            )\n            if workers > 1\n            else nullcontext(None)\n        )\n        passes = []\n        with executor as pool:\n            for _repeat in range(3):\n                started = time.monotonic()\n                digest, tokens = hashlib.sha256(), 0\n                for _, _, _, encoded in compressed_batches(\n                    iter(batches), tokenizer, len(tokenizer), tokenizer.eos_token_id, 1, pool, workers\n                ):\n                    for count, blob in encoded:\n                        digest.update(count.to_bytes(8, \"little\"))\n                        digest.update(zlib.decompress(blob))\n                        tokens += count\n                passes.append(\n                    {\"seconds\": time.monotonic() - started, \"tokens\": tokens, \"token_sha256\": digest.hexdigest()}\n                )\n        if len({(row[\"tokens\"], row[\"token_sha256\"]) for row in passes}) != 1:\n            raise ValueError(\"warm-pool token parity failed\")\n        elapsed = sum(row[\"seconds\"] for row in passes[1:])\n        tokens = sum(row[\"tokens\"] for row in passes[1:])\n        measurements.append(\n            {\n                \"workers\": workers,\n                \"seconds\": elapsed,\n                \"tokens\": tokens,\n                \"tokens_per_second\": tokens / elapsed,\n                \"token_sha256\": passes[0][\"token_sha256\"],\n                \"cold_pass_seconds\": passes[0][\"seconds\"],\n                \"warm_repeats\": passes[1:],\n            }\n        )\n    selected = select_workers(measurements)\n    receipt = {\n        \"schema\": \"nexa.preparation_scaling.v1\",\n        \"passed\": True,\n        \"measurements\": measurements,\n        \"selected_workers\": selected,\n        \"selection_policy\": \"fewest_workers_within_ten_percent_of_fastest\",\n        \"sample_rows_max\": 2048,\n        \"batch_rows\": 256,\n        \"compression_level\": 1,\n        \"timing_scope\": \"warm_encoding_validation_compression_ipc_and_parity_hashing_excludes_pool_startup_arrow_read_sqlite_packing\",\n        \"warmup_repeats\": \"one_cold_pass_and_two_warm_passes_per_count\",\n        \"dataset_content_recorded\": False,\n    }\n    write_json(root / \"receipts/preparation_scaling.json\", receipt)\n    return receipt"
+    },
+    {
+      "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+      "line_end": 222,
+      "line_start": 190,
+      "path": "nexa_data/materials/finalizer.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "        manifest = {\n            \"dataset\": \"Nexa_Mat\",\n            \"dataset_version\": self.dataset_version,\n            \"schema_version\": \"0.1.0\",\n            \"source\": self.source,\n            \"work_order_id\": \"finalize_staging\",\n            \"split\": self.split,\n            \"shard_name\": self.shard_name,\n            \"parquet_path\": str(self.parquet_path),\n            \"rows\": self.rows,\n            \"columns\": self.columns,\n            \"byte_size\": self.parquet_path.stat().st_size,\n            \"target_shard_size_bytes\": self.target_shard_size_bytes,\n            \"content_hash\": content_hash,\n            \"created_at_utc\": now_utc(),\n        }\n        audit = {\n            \"shard_name\": self.shard_name,\n            \"rows\": self.rows,\n            \"byte_size\": manifest[\"byte_size\"],\n            \"content_hash\": content_hash,\n            \"source_counts\": dict(self.source_counts),\n            \"compatibility_class_counts\": dict(self.compatibility_class_counts),\n            \"label_density_counts\": dict(self.label_density_counts),\n            \"quality_flag_counts\": dict(self.quality_flag_counts),\n            \"rejected_count\": 0,\n            \"quarantine_count\": 0,\n            \"duplicate_leakage_group_stats\": {\n                \"unique_groups\": len(self.leakage_groups),\n                \"duplicate_rows\": self.rows - len(self.leakage_groups),\n            },\n            \"created_at_utc\": now_utc(),\n        }"
+    },
+    {
+      "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+      "line_end": 131,
+      "line_start": 121,
+      "path": "nexa_data/msms/shard_writer.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _init_writer(self, schema: pa.Schema) -> None:\n        \"\"\"Initialize a new Parquet writer.\"\"\"\n        self.current_shard_rows_count = 0\n        self.current_sample_ids_in_shard = []\n\n        filename = f\"shard_{self.run_id}_{self.shard_index:05d}.parquet\"\n        self.current_path = self.output_dir / filename\n        self.current_temp_path = self.current_path.with_suffix(\".parquet.tmp\")\n\n        self.writer = pq.ParquetWriter(self.current_temp_path, schema, compression=\"zstd\")\n        self.schema = schema"
+    },
+    {
+      "git_blob": "b46942c46d425cd1a456d91fa8f9d02ba4ee093c",
+      "line_end": 117,
+      "line_start": 113,
+      "path": "nexa_data/materials/finalizer.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def write_rows(self, rows: list[dict[str, Any]]) -> None:\n        if not rows:\n            return\n        table = pa.Table.from_pylist(rows, schema=self.schema)\n        self.write_table(table)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

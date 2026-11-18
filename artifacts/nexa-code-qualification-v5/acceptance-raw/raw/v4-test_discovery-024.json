@@ -1,0 +1,66 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/data/test_data_units.py\":172-184 (anchor 172, blob ad298f03e02d8918fc6603ea586f7d112cd64126)\ndef test_dvc_commit_and_checkout_roundtrip(tmp_path):\n    storage = tmp_path / \"store\"\n    source = tmp_path / \"source\"\n    source.mkdir()\n    (source / \"data.txt\").write_text(\"hello nexa\")\n\n    dvc = DataVersionControl(storage)\n    version = dvc.commit(\"myds\", source)\n\n    restore = tmp_path / \"restore\"\n    dvc.checkout(\"myds\", version.version, restore)\n\n    assert (restore / \"data.txt\").read_text() == \"hello nexa\"\ntest \"tests/materials/test_nexamat_stable_manifold_teacher_set.py\":252-314 (anchor 252, blob 2387a87811970d114fe80c2e8efa0f3066c6fea2)\ndef test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher(tmp_path) -> None:\n    candidate_root = tmp_path / \"candidates\" / \"run\"\n    candidate_root.mkdir(parents=True)\n    _write_jsonl(\n        candidate_root / \"candidate_scores.jsonl\",\n        [\n            {\n                \"sample_index\": 4,\n                \"formula\": \"LiF\",\n                \"candidate\": _candidate(),\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"energy_above_hull_ev\": 0.18,\n            }\n        ],\n    )\n\n    summary = build_dataset(\n        output_root=tmp_path / \"teacher_out\",\n        profile_set=Path(\"projects/materials/configs/materials_alignment_profiles.json\"),\n        source_jsonl=[],\n        source_parquet=[],\n        source_parquet_list=[],\n        candidate_root=[tmp_path / \"candidates\"],\n        label_root=[],\n        candidate_uri_list=\"\",\n        label_uri_list=\"\",\n        staging_root=None,\n        candidate_scores_jsonl=[],\n        mattersim_singlepoint_jsonl=[],\n        bounded_relaxability_summary_json=[],\n        mattergen_metrics_json=[],\n        max_rows=0,\n        allow_structure_only=False,\n        source_name=\"nexa_data_dataset_test\",\n        role_weights={\n            \"stable_positive\": 4.0,\n            \"metastable_positive\": 6.0,\n            \"relaxable_positive\": 3.0,\n            \"near_hull_positive\": 1.5,\n            \"hard_negative\": 0.25,\n            \"unlabeled_context\": 0.25,\n        },\n        evidence_thresholds={\n            \"positive_or_near_rows\": 1,\n            \"stable_or_metastable_rows\": 1,\n            \"non_ssb_positive_or_near_profile_count\": 0,\n            \"relaxation_labeled_rows\": 0,\n            \"hull_labeled_rows\": 1,\n            \"trainable_energy_labeled_rows\": 0,\n        },\n    )\n    manifest = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_input_manifest.json\").read_text())\n    gate = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_dataset_gate.json\").read_text())\n    row = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_teacher.jsonl\").read_text().strip())\n\n    assert summary[\"gate_summary\"][\"passed\"] is True\n    assert manifest[\"counts\"][\"candidate_scores_jsonl\"] == 1\n    assert gate[\"observed\"][\"positive_or_near_rows\"] == 1\n    assert row[\"source_name\"] == \"nexa_data_dataset_test\"\n    assert row[\"stable_manifold_role\"] == \"metastable_positive\"\n    assert row[\"training_weight\"] == 6.0",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 172,
+        "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 184,
+        "match_terms": [
+          "checkout",
+          "commit",
+          "hello",
+          "nexa",
+          "roundtrip",
+          "version"
+        ],
+        "operations": [],
+        "path": "tests/data/test_data_units.py",
+        "role": "test",
+        "start_line": 172,
+        "symbol": "test_dvc_commit_and_checkout_roundtrip",
+        "text": "def test_dvc_commit_and_checkout_roundtrip(tmp_path):\n    storage = tmp_path / \"store\"\n    source = tmp_path / \"source\"\n    source.mkdir()\n    (source / \"data.txt\").write_text(\"hello nexa\")\n\n    dvc = DataVersionControl(storage)\n    version = dvc.commit(\"myds\", source)\n\n    restore = tmp_path / \"restore\"\n    dvc.checkout(\"myds\", version.version, restore)\n\n    assert (restore / \"data.txt\").read_text() == \"hello nexa\""
+      },
+      {
+        "anchor_line": 252,
+        "blob": "2387a87811970d114fe80c2e8efa0f3066c6fea2",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 314,
+        "match_terms": [
+          "dataset",
+          "nexa"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_stable_manifold_teacher_set.py",
+        "role": "test",
+        "start_line": 252,
+        "symbol": "test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher",
+        "text": "def test_nexa_data_stable_manifold_dataset_build_writes_manifest_gate_and_teacher(tmp_path) -> None:\n    candidate_root = tmp_path / \"candidates\" / \"run\"\n    candidate_root.mkdir(parents=True)\n    _write_jsonl(\n        candidate_root / \"candidate_scores.jsonl\",\n        [\n            {\n                \"sample_index\": 4,\n                \"formula\": \"LiF\",\n                \"candidate\": _candidate(),\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"energy_above_hull_ev\": 0.18,\n            }\n        ],\n    )\n\n    summary = build_dataset(\n        output_root=tmp_path / \"teacher_out\",\n        profile_set=Path(\"projects/materials/configs/materials_alignment_profiles.json\"),\n        source_jsonl=[],\n        source_parquet=[],\n        source_parquet_list=[],\n        candidate_root=[tmp_path / \"candidates\"],\n        label_root=[],\n        candidate_uri_list=\"\",\n        label_uri_list=\"\",\n        staging_root=None,\n        candidate_scores_jsonl=[],\n        mattersim_singlepoint_jsonl=[],\n        bounded_relaxability_summary_json=[],\n        mattergen_metrics_json=[],\n        max_rows=0,\n        allow_structure_only=False,\n        source_name=\"nexa_data_dataset_test\",\n        role_weights={\n            \"stable_positive\": 4.0,\n            \"metastable_positive\": 6.0,\n            \"relaxable_positive\": 3.0,\n            \"near_hull_positive\": 1.5,\n            \"hard_negative\": 0.25,\n            \"unlabeled_context\": 0.25,\n        },\n        evidence_thresholds={\n            \"positive_or_near_rows\": 1,\n            \"stable_or_metastable_rows\": 1,\n            \"non_ssb_positive_or_near_profile_count\": 0,\n            \"relaxation_labeled_rows\": 0,\n            \"hull_labeled_rows\": 1,\n            \"trainable_energy_labeled_rows\": 0,\n        },\n    )\n    manifest = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_input_manifest.json\").read_text())\n    gate = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_dataset_gate.json\").read_text())\n    row = json.loads((tmp_path / \"teacher_out\" / \"stable_manifold_teacher.jsonl\").read_text().strip())\n\n    assert summary[\"gate_summary\"][\"passed\"] is True\n    assert manifest[\"counts\"][\"candidate_scores_jsonl\"] == 1\n    assert gate[\"observed\"][\"positive_or_near_rows\"] == 1\n    assert row[\"source_name\"] == \"nexa_data_dataset_test\"\n    assert row[\"stable_manifold_role\"] == \"metastable_positive\"\n    assert row[\"training_weight\"] == 6.0"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

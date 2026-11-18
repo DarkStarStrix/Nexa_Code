@@ -1,0 +1,17 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -584,7 +584,13 @@
+         if evidence_only and not (pair or assertion or units or explicit or scope) and limit >= 2 and not early and not routed:
+             rows = refine_unlinked(sources, rows, tokens(query))
+         if evidence_only and primary and not (units or explicit or scope or early):
+-            leading = primary[0][:2]
++            leading = []
++            for is_test in (True, False):
++                candidate_row = next((row for row in primary[0][:6]
++                                      if PurePosixPath(os.fsdecode(row[0])).name.startswith("test_") == is_test
++                                      and PurePosixPath(os.fsdecode(row[0])).suffix == ".py"), None)
++                if candidate_row:
++                    leading.append(candidate_row)
+             if len(leading) == 2:
+                 paths = [PurePosixPath(os.fsdecode(row[0])) for row in leading]
+                 tests = [path.name.startswith("test_") for path in paths]

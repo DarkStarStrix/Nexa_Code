@@ -1,0 +1,373 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 40,
+        "line_start": 29,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 58,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-005",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "literal_anchors": [
+              "def before_call(self) -> None:",
+              "\"\"\"Check current state and raise if breaker is open.\"\"\"",
+              "if self._state == \"open\":"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a555e178823080b89668591c5eb4b41b82327314a443da9d413599b82d5c7896",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 40,
+                "line_start": 29,
+                "symbol": "before_call"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "literal_anchors": [
+              "def _trip(self) -> None:",
+              "self._state = \"open\"",
+              "self._last_failure_timestamp = time.time()"
+            ],
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3b4f7b6b3f9ce6488981f471231d9d1a64d24b21a82902ab1fa5cacd0c38e01b",
+            "symbols": [
+              {
+                "line_end": 66,
+                "line_start": 14,
+                "symbol": "CircuitBreaker"
+              },
+              {
+                "line_end": 62,
+                "line_start": 58,
+                "symbol": "_trip"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "before_call shows admission and recovery-time logic. Covered: Admission check Missing: _trip open-state/time.time timestamp/counter mutations",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need recovery_timeout logic in before_call AND _trip state/time/counter mutations."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 40,
+        "line_start": 29,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 58,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 40,
+        "line_start": 29,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 58,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "4202de3cd992f59928137231b293ec1035fd853944fb74ade2258cc3e7e22cf2",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "f3f6154cf2bd9c51f4686bae210e0ff478b8b6dfaaacf51136b0cb94a50ac27f",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a555e178823080b89668591c5eb4b41b82327314a443da9d413599b82d5c7896",
+        "state": "pass"
+      },
+      "passage_sha256": "e487ea11405f806468e8f44ef1b1323f2647c92ce5cbe0fda3011f3bdbc050c6",
+      "relevance": {
+        "reason": "before_call shows admission and recovery-time logic.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Initialization timestamp0 is the inverse lifecycle stage of recording a fresh open-circuit trip timestamp.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 27,
+            "line_start": 19,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 27,
+            "line_start": 19,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9c5778dcbd86aa4f472f9d93e31a209a0069b293087889f0f54cffa684bb13a1",
+        "state": "pass"
+      },
+      "passage_sha256": "793021e33a046743135f4e93cd6149ce180be2c6e01ee754cac789b0e7d698ff",
+      "relevance": {
+        "reason": "Initialization sets timestamp0, rather than recording a fresh trip timestamp; it is the wrong timestamp operation.",
+        "source_refs": [
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 27,
+            "line_start": 19,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 40,
+            "line_start": 29,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          },
+          {
+            "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+            "line_end": 62,
+            "line_start": 58,
+            "path": "nexa_compute/core/circuit_breaker.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "before_call shows admission and recovery-time logic.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 40,
+        "line_start": 29,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 58,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "0ea7aaa3763c61f3bef38c46d2a36fd367b1f552c2183aef95e5e670e6623857",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 40,
+        "line_start": 29,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      },
+      {
+        "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "line_end": 62,
+        "line_start": 58,
+        "path": "nexa_compute/core/circuit_breaker.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

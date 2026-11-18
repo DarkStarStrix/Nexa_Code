@@ -1,0 +1,205 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 93,
+        "line_start": 61,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-035",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 93,
+            "line_start": 61,
+            "literal_anchors": [
+              "def state_dict(self):",
+              "return dict(",
+              "schema=\"nexa.map_sampler.v1\","
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "e6eb09ab1bc4f68fcfe5f69ba57fbe1a09254f4dd74f9ceb690f36c66c5e9850",
+            "symbols": [
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 73,
+                "line_start": 61,
+                "symbol": "state_dict"
+              },
+              {
+                "line_end": 89,
+                "line_start": 75,
+                "symbol": "validate_state_dict"
+              },
+              {
+                "line_end": 93,
+                "line_start": 91,
+                "symbol": "load_state_dict"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Shared training caller saves/restores sampler as a contributor and commits positions, but supplies neither saved sampler state schema nor exact pre-restoration validator. Caller context cannot substitute for both explicitly requested internals.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 93,
+            "line_start": 61,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need full state schema, exact keys/static identity-layout match, dynamic cursor type/range validation, validation before assignment."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 93,
+        "line_start": 61,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 93,
+        "line_start": 61,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "63bceb895a74c2fbe8f17a750ab873029feaa9b5268d637b3ca983df1e6269b4",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "606615e7d0328b0faa113eb1d79877ed7a07d009f0e52e03d10e8a32f02dd183",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "d1a2f2872793fe987c281040f7da374e07f3859e",
+            "line_end": 215,
+            "line_start": 89,
+            "path": "nexa_train/core/training/shared.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 93,
+            "line_start": 61,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d1a2f2872793fe987c281040f7da374e07f3859e",
+            "line_end": 215,
+            "line_start": 89,
+            "path": "nexa_train/core/training/shared.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 93,
+            "line_start": 61,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d1a2f2872793fe987c281040f7da374e07f3859e",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3d44cbcd3ba6e8c33f2161156279e26b62b45eea8a1a152b859c884fa252c928",
+        "state": "pass"
+      },
+      "passage_sha256": "91a93c02c3059f94d5df2d6b91b2447dd3862db4ee59cbad137102bc21877a32",
+      "relevance": {
+        "reason": "Shared training caller saves/restores sampler as a contributor and commits positions, but supplies neither saved sampler state schema nor exact pre-restoration validator. Caller context cannot substitute for both explicitly requested internals. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "d1a2f2872793fe987c281040f7da374e07f3859e",
+            "line_end": 215,
+            "line_start": 89,
+            "path": "nexa_train/core/training/shared.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 93,
+            "line_start": 61,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Shared training caller saves/restores sampler as a contributor and commits positions, but supplies neither saved sampler state schema nor exact pre-restoration validator. Caller context cannot substitute for both explicitly requested internals.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 93,
+        "line_start": 61,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "15df35feb2302b6b825214d6ac6e34854858523613ffbd6c7c1fc3a1f851b333",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

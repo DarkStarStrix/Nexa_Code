@@ -1,0 +1,24 @@
+{
+  "approaches": {
+    "A": "Unmodified installed 0.4.1 baseline",
+    "B": "Lexical/structural with batch Git verification and reusable structural analysis; identical relevance/proof admission",
+    "C": "B plus local MiniLM semantic candidate ranking; same admission and proof checks"
+  },
+  "scope": "Committed Python source retrieval; live working-tree and general cross-language capabilities explicitly not added in this bounded slice. Test-discovery cases measure a known product gap.",
+  "freshness": "All questions newly authored for v2; same underlying repository as v1. Author and judge are the same agent; not independent blind qualification. Acceptance results stay unopened until candidate freeze.",
+  "quality_rule": "Every requested group must have a returned excerpt from an allowed symbol containing ALL required literal code fragments. Abstention requires no excerpts and insufficient_evidence. Any forbidden symbol overlap, citation mismatch, scope escape, or oversized result fails.",
+  "selection_gates": {
+    "critical": "zero forbidden hits, citation errors, proof false positives, scope escapes; unchanged existing safety checks",
+    "quality": "at least 90 percent complete-context cases overall and acceptance; no new case failure versus A",
+    "performance": "warm p95 <= 250 ms and >= 30 percent lower than A on identical paired questions; cold/indexing and actual MCP costs reported separately",
+    "choice": "Choose simplest passing design; C needs >= 2 additional complete-context cases versus B with no losses to justify model dependency. If no candidate passes all gates, do not replace the installed default."
+  },
+  "timing": "Sequential processes, no overlapping suite/model indexing; cold first request and two subsequent warm repetitions per case, rotating approach order by case; p95 nearest rank. Warm model resident for C; model load and corpus preparation reported separately.",
+  "budgets": {
+    "default_max_bytes": 8192,
+    "cpu_only": true,
+    "external_inference": false,
+    "new_mcp_tools": 0
+  },
+  "tuning": "Use development only; hash-freeze implementation before acceptance. Any acceptance-informed revision is a separate run, never overwrite."
+}

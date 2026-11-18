@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 110,
+      "line_start": 100,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def append_jsonl(path: Path, records: Iterable[ObservationRecord | MeasurementRecord]) -> str:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    rows = []\n    with path.open(\"a\", encoding=\"utf-8\") as handle:\n        for record in records:\n            record.validate()\n            row = asdict(record)\n            handle.write(json.dumps(row, sort_keys=True, separators=(\",\", \":\")) + \"\\n\")\n            rows.append(row)\n        handle.flush()\n    return _digest(rows)"
+    },
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 110,
+      "line_start": 100,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def append_jsonl(path: Path, records: Iterable[ObservationRecord | MeasurementRecord]) -> str:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    rows = []\n    with path.open(\"a\", encoding=\"utf-8\") as handle:\n        for record in records:\n            record.validate()\n            row = asdict(record)\n            handle.write(json.dumps(row, sort_keys=True, separators=(\",\", \":\")) + \"\\n\")\n            rows.append(row)\n        handle.flush()\n    return _digest(rows)"
+    },
+    {
+      "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+      "line_end": 4083,
+      "line_start": 4081,
+      "path": "nexa_train/materials/backend.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _append_jsonl(path: Path, payload: dict[str, Any]) -> None:\n    with path.open(\"a\", encoding=\"utf-8\") as handle:\n        handle.write(json.dumps(payload, sort_keys=True) + \"\\n\")"
+    },
+    {
+      "git_blob": "03e182666d5a024f8214a98c53d23ca6cc4c5523",
+      "line_end": 118,
+      "line_start": 115,
+      "path": "scripts/infra/remote_wasabi_hf_migrate.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def append_jsonl(path: Path, row: dict) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open(\"a\", encoding=\"utf-8\") as fh:\n        fh.write(json.dumps(row, sort_keys=True) + \"\\n\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

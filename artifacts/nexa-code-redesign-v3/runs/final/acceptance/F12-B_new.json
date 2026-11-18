@@ -1,0 +1,72 @@
+{
+  "id": "F12",
+  "approach": "B_new",
+  "question": "Locate CircuitBreaker.on_failure and CircuitBreaker.on_success transitions.",
+  "passed": true,
+  "groups": [
+    true,
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 106.12579200096661,
+  "warm_ms": [
+    107.60466699866811,
+    118.3448750016396
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "start_line": 42,
+        "end_line": 46,
+        "text": "    def on_success(self) -> None:\n        \"\"\"Reset breaker after a successful call.\"\"\"\n        self._failure_count = 0\n        self._half_open_attempts = 0\n        self._state = \"closed\"",
+        "anchor_line": 42,
+        "encoding": "utf-8",
+        "symbol": "CircuitBreaker.on_success",
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "success"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "start_line": 48,
+        "end_line": 56,
+        "text": "    def on_failure(self, _: BaseException) -> None:\n        \"\"\"Record failure and open breaker if needed.\"\"\"\n        if self._state == \"half_open\":\n            self._trip()\n            return\n\n        self._failure_count += 1\n        if self._failure_count >= self.failure_threshold:\n            self._trip()",
+        "anchor_line": 48,
+        "encoding": "utf-8",
+        "symbol": "CircuitBreaker.on_failure",
+        "match_terms": [
+          "breaker",
+          "circuit"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

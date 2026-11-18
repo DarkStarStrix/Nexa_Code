@@ -1,0 +1,396 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-026",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "literal_anchors": [
+              "def compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:",
+              "reasons: list[str] = []",
+              "if len(results) < 2:"
+            ],
+            "path": "nexa_evals/core/compare.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "f8fe735700fa54438cd2905aac6154fd257f0f7749ad65491ae35c2937ce0009",
+            "symbols": [
+              {
+                "line_end": 53,
+                "line_start": 29,
+                "symbol": "compare"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The CLI always constructs two comparison results and only prints an opaque compare status; it cannot resolve the one-result branch. Covered: Comparison entry point only Missing: One-result insufficient_evidence branch and reason",
+        "source_refs": [
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Immediate insufficient_evidence with at least-two-results reason, before other compatibility checks."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "978469d817d7de24703285a3199e4e98f424240718d63e4ef47805df75f32baf",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "a36e36297e1ed78bf3cc433e43277c1e9a2b0f436b482b4d47bc5cbb98c7a8aa",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 177,
+            "line_start": 165,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 177,
+            "line_start": 165,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "83e37d2e7238532e7107c86b7fd366ee2c9fc9d0eef9edb0019f935b8708aefd",
+        "state": "pass"
+      },
+      "passage_sha256": "79cdf45db1f118c5aa2a2b7bad7e8289c2823c73ed3395792b353739fc6436cc",
+      "relevance": {
+        "reason": "The CLI always constructs two comparison results and only prints an opaque compare status; it cannot resolve the one-result branch.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 177,
+            "line_start": 165,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+            "line_end": 136,
+            "line_start": 127,
+            "path": "nexa_infra/pod/store.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+            "line_end": 136,
+            "line_start": 127,
+            "path": "nexa_infra/pod/store.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c88ab24ab822dc68e9fd8afb02c2ff980bd6341e17a8006f844aa35863c283b3",
+        "state": "pass"
+      },
+      "passage_sha256": "90c21b5be17b4b1efd7636d8042d35fc8fd1219762ab386b154f85bcd860d6e3",
+      "relevance": {
+        "reason": "Pod job statuses are unrelated to comparison cardinality.",
+        "source_refs": [
+          {
+            "git_blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+            "line_end": 136,
+            "line_start": 127,
+            "path": "nexa_infra/pod/store.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+            "line_end": 129,
+            "line_start": 121,
+            "path": "nexa_compute/cli/main.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+            "line_end": 129,
+            "line_start": 121,
+            "path": "nexa_compute/cli/main.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b8a3a1b58bfa2379945b1c780ffa92833e1ff17ab1606f73cd171308b67953fa",
+        "state": "pass"
+      },
+      "passage_sha256": "a5c870787f7f858ed4ab6b179e23f2a0a26f47b58738b8bc5c5f51e3400cf5f9",
+      "relevance": {
+        "reason": "Experiment status reporting does not perform result comparison.",
+        "source_refs": [
+          {
+            "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+            "line_end": 129,
+            "line_start": 121,
+            "path": "nexa_compute/cli/main.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+            "line_end": 661,
+            "line_start": 652,
+            "path": "nexa_compute/cli/main.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+            "line_end": 661,
+            "line_start": 652,
+            "path": "nexa_compute/cli/main.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "94846d8676a32edaee77c34be9ee84e29cd8d135e571b4252fed29fe222f343f",
+        "state": "pass"
+      },
+      "passage_sha256": "1f069b2c93010c11ee2c6f31135b656703e2ea89d0aa1b499583975c486a432a",
+      "relevance": {
+        "reason": "Monitoring stack status does not perform result comparison.",
+        "source_refs": [
+          {
+            "git_blob": "4d6f18c01fc8d8d5e0fc02b5392b3e6688edb7ff",
+            "line_end": 661,
+            "line_start": 652,
+            "path": "nexa_compute/cli/main.py"
+          },
+          {
+            "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+            "line_end": 34,
+            "line_start": 29,
+            "path": "nexa_evals/core/compare.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The CLI always constructs two comparison results and only prints an opaque compare status; it cannot resolve the one-result branch.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "8aed3115a10930fe8ff3c7522f60a79e5f43e3220e961923c5b8a7ec942ecc32",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "line_end": 34,
+        "line_start": 29,
+        "path": "nexa_evals/core/compare.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-047",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "literal_anchors": [
+              "def test_reranker_filters_by_retention_time_and_metadata():",
+              "reranker = Reranker(rt_tolerance=0.05)",
+              "results = ["
+            ],
+            "path": "tests/inference/test_inference_features.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "29c9da0477fe5b59bbc22b62eecea3084af40844733a0551460751b35d6ea301",
+            "symbols": [
+              {
+                "line_end": 55,
+                "line_start": 43,
+                "symbol": "test_reranker_filters_by_retention_time_and_metadata"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Reranker test supplies QTOF and Orbitrap records, retention tolerance and query metadata and checks single QTOF result. RetentionPolicy reclamation limits are unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Two results, rt_tolerance .05, query1.01 and QTOF filter; single QTOF result asserted."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "4670742850926264221ca2b3b8e934522f8aa9380144691fbf9bf76902c9794d",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "659391ecd643a3b1d7eee8684e9971d450b635cc32991b3faace4b851d058457",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          },
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          },
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "29c9da0477fe5b59bbc22b62eecea3084af40844733a0551460751b35d6ea301",
+        "state": "pass"
+      },
+      "passage_sha256": "e89cd17249b91f04050b96749fce765382db715ecc372501c0c0b5ee8d233271",
+      "relevance": {
+        "reason": "Reranker test supplies QTOF and Orbitrap records, retention tolerance and query metadata and checks single QTOF result. RetentionPolicy reclamation limits are unrelated. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          },
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+            "line_end": 125,
+            "line_start": 122,
+            "path": "tests/coverage/test_coverage_boost_a.py"
+          },
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+            "line_end": 125,
+            "line_start": 122,
+            "path": "tests/coverage/test_coverage_boost_a.py"
+          },
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6384941a78c92cb7aa99b26b656b4a8f4a213491345c4c191ce4c10b9dfe1eb1",
+        "state": "pass"
+      },
+      "passage_sha256": "c4d3aaa69eab5d76936815ac62a3d79c58ecb6da379ffe8b64bf406c6f3e5964",
+      "relevance": {
+        "reason": "Reranker test supplies QTOF and Orbitrap records, retention tolerance and query metadata and checks single QTOF result. RetentionPolicy reclamation limits are unrelated. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+            "line_end": 125,
+            "line_start": 122,
+            "path": "tests/coverage/test_coverage_boost_a.py"
+          },
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Reranker test supplies QTOF and Orbitrap records, retention tolerance and query metadata and checks single QTOF result. RetentionPolicy reclamation limits are unrelated.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "faaf321e19e5cf13f07b50133a7bd83b6b7e3602865861dab7728a7e1422075a",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/tool_protocol/select_prompts.py\":159-165 (anchor 159, blob c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0)\ndef _save_records(records: Iterable[Dict[str, object]], destination: Path) -> None:\n    \"\"\"Persist selected prompts to JSONL.\"\"\"\n\n    destination.parent.mkdir(parents=True, exist_ok=True)\n    with destination.open(\"w\", encoding=\"utf-8\") as handle:\n        for record in records:\n            handle.write(json.dumps(record, ensure_ascii=False) + \"\\n\")\nimplementation \"nexa_perf/core/evaluation.py\":194-199 (anchor 194, blob ccfa2bce782dc7714c1b8ed0d514c09b40fbae11)\n    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 159,
+        "blob": "c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 165,
+        "match_terms": [
+          "protocol",
+          "record"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_data/tool_protocol/select_prompts.py",
+        "role": "implementation",
+        "start_line": 159,
+        "symbol": "_save_records",
+        "text": "def _save_records(records: Iterable[Dict[str, object]], destination: Path) -> None:\n    \"\"\"Persist selected prompts to JSONL.\"\"\"\n\n    destination.parent.mkdir(parents=True, exist_ok=True)\n    with destination.open(\"w\", encoding=\"utf-8\") as handle:\n        for record in records:\n            handle.write(json.dumps(record, ensure_ascii=False) + \"\\n\")"
+      },
+      {
+        "anchor_line": 194,
+        "blob": "ccfa2bce782dc7714c1b8ed0d514c09b40fbae11",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 199,
+        "match_terms": [
+          "observation"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "path": "nexa_perf/core/evaluation.py",
+        "role": "implementation",
+        "start_line": 194,
+        "symbol": "ObservationBatch.evaluate",
+        "text": "    def evaluate(self) -> Evidence:\n        return Evaluator(self.problem, self.candidate, self.identity).assess(\n            self.evaluation_id,\n            self.numerical,\n            self.timings,\n        )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "compute"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

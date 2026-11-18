@@ -1,0 +1,120 @@
+{
+  "id": "F05",
+  "approach": "B_new",
+  "question": "Show source for tests that reject damaged checkpoint payloads and leave model state unchanged.",
+  "passed": false,
+  "groups": [
+    false
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 111.38620800193166,
+  "warm_ms": [
+    113.22587500035297,
+    110.7166670008155
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "tests/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "start_line": 52,
+        "end_line": 72,
+        "text": "def test_validation_retry_publishes_failed_checkpoint(tmp_path, monkeypatch, filename):\n    from nexa_compute.config.schema import CheckpointConfig\n    from nexa_train.core.training import callbacks\n\n    saver = callbacks.CheckpointSaver(CheckpointConfig(dir=str(tmp_path)))\n    model = torch.nn.Linear(1, 1)\n    state = callbacks.TrainerState()\n    real_save = callbacks.save_checkpoint\n\n    def fail_selected(payload, directory, *, filename):\n        if filename == target.name:\n            raise OSError(\"disk full\")\n        return real_save(payload, directory, filename=filename)\n\n    target = tmp_path / filename\n    with monkeypatch.context() as patch:\n        patch.setattr(callbacks, \"save_checkpoint\", fail_selected)\n        with pytest.raises(OSError, match=\"disk full\"):\n            saver.on_validation_end(state, model, {\"val_loss\": 1.0})\n    saver.on_validation_end(state, model, {\"val_loss\": 1.0})\n    assert torch.equal(load_checkpoint(target)[\"model_state\"][\"weight\"], model.weight)",
+        "anchor_line": 52,
+        "encoding": "utf-8",
+        "symbol": "test_validation_retry_publishes_failed_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "payload",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_gradient_accumulation.py",
+        "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+        "start_line": 342,
+        "end_line": 383,
+        "text": "def test_noop_resume_preserves_checkpoint_and_next_epoch(tmp_path, limit, reset_optimizer):\n    model = _model()\n    initial, initial_callback, _ = _trainer(4)\n    initial.config.training.checkpoint.dir = str(tmp_path)\n    initial.callbacks.add(CheckpointSaver(initial.config.training.checkpoint))\n    initial.fit(model, UnsizedBatches(_batches(1)))\n    path = checkpoint_path(initial.config.training.checkpoint)\n    before = path.read_bytes()\n    payload = load_checkpoint(path, map_location=\"cpu\")\n    assert payload[\"trainer_state\"] == {\"epoch\": 0, \"global_step\": 1, \"best_metric\": None}\n\n    class MustNotIterate:\n        def __iter__(self):\n            raise AssertionError(\"no-op resume must not read training data\")\n\n    initial.config.training.epochs = 2 if limit == \"steps\" else 1\n    initial.config.training.max_steps = 1 if limit == \"steps\" else None\n    initial.config.training.checkpoint.reset_optimizer_on_resume = reset_optimizer\n    for attempt in range(2):\n        initial.resume_from_checkpoint(model, load_checkpoint(path, map_location=\"cpu\"))\n        initial.fit(model, MustNotIterate())\n        assert initial_callback.ended == 2 + attempt\n        assert path.read_bytes() == before, \"no-op training must not overwrite the resume checkpoint\"\n\n    resumed, callback, _ = _trainer(4, epochs=2, max_steps=2)\n    resumed.config.training.checkpoint.dir = str(tmp_path)\n    resumed.callbacks.add(CheckpointSaver(resumed.config.training.checkpoint))\n    epochs = []\n\n    class EpochObserver(Callback):\n        def on_epoch_start(self, state, model):\n            epochs.append(state.epoch)\n\n    resumed.callbacks.add(EpochObserver())\n    resumed.resume_from_checkpoint(model, load_checkpoint(path, map_location=\"cpu\"))\n    reference, _ = _reference(deepcopy(model), _batches(1), 4)\n    state = resumed.fit(model, UnsizedBatches(_batches(1)))\n    assert epochs == [1]\n    assert state.global_step == 2\n    assert callback.steps == [2]\n    torch.testing.assert_close(model.weight, reference.weight, rtol=1e-12, atol=1e-12)\n    assert load_checkpoint(path, map_location=\"cpu\")[\"trainer_state\"][\"epoch\"] == 1",
+        "anchor_line": 342,
+        "encoding": "utf-8",
+        "symbol": "test_noop_resume_preserves_checkpoint_and_next_epoch",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "payload",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "start_line": 14,
+        "end_line": 23,
+        "text": "def test_failed_replacement_preserves_readable_checkpoint(tmp_path):\n    path = save_checkpoint({\"weight\": torch.tensor(42)}, tmp_path)\n    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43",
+        "anchor_line": 14,
+        "encoding": "utf-8",
+        "symbol": "test_failed_replacement_preserves_readable_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "payload",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_shared_checkpoint.py",
+        "blob": "a53f2ee8d1049828225e4af9f70444a008b553ba",
+        "start_line": 126,
+        "end_line": 151,
+        "text": "def test_checkpoint_disk_failure_keeps_previous_checkpoint_and_pointer(tmp_path, monkeypatch):\n    from nexa_train.core.training import recovery\n    from nexa_compute.core.readiness import write_json\n\n    def worker(context):\n        model = torch.nn.Linear(2, 2)\n        optimizer = torch.optim.AdamW(model.parameters())\n        first = context.save_checkpoint(\n            tmp_path / \"first.pt\", model, optimizer, step=0, cursor={}, identity={\"fixture\": \"disk\"}\n        )\n        write_json(tmp_path / \"latest_committed.json\", asdict(first))\n        before = (tmp_path / \"first.pt\").read_bytes(), (tmp_path / \"latest_committed.json\").read_bytes()\n\n        def failed(*args, **kwargs):\n            raise OSError(\"no space left on device\")\n\n        monkeypatch.setattr(recovery.torch, \"save\", failed)\n        with pytest.raises(OSError, match=\"no space\"):\n            context.save_checkpoint(\n                tmp_path / \"next.pt\", model, optimizer, step=1, cursor={}, identity={\"fixture\": \"disk\"}\n            )\n        assert before == ((tmp_path / \"first.pt\").read_bytes(), (tmp_path / \"latest_committed.json\").read_bytes())\n        assert not (tmp_path / \"next.pt\").exists()\n        assert not list(tmp_path.glob(\"*.partial\"))\n\n    run_distributed_training(DistributedTrainingSpec(1, 4, 2), worker)",
+        "anchor_line": 126,
+        "encoding": "utf-8",
+        "symbol": "test_checkpoint_disk_failure_keeps_previous_checkpoint_and_pointer",
+        "match_terms": [
+          "checkpoint",
+          "model",
+          "test"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

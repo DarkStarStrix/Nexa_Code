@@ -1,0 +1,130 @@
+{
+  "utc": "2026-11-04T02:51:14.976401+00:00",
+  "database": "/private/tmp/nexa-quality.lDCGih/scale/index0/nexa-code-index/v1.sqlite",
+  "read_only": true,
+  "path": "scripts/infra/load_repo_env.sh",
+  "variant": 2215,
+  "blob": "919a4e1f9917e06eb7fa7e040e0e1cc973c0780a",
+  "snapshot": [
+    [
+      "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "2df3f382d90eeac1d3f6e05c0499cb373e541c1156dfd8c7944d16c5a4119506"
+    ]
+  ],
+  "spans": [
+    [
+      "text",
+      1,
+      8
+    ],
+    [
+      "text",
+      9,
+      16
+    ],
+    [
+      "text",
+      17,
+      24
+    ],
+    [
+      "text",
+      25,
+      32
+    ],
+    [
+      "text",
+      33,
+      40
+    ],
+    [
+      "text",
+      41,
+      48
+    ],
+    [
+      "text",
+      49,
+      56
+    ],
+    [
+      "text",
+      57,
+      64
+    ],
+    [
+      "text",
+      65,
+      70
+    ]
+  ],
+  "queries": {
+    "body : alias": [],
+    "body : aliases": [
+      [
+        "scripts/infra/load_repo_env.sh",
+        71727,
+        "    value = value.strip()\n    if len(value) >= 2 and value[0] == value[-1] and value[0] in {'\"', \"'\"}:\n        value = value[1:-1]\n    raw_values[key] = value\n    if valid_key.match(key):\n        print(f\"export {key}={shlex.quote(value)}\")\n\naliases = {"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71729,
+        "\nexports = {key: value for key, value in raw_values.items() if valid_key.match(key)}\nfor target_key, source_keys in aliases.items():\n    if target_key in exports:\n        continue\n    value = next((raw_values.get(source_key) for source_key in source_keys if raw_values.get(source_key) is not None), None)\n    if value is not None:\n        exports[target_key] = value"
+      ]
+    ],
+    "body : target_key": [
+      [
+        "scripts/infra/load_repo_env.sh",
+        71729,
+        "\nexports = {key: value for key, value in raw_values.items() if valid_key.match(key)}\nfor target_key, source_keys in aliases.items():\n    if target_key in exports:\n        continue\n    value = next((raw_values.get(source_key) for source_key in source_keys if raw_values.get(source_key) is not None), None)\n    if value is not None:\n        exports[target_key] = value"
+      ]
+    ],
+    "path : \"load_repo_env\"": [
+      [
+        "scripts/infra/load_repo_env.sh",
+        71722,
+        "#!/usr/bin/env bash\n\nload_repo_env() {\n  local repo_root=\"${1:-$(pwd)}\"\n  local env_file=\"${ENV_FILE:-$repo_root/.env}\"\n  local python_bin=\"${PYTHON_BIN:-python3}\"\n\n  if [[ ! -f \"$env_file\" ]]; then"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71723,
+        "    return 0\n  fi\n\n  if [[ \"$python_bin\" != */* ]] && command -v \"$python_bin\" >/dev/null 2>&1; then\n    python_bin=\"$(command -v \"$python_bin\")\"\n  fi\n  if [[ ! -x \"$python_bin\" ]] && command -v python3 >/dev/null 2>&1; then\n    python_bin=\"$(command -v python3)\""
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71724,
+        "  fi\n\n  eval \"$(\"$python_bin\" - \"$env_file\" <<'PY'\nfrom __future__ import annotations\n\nimport pathlib\nimport re\nimport shlex"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71725,
+        "import sys\n\npath = pathlib.Path(sys.argv[1])\nvalid_key = re.compile(r\"^[A-Za-z_][A-Za-z0-9_]*$\")\nraw_values: dict[str, str] = {}\n\nfor raw_line in path.read_text(encoding=\"utf-8\", errors=\"ignore\").splitlines():\n    line = raw_line.strip()"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71726,
+        "    if not line or line.startswith(\"#\"):\n        continue\n    if line.startswith(\"export \"):\n        line = line[len(\"export \") :].strip()\n    if \"=\" not in line:\n        continue\n    key, value = line.split(\"=\", 1)\n    key = key.strip()"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71727,
+        "    value = value.strip()\n    if len(value) >= 2 and value[0] == value[-1] and value[0] in {'\"', \"'\"}:\n        value = value[1:-1]\n    raw_values[key] = value\n    if valid_key.match(key):\n        print(f\"export {key}={shlex.quote(value)}\")\n\naliases = {"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71728,
+        "    \"AWS_ACCESS_KEY_ID\": (\"WASABI_ACCESS_KEY_ID\", \"WASABI_ACCESS_KEY\", \"aws_access_key\", \"Wasabi_access_key\"),\n    \"AWS_SECRET_ACCESS_KEY\": (\"WASABI_SECRET_ACCESS_KEY\", \"WASABI_SECRET_KEY\", \"secret_access_key\", \"Wasabi_secret-key\"),\n    \"AWS_REGION\": (\"WASABI_REGION\", \"region\", \"AWS_DEFAULT_REGION\"),\n    \"AWS_DEFAULT_REGION\": (\"WASABI_REGION\", \"region\", \"AWS_REGION\"),\n    \"WASABI_REGION\": (\"AWS_REGION\", \"AWS_DEFAULT_REGION\", \"region\"),\n    \"WASABI_ACCESS_KEY_ID\": (\"AWS_ACCESS_KEY_ID\", \"WASABI_ACCESS_KEY\", \"aws_access_key\", \"Wasabi_access_key\"),\n    \"WASABI_SECRET_ACCESS_KEY\": (\"AWS_SECRET_ACCESS_KEY\", \"WASABI_SECRET_KEY\", \"secret_access_key\", \"Wasabi_secret-key\"),\n}"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71729,
+        "\nexports = {key: value for key, value in raw_values.items() if valid_key.match(key)}\nfor target_key, source_keys in aliases.items():\n    if target_key in exports:\n        continue\n    value = next((raw_values.get(source_key) for source_key in source_keys if raw_values.get(source_key) is not None), None)\n    if value is not None:\n        exports[target_key] = value"
+      ],
+      [
+        "scripts/infra/load_repo_env.sh",
+        71730,
+        "\nfor key, value in exports.items():\n    print(f\"export {key}={shlex.quote(value)}\")\nPY\n)\"\n}"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/cli.py\":67-90 (anchor 67, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 67,
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 90,
+        "match_terms": [
+          "eval",
+          "nexa",
+          "one",
+          "register"
+        ],
+        "operations": [],
+        "path": "nexa_evals/cli.py",
+        "role": "implementation",
+        "start_line": 67,
+        "symbol": "run_registered_eval",
+        "text": "def run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

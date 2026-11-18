@@ -1,0 +1,93 @@
+{
+  "id": "F14",
+  "approach": "B_previous",
+  "question": "Where does estimate_cost combine CPU, memory and GPU prices with the requested wall time?",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 231.12645799847087,
+  "warm_ms": [
+    232.6947920009843,
+    275.68679099931614
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 86,
+        "end_line": 100,
+        "text": "def estimate_cost(task: TaskSpec, rate_card: RateCard) -> float:\n    walltime = task.resources.walltime_seconds\n    if walltime is None:\n        raise ValueError(f\"task {task.name!r} needs resources.walltime_seconds for a budgeted run\")\n    hours = walltime / 3600\n    memory_gib = (memory_bytes(task.resources.memory) or 0) / (1024**3)\n    return round(\n        hours\n        * (\n            task.resources.cpu * rate_card.cpu_hour\n            + memory_gib * rate_card.memory_gib_hour\n            + task.resources.gpus * rate_card.gpu_hour\n        ),\n        8,\n    )",
+        "anchor_line": 86,
+        "encoding": "utf-8",
+        "symbol": "estimate_cost",
+        "match_terms": [
+          "cost",
+          "cpu",
+          "estimate",
+          "gpu",
+          "memory"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 86,
+        "end_line": 100,
+        "text": "def estimate_cost(task: TaskSpec, rate_card: RateCard) -> float:\n    walltime = task.resources.walltime_seconds\n    if walltime is None:\n        raise ValueError(f\"task {task.name!r} needs resources.walltime_seconds for a budgeted run\")\n    hours = walltime / 3600\n    memory_gib = (memory_bytes(task.resources.memory) or 0) / (1024**3)\n    return round(\n        hours\n        * (\n            task.resources.cpu * rate_card.cpu_hour\n            + memory_gib * rate_card.memory_gib_hour\n            + task.resources.gpus * rate_card.gpu_hour\n        ),\n        8,\n    )",
+        "anchor_line": 86,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.workflows.control_plane.estimate_cost",
+        "match_terms": [
+          "cost",
+          "cpu",
+          "estimate",
+          "gpu",
+          "memory"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/monitoring/costs.py",
+        "blob": "1778d00bb59dd9b1fc79d0153521e6ed14192e00",
+        "start_line": 40,
+        "end_line": 72,
+        "text": "def estimate_batch_cost(\n    *,\n    run_id: str,\n    nodes: int,\n    gpus_per_node: int,\n    duration_hours: float,\n    gpu_type: Optional[str] = None,\n    gpu_hour_cost: Optional[float] = None,\n    output_dir: Path = Path(\"runs/manifests\"),\n) -> Optional[Path]:\n    \"\"\"Estimate the GPU cost of a batch and log it for later aggregation.\"\"\"\n\n    if duration_hours <= 0 or nodes <= 0 or gpus_per_node <= 0:\n        return None\n\n    rate = gpu_hour_cost\n    if rate is None and gpu_type is not None:\n        rate = GPU_HOURLY_DEFAULTS.get(gpu_type.replace(\"-\", \"_\"))\n    if rate is None:\n        return None\n\n    gpu_hours = nodes * gpus_per_node * duration_hours\n    gpu_cost = gpu_hours * rate\n    breakdown = {\"gpu\": round(gpu_cost, 2)}\n    metadata = {\n        \"gpu_hours\": round(gpu_hours, 3),\n        \"gpu_rate_per_hour\": rate,\n        \"nodes\": nodes,\n        \"gpus_per_node\": gpus_per_node,\n        \"duration_hours\": round(duration_hours, 3),\n        \"gpu_type\": gpu_type,\n    }\n    return log_cost(run_id, breakdown, output_dir=output_dir, metadata=metadata)",
+        "anchor_line": 40,
+        "encoding": "utf-8",
+        "symbol": "estimate_batch_cost",
+        "match_terms": [
+          "cost",
+          "estimate",
+          "gpu"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

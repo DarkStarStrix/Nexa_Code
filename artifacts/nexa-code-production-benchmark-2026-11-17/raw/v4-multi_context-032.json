@@ -1,0 +1,99 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/backends/msms.py\":121-219 (anchor 121, blob dbc2cff8cee098d904f445b3f7a17fc69018b1b4)\ndef run_msms_backend(args: argparse.Namespace) -> None:\n    if not args.msms_dataset_root:\n        raise ValueError(\"--msms-dataset-root is required for --backend msms\")\n\n    # Validate distributed-launch env vars up front \u2014 before any dependency\n    # import or file I/O \u2014 so a malformed value fails with a clear startup error\n    # naming the variable, rather than a confusing mid-run ValueError. Unset\n    # variables keep their single-process defaults (RANK=0, WORLD_SIZE=1).\n    for _dist_var in (\"RANK\", \"WORLD_SIZE\", \"LOCAL_RANK\"):\n        _raw = os.environ.get(_dist_var)\n        if _raw is None or not _raw.strip():\n            continue\n        try:\n            int(_raw)\n        except ValueError as exc:\n            raise EnvironmentError(f\"[msms] environment variable {_dist_var}={_raw!r} must be an integer\") from exc\n\n    try:\n        import numpy as np\n        import pyarrow.parquet as pq\n        import torch\n        import torch.distributed as dist\n        import torch.nn.functional as F\n        from torch import nn\n        from torch.nn.parallel import DistributedDataParallel\n        from torch.utils.data import DataLoader, Dataset, IterableDataset, get_worker_info\n    except Exception as exc:\n        raise RuntimeError(\"Missing dependencies for MS/MS backend. Install torch, numpy, and pyarrow.\") from exc\n\n    distributed_world_size = int(os.environ.get(\"WORLD_SIZE\", \"1\") or \"1\")\n    distributed_rank = int(os.environ.get(\"RANK\", \"0\") or \"0\")\n    distributed_local_rank = int(os.environ.get(\"LOCAL_RANK\", str(distributed_rank)) or str(distributed_rank))\n    distributed_enabled = distributed_world_size > 1\n    if distributed_enabled:\n        if not torch.cuda.is_available():\n            raise RuntimeError(\"[msms] distributed launch requires CUDA\")\n        visible_gpu_count = max(torch.cuda.device_count(), 0)\n        if distributed_local_rank >= visible_gpu_count:\n            raise RuntimeError(\n                f\"[msms] local_rank={distributed_local_rank} is out of range for visible_gpu_count={visible_gpu_count}\"\n            )\n        torch.cuda.set_device(distributed_local_rank)\n        if not dist.is_initialized():\n            init_kwargs: dict[str, Any] = {\n                \"backend\": \"nccl\",\n                \"init_method\": \"env://\",\n            }\n            try:\n                dist.init_process_group(device_id=torch.device(f\"cuda:{distributed_local_rank}\"), **init_kwargs)\n            except TypeError:\n                dist.init_process_group(**init_kwargs)\n    is_primary_process = not distributed_enabled or distributed_rank == 0\n    output_dir = Path(args.msms_output_dir).resolve()\n    output_dir.mkdir(parents=True, exist_ok=True)\n    checkpoint_dir = Path(args.msms_checkpoint_dir).resolve() if args.msms_checkpoint_dir else output_dir\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    promoted_checkpoint_path = output_dir / \"current_checkpoint.pt\"\n    latest_checkpoint_txt_path = output_dir / \"latest_checkpoint.txt\"\n    train_root = Path(args.msms_dataset_root).resolve()\n    selected_shards_json_arg = getattr(args, \"msms_selected_shards_json\", \"\")\n    selected_shards_manifest_path = (\n        Path(selected_shards_json_arg).expanduser().resolve() if selected_shards_json_arg else None\n    )\n    run_name = args.run_name or args.wandb_run or \"gems_v1_day1_stack_validation\"\n    if not args.no_wandb and is_primary_process:\n        os.environ.setdefault(\"WANDB_PROJECT\", args.wandb_project or \"Nexa_Tune\")\n        os.environ.setdefault(\"WANDB_NAME\", args.wandb_run or run_name)\n        if args.wandb_group:\n            os.environ.setdefault(\"WANDB_RUN_GROUP\", args.wandb_group)\n    metrics_history_path = output_dir / \"metrics_history.jsonl\"\n    latest_metrics_path = output_dir / \"latest_metrics.json\"\n    msms_objective = str(args.msms_objective)\n    uses_ssl_objective = msms_objective in {\"ssl_contrastive\", \"hybrid\"}\n    uses_structure_objective = msms_objective in {\"fingerprint_bridge\", \"hybrid\"}\n    structure_target_backend = \"hashed_text\"\n\n    rdkit_available = False\n    Chem = None\n    DataStructs = None\n    AllChem = None\n    rdFingerprintGenerator = None\n    morgan_generator = None\n    if uses_structure_objective:\n        try:\n            from rdkit import Chem, DataStructs  # type: ignore\n            from rdkit.Chem import AllChem, rdFingerprintGenerator  # type: ignore\n\n            rdkit_available = True\n            structure_target_backend = \"rdkit_morgan\"\n            try:\n                morgan_generator = rdFingerprintGenerator.GetMorganGenerator(  # type: ignore[attr-defined]\n                    radius=2,\n                    fpSize=args.msms_fingerprint_dim,\n                )\n            except AttributeError:\n                morgan_generator = None\n        except ImportError:\n            rdkit_available = False\n            structure_target_backend = \"hashed_text\"\nimplementation \"nexa_inference/serving/capabilities.py\":106-116 (anchor 106, blob bd35dda7519db15c542182cb2a4b2f2851a82224)\ndef _infer_task(checkpoint: dict[str, Any]) -> TaskKind:\n    task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")\n    if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:\n        return cast(TaskKind, task)\n\n    output_dim = checkpoint.get(\"output_dim\")\n    if isinstance(output_dim, int):\n        if output_dim == 1:\n            return \"regression\"\n        return \"classification\"\n    return \"embedding\"\nimplementation \"nexa_train/backends/msms.py\":2386-2387 (anchor 2386, blob dbc2cff8cee098d904f445b3f7a17fc69018b1b4)\n        chemistry_target_backend = str(metrics.get(\"structure_target_backend\", structure_target_backend))\n        retrieval_watch_only_phase = _retrieval_watch_only_phase()\nimplementation \"nexa_evals/adapters/llm/tasks.py\":90-100 (anchor 90, blob 9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0)\ndef register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the LLM adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_analyze_results)\n    if \"llm_prepared_cross_entropy\" not in target.available():\n        eval_task(\"llm_prepared_cross_entropy\", registry=target)(_evaluate_prepared)\n\n    if \"llm_router_interventions\" not in target.available():\n        eval_task(\"llm_router_interventions\", registry=target)(_evaluate_router)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/backends/msms.py",
+        "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "start_line": 121,
+        "end_line": 219,
+        "text": "def run_msms_backend(args: argparse.Namespace) -> None:\n    if not args.msms_dataset_root:\n        raise ValueError(\"--msms-dataset-root is required for --backend msms\")\n\n    # Validate distributed-launch env vars up front \u2014 before any dependency\n    # import or file I/O \u2014 so a malformed value fails with a clear startup error\n    # naming the variable, rather than a confusing mid-run ValueError. Unset\n    # variables keep their single-process defaults (RANK=0, WORLD_SIZE=1).\n    for _dist_var in (\"RANK\", \"WORLD_SIZE\", \"LOCAL_RANK\"):\n        _raw = os.environ.get(_dist_var)\n        if _raw is None or not _raw.strip():\n            continue\n        try:\n            int(_raw)\n        except ValueError as exc:\n            raise EnvironmentError(f\"[msms] environment variable {_dist_var}={_raw!r} must be an integer\") from exc\n\n    try:\n        import numpy as np\n        import pyarrow.parquet as pq\n        import torch\n        import torch.distributed as dist\n        import torch.nn.functional as F\n        from torch import nn\n        from torch.nn.parallel import DistributedDataParallel\n        from torch.utils.data import DataLoader, Dataset, IterableDataset, get_worker_info\n    except Exception as exc:\n        raise RuntimeError(\"Missing dependencies for MS/MS backend. Install torch, numpy, and pyarrow.\") from exc\n\n    distributed_world_size = int(os.environ.get(\"WORLD_SIZE\", \"1\") or \"1\")\n    distributed_rank = int(os.environ.get(\"RANK\", \"0\") or \"0\")\n    distributed_local_rank = int(os.environ.get(\"LOCAL_RANK\", str(distributed_rank)) or str(distributed_rank))\n    distributed_enabled = distributed_world_size > 1\n    if distributed_enabled:\n        if not torch.cuda.is_available():\n            raise RuntimeError(\"[msms] distributed launch requires CUDA\")\n        visible_gpu_count = max(torch.cuda.device_count(), 0)\n        if distributed_local_rank >= visible_gpu_count:\n            raise RuntimeError(\n                f\"[msms] local_rank={distributed_local_rank} is out of range for visible_gpu_count={visible_gpu_count}\"\n            )\n        torch.cuda.set_device(distributed_local_rank)\n        if not dist.is_initialized():\n            init_kwargs: dict[str, Any] = {\n                \"backend\": \"nccl\",\n                \"init_method\": \"env://\",\n            }\n            try:\n                dist.init_process_group(device_id=torch.device(f\"cuda:{distributed_local_rank}\"), **init_kwargs)\n            except TypeError:\n                dist.init_process_group(**init_kwargs)\n    is_primary_process = not distributed_enabled or distributed_rank == 0\n    output_dir = Path(args.msms_output_dir).resolve()\n    output_dir.mkdir(parents=True, exist_ok=True)\n    checkpoint_dir = Path(args.msms_checkpoint_dir).resolve() if args.msms_checkpoint_dir else output_dir\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    promoted_checkpoint_path = output_dir / \"current_checkpoint.pt\"\n    latest_checkpoint_txt_path = output_dir / \"latest_checkpoint.txt\"\n    train_root = Path(args.msms_dataset_root).resolve()\n    selected_shards_json_arg = getattr(args, \"msms_selected_shards_json\", \"\")\n    selected_shards_manifest_path = (\n        Path(selected_shards_json_arg).expanduser().resolve() if selected_shards_json_arg else None\n    )\n    run_name = args.run_name or args.wandb_run or \"gems_v1_day1_stack_validation\"\n    if not args.no_wandb and is_primary_process:\n        os.environ.setdefault(\"WANDB_PROJECT\", args.wandb_project or \"Nexa_Tune\")\n        os.environ.setdefault(\"WANDB_NAME\", args.wandb_run or run_name)\n        if args.wandb_group:\n            os.environ.setdefault(\"WANDB_RUN_GROUP\", args.wandb_group)\n    metrics_history_path = output_dir / \"metrics_history.jsonl\"\n    latest_metrics_path = output_dir / \"latest_metrics.json\"\n    msms_objective = str(args.msms_objective)\n    uses_ssl_objective = msms_objective in {\"ssl_contrastive\", \"hybrid\"}\n    uses_structure_objective = msms_objective in {\"fingerprint_bridge\", \"hybrid\"}\n    structure_target_backend = \"hashed_text\"\n\n    rdkit_available = False\n    Chem = None\n    DataStructs = None\n    AllChem = None\n    rdFingerprintGenerator = None\n    morgan_generator = None\n    if uses_structure_objective:\n        try:\n            from rdkit import Chem, DataStructs  # type: ignore\n            from rdkit.Chem import AllChem, rdFingerprintGenerator  # type: ignore\n\n            rdkit_available = True\n            structure_target_backend = \"rdkit_morgan\"\n            try:\n                morgan_generator = rdFingerprintGenerator.GetMorganGenerator(  # type: ignore[attr-defined]\n                    radius=2,\n                    fpSize=args.msms_fingerprint_dim,\n                )\n            except AttributeError:\n                morgan_generator = None\n        except ImportError:\n            rdkit_available = False\n            structure_target_backend = \"hashed_text\"",
+        "anchor_line": 121,
+        "encoding": "utf-8",
+        "symbol": "run_msms_backend",
+        "match_terms": [
+          "backend",
+          "fallback",
+          "must",
+          "only"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/serving/capabilities.py",
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "start_line": 106,
+        "end_line": 116,
+        "text": "def _infer_task(checkpoint: dict[str, Any]) -> TaskKind:\n    task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")\n    if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:\n        return cast(TaskKind, task)\n\n    output_dim = checkpoint.get(\"output_dim\")\n    if isinstance(output_dim, int):\n        if output_dim == 1:\n            return \"regression\"\n        return \"classification\"\n    return \"embedding\"",
+        "anchor_line": 106,
+        "encoding": "utf-8",
+        "symbol": "_infer_task",
+        "match_terms": [
+          "serving",
+          "task"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/backends/msms.py",
+        "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "start_line": 2386,
+        "end_line": 2387,
+        "text": "        chemistry_target_backend = str(metrics.get(\"structure_target_backend\", structure_target_backend))\n        retrieval_watch_only_phase = _retrieval_watch_only_phase()",
+        "anchor_line": 2386,
+        "encoding": "utf-8",
+        "symbol": "run_msms_backend._failure_mode_assessment",
+        "match_terms": [
+          "backend",
+          "fallback",
+          "must",
+          "only"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/adapters/llm/tasks.py",
+        "blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+        "start_line": 90,
+        "end_line": 100,
+        "text": "def register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the LLM adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_analyze_results)\n    if \"llm_prepared_cross_entropy\" not in target.available():\n        eval_task(\"llm_prepared_cross_entropy\", registry=target)(_evaluate_prepared)\n\n    if \"llm_router_interventions\" not in target.available():\n        eval_task(\"llm_router_interventions\", registry=target)(_evaluate_router)",
+        "anchor_line": 90,
+        "encoding": "utf-8",
+        "symbol": "register_tasks",
+        "match_terms": [
+          "task"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

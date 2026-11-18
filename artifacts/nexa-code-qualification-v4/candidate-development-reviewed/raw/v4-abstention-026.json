@@ -1,0 +1,64 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":100-110 (anchor 100, blob eacb4d641b6609cec94340633f1c5f573e751998)\ndef append_jsonl(path: Path, records: Iterable[ObservationRecord | MeasurementRecord]) -> str:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    rows = []\n    with path.open(\"a\", encoding=\"utf-8\") as handle:\n        for record in records:\n            record.validate()\n            row = asdict(record)\n            handle.write(json.dumps(row, sort_keys=True, separators=(\",\", \":\")) + \"\\n\")\n            rows.append(row)\n        handle.flush()\n    return _digest(rows)\nimplementation \"scripts/infra/remote_wasabi_hf_migrate.py\":115-118 (anchor 115, blob 03e182666d5a024f8214a98c53d23ca6cc4c5523)\ndef append_jsonl(path: Path, row: dict) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open(\"a\", encoding=\"utf-8\") as fh:\n        fh.write(json.dumps(row, sort_keys=True) + \"\\n\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 100,
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 110,
+        "match_terms": [
+          "append",
+          "jsonl",
+          "parent"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/evidence.py",
+        "role": "implementation",
+        "start_line": 100,
+        "symbol": "append_jsonl",
+        "text": "def append_jsonl(path: Path, records: Iterable[ObservationRecord | MeasurementRecord]) -> str:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    rows = []\n    with path.open(\"a\", encoding=\"utf-8\") as handle:\n        for record in records:\n            record.validate()\n            row = asdict(record)\n            handle.write(json.dumps(row, sort_keys=True, separators=(\",\", \":\")) + \"\\n\")\n            rows.append(row)\n        handle.flush()\n    return _digest(rows)"
+      },
+      {
+        "anchor_line": 115,
+        "blob": "03e182666d5a024f8214a98c53d23ca6cc4c5523",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 118,
+        "match_terms": [
+          "append",
+          "jsonl",
+          "parent"
+        ],
+        "operations": [],
+        "path": "scripts/infra/remote_wasabi_hf_migrate.py",
+        "role": "implementation",
+        "start_line": 115,
+        "symbol": "append_jsonl",
+        "text": "def append_jsonl(path: Path, row: dict) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open(\"a\", encoding=\"utf-8\") as fh:\n        fh.write(json.dumps(row, sort_keys=True) + \"\\n\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":42-45 (anchor 42, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()\nimplementation \"nexa_evals/cli.py\":94-99 (anchor 94, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))\nimplementation \"nexa_data/tool_protocol/generate_episodes.py\":805-809 (anchor 805, blob 087bf9d50b7c3b6f3f220898299e76cfe8551ce5)\ndef _save_episodes(episodes: Sequence[Episode], path: Path) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open(\"w\", encoding=\"utf-8\") as handle:\n        for episode in episodes:\n            handle.write(json.dumps(episode.to_record(), ensure_ascii=False) + \"\\n\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 42,
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 45,
+        "match_terms": [
+          "canonical",
+          "identity",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/protocol.py",
+        "role": "implementation",
+        "start_line": 42,
+        "symbol": "Protocol.identity",
+        "text": "    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()"
+      },
+      {
+        "anchor_line": 94,
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 99,
+        "match_terms": [
+          "identity",
+          "lock",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/cli.py",
+        "role": "implementation",
+        "start_line": 94,
+        "symbol": "validate_protocol",
+        "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+      },
+      {
+        "anchor_line": 805,
+        "blob": "087bf9d50b7c3b6f3f220898299e76cfe8551ce5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 809,
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [
+          "save"
+        ],
+        "path": "nexa_data/tool_protocol/generate_episodes.py",
+        "role": "implementation",
+        "start_line": 805,
+        "symbol": "_save_episodes",
+        "text": "def _save_episodes(episodes: Sequence[Episode], path: Path) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open(\"w\", encoding=\"utf-8\") as handle:\n        for episode in episodes:\n            handle.write(json.dumps(episode.to_record(), ensure_ascii=False) + \"\\n\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "save",
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

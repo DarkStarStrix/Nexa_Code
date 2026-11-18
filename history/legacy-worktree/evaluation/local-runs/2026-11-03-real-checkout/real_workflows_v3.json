@@ -1,0 +1,250 @@
+{
+  "schema": "nexa.real_workflows.v3",
+  "created_utc": "2026-11-04T01:48:17.027880+00:00",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "policy": {
+    "gate": "At least 7/8 complete pairs and all 3 controls; no source edits after freeze",
+    "selection": "Eight real behavioral obligations across six groups, pinned before retrieval; not a population accuracy estimate",
+    "exposure": "New exact anchors checked against earlier canonical manifests and real workflow v1/v2; related file families may be familiar"
+  },
+  "cases": [
+    {
+      "id": "legacy-directory",
+      "group": "platform",
+      "q": "When discovering scaffold projects, where is the original legacy directory retained as the project root, and which regression checks its mixed-case name?",
+      "literal": "Nexa_Sci",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/core/test_project_registry.py",
+          "blob": "a0ab677c2acc3f635568304d69a62a640eacd735",
+          "line": 28,
+          "text": "    assert project.root.name == \"Nexa_Sci\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/core/project_registry.py",
+          "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+          "line": 153,
+          "text": "        return ProjectMetadata(slug=slug, display_name=display_name, root=project_dir, manifest=data)"
+        }
+      ]
+    },
+    {
+      "id": "changed-input-size",
+      "group": "data",
+      "q": "Before data partition planning, where does input manifest loading reject an artifact whose local byte size changed, and which regression modifies the source bytes?",
+      "literal": "size changed",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/data/test_data_runtime.py",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+          "line": 134,
+          "text": "    with pytest.raises(ValueError, match=\"size changed\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data_runtime/planner.py",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04",
+          "line": 34,
+          "text": "                raise ValueError(f\"local input artifact size changed: {candidate}\")"
+        }
+      ]
+    },
+    {
+      "id": "legacy-sweep-decimal",
+      "group": "training",
+      "q": "For legacy Materials sweep run names, where is the pair energy scale decoded using a divisor of one hundred, and which test verifies that p100 means one?",
+      "literal": "pair_energy_scale",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_training_grid_analysis.py",
+          "blob": "f1dee605e98c466f2973cf569795c1e897ad2c3d",
+          "line": 48,
+          "text": "    assert manual[\"pair_energy_scale\"] == 1.0"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/metrics/grid_analyzer.py",
+          "blob": "e0104278033e877c66bbe3af2195f1971ed8a672",
+          "line": 107,
+          "text": "        \"pair_energy_scale\": _decode_decimal_token(values[\"pair_energy_scale\"], scale=100.0),"
+        }
+      ]
+    },
+    {
+      "id": "retention-filter",
+      "group": "serving-evaluation",
+      "q": "Where does spectral reranking filter candidates using retention-time tolerance, and which regression combines that filtering with instrument metadata?",
+      "literal": "rt_tolerance",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_inference_features.py",
+          "blob": "3d07d4391815bf339e43b512486b0445e949240a",
+          "line": 55,
+          "text": "    assert reranked[0][\"metadata\"][\"instrument\"] == \"QTOF\""
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/reranker.py",
+          "blob": "e97cdb0ca51fdafa13486eba2a04098e9a8ccb87",
+          "line": 32,
+          "text": "            if rt is None or abs(float(rt) - query_rt) <= self.rt_tolerance:"
+        }
+      ]
+    },
+    {
+      "id": "hydration-destination",
+      "group": "infrastructure",
+      "q": "Where does artifact hydration reject duplicate destinations before writing inputs, and which regression supplies the same artifact twice?",
+      "literal": "duplicate hydration destinations",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/infra/test_experiment_hydration_failures.py",
+          "blob": "4ae5e3ea678059a05323e3d74e0164d7e72d325b",
+          "line": 37,
+          "text": "def test_hydration_rejects_duplicate_destinations_before_writing(tmp_path: Path):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/hydration.py",
+          "blob": "09ec4ed557dc12b767a7b59f05afa7de73880116",
+          "line": 63,
+          "text": "        raise ValueError(\"duplicate hydration destinations\")"
+        }
+      ]
+    },
+    {
+      "id": "dag-back-edge",
+      "group": "rust-scripts",
+      "q": "Where does the repository dependency validator record a cycle when DFS encounters a gray neighbor, and which regression verifies an a-to-b-to-a cycle?",
+      "literal": "detect_cycles",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_validate_dag.py",
+          "blob": "4ca023f2487b72eb08389fa3f8dd799659752588",
+          "line": 5,
+          "text": "    assert detect_cycles({\"a\": {\"b\"}, \"b\": {\"a\"}}) == [[\"a\", \"b\", \"a\"]]"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_dag.py",
+          "blob": "84c8a92313b03dc1aec22a83777d3bf692b56fdd",
+          "line": 100,
+          "text": "                cycles.append(path[cycle_start:] + [neighbor])"
+        }
+      ]
+    },
+    {
+      "id": "environment-age",
+      "group": "rust-scripts",
+      "q": "Where does local environment-file age reporting mark a file expired after the maximum days, and which regression distinguishes a 65-day file from a 95-day file?",
+      "literal": "expired",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_validate_env_files.py",
+          "blob": "74fe5f3a80888afb0cfded4ee0df76f6e7a2e3f0",
+          "line": 44,
+          "text": "        (Path(\"service.env\"), \"expired\"),"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_env_files.py",
+          "blob": "d55cb3f5a3bc5570bfb8dafaad8a3bfe377bfe08",
+          "line": 104,
+          "text": "            findings.append(EnvAgeFinding(path=rel, age_days=age_days, level=\"expired\"))"
+        }
+      ]
+    },
+    {
+      "id": "split-sum",
+      "group": "platform",
+      "q": "Where does shared training configuration reject train validation and test fractions that fail to sum to one, and which test supplies fractions totaling point nine?",
+      "literal": "sum to 1",
+      "kind": "pair",
+      "scope": "",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/config/test_config_units.py",
+          "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+          "line": 39,
+          "text": "        DataSplitConfig(train=0.5, validation=0.3, test=0.1)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/config/schema.py",
+          "blob": "30032a4a4176dfdd232179926c3eee50f7f572e8",
+          "line": 42,
+          "text": "            raise ValueError(\"Train/validation/test splits must sum to 1.0\")"
+        }
+      ]
+    },
+    {
+      "id": "foreign-reranker",
+      "group": "data",
+      "q": "Within this package, where does spectral reranking enforce retention-time tolerance and instrument metadata filters?",
+      "literal": "rt_tolerance",
+      "kind": "unsupported",
+      "scope": "nexa_data",
+      "fresh": true,
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/reranker.py",
+          "blob": "e97cdb0ca51fdafa13486eba2a04098e9a8ccb87",
+          "line": 32,
+          "text": "            if rt is None or abs(float(rt) - query_rt) <= self.rt_tolerance:"
+        }
+      ]
+    },
+    {
+      "id": "age-secret-rotation",
+      "group": "rust-scripts",
+      "q": "Which environment-file age checker automatically replaces expired API secrets with newly issued credentials?",
+      "literal": "automatically replaces expired API secrets",
+      "kind": "unsupported",
+      "scope": "",
+      "fresh": true,
+      "gold": []
+    },
+    {
+      "id": "dag-auto-removal",
+      "group": "rust-scripts",
+      "q": "Which dependency validator fixes a detected cycle by deleting source imports automatically?",
+      "literal": "deleting source imports automatically",
+      "kind": "unsupported",
+      "scope": "",
+      "fresh": true,
+      "gold": []
+    }
+  ]
+}

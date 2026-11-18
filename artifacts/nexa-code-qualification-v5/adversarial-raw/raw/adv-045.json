@@ -1,0 +1,50 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/artifacts.py\":132-153 (anchor 132, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\ndef _augment_meta(meta: ArtifactMeta) -> ArtifactMeta:\n    labels = dict(meta.labels)\n    git_commit = os.getenv(\"NEXA_GIT_COMMIT\")\n    config_hash = os.getenv(\"NEXA_CONFIG_HASH\")\n    pipeline_id = os.getenv(\"NEXA_PIPELINE_ID\")\n    if git_commit and \"git_commit\" not in labels:\n        labels[\"git_commit\"] = git_commit\n    if config_hash and \"config_hash\" not in labels:\n        labels[\"config_hash\"] = config_hash\n    if pipeline_id and \"pipeline_id\" not in labels:\n        labels[\"pipeline_id\"] = pipeline_id\n    if labels == meta.labels:\n        return meta\n    return ArtifactMeta(\n        kind=meta.kind,\n        uri=meta.uri,\n        hash=meta.hash,\n        bytes=meta.bytes,\n        created_at=meta.created_at,\n        inputs=meta.inputs,\n        labels=labels,\n    )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 132,
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 153,
+        "match_terms": [
+          "artifact",
+          "augment",
+          "core",
+          "label",
+          "meta",
+          "nexa",
+          "py"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/artifacts.py",
+        "role": "implementation",
+        "start_line": 132,
+        "symbol": "_augment_meta",
+        "text": "def _augment_meta(meta: ArtifactMeta) -> ArtifactMeta:\n    labels = dict(meta.labels)\n    git_commit = os.getenv(\"NEXA_GIT_COMMIT\")\n    config_hash = os.getenv(\"NEXA_CONFIG_HASH\")\n    pipeline_id = os.getenv(\"NEXA_PIPELINE_ID\")\n    if git_commit and \"git_commit\" not in labels:\n        labels[\"git_commit\"] = git_commit\n    if config_hash and \"config_hash\" not in labels:\n        labels[\"config_hash\"] = config_hash\n    if pipeline_id and \"pipeline_id\" not in labels:\n        labels[\"pipeline_id\"] = pipeline_id\n    if labels == meta.labels:\n        return meta\n    return ArtifactMeta(\n        kind=meta.kind,\n        uri=meta.uri,\n        hash=meta.hash,\n        bytes=meta.bytes,\n        created_at=meta.created_at,\n        inputs=meta.inputs,\n        labels=labels,\n    )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

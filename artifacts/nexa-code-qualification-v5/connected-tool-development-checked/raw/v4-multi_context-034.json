@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":50-54 (anchor 50, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0\nimplementation \"nexa_data/core/datasets/sampling.py\":40-48 (anchor 40, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def __iter__(self):\n        order = (\n            torch.randperm(self.size, generator=torch.Generator().manual_seed(self.seed + self.epoch)).tolist()\n            if self.shuffle\n            else list(range(self.size))\n        )\n        for batch in range(self.next_batch, self.total_batches):\n            start = (batch * self.world_size + self.rank) * self.batch_size\n            yield order[start : start + self.batch_size]\nimplementation \"nexa_train/core/training/trainer.py\":499-502 (anchor 499, blob d375fb39b5cb1425ceba922bc8b3f47b39046f8a)\n    def _set_epoch(self, loader: DataLoader, epoch: int) -> None:\n        sampler = getattr(loader, \"sampler\", None)\n        if sampler is not None and hasattr(sampler, \"set_epoch\"):\n            sampler.set_epoch(epoch)\nimplementation \"nexa_train/materials/backend.py\":3787-3801 (anchor 3787, blob ddafbfa51c78873a258808467394d8282c8c3415)\ndef _position_lr_scheduler(scheduler: Any, optimizer: Any, *, optimizer_step_idx: int) -> None:\n    \"\"\"Rebase a newly configured scheduler and optimizer to the resumed step.\"\"\"\n\n    epoch = max(int(optimizer_step_idx) - 1, -1)\n    scheduler.last_epoch = epoch\n    if epoch < 0:\n        learning_rates = [float(value) for value in scheduler.base_lrs]\n    else:\n        learning_rates = [\n            float(base_lr) * float(lr_lambda(epoch))\n            for base_lr, lr_lambda in zip(scheduler.base_lrs, scheduler.lr_lambdas, strict=True)\n        ]\n    for parameter_group, learning_rate in zip(optimizer.param_groups, learning_rates, strict=True):\n        parameter_group[\"lr\"] = learning_rate\n    scheduler._last_lr = learning_rates",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 50,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 54,
+        "match_terms": [
+          "epoch",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 50,
+        "symbol": "ResumableBatchSampler.set_epoch",
+        "text": "    def set_epoch(self, epoch):\n        if type(epoch) is not int or epoch < 0:\n            raise ValueError(\"invalid sampler epoch\")\n        if epoch != self.epoch:\n            self.epoch, self.next_batch = epoch, 0"
+      },
+      {
+        "anchor_line": 40,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 48,
+        "match_terms": [
+          "epoch",
+          "order",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 40,
+        "symbol": "ResumableBatchSampler.__iter__",
+        "text": "    def __iter__(self):\n        order = (\n            torch.randperm(self.size, generator=torch.Generator().manual_seed(self.seed + self.epoch)).tolist()\n            if self.shuffle\n            else list(range(self.size))\n        )\n        for batch in range(self.next_batch, self.total_batches):\n            start = (batch * self.world_size + self.rank) * self.batch_size\n            yield order[start : start + self.batch_size]"
+      },
+      {
+        "anchor_line": 499,
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 502,
+        "match_terms": [
+          "epoch",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_train/core/training/trainer.py",
+        "role": "implementation",
+        "start_line": 499,
+        "symbol": "TorchTrainer._set_epoch",
+        "text": "    def _set_epoch(self, loader: DataLoader, epoch: int) -> None:\n        sampler = getattr(loader, \"sampler\", None)\n        if sampler is not None and hasattr(sampler, \"set_epoch\"):\n            sampler.set_epoch(epoch)"
+      },
+      {
+        "anchor_line": 3787,
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 3801,
+        "match_terms": [
+          "epoch",
+          "position"
+        ],
+        "operations": [],
+        "path": "nexa_train/materials/backend.py",
+        "role": "implementation",
+        "start_line": 3787,
+        "symbol": "_position_lr_scheduler",
+        "text": "def _position_lr_scheduler(scheduler: Any, optimizer: Any, *, optimizer_step_idx: int) -> None:\n    \"\"\"Rebase a newly configured scheduler and optimizer to the resumed step.\"\"\"\n\n    epoch = max(int(optimizer_step_idx) - 1, -1)\n    scheduler.last_epoch = epoch\n    if epoch < 0:\n        learning_rates = [float(value) for value in scheduler.base_lrs]\n    else:\n        learning_rates = [\n            float(base_lr) * float(lr_lambda(epoch))\n            for base_lr, lr_lambda in zip(scheduler.base_lrs, scheduler.lr_lambdas, strict=True)\n        ]\n    for parameter_group, learning_rate in zip(optimizer.param_groups, learning_rates, strict=True):\n        parameter_group[\"lr\"] = learning_rate\n    scheduler._last_lr = learning_rates"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

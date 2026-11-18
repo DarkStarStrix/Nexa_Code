@@ -1,0 +1,72 @@
+{
+  "id": "D11",
+  "question": "How does the artifact cache load and verify cached content?",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 313.625,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "projects/nexa_sci/tools/cycle8_data.py",
+        "blob": "9532b71c1d3cf954b557c27ee0819bd2537d2eb7",
+        "start_line": 45,
+        "end_line": 62,
+        "text": "def restore_parent(root: Path, config: dict, rclone_config: Path) -> Path:\n    artifacts = [ArtifactRef.model_validate(row) for row in config[\"parent_inputs\"]]\n    if any(row.role not in {\"prepared_payload\", \"prepared_manifest\"} for row in artifacts):\n        raise ValueError(\"data job may restore only prepared inputs\")\n    for row in artifacts:\n        if (\n            not row.uri.startswith(\"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/\")\n            or \"/objects/\" + row.sha256 + \"/\" not in row.uri\n            or not row.destination.startswith(\"prepared_transfer/\")\n        ):\n            raise ValueError(\"prepared input must use its pinned private content address\")\n    manifests = [row for row in artifacts if row.destination == \"prepared_transfer/manifest.json\"]\n    if len(manifests) != 1 or manifests[0].sha256 != PARENT_SHA256:\n        raise ValueError(\"frozen parent manifest binding required\")\n    hydrate_artifacts(\n        artifacts,\n        cache_root=root / \"cache/parent_objects\",\n        input_root=root / \"inputs/hydrated\",",
+        "anchor_line": 45,
+        "encoding": "utf-8",
+        "symbol": "restore_parent",
+        "match_terms": [
+          "artifact",
+          "cache"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "projects/nexa_sci/tools/architecture_durable_recovery.py",
+        "blob": "baee9a8cb8518f99f13e53aab3543b5976badefe",
+        "start_line": 112,
+        "end_line": 127,
+        "text": "        if relative.is_absolute() or \"..\" in relative.parts or relative.parts[0] != \"outputs\" or not item[\"verified\"]:\n            raise ValueError(\"recovery artifact path or verification is invalid\")\n        source = root / \"inputs/recovery\" / relative\n        resolved = source.resolve(strict=True)\n        if source.is_symlink():\n            cache = Path(capsule[\"persistent_root\"]) / \"cache/sha256\" / item[\"sha256\"][:2] / item[\"sha256\"]\n            if resolved != cache or cache.is_symlink():\n                raise ValueError(\"recovery artifact is not in the declared content-addressed cache\")\n        else:\n            resolved.relative_to(root)\n        if source.stat().st_size != item[\"bytes\"] or digest_file(source) != item[\"sha256\"]:\n            raise ValueError(\"hydrated recovery artifact identity mismatch\")\n        expected[relative] = item\n    write_json(root / \"receipts/reconstructed_prepared_manifest.json\", rebuilt)\n    publish_ready(prepared, original)\n    if digest_file(prepared / \"manifest.json\") != parent[\"prepared_manifest_sha256\"]:",
+        "anchor_line": 112,
+        "encoding": "utf-8",
+        "symbol": "restore_progress",
+        "match_terms": [
+          "artifact",
+          "cache"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

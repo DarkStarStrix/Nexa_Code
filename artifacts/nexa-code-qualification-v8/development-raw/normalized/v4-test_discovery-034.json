@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+      "line_end": 29,
+      "line_start": 22,
+      "path": "tests/evals/test_protocol_core.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_evidence_rejects_duplicate_observations_and_nonfinite_measurements() -> None:\n    observation = ObservationRecord(\"o\", \"t\", 0, \"complete\")\n    with pytest.raises(ValueError):\n        EvidenceBundle(\"p\", (observation, observation)).validate()\n    with pytest.raises(ValueError):\n        MeasurementRecord(\"o\", \"m\", float(\"nan\")).validate()\n    with pytest.raises(ValueError, match=\"unknown observation\"):\n        EvidenceBundle(\"p\", (observation,), (MeasurementRecord(\"missing\", \"m\", 1.0),)).validate()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

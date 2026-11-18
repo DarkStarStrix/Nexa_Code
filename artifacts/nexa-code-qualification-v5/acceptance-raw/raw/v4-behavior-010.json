@@ -1,0 +1,78 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/tool_protocol/select_prompts.py\":101-118 (anchor 101, blob c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0)\n    def select(self) -> pd.DataFrame:\n        \"\"\"Return a dataframe containing the chosen prompts.\"\"\"\n\n        tool_frames = []\n        for tool_name, ratio in self._config.tool_ratios.items():\n            target = int(round(self._config.target_total * ratio))\n            if target <= 0:\n                continue\n            tool_frame = self._df[self._df[\"tool_candidate\"] == tool_name]\n            if tool_frame.empty:\n                LOGGER.warning(\"No prompts matched tool category '%s'.\", tool_name)\n                continue\n            tool_frames.append(self._select_for_tool(tool_frame, tool_name, target))\n        if not tool_frames:\n            raise RuntimeError(\"No prompts selected; adjust configuration or patterns.\")\n        selection = pd.concat(tool_frames, ignore_index=True)\n        selection = selection.sort_values(\"det_score\").drop_duplicates(subset=[\"prompt\"])\n        return selection\nimplementation \"nexa_compute/core/classification_metrics.py\":36-41 (anchor 36, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef auroc(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    probabilities = torch.softmax(outputs, dim=1).detach().cpu().numpy()\n    y_true = targets.cpu().numpy()\n    if probabilities.shape[1] == 2:\n        return float(sk_metrics.roc_auc_score(y_true, probabilities[:, 1]))\n    return float(sk_metrics.roc_auc_score(y_true, probabilities, multi_class=\"ovo\"))\nimplementation \"nexa_train/materials/v32_shared_energy.py\":660-667 (anchor 660, blob de145112c14f088fef61390e76853851695820c6)\ndef _balanced_binary_loss(logits: Any, target: Any, mask: Any, *, F: Any) -> Any:\n    if not bool(mask.any()):\n        return logits.sum() * 0.0\n    active_target = target[mask].to(logits)\n    positives = active_target.sum().clamp(min=1.0)\n    negatives = (1.0 - active_target).sum().clamp(min=1.0)\n    weights = active_target * (0.5 / positives) + (1.0 - active_target) * (0.5 / negatives)\n    return (F.binary_cross_entropy_with_logits(logits[mask], active_target, reduction=\"none\") * weights).sum()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 101,
+        "blob": "c2dcd2ff0f69a9fad0c3ab83bcd2617ccf3d91f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 118,
+        "match_terms": [
+          "score",
+          "select"
+        ],
+        "operations": [],
+        "path": "nexa_data/tool_protocol/select_prompts.py",
+        "role": "implementation",
+        "start_line": 101,
+        "symbol": "PromptSelector.select",
+        "text": "    def select(self) -> pd.DataFrame:\n        \"\"\"Return a dataframe containing the chosen prompts.\"\"\"\n\n        tool_frames = []\n        for tool_name, ratio in self._config.tool_ratios.items():\n            target = int(round(self._config.target_total * ratio))\n            if target <= 0:\n                continue\n            tool_frame = self._df[self._df[\"tool_candidate\"] == tool_name]\n            if tool_frame.empty:\n                LOGGER.warning(\"No prompts matched tool category '%s'.\", tool_name)\n                continue\n            tool_frames.append(self._select_for_tool(tool_frame, tool_name, target))\n        if not tool_frames:\n            raise RuntimeError(\"No prompts selected; adjust configuration or patterns.\")\n        selection = pd.concat(tool_frames, ignore_index=True)\n        selection = selection.sort_values(\"det_score\").drop_duplicates(subset=[\"prompt\"])\n        return selection"
+      },
+      {
+        "anchor_line": 36,
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 41,
+        "match_terms": [
+          "auroc",
+          "score"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/classification_metrics.py",
+        "role": "implementation",
+        "start_line": 36,
+        "symbol": "auroc",
+        "text": "def auroc(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    probabilities = torch.softmax(outputs, dim=1).detach().cpu().numpy()\n    y_true = targets.cpu().numpy()\n    if probabilities.shape[1] == 2:\n        return float(sk_metrics.roc_auc_score(y_true, probabilities[:, 1]))\n    return float(sk_metrics.roc_auc_score(y_true, probabilities, multi_class=\"ovo\"))"
+      },
+      {
+        "anchor_line": 660,
+        "blob": "de145112c14f088fef61390e76853851695820c6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 667,
+        "match_terms": [
+          "binary"
+        ],
+        "operations": [],
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "role": "implementation",
+        "start_line": 660,
+        "symbol": "_balanced_binary_loss",
+        "text": "def _balanced_binary_loss(logits: Any, target: Any, mask: Any, *, F: Any) -> Any:\n    if not bool(mask.any()):\n        return logits.sum() * 0.0\n    active_target = target[mask].to(logits)\n    positives = active_target.sum().clamp(min=1.0)\n    negatives = (1.0 - active_target).sum().clamp(min=1.0)\n    weights = active_target * (0.5 / positives) + (1.0 - active_target) * (0.5 / negatives)\n    return (F.binary_cross_entropy_with_logits(logits[mask], active_target, reduction=\"none\") * weights).sum()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+      "line_end": 254,
+      "line_start": 121,
+      "path": "nexa_inference/serving/server.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _setup_routes(self) -> None:\n        @self.app.get(\"/health\")\n        def health() -> dict[str, Any]:\n            return {\n                \"status\": \"healthy\",\n                \"model\": self.model_name,\n                \"version\": self.version,\n                \"task\": self.capabilities.task,\n                \"backend\": self.capabilities.backend,\n            }\n\n        @self.app.get(\"/ready\")\n        def ready() -> dict[str, Any]:\n            return {\n                \"status\": \"ready\" if self.runtime.ready else \"not_ready\",\n                \"ready\": self.runtime.ready,\n                \"model\": self.model_name,\n                \"task\": self.capabilities.task,\n            }\n\n        @self.app.get(\"/metrics\")\n        def metrics() -> PlainTextResponse:\n            payload, content_type = generate_metrics_payload()\n            return PlainTextResponse(payload.decode(), media_type=content_type)\n\n        @self.app.get(\"/v1/models\")\n        def models() -> dict[str, Any]:\n            return {\n                \"object\": \"list\",\n                \"data\": [\n                    {\n                        \"id\": self.model_name,\n                        \"object\": \"model\",\n                        \"owned_by\": \"nexa\",\n                        \"capabilities\": self.capabilities.model_dump(mode=\"json\"),\n                    }\n                ],\n            }\n\n        @self.app.get(\"/v1/models/{model_name}\")\n        def model_info(model_name: str) -> dict[str, Any]:\n            self._ensure_model_name(model_name)\n            return {\n                \"id\": self.model_name,\n                \"object\": \"model\",\n                \"owned_by\": \"nexa\",\n                \"capabilities\": self.capabilities.model_dump(mode=\"json\"),\n                \"manifest\": dump_capabilities(self.capabilities),\n            }\n\n        @self.app.post(\"/v1/embeddings\")\n        @trace_span(\"embeddings\")\n        async def embeddings(payload: EmbeddingsRequest) -> dict[str, Any]:\n            self._ensure_model_name(payload.model)\n            try:\n                return self.adapter.embed(payload.input)\n            except ValueError as exc:\n                raise HTTPException(status_code=404, detail=str(exc)) from exc\n\n        @self.app.post(\"/v1/responses\")\n        @trace_span(\"responses\")\n        async def responses(payload: ResponsesRequest) -> dict[str, Any]:\n            self._ensure_model_name(payload.model)\n            return self.adapter.respond(payload.input)\n\n        @self.app.post(\"/v1/completions\")\n        @trace_span(\"completions\")\n        async def completions(payload: CompletionRequest) -> dict[str, Any]:\n            self._ensure_model_name(payload.model)\n            try:\n                return self.adapter.complete(\n                    payload.prompt,\n                    max_tokens=payload.max_tokens,\n                    temperature=payload.temperature,\n                )\n            except ValueError as exc:\n                raise HTTPException(status_code=404, detail=str(exc)) from exc\n\n        @self.app.post(\"/v1/chat/completions\")\n        @trace_span(\"chat_completions\")\n        async def chat_completions(payload: ChatCompletionRequest) -> dict[str, Any]:\n            self._ensure_model_name(payload.model)\n            user_id = payload.user or \"anonymous\"\n            variant = get_ab_manager().get_variant(f\"ab_{self.model_name}\", user_id)\n            prompt = \"\\n\".join(f\"{message.role}: {message.content}\" for message in payload.messages)\n            try:\n                completion = self.adapter.complete(\n                    prompt,\n                    max_tokens=payload.max_tokens,\n                    temperature=payload.temperature,\n                )\n            except ValueError as exc:\n                raise HTTPException(status_code=404, detail=str(exc)) from exc\n\n            choice = completion[\"choices\"][0]\n            return {\n                \"id\": completion[\"id\"],\n                \"object\": \"chat.completion\",\n                \"model\": self.model_name,\n                \"choices\": [\n                    {\n                        \"index\": 0,\n                        \"message\": {\"role\": \"assistant\", \"content\": choice[\"text\"]},\n                        \"finish_reason\": choice[\"finish_reason\"],\n                    }\n                ],\n                \"usage\": completion[\"usage\"],\n                \"variant\": variant,\n            }\n\n        @self.app.post(\"/v1/models/{model_name}:predict\")\n        @trace_span(\"predict\")\n        async def predict(model_name: str, payload: LegacyPredictRequest) -> dict[str, Any]:\n            self._ensure_model_name(model_name)\n            start_time = time.time()\n            user_id = payload.user_id or \"anonymous\"\n            variant = get_ab_manager().get_variant(f\"ab_{self.model_name}\", user_id)\n            try:\n                result = self.adapter.predict(payload.inputs)\n                latency_ms = (time.time() - start_time) * 1000\n                try:\n                    self.monitor.log_inference(\n                        inputs=payload.inputs,\n                        outputs=result,\n                        latency_ms=latency_ms,\n                    )\n                    self.monitor.check_drift()\n                except Exception as monitor_exc:  # pragma: no cover\n                    LOGGER.warning(\"inference_monitoring_failed\", extra={\"error\": str(monitor_exc)})\n                get_ab_manager().log_metric(f\"ab_{self.model_name}\", variant, \"latency\", latency_ms)\n                return {**result, \"variant\": variant}\n            except Exception as exc:\n                LOGGER.error(\"inference_failed\", extra={\"error\": str(exc)})\n                raise HTTPException(status_code=500, detail=\"Inference failed\") from exc"
+    },
+    {
+      "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+      "line_end": 260,
+      "line_start": 256,
+      "path": "nexa_inference/serving/server.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _ensure_model_name(self, model_name: Optional[str]) -> None:\n        if model_name is None:\n            return\n        if model_name != self.model_name:\n            raise HTTPException(status_code=404, detail=\"Model not found\")"
+    },
+    {
+      "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+      "line_end": 2219,
+      "line_start": 2218,
+      "path": "nexa_train/backends/msms.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _primary_metric_names() -> tuple[str, ...]:\n        return primary_metric_names(retrieval_watch_only=_retrieval_watch_only_phase())"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

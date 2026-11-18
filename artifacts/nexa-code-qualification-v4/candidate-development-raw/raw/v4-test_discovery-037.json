@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_probe_nexamat_candidate_distribution.py\":13-64 (anchor 13, blob 98a5730b00acd7baa63da96a226df98852a103df)\ndef test_probe_candidate_distribution_reports_near_miss_and_lattice_scale(tmp_path: Path) -> None:\n    profile_dir = tmp_path / \"semiconductors\"\n    profile_dir.mkdir()\n    _write_jsonl(\n        profile_dir / \"candidate_scores.jsonl\",\n        [\n            {\n                \"formula\": \"Si2\",\n                \"allowed_elements\": True,\n                \"charge_neutral\": True,\n                \"strict_valid\": True,\n                \"plausible\": True,\n                \"lemat_distance_valid\": True,\n                \"lemat_radius_min_ratio\": 1.05,\n                \"atom_count\": 2,\n                \"unique_element_count\": 1,\n                \"candidate\": {\n                    \"atomic_numbers\": [14, 14],\n                    \"lattice\": [[4.0, 0.0, 0.0], [0.0, 4.0, 0.0], [0.0, 0.0, 4.0]],\n                },\n            },\n            {\n                \"formula\": \"Ge2\",\n                \"allowed_elements\": True,\n                \"charge_neutral\": True,\n                \"strict_valid\": True,\n                \"plausible\": True,\n                \"lemat_distance_valid\": False,\n                \"lemat_radius_min_ratio\": 0.95,\n                \"atom_count\": 2,\n                \"unique_element_count\": 1,\n                \"candidate\": {\n                    \"atomic_numbers\": [32, 32],\n                    \"lattice\": [[3.0, 0.0, 0.0], [0.0, 3.0, 0.0], [0.0, 0.0, 3.0]],\n                },\n                \"failure_reasons\": [\"lemat_distance_invalid\"],\n            },\n        ],\n    )\n\n    summary = probe_candidate_distribution(profile_root=tmp_path, near_miss_lemat_ratio=0.90)\n    profile = summary[\"profiles\"][0]\n\n    assert summary[\"aggregate\"][\"raw_samples\"] == 2\n    assert summary[\"aggregate\"][\"accepted_after_filters\"] == 1\n    assert summary[\"aggregate\"][\"lemat_near_miss_count\"] == 1\n    assert profile[\"rates\"][\"filter_accept\"] == 0.5\n    assert profile[\"cohorts\"][\"lemat_near_miss_count\"] == 1\n    assert profile[\"numeric_distributions\"][\"volume_per_atom\"][\"count\"] == 2\n    assert profile[\"numeric_distributions\"][\"volume_per_atom\"][\"min\"] == 13.5\n    assert profile[\"numeric_distributions\"][\"volume_per_atom\"][\"max\"] == 32.0\n    assert profile[\"top_failure_reasons\"] == [(\"lemat_distance_invalid\", 1)]\ntest \"tests/materials/test_probe_nexamat_candidate_distribution.py\":67-108 (anchor 67, blob 98a5730b00acd7baa63da96a226df98852a103df)\ndef test_probe_candidate_distribution_merges_relaxability_context(tmp_path: Path) -> None:\n    profile_dir = tmp_path / \"native\" / \"oxide_catalysts\"\n    profile_dir.mkdir(parents=True)\n    _write_jsonl(\n        profile_dir / \"candidate_scores.jsonl\",\n        [\n            {\n                \"formula\": \"Li2O\",\n                \"allowed_elements\": True,\n                \"charge_neutral\": True,\n                \"strict_valid\": True,\n                \"plausible\": True,\n                \"lemat_distance_valid\": True,\n                \"candidate\": {\"atomic_numbers\": [3, 3, 8]},\n            }\n        ],\n    )\n    relax_dir = tmp_path / \"relaxability\" / \"oxide_catalysts\"\n    relax_dir.mkdir(parents=True)\n    (relax_dir / \"bounded_relaxability_summary.json\").write_text(\n        json.dumps(\n            {\n                \"input_count\": 64,\n                \"converged_count\": 16,\n                \"convergence_rate\": 0.25,\n                \"early_stopped\": True,\n                \"early_stop_reason\": \"ranked_prefix_convergence_below_gate\",\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n\n    summary = probe_candidate_distribution(\n        profile_root=tmp_path / \"native\",\n        relaxability_root=tmp_path / \"relaxability\",\n    )\n    profile = summary[\"profiles\"][0]\n\n    assert summary[\"aggregate\"][\"relaxability_input_count\"] == 64\n    assert summary[\"aggregate\"][\"relaxability_converged_count\"] == 16\n    assert summary[\"aggregate\"][\"relaxability_convergence_rate\"] == 0.25\n    assert profile[\"relaxability\"][\"early_stop_reason\"] == \"ranked_prefix_convergence_below_gate\"\ntest \"tests/evals/test_bootstrap_estimators.py\":45-48 (anchor 45, blob ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8)\ndef test_zero_weight_units_cannot_make_a_valid_rate_bootstrap_fail(reduction, unit):\n    rows = [MeasurementRecord(\"excluded\", \"m\", 100, weight=0), MeasurementRecord(\"included\", \"m\", 2, weight=1)]\n    result = aggregate(MetricDefinition(\"m\", \"value\", reduction, statistical_unit=unit), rows, bootstrap=40, seed=0)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (2, 2, 2)\ntest \"tests/workflows/test_control_plane_expansion.py\":63-83 (anchor 63, blob 9e3d5b0e8aded94375e81cec188a10c86ad1ad9a)\ndef test_policy_denies_privileged_tasks_and_enforces_rate_card_budget() -> None:\n    task = TaskSpec(name=\"gpu-task\", kind=\"task\", entrypoint=\"example\", resources=ResourceSpec(gpus=1))\n    with pytest.raises(ValueError, match=\"requires an explicit policy\"):\n        evaluate_policy(ProjectManifest(name=\"project\"), task, target=\"local\")\n\n    authorized = task.model_copy(\n        update={\n            \"policy\": \"gpu\",\n            \"resources\": ResourceSpec(gpus=1, cpu=2, memory=\"4GiB\", walltime_seconds=3600),\n            \"budget\": BudgetSpec(max_estimated_cost=5),\n        }\n    )\n    project = ProjectManifest(\n        name=\"project\",\n        policies=[PolicySpec(name=\"gpu\", allow_gpu=True, limits=PolicyLimits(max_gpus=1, max_cpu=4))],\n        rate_cards=[RateCard(name=\"local\", cpu_hour=0.25, memory_gib_hour=0.1, gpu_hour=1.0)],\n        default_rate_card=\"local\",\n    )\n    decision = evaluate_policy(project, authorized, target=\"local\")\n    assert decision.estimated_cost == pytest.approx(1.9)\n    assert decision.policy_digest and decision.rate_card_digest",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 13,
+        "blob": "98a5730b00acd7baa63da96a226df98852a103df",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 64,
+        "match_terms": [
+          "distribution",
+          "rate"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_probe_nexamat_candidate_distribution.py",
+        "role": "test",
+        "start_line": 13,
+        "symbol": "test_probe_candidate_distribution_reports_near_miss_and_lattice_scale",
+        "text": "def test_probe_candidate_distribution_reports_near_miss_and_lattice_scale(tmp_path: Path) -> None:\n    profile_dir = tmp_path / \"semiconductors\"\n    profile_dir.mkdir()\n    _write_jsonl(\n        profile_dir / \"candidate_scores.jsonl\",\n        [\n            {\n                \"formula\": \"Si2\",\n                \"allowed_elements\": True,\n                \"charge_neutral\": True,\n                \"strict_valid\": True,\n                \"plausible\": True,\n                \"lemat_distance_valid\": True,\n                \"lemat_radius_min_ratio\": 1.05,\n                \"atom_count\": 2,\n                \"unique_element_count\": 1,\n                \"candidate\": {\n                    \"atomic_numbers\": [14, 14],\n                    \"lattice\": [[4.0, 0.0, 0.0], [0.0, 4.0, 0.0], [0.0, 0.0, 4.0]],\n                },\n            },\n            {\n                \"formula\": \"Ge2\",\n                \"allowed_elements\": True,\n                \"charge_neutral\": True,\n                \"strict_valid\": True,\n                \"plausible\": True,\n                \"lemat_distance_valid\": False,\n                \"lemat_radius_min_ratio\": 0.95,\n                \"atom_count\": 2,\n                \"unique_element_count\": 1,\n                \"candidate\": {\n                    \"atomic_numbers\": [32, 32],\n                    \"lattice\": [[3.0, 0.0, 0.0], [0.0, 3.0, 0.0], [0.0, 0.0, 3.0]],\n                },\n                \"failure_reasons\": [\"lemat_distance_invalid\"],\n            },\n        ],\n    )\n\n    summary = probe_candidate_distribution(profile_root=tmp_path, near_miss_lemat_ratio=0.90)\n    profile = summary[\"profiles\"][0]\n\n    assert summary[\"aggregate\"][\"raw_samples\"] == 2\n    assert summary[\"aggregate\"][\"accepted_after_filters\"] == 1\n    assert summary[\"aggregate\"][\"lemat_near_miss_count\"] == 1\n    assert profile[\"rates\"][\"filter_accept\"] == 0.5\n    assert profile[\"cohorts\"][\"lemat_near_miss_count\"] == 1\n    assert profile[\"numeric_distributions\"][\"volume_per_atom\"][\"count\"] == 2\n    assert profile[\"numeric_distributions\"][\"volume_per_atom\"][\"min\"] == 13.5\n    assert profile[\"numeric_distributions\"][\"volume_per_atom\"][\"max\"] == 32.0\n    assert profile[\"top_failure_reasons\"] == [(\"lemat_distance_invalid\", 1)]"
+      },
+      {
+        "anchor_line": 67,
+        "blob": "98a5730b00acd7baa63da96a226df98852a103df",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 108,
+        "match_terms": [
+          "distribution",
+          "rate"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_probe_nexamat_candidate_distribution.py",
+        "role": "test",
+        "start_line": 67,
+        "symbol": "test_probe_candidate_distribution_merges_relaxability_context",
+        "text": "def test_probe_candidate_distribution_merges_relaxability_context(tmp_path: Path) -> None:\n    profile_dir = tmp_path / \"native\" / \"oxide_catalysts\"\n    profile_dir.mkdir(parents=True)\n    _write_jsonl(\n        profile_dir / \"candidate_scores.jsonl\",\n        [\n            {\n                \"formula\": \"Li2O\",\n                \"allowed_elements\": True,\n                \"charge_neutral\": True,\n                \"strict_valid\": True,\n                \"plausible\": True,\n                \"lemat_distance_valid\": True,\n                \"candidate\": {\"atomic_numbers\": [3, 3, 8]},\n            }\n        ],\n    )\n    relax_dir = tmp_path / \"relaxability\" / \"oxide_catalysts\"\n    relax_dir.mkdir(parents=True)\n    (relax_dir / \"bounded_relaxability_summary.json\").write_text(\n        json.dumps(\n            {\n                \"input_count\": 64,\n                \"converged_count\": 16,\n                \"convergence_rate\": 0.25,\n                \"early_stopped\": True,\n                \"early_stop_reason\": \"ranked_prefix_convergence_below_gate\",\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n\n    summary = probe_candidate_distribution(\n        profile_root=tmp_path / \"native\",\n        relaxability_root=tmp_path / \"relaxability\",\n    )\n    profile = summary[\"profiles\"][0]\n\n    assert summary[\"aggregate\"][\"relaxability_input_count\"] == 64\n    assert summary[\"aggregate\"][\"relaxability_converged_count\"] == 16\n    assert summary[\"aggregate\"][\"relaxability_convergence_rate\"] == 0.25\n    assert profile[\"relaxability\"][\"early_stop_reason\"] == \"ranked_prefix_convergence_below_gate\""
+      },
+      {
+        "anchor_line": 45,
+        "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 48,
+        "match_terms": [
+          "bootstrap",
+          "rate",
+          "weighted"
+        ],
+        "operations": [],
+        "path": "tests/evals/test_bootstrap_estimators.py",
+        "role": "test",
+        "start_line": 45,
+        "symbol": "test_zero_weight_units_cannot_make_a_valid_rate_bootstrap_fail",
+        "text": "def test_zero_weight_units_cannot_make_a_valid_rate_bootstrap_fail(reduction, unit):\n    rows = [MeasurementRecord(\"excluded\", \"m\", 100, weight=0), MeasurementRecord(\"included\", \"m\", 2, weight=1)]\n    result = aggregate(MetricDefinition(\"m\", \"value\", reduction, statistical_unit=unit), rows, bootstrap=40, seed=0)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (2, 2, 2)"
+      },
+      {
+        "anchor_line": 63,
+        "blob": "9e3d5b0e8aded94375e81cec188a10c86ad1ad9a",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 83,
+        "match_terms": [
+          "rate"
+        ],
+        "operations": [],
+        "path": "tests/workflows/test_control_plane_expansion.py",
+        "role": "test",
+        "start_line": 63,
+        "symbol": "test_policy_denies_privileged_tasks_and_enforces_rate_card_budget",
+        "text": "def test_policy_denies_privileged_tasks_and_enforces_rate_card_budget() -> None:\n    task = TaskSpec(name=\"gpu-task\", kind=\"task\", entrypoint=\"example\", resources=ResourceSpec(gpus=1))\n    with pytest.raises(ValueError, match=\"requires an explicit policy\"):\n        evaluate_policy(ProjectManifest(name=\"project\"), task, target=\"local\")\n\n    authorized = task.model_copy(\n        update={\n            \"policy\": \"gpu\",\n            \"resources\": ResourceSpec(gpus=1, cpu=2, memory=\"4GiB\", walltime_seconds=3600),\n            \"budget\": BudgetSpec(max_estimated_cost=5),\n        }\n    )\n    project = ProjectManifest(\n        name=\"project\",\n        policies=[PolicySpec(name=\"gpu\", allow_gpu=True, limits=PolicyLimits(max_gpus=1, max_cpu=4))],\n        rate_cards=[RateCard(name=\"local\", cpu_hour=0.25, memory_gib_hour=0.1, gpu_hour=1.0)],\n        default_rate_card=\"local\",\n    )\n    decision = evaluate_policy(project, authorized, target=\"local\")\n    assert decision.estimated_cost == pytest.approx(1.9)\n    assert decision.policy_digest and decision.rate_card_digest"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

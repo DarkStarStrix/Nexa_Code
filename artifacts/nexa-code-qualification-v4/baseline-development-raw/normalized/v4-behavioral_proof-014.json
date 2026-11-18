@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 366,
+      "line_start": 360,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def test_success_resets_failure_count(self):\n        cb = CircuitBreaker(failure_threshold=3)\n        cb.on_failure(Exception())\n        cb.on_failure(Exception())\n        cb.on_success()\n        cb.on_failure(Exception())  # only 1 failure after reset\n        assert cb.state == \"closed\""
+    },
+    {
+      "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+      "line_end": 46,
+      "line_start": 42,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def on_success(self) -> None:\n        \"\"\"Reset breaker after a successful call.\"\"\"\n        self._failure_count = 0\n        self._half_open_attempts = 0\n        self._state = \"closed\""
+    },
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 350,
+      "line_start": 344,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "    def test_success_in_half_open_closes_breaker(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_success()\n        assert cb.state == \"closed\""
+    },
+    {
+      "git_blob": "7f3376f0be67af33d012d3c195efbf58c132c6ae",
+      "line_end": 89,
+      "line_start": 79,
+      "path": "tests/pod/test_pod_ownership.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "def test_default_quorum_two_cannot_reuse_one_worker_cached_success(tmp_path):\n    path = tmp_path / \"pod.db\"\n    first = JobDescriptor(payload={\"content\": \"same\"}, quorum=1)\n    scheduler = scheduler_at(path)\n    assert asyncio.run(scheduler.submit(first)).succeeded\n    stronger = JobDescriptor(payload=first.payload, quorum=2)\n    result = asyncio.run(scheduler.submit(stronger))\n    assert result.succeeded and result.job_id == stronger.job_id\n    assert len(result.node_ids) == 2\n    assert first.idempotency_key != stronger.idempotency_key\n    assert scheduler.store.stats()[\"jobs_total\"] == 2"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

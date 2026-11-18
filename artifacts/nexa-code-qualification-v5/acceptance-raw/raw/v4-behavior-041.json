@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/data_runtime/adapters.py\":24-24 (anchor 24, blob c47a0d7d48c7cf40bda1bfc7a0b49a3b8fde2201)\n    def recover(self, partition: PartitionSpec) -> DataRecoveryResult: ...\nimplementation \"nexa_train/core/training/recovery.py\":95-96 (anchor 95, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\n    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)\nimplementation \"nexa_train/core/training/recovery.py\":170-220 (anchor 170, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\ndef _restore_v1(context, artifact, model, optimizer, *, identity, scheduler=None, strategy=None):\n    if not isinstance(artifact, CommittedCheckpoint):\n        raise TypeError(\"a checkpoint content reference is required\")\n    path = Path(artifact.path)\n    if path.is_symlink() or path.stat().st_size != artifact.bytes or digest_file(path) != artifact.sha256:\n        raise ValueError(\"checkpoint size or SHA-256 differs from its reference\")\n    state = torch.load(path, map_location=\"cpu\", weights_only=True)\n    strategy = strategy or NativeOptimizerState()\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA_V1:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if state[\"identity\"] != _json_value(identity) or state[\"step\"] != artifact.step:\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    target = model.state_dict()\n    if set(state[\"model\"]) != set(target) or any(\n        state[\"model\"][name].shape != tensor.shape or state[\"model\"][name].dtype != tensor.dtype\n        for name, tensor in target.items()\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return {\"step\": 0, \"cursor\": {}, \"mode\": \"weights_only_fork\", \"parent_step\": state[\"step\"]}\n    if (\n        state[\"policy\"] != context.policy.recovery_identity()\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or len(state[\"rng_by_rank\"]) != context.world_size\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    model.load_state_dict(state[\"model\"], strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return {\"step\": state[\"step\"], \"cursor\": state[\"cursor\"], \"mode\": \"exact\"}\nimplementation \"nexa_data/loaders/torch_loader.py\":11-14 (anchor 11, blob cf94aa78598d249a8607b5699b5041614b298ec3)\ndef build_loader(config_path: Path, split: str):\n    config = load_config(config_path)\n    pipeline = DataPipeline(config.data)\n    return pipeline.dataloader(split)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 24,
+        "blob": "c47a0d7d48c7cf40bda1bfc7a0b49a3b8fde2201",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 24,
+        "match_terms": [
+          "data"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_data/data_runtime/adapters.py",
+        "role": "implementation",
+        "start_line": 24,
+        "symbol": "DataRuntimeAdapter.recover",
+        "text": "    def recover(self, partition: PartitionSpec) -> DataRecoveryResult: ..."
+      },
+      {
+        "anchor_line": 95,
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 96,
+        "match_terms": [
+          "native"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_train/core/training/recovery.py",
+        "role": "implementation",
+        "start_line": 95,
+        "symbol": "NativeOptimizerState.restore",
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)"
+      },
+      {
+        "anchor_line": 170,
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 220,
+        "match_terms": [
+          "exact",
+          "native"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_train/core/training/recovery.py",
+        "role": "implementation",
+        "start_line": 170,
+        "symbol": "_restore_v1",
+        "text": "def _restore_v1(context, artifact, model, optimizer, *, identity, scheduler=None, strategy=None):\n    if not isinstance(artifact, CommittedCheckpoint):\n        raise TypeError(\"a checkpoint content reference is required\")\n    path = Path(artifact.path)\n    if path.is_symlink() or path.stat().st_size != artifact.bytes or digest_file(path) != artifact.sha256:\n        raise ValueError(\"checkpoint size or SHA-256 differs from its reference\")\n    state = torch.load(path, map_location=\"cpu\", weights_only=True)\n    strategy = strategy or NativeOptimizerState()\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA_V1:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if state[\"identity\"] != _json_value(identity) or state[\"step\"] != artifact.step:\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    target = model.state_dict()\n    if set(state[\"model\"]) != set(target) or any(\n        state[\"model\"][name].shape != tensor.shape or state[\"model\"][name].dtype != tensor.dtype\n        for name, tensor in target.items()\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return {\"step\": 0, \"cursor\": {}, \"mode\": \"weights_only_fork\", \"parent_step\": state[\"step\"]}\n    if (\n        state[\"policy\"] != context.policy.recovery_identity()\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or len(state[\"rng_by_rank\"]) != context.world_size\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    model.load_state_dict(state[\"model\"], strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return {\"step\": state[\"step\"], \"cursor\": state[\"cursor\"], \"mode\": \"exact\"}"
+      },
+      {
+        "anchor_line": 11,
+        "blob": "cf94aa78598d249a8607b5699b5041614b298ec3",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 14,
+        "match_terms": [
+          "data",
+          "loader"
+        ],
+        "operations": [
+          "load"
+        ],
+        "path": "nexa_data/loaders/torch_loader.py",
+        "role": "implementation",
+        "start_line": 11,
+        "symbol": "build_loader",
+        "text": "def build_loader(config_path: Path, split: str):\n    config = load_config(config_path)\n    pipeline = DataPipeline(config.data)\n    return pipeline.dataloader(split)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "load"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

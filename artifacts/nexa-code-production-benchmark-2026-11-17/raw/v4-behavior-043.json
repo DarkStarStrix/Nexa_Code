@@ -1,0 +1,64 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/monitoring/alerts.py\":113-114 (anchor 113, blob 9ba149c9dfdce6db3ca2e755508d62e418b2a56f)\n    def register_backend(self, backend: AlertBackend) -> None:\n        self._backends.append(backend)\nimplementation \"nexa_compute/monitoring/alerts.py\":116-142 (anchor 116, blob 9ba149c9dfdce6db3ca2e755508d62e418b2a56f)\n    def alert(\n        self,\n        title: str,\n        message: str,\n        severity: AlertSeverity = AlertSeverity.INFO,\n        source: str = \"nexa-compute\",\n        metadata: Optional[Dict[str, Any]] = None,\n    ) -> None:\n        from datetime import datetime, timezone\n\n        alert_obj = Alert(\n            title=title,\n            message=message,\n            severity=severity,\n            source=source,\n            metadata=metadata or {},\n            timestamp=datetime.now(timezone.utc).isoformat(),\n        )\n\n        for backend in self._backends:\n            try:\n                backend.send(alert_obj)\n            except Exception as exc:\n                LOGGER.error(\n                    \"alert_backend_failed\",\n                    extra={\"backend\": type(backend).__name__, \"error\": str(exc)},\n                )"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/monitoring/alerts.py",
+        "blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "start_line": 113,
+        "end_line": 114,
+        "text": "    def register_backend(self, backend: AlertBackend) -> None:\n        self._backends.append(backend)",
+        "anchor_line": 113,
+        "encoding": "utf-8",
+        "symbol": "AlertManager.register_backend",
+        "match_terms": [
+          "alert",
+          "backend",
+          "manager"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/monitoring/alerts.py",
+        "blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "start_line": 116,
+        "end_line": 142,
+        "text": "    def alert(\n        self,\n        title: str,\n        message: str,\n        severity: AlertSeverity = AlertSeverity.INFO,\n        source: str = \"nexa-compute\",\n        metadata: Optional[Dict[str, Any]] = None,\n    ) -> None:\n        from datetime import datetime, timezone\n\n        alert_obj = Alert(\n            title=title,\n            message=message,\n            severity=severity,\n            source=source,\n            metadata=metadata or {},\n            timestamp=datetime.now(timezone.utc).isoformat(),\n        )\n\n        for backend in self._backends:\n            try:\n                backend.send(alert_obj)\n            except Exception as exc:\n                LOGGER.error(\n                    \"alert_backend_failed\",\n                    extra={\"backend\": type(backend).__name__, \"error\": str(exc)},\n                )",
+        "anchor_line": 116,
+        "encoding": "utf-8",
+        "symbol": "AlertManager.alert",
+        "match_terms": [
+          "alert",
+          "backend",
+          "manager"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

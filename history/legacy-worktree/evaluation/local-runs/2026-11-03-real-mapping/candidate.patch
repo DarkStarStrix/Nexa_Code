@@ -1,0 +1,16 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -76,6 +76,13 @@
+                     if (isinstance(child, ast.FunctionDef) and child.name in calls & stable
+                             and not child.decorator_list):
+                         body.extend(local_nodes(child))
++                if msg and diagnostic_requested:
++                    local_names = bindings(fn, ip)[2]
++                    for child in data[2].body:
++                        if (isinstance(child, ast.FunctionDef) and child.name in calls & data[4]
++                                and child.name not in local_names and not child.decorator_list
++                                and child is not fn):
++                            body.extend(local_nodes(child))
+                 if msg and diagnostic_requested and isinstance(call.func, ast.Attribute):
+                     owners = [cls for cls in data[2].body if isinstance(cls, ast.ClassDef) and fn in cls.body
+                               and not cls.bases and not cls.keywords and not cls.decorator_list]

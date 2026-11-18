@@ -1,0 +1,113 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/evidence.py\":58-64 (anchor 58, blob eacb4d641b6609cec94340633f1c5f573e751998)\n    def validate(self) -> None:\n        if not self.observation_id or not self.metric:\n            raise ValueError(\"measurement identity is invalid\")\n        if self.status == \"valid\" and (self.value is None or not math.isfinite(self.value)):\n            raise ValueError(\"valid measurements require finite values\")\n        if self.weight is not None and (not math.isfinite(self.weight) or self.weight < 0):\n            raise ValueError(\"measurement weight must be finite and non-negative\")\nimplementation \"nexa_evals/core/evidence.py\":38-42 (anchor 38, blob eacb4d641b6609cec94340633f1c5f573e751998)\n    def validate(self) -> None:\n        if not self.observation_id or not self.trial_id or self.attempt < 0:\n            raise ValueError(\"observation identity is invalid\")\n        if self.status not in {\"complete\", \"failed\", \"completion_unknown\"}:\n            raise ValueError(f\"unsupported observation status: {self.status}\")\nimplementation \"nexa_evals/core/runner.py\":133-144 (anchor 133, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\n    def measurement(self, record: MeasurementRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"measurement protocol mismatch\")\n        if any(\n            (x.observation_id, x.metric, x.group) == (record.observation_id, record.metric, record.group)\n            for x in self.measurements\n        ):\n            raise ValueError(f\"duplicate measurement: {record.observation_id}/{record.metric}/{record.group}\")\n        self.measurements.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"measurement_committed\", record=asdict(record))\nimplementation \"nexa_evals/core/runner.py\":123-131 (anchor 123, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\n    def observation(self, record: ObservationRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"observation protocol mismatch\")\n        if any(x.observation_id == record.observation_id for x in self.observations):\n            raise ValueError(f\"duplicate observation: {record.observation_id}\")\n        self.observations.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"observation_committed\", record=asdict(record))",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 58,
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 64,
+        "match_terms": [
+          "evidence",
+          "measurement",
+          "observation",
+          "record"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/evidence.py",
+        "role": "implementation",
+        "start_line": 58,
+        "symbol": "MeasurementRecord.validate",
+        "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.metric:\n            raise ValueError(\"measurement identity is invalid\")\n        if self.status == \"valid\" and (self.value is None or not math.isfinite(self.value)):\n            raise ValueError(\"valid measurements require finite values\")\n        if self.weight is not None and (not math.isfinite(self.weight) or self.weight < 0):\n            raise ValueError(\"measurement weight must be finite and non-negative\")"
+      },
+      {
+        "anchor_line": 38,
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 42,
+        "match_terms": [
+          "evidence",
+          "observation",
+          "record"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/evidence.py",
+        "role": "implementation",
+        "start_line": 38,
+        "symbol": "ObservationRecord.validate",
+        "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.trial_id or self.attempt < 0:\n            raise ValueError(\"observation identity is invalid\")\n        if self.status not in {\"complete\", \"failed\", \"completion_unknown\"}:\n            raise ValueError(f\"unsupported observation status: {self.status}\")"
+      },
+      {
+        "anchor_line": 133,
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 144,
+        "match_terms": [
+          "append",
+          "evidence",
+          "measurement",
+          "observation",
+          "record"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/runner.py",
+        "role": "implementation",
+        "start_line": 133,
+        "symbol": "EvidenceWriter.measurement",
+        "text": "    def measurement(self, record: MeasurementRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"measurement protocol mismatch\")\n        if any(\n            (x.observation_id, x.metric, x.group) == (record.observation_id, record.metric, record.group)\n            for x in self.measurements\n        ):\n            raise ValueError(f\"duplicate measurement: {record.observation_id}/{record.metric}/{record.group}\")\n        self.measurements.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"measurement_committed\", record=asdict(record))"
+      },
+      {
+        "anchor_line": 123,
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 131,
+        "match_terms": [
+          "append",
+          "evidence",
+          "observation",
+          "record"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_evals/core/runner.py",
+        "role": "implementation",
+        "start_line": 123,
+        "symbol": "EvidenceWriter.observation",
+        "text": "    def observation(self, record: ObservationRecord) -> None:\n        record.validate()\n        if record.protocol_id and record.protocol_id != self.protocol_id:\n            raise ValueError(\"observation protocol mismatch\")\n        if any(x.observation_id == record.observation_id for x in self.observations):\n            raise ValueError(f\"duplicate observation: {record.observation_id}\")\n        self.observations.append(record)\n        if self.ledger is not None and self.epoch is not None:\n            self.ledger.append(self.epoch, \"observation_committed\", record=asdict(record))"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 90,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-044",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "literal_anchors": [
+              "try:",
+              "retry_call(",
+              "requests.post,"
+            ],
+            "path": "nexa_compute/monitoring/alerts.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a3b40ba1c05bca4ae7ed30a7ffb58b32397439793378a3e42d4591c343606d31",
+            "symbols": [
+              {
+                "line_end": 99,
+                "line_start": 54,
+                "symbol": "SlackBackend"
+              },
+              {
+                "line_end": 99,
+                "line_start": 61,
+                "symbol": "send"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "SlackBackend.send catches retry_call exceptions and logs without rethrowing. OpenRouter retry logging is a separate client callback and contributes no Slack exhaustion behavior.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "SlackBackend.send catches Exception and logs failed_to_send_slack_alert; no rethrow."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 90,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 90,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "bc006e75e68ff2da8f6ec56ac3c30feb453392e71c1c5547c9fde208eaef95bc",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "a40c1e1a6998a942b561e13ed903ab2e84e5a56281f69acfce4db33893c8bbed",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7d9526816f91fe22a8de0b2718644dc7c2a15fddacf3660e8d0e35b282d4ae09",
+        "state": "pass"
+      },
+      "passage_sha256": "30c54d7c36fed4f53fb4199f3ab422fdc6f69ed4f311e38d58baa7f0bc674672",
+      "relevance": {
+        "reason": "SlackBackend.send catches retry_call exceptions and logs without rethrowing. OpenRouter retry logging is a separate client callback and contributes no Slack exhaustion behavior. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 61,
+            "path": "nexa_compute/monitoring/alerts.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+            "line_end": 228,
+            "line_start": 218,
+            "path": "nexa_compute/clients/openrouter.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+            "line_end": 228,
+            "line_start": 218,
+            "path": "nexa_compute/clients/openrouter.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "88304fdc71ecb23420c78f1ca009e03efd2feef166c6ae725b9f1b0323c282b6",
+        "state": "pass"
+      },
+      "passage_sha256": "1ec1d07d732cbc93e6320c210f3054ab89a8bd3cba454751a01c0db4527a2887",
+      "relevance": {
+        "reason": "SlackBackend.send catches retry_call exceptions and logs without rethrowing. OpenRouter retry logging is a separate client callback and contributes no Slack exhaustion behavior. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+            "line_end": 228,
+            "line_start": 218,
+            "path": "nexa_compute/clients/openrouter.py"
+          },
+          {
+            "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+            "line_end": 99,
+            "line_start": 90,
+            "path": "nexa_compute/monitoring/alerts.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "SlackBackend.send catches retry_call exceptions and logs without rethrowing. OpenRouter retry logging is a separate client callback and contributes no Slack exhaustion behavior.",
+    "source_refs": [
+      {
+        "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+        "line_end": 99,
+        "line_start": 90,
+        "path": "nexa_compute/monitoring/alerts.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "e93572036137542a622fbe13f0da0158ceedb0c53e5779a308fe2d4a8bcdaac7",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

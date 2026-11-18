@@ -1,0 +1,403 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-039",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "literal_anchors": [
+              "def set_epoch(self, epoch):",
+              "if type(epoch) is not int or epoch < 0:",
+              "raise ValueError(\"invalid sampler epoch\")"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "68a792107dcd1fc2050c8be4e981b73a1ce1f7bad93985700407fb61d5516784",
+            "symbols": [
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 54,
+                "line_start": 50,
+                "symbol": "set_epoch"
+              }
+            ]
+          },
+          "covering_passages": [
+            2
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "An epoch-start callback changes an unrelated callback flag. Covered: Same epoch preserves cursor; changed epoch resets; invalid values rejected Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Invalid epochs rejected; changed epoch sets epoch and next_batch=0; unchanged leaves cursor."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5f0ca8f046de4c8a631acf486bd67e727b2c3d3eabbb8044f359faf9097e838f",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "aaadead3fbf5c9ecd989467bc7899cc632ed65180906603236ed2aa433795af8",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+            "line_end": 124,
+            "line_start": 123,
+            "path": "nexa_train/core/training/callbacks.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+            "line_end": 124,
+            "line_start": 123,
+            "path": "nexa_train/core/training/callbacks.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9c80785750d4145b10ea04d7fbb6d60fffe4faa69c6289b7d6e8c90bc55d718d",
+        "state": "pass"
+      },
+      "passage_sha256": "90b8871a504308cf2e091802bbe714ed5b13d56f2fda4bccdb71523973eaa177",
+      "relevance": {
+        "reason": "An epoch-start callback changes an unrelated callback flag.",
+        "source_refs": [
+          {
+            "git_blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+            "line_end": 124,
+            "line_start": 123,
+            "path": "nexa_train/core/training/callbacks.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+            "line_end": 502,
+            "line_start": 499,
+            "path": "nexa_train/core/training/trainer.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+            "line_end": 502,
+            "line_start": 499,
+            "path": "nexa_train/core/training/trainer.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b896495db4a1c5bd137155d226390f317917e995f6af0b7e6c6db03bde83500b",
+        "state": "pass"
+      },
+      "passage_sha256": "167f23550225a336f43497a2c6b8422f890cfe74284ee90d66ba18ff6b911285",
+      "relevance": {
+        "reason": "Trainer forwarding calls sampler.set_epoch without showing same-versus-changed behavior.",
+        "source_refs": [
+          {
+            "git_blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+            "line_end": 502,
+            "line_start": 499,
+            "path": "nexa_train/core/training/trainer.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "68a792107dcd1fc2050c8be4e981b73a1ce1f7bad93985700407fb61d5516784",
+        "state": "pass"
+      },
+      "passage_sha256": "4845b983f76ee8e4827a1631d1e05d38474d7e14d281412afd2bd43af256bca5",
+      "relevance": {
+        "reason": "Sampler set_epoch changes epoch and resets next_batch only when epoch differs, fully answering the request.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+            "line_end": 55,
+            "line_start": 49,
+            "path": "nexa_evals/core/ledger.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+            "line_end": 55,
+            "line_start": 49,
+            "path": "nexa_evals/core/ledger.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0aef5662e2ac0697d8d1dceefdaf3f93bcd07683e148e3e1aca4ca55b715d763",
+        "state": "pass"
+      },
+      "passage_sha256": "c0ae7bc6f4613f8583d43ce27573f229273706bc132cecb0aa066ce73bed46bf",
+      "relevance": {
+        "reason": "Ledger acquisition always increments a control epoch and is a different operation.",
+        "source_refs": [
+          {
+            "git_blob": "0e5f55b75440f3255be366e9ba364718076d8f77",
+            "line_end": 55,
+            "line_start": 49,
+            "path": "nexa_evals/core/ledger.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 54,
+            "line_start": 50,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "An epoch-start callback changes an unrelated callback flag.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "807a9b03d9d4fe3bbe7d522125d5289556b5db38e298d24366e38a024f19a0c6",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 54,
+        "line_start": 50,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

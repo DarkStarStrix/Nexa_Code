@@ -1,0 +1,70 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":214-231 (anchor 214, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_async_retries_on_error(self):\n        counter = {\"n\": 0}\n\n        async def flaky():\n            counter[\"n\"] += 1\n            if counter[\"n\"] < 2:\n                raise ValueError(\"not yet\")\n            return \"async_ok\"\n\n        async def run():\n            with patch(\"asyncio.sleep\", return_value=None):\n                return await async_retry_call(\n                    flaky,\n                    policy=RetryPolicy(max_attempts=3, base_delay=0.01),\n                )\n\n        result = asyncio.get_event_loop().run_until_complete(run())\n        assert result == \"async_ok\"\ntest \"tests/core/test_core_units.py\":188-199 (anchor 188, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_decorator_retries(self):\n        counter = {\"n\": 0}\n\n        @retry(policy=RetryPolicy(max_attempts=3, base_delay=0.01))\n        def fn():\n            counter[\"n\"] += 1\n            if counter[\"n\"] < 3:\n                raise ValueError(\"wait\")\n            return \"done\"\n\n        with patch(\"time.sleep\"):\n            assert fn() == \"done\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 214,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 231,
+        "match_terms": [
+          "result",
+          "retry",
+          "return"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 214,
+        "symbol": "TestAsyncRetryCall.test_async_retries_on_error",
+        "text": "    def test_async_retries_on_error(self):\n        counter = {\"n\": 0}\n\n        async def flaky():\n            counter[\"n\"] += 1\n            if counter[\"n\"] < 2:\n                raise ValueError(\"not yet\")\n            return \"async_ok\"\n\n        async def run():\n            with patch(\"asyncio.sleep\", return_value=None):\n                return await async_retry_call(\n                    flaky,\n                    policy=RetryPolicy(max_attempts=3, base_delay=0.01),\n                )\n\n        result = asyncio.get_event_loop().run_until_complete(run())\n        assert result == \"async_ok\""
+      },
+      {
+        "anchor_line": 188,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 199,
+        "match_terms": [
+          "decorator",
+          "retry",
+          "return"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 188,
+        "symbol": "TestRetryDecorator.test_decorator_retries",
+        "text": "    def test_decorator_retries(self):\n        counter = {\"n\": 0}\n\n        @retry(policy=RetryPolicy(max_attempts=3, base_delay=0.01))\n        def fn():\n            counter[\"n\"] += 1\n            if counter[\"n\"] < 3:\n                raise ValueError(\"wait\")\n            return \"done\"\n\n        with patch(\"time.sleep\"):\n            assert fn() == \"done\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

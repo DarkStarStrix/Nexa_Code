@@ -1,0 +1,329 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-011",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "literal_anchors": [
+              "def test_delays_grow_exponentially_without_jitter(self):",
+              "p = RetryPolicy(base_delay=1.0, max_delay=100.0, jitter=0.0)",
+              "delays = list(make_linearized_delays(p, 3))"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3ba9d32848849ab7a0420c98c5a645daabd3b699c2f7719d16c537b63f451302",
+            "symbols": [
+              {
+                "line_end": 248,
+                "line_start": 234,
+                "symbol": "TestMakeLinearizedDelays"
+              },
+              {
+                "line_end": 248,
+                "line_start": 243,
+                "symbol": "test_delays_grow_exponentially_without_jitter"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The first test asserts delays1,2,4 with jitter0. Parallel sync worker and deterministic four-step rollout tests are unrelated numeric overlaps.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "TestMakeLinearizedDelays.test_delays_grow_exponentially_without_jitter uses max_delay=100 and jitter=0."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "b8339193e96addcf2efb1952f4a353fd1eb620ecfa354787777eddd6e6868c1f",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "11516a0fa73ffc2f99bc1e6cff2c35d5e42e04e68edcaa49ee258ea60a3ee750",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3ba9d32848849ab7a0420c98c5a645daabd3b699c2f7719d16c537b63f451302",
+        "state": "pass"
+      },
+      "passage_sha256": "8af54495c7d5a30785c9c63e10e8898da773aed5693e28e1dcc71f4c02a74fe4",
+      "relevance": {
+        "reason": "The first test asserts delays1,2,4 with jitter0. Parallel sync worker and deterministic four-step rollout tests are unrelated numeric overlaps. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "e357ae7c057bfa3567996252c9afb97e13795166",
+            "line_end": 75,
+            "line_start": 53,
+            "path": "tests/infra/test_experiment_sync_optimization.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "e357ae7c057bfa3567996252c9afb97e13795166",
+            "line_end": 75,
+            "line_start": 53,
+            "path": "tests/infra/test_experiment_sync_optimization.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e357ae7c057bfa3567996252c9afb97e13795166",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "ad07ad0369d31c07f5e86d238553e33be24f84b534616bfa2e06c61aefda6ceb",
+        "state": "pass"
+      },
+      "passage_sha256": "8b0a5965a11a1fb694c853e713016d43ae6a050fef69017972bacf38a88214ba",
+      "relevance": {
+        "reason": "The first test asserts delays1,2,4 with jitter0. Parallel sync worker and deterministic four-step rollout tests are unrelated numeric overlaps. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "e357ae7c057bfa3567996252c9afb97e13795166",
+            "line_end": 75,
+            "line_start": 53,
+            "path": "tests/infra/test_experiment_sync_optimization.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+            "line_end": 3339,
+            "line_start": 3319,
+            "path": "tests/materials/test_nexamat_metastable_contract.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+            "line_end": 3339,
+            "line_start": 3319,
+            "path": "tests/materials/test_nexamat_metastable_contract.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "487d7e26b1e16577148ba623f2546235a3807be6e72c53d83d3f7212b2674d1c",
+        "state": "pass"
+      },
+      "passage_sha256": "8c6ad7c77ea9f739d01b45c545e897565d9c40a2d4ebb4594f231776c672180a",
+      "relevance": {
+        "reason": "The first test asserts delays1,2,4 with jitter0. Parallel sync worker and deterministic four-step rollout tests are unrelated numeric overlaps. Returned passage 2 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+            "line_end": 3339,
+            "line_start": 3319,
+            "path": "tests/materials/test_nexamat_metastable_contract.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The first test asserts delays1,2,4 with jitter0. Parallel sync worker and deterministic four-step rollout tests are unrelated numeric overlaps.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "a8cc07797784d33104de9cf5b62d3118b6ec7454d40c3d6cb8e59b54e6e296ca",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

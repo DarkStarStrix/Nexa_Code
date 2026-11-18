@@ -1,0 +1,368 @@
+{
+  "initialization": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "Nexa_Code",
+        "title": "Nexa_Code",
+        "version": "0.2.2"
+      },
+      "instructions": "Nexa_Code: start a code question with read_evidence(compact=true) for up to two pinned excerpts in one call. Use search_code for literal search and read_code for additional lines. From a known call, assertion or history question, use follow_symbol, trace_value or explain_change directly. Search, retrieve, map, reindex local snapshots, append notes, and export an Obsidian view. Code retrieval stays local."
+    }
+  },
+  "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+  "records": [
+    {
+      "question": "Where is the ResourceBroker class defined in the workflow control plane?",
+      "ms": 108.83,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | definition\nThe exact class definition is present in the selected snapshot and scope.\nimplementation \"nexa_compute/workflows/control_plane.py\":184-195 (anchor 187, blob e76e14882428043ef6a13ecd17ac2d08e9e01994)\n    expires_at: str\n\n\nclass ResourceBroker:\n    \"\"\"Persist single-host reservations until explicit lease-ID release, regardless of expiry.\"\"\"\n\n    def __init__(self, root: Path) -> None:\n        self.root = root.resolve()\n\n    def _path(self, inventory: HostInventory) -> Path:\n        return self.root / f\"{hashlib.sha256(inventory.host.encode()).hexdigest()[:16]}.json\"\n\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "nexa_compute/workflows/control_plane.py",
+                "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+                "role": "implementation",
+                "anchor_line": 187,
+                "start_line": 184,
+                "end_line": 195,
+                "text": "    expires_at: str\n\n\nclass ResourceBroker:\n    \"\"\"Persist single-host reservations until explicit lease-ID release, regardless of expiry.\"\"\"\n\n    def __init__(self, root: Path) -> None:\n        self.root = root.resolve()\n\n    def _path(self, inventory: HostInventory) -> Path:\n        return self.root / f\"{hashlib.sha256(inventory.host.encode()).hexdigest()[:16]}.json\"\n\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "definition",
+            "link": null,
+            "reason": "The exact class definition is present in the selected snapshot and scope."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which implementation and regression test prove that a late lease release cannot remove a replacement?",
+      "ms": 212.17,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "question": "Where does the training launcher reject a missing config path before backend selection, and which test exercises it?",
+      "ms": 130.85,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "question": "How does checkpoint saving preserve the old file after serialization fails, and which test reads the preserved bytes?",
+      "ms": 138.18,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which geocoder adds GPS coordinates to every uploaded spectrum label?",
+      "ms": 73.98,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "question": "Where is the HostInventory class defined?",
+      "ms": 23.87,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | definition\nThe exact class definition is present in the selected snapshot and scope.\nimplementation \"nexa_compute/workflows/control_plane.py\":152-163 (anchor 155, blob e76e14882428043ef6a13ecd17ac2d08e9e01994)\n    )\n\n\nclass HostInventory(ControlModel):\n    host: str\n    fingerprint: str = Field(min_length=16)\n    gpu_ids: tuple[str, ...] = ()\n    cpu_total: int = Field(ge=1)\n    memory_total_bytes: int | None = Field(default=None, ge=0)\n    scratch_free_bytes: int | None = Field(default=None, ge=0)\n\n    @classmethod\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "nexa_compute/workflows/control_plane.py",
+                "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+                "role": "implementation",
+                "anchor_line": 155,
+                "start_line": 152,
+                "end_line": 163,
+                "text": "    )\n\n\nclass HostInventory(ControlModel):\n    host: str\n    fingerprint: str = Field(min_length=16)\n    gpu_ids: tuple[str, ...] = ()\n    cpu_total: int = Field(ge=1)\n    memory_total_bytes: int | None = Field(default=None, ge=0)\n    scratch_free_bytes: int | None = Field(default=None, ge=0)\n\n    @classmethod\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "definition",
+            "link": null,
+            "reason": "The exact class definition is present in the selected snapshot and scope."
+          }
+        }
+      }
+    },
+    {
+      "question": "Where is the TrainingPipeline class defined?",
+      "ms": 23.97,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | definition\nThe exact class definition is present in the selected snapshot and scope.\nimplementation \"nexa_train/core/pipeline.py\":51-62 (anchor 54, blob ba8b25dd68b17b995ace25a72cc7f4b3998126f3)\n    metrics: Dict[str, float]\n\n\nclass TrainingPipeline:\n    def __init__(\n        self,\n        config: TrainingConfig,\n        *,\n        dataset_registry: DatasetRegistry | None = None,\n        model_registry: ModelRegistry | None = None,\n        callbacks: Optional[list[Callback]] = None,\n    ) -> None:\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "nexa_train/core/pipeline.py",
+                "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+                "role": "implementation",
+                "anchor_line": 54,
+                "start_line": 51,
+                "end_line": 62,
+                "text": "    metrics: Dict[str, float]\n\n\nclass TrainingPipeline:\n    def __init__(\n        self,\n        config: TrainingConfig,\n        *,\n        dataset_registry: DatasetRegistry | None = None,\n        model_registry: ModelRegistry | None = None,\n        callbacks: Optional[list[Callback]] = None,\n    ) -> None:\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "definition",
+            "link": null,
+            "reason": "The exact class definition is present in the selected snapshot and scope."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which assertion proves an unknown lease release leaves the current GPU reservation intact?",
+      "ms": 56.22,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which test proves missing --config is rejected before get_backend is called?",
+      "ms": 71.45,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nNo cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which checkpoint test proves a failed overwrite leaves the previous weight readable?",
+      "ms": 58.46,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which test proves cancellation prevents a stale attempt from publishing artifacts?",
+      "ms": 71.96,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+          }
+        }
+      }
+    },
+    {
+      "question": "Which test demonstrates that the launcher sends training secrets to a lunar GPU relay?",
+      "ms": 67.49,
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@ba09210c4385a6259c9b23dd65800cacad8029d0 | insufficient_evidence\nThe selected passages do not establish the requested replacement or destination."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "ba09210c4385a6259c9b23dd65800cacad8029d0",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "The selected passages do not establish the requested replacement or destination."
+          }
+        }
+      }
+    }
+  ]
+}

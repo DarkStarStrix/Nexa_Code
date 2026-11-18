@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+      "line_end": 227,
+      "line_start": 221,
+      "path": "nexa_infra/experiments/models.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate_wandb_reference_path(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = PurePosixPath(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"stage W&B reference path must be relative to the run root\")\n        return value"
+    },
+    {
+      "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+      "line_end": 99,
+      "line_start": 94,
+      "path": "nexa_evals/cli.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))"
+    },
+    {
+      "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+      "line_end": 40,
+      "line_start": 28,
+      "path": "nexa_evals/core/protocol.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        if not self.claim.strip():\n            raise ValueError(\"protocol claim must be non-empty\")\n        if not self.trials:\n            raise ValueError(\"protocol must declare at least one trial\")\n        if not self.metrics:\n            raise ValueError(\"protocol must declare at least one metric\")\n        ids = [str(t.get(\"id\", \"\")) for t in self.trials]\n        if any(not value for value in ids) or len(ids) != len(set(ids)):\n            raise ValueError(\"trial ids must be non-empty and unique\")\n        names = [str(m.get(\"name\", \"\")) for m in self.metrics]\n        if any(not value for value in names) or len(names) != len(set(names)):\n            raise ValueError(\"metric names must be non-empty and unique\")"
+    },
+    {
+      "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+      "line_end": 112,
+      "line_start": 108,
+      "path": "nexa_evals/core/runner.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def validate(self) -> None:\n        if not _SLUG_PATTERN.match(self.project_slug):\n            raise ValueError(f\"project_slug {self.project_slug!r} must match {_SLUG_PATTERN.pattern}\")\n        if self.protocol.protocol_id != self.protocol.protocol.identity():\n            raise ValueError(\"locked protocol identity does not match its content\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

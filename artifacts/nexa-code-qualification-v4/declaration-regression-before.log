@@ -1,0 +1,32 @@
+======================================================================
+FAIL: test_declaration_questions_find_fields_and_enum_values (test_source_search.DeclarationSearchTests.test_declaration_questions_find_fields_and_enum_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_source_search.py", line 243, in test_declaration_questions_find_fields_and_enum_values
+    self.assertEqual(result["excerpts"][0]["symbol"], "PaletteLevel")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'notify_palette' != 'PaletteLevel'
+- notify_palette
++ PaletteLevel
+
+
+======================================================================
+FAIL: test_property_question_does_not_select_a_state_mutator (test_source_search.DeclarationSearchTests.test_property_question_does_not_select_a_state_mutator)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_source_search.py", line 250, in test_property_question_does_not_select_a_state_mutator
+    self.assertEqual([h["symbol"] for h in result["excerpts"]], ["Lamp.state"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Lamp.state', 'Lamp.update_state'] != ['Lamp.state']
+
+First list contains 1 additional elements.
+First extra element 1:
+'Lamp.update_state'
+
+- ['Lamp.state', 'Lamp.update_state']
++ ['Lamp.state']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.283s
+
+FAILED (failures=2)

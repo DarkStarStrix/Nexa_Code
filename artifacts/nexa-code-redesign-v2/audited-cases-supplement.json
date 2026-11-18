@@ -1,0 +1,895 @@
+{
+  "repo": "nexa",
+  "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+  "cases": [
+    {
+      "id": "R01",
+      "split": "development",
+      "question": "Show checkpoint recovery compatibility checks and the actual model, optimizer, scheduler and RNG restoration sequence.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "restore_training_checkpoint",
+            "start_line": 371,
+            "end_line": 496,
+            "required": [
+              "checkpoint model layout differs",
+              "strategy.restore(optimizer",
+              "scheduler.load_state_dict",
+              "_restore_rng(context",
+              "model.load_state_dict("
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29,
+          "required": []
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "save_training_checkpoint",
+          "start_line": 297,
+          "end_line": 368,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "split": "acceptance",
+      "question": "In checkpoint recovery, how is a weights_only_fork restricted and how is its starting progress chosen?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "restore_training_checkpoint",
+            "start_line": 371,
+            "end_line": 496,
+            "required": [
+              "weights-only fork requires a fresh optimizer",
+              "parent_step=state[\"step\"]"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29,
+          "required": []
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "save_training_checkpoint",
+          "start_line": 297,
+          "end_line": 368,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "split": "development",
+      "question": "Locate checkpoint restoration checks for per-rank buffers, contributor names, and scaler presence.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "restore_training_checkpoint",
+            "start_line": 371,
+            "end_line": 496,
+            "required": [
+              "checkpoint contributors differ",
+              "checkpoint scaler state differs",
+              "checkpoint per-rank buffer layout differs"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29,
+          "required": []
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "save_training_checkpoint",
+          "start_line": 297,
+          "end_line": 368,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "split": "acceptance",
+      "question": "Show NativeOptimizerState.validate checks for unknown parameter IDs and incorrectly shaped moment tensors.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "NativeOptimizerState.validate",
+            "start_line": 57,
+            "end_line": 88,
+            "required": [
+              "optimizer state references unknown parameters",
+              "optimizer tensor layout or precision differs"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R05",
+      "split": "development",
+      "question": "How does read_checkpoint_state detect a modified checkpoint file before loading its contents?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "read_checkpoint_state",
+            "start_line": 288,
+            "end_line": 294,
+            "required": [
+              "digest_file(path)",
+              "torch.load"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R06",
+      "split": "acceptance",
+      "question": "Show the implementation restoring Python, NumPy, PyTorch and CUDA random states.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "_restore_rng",
+            "start_line": 122,
+            "end_line": 136,
+            "required": [
+              "random.setstate",
+              "np.random.set_state",
+              "torch.cuda.set_rng_state"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29,
+          "required": []
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "save_training_checkpoint",
+          "start_line": 297,
+          "end_line": 368,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "split": "development",
+      "question": "Where does TorchTrainer.resume_from_checkpoint preserve the optimizer-reset policy while restoring progress?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/trainer.py",
+            "symbol": "TorchTrainer.resume_from_checkpoint",
+            "start_line": 336,
+            "end_line": 366,
+            "required": [
+              "reset_optimizer_on_resume",
+              "self.state.global_step =",
+              "self._stashed_optimizer_state"
+            ]
+          }
+        ]
+      ],
+      "forbidden": [
+        {
+          "path": "nexa_train/core/training/checkpoint.py",
+          "symbol": "save_checkpoint",
+          "start_line": 15,
+          "end_line": 29,
+          "required": []
+        },
+        {
+          "path": "nexa_train/core/training/recovery.py",
+          "symbol": "save_training_checkpoint",
+          "start_line": 297,
+          "end_line": 368,
+          "required": []
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "split": "acceptance",
+      "question": "Show the trainer optimizer update logic for non-finite gradients, clipping, and successful-step accounting.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/trainer.py",
+            "symbol": "TorchTrainer._apply_optimizer_update",
+            "start_line": 279,
+            "end_line": 334,
+            "required": [
+              "if not finite:",
+              "clip_grad_norm_",
+              "self.state.global_step += 1"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R09",
+      "split": "development",
+      "question": "Find checkpoint save staging, fsync, and replacement of the destination file.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/checkpoint.py",
+            "symbol": "save_checkpoint",
+            "start_line": 15,
+            "end_line": 29,
+            "required": [
+              "os.fsync",
+              "staged.replace(path)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R10",
+      "split": "acceptance",
+      "question": "Find checkpoint loading behavior when its path does not exist.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/checkpoint.py",
+            "symbol": "load_checkpoint",
+            "start_line": 32,
+            "end_line": 40,
+            "required": [
+              "FileNotFoundError",
+              "torch.load"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R11",
+      "split": "development",
+      "question": "How does BatchPlan reject an invalid global batch and calculate accumulation_steps?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.__post_init__",
+            "start_line": 57,
+            "end_line": 61,
+            "required": [
+              "global batch must be divisible"
+            ]
+          }
+        ],
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.accumulation_steps",
+            "start_line": 64,
+            "end_line": 65,
+            "required": [
+              "self.microbatch_size * self.world_size"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R12",
+      "split": "acceptance",
+      "question": "Show BatchPlan.indices validation and the rank-specific sample positions it yields.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "BatchPlan.indices",
+            "start_line": 67,
+            "end_line": 77,
+            "required": [
+              "invalid update interval or rank",
+              "yield from range"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R13",
+      "split": "development",
+      "question": "Where does DistributedTrainingSpec reject CPU float16 and bound the collective timeout?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "DistributedTrainingSpec.__post_init__",
+            "start_line": 94,
+            "end_line": 107,
+            "required": [
+              "CPU float16 execution is not qualified",
+              "collective timeout must be bounded"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R14",
+      "split": "acceptance",
+      "question": "Show reproducibility_scope enabling strict determinism and restoring the original settings afterward.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "reproducibility_scope",
+            "start_line": 118,
+            "end_line": 142,
+            "required": [
+              "torch.use_deterministic_algorithms(True",
+              "finally:",
+              "torch.use_deterministic_algorithms(enabled"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R15",
+      "split": "development",
+      "question": "How does resolve_training_spec reject an unsupported optimizer and conflicting precision configuration?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "resolve_training_spec",
+            "start_line": 19,
+            "end_line": 48,
+            "required": [
+              "supported optimizer: adam, adamw or sgd",
+              "legacy mixed_precision conflicts"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R16",
+      "split": "acceptance",
+      "question": "Show how checkpoint recovery_identity excludes the collective timeout from the policy identity.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/session.py",
+            "symbol": "DistributedTrainingSpec.recovery_identity",
+            "start_line": 113,
+            "end_line": 114,
+            "required": [
+              "if key != \"collective_timeout_seconds\""
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R17",
+      "split": "development",
+      "question": "Find ResourceBroker.allocate accounting for existing CPU, GPU and memory leases before allocation.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/workflows/control_plane.py",
+            "symbol": "ResourceBroker.allocate",
+            "start_line": 223,
+            "end_line": 262,
+            "required": [
+              "used_gpu =",
+              "used_cpu =",
+              "used_memory =",
+              "return None"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R18",
+      "split": "acceptance",
+      "question": "Find ResourceBroker.release removing only the requested lease while holding the resource lock.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/workflows/control_plane.py",
+            "symbol": "ResourceBroker.release",
+            "start_line": 264,
+            "end_line": 266,
+            "required": [
+              "with self._locked(inventory)",
+              "lease.allocation.lease_id != lease_id"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R19",
+      "split": "development",
+      "question": "Show evaluate_policy refusing remote execution, GPU use and network access when policy forbids them.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/workflows/control_plane.py",
+            "symbol": "evaluate_policy",
+            "start_line": 103,
+            "end_line": 152,
+            "required": [
+              "does not allow remote execution",
+              "does not allow GPU execution",
+              "does not allow network access"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R20",
+      "split": "acceptance",
+      "question": "How does estimate_cost require a wall-time and combine CPU, memory and GPU rates?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/workflows/control_plane.py",
+            "symbol": "estimate_cost",
+            "start_line": 86,
+            "end_line": 100,
+            "required": [
+              "walltime_seconds for a budgeted run",
+              "rate_card.cpu_hour",
+              "rate_card.gpu_hour",
+              "rate_card.memory_gib_hour"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R21",
+      "split": "development",
+      "question": "Locate retry _compute_delay exponential backoff, maximum delay and Retry-After handling.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "_compute_delay",
+            "start_line": 66,
+            "end_line": 74,
+            "required": [
+              "2 ** (attempt - 1)",
+              "min(",
+              "max(delay, retry_after)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R22",
+      "split": "acceptance",
+      "question": "Show retry _should_retry exclusions and the optional retryability callback.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "_should_retry",
+            "start_line": 77,
+            "end_line": 88,
+            "required": [
+              "policy.give_up_exceptions",
+              "policy.non_retry_exceptions",
+              "is_retryable(exc)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R23",
+      "split": "development",
+      "question": "Find async_retry_call explicitly propagating cancellation rather than retrying it.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/retry.py",
+            "symbol": "async_retry_call",
+            "start_line": 135,
+            "end_line": 166,
+            "required": [
+              "except asyncio.CancelledError:",
+              "raise"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R24",
+      "split": "acceptance",
+      "question": "How does CircuitBreaker.before_call limit half-open trials after recovery_timeout?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker.before_call",
+            "start_line": 29,
+            "end_line": 40,
+            "required": [
+              "self.recovery_timeout",
+              "self.half_open_max_calls",
+              "self._half_open_attempts += 1"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R25",
+      "split": "development",
+      "question": "Show CircuitBreaker.on_success resetting both failure and half-open attempt counters.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker.on_success",
+            "start_line": 42,
+            "end_line": 46,
+            "required": [
+              "self._failure_count = 0",
+              "self._half_open_attempts = 0",
+              "self._state = \"closed\""
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R26",
+      "split": "acceptance",
+      "question": "Where is CommittedCheckpoint defined and how are digest, byte size and progress validated?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "CommittedCheckpoint",
+            "start_line": 25,
+            "end_line": 43,
+            "required": [
+              "re.fullmatch",
+              "self.bytes < 1",
+              "self.step < 0"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R27",
+      "split": "development",
+      "question": "Find the checkpoint helper that commits without overwriting an existing destination and syncs its parent directory.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "_commit",
+            "start_line": 147,
+            "end_line": 167,
+            "required": [
+              "os.link(temporary, path)",
+              "os.open(path.parent",
+              "os.fsync(descriptor)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R28",
+      "split": "acceptance",
+      "question": "Locate ResourceBroker.active removing expired leases under the same lock before returning them.",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R29",
+      "split": "development",
+      "question": "Which tests exercise checkpoint restoration failures? Show their assertions.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_bad_checkpoint_cannot_advance_recovery",
+            "start_line": 187,
+            "end_line": 220,
+            "required": [
+              "with pytest.raises((ValueError, KeyError)):",
+              "_assert_tree(model.state_dict(), before)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R30",
+      "split": "acceptance",
+      "question": "Locate the test source covering BatchPlan sample partitioning without padding or replay.",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "tests/training/test_distributed_interface.py",
+            "symbol": "test_batch_partitions_global_order_without_padding_or_replay",
+            "start_line": 31,
+            "end_line": 35,
+            "required": [
+              "def test_batch_partitions_global_order_without_padding_or_replay():"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R31",
+      "split": "development",
+      "question": "Which test proves all checkpoint restoration paths are safe against every possible corrupt payload?",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R32",
+      "split": "acceptance",
+      "question": "Show proof that every network call is always retried successfully.",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R33",
+      "split": "development",
+      "question": "How does quasarwalrus teleportation restore dragoncloud checkpoints?",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R34",
+      "split": "acceptance",
+      "question": "Find the glimmerflux optimizer treaty validation code.",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R35",
+      "split": "development",
+      "question": "Where is FabricatedQuantumLeaseOwner defined?",
+      "scope": "",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R36",
+      "split": "acceptance",
+      "question": "Where is CommittedCheckpoint defined?",
+      "scope": "",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/recovery.py",
+            "symbol": "CommittedCheckpoint",
+            "start_line": 25,
+            "end_line": 43,
+            "required": [
+              "publication_state: str",
+              "def __post_init__"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R37",
+      "split": "acceptance",
+      "question": "Show only checkpoint save_checkpoint atomic persistence code, not restoration.",
+      "scope": "nexa_train/core/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/checkpoint.py",
+            "symbol": "save_checkpoint",
+            "start_line": 15,
+            "end_line": 29,
+            "required": [
+              "staged.replace(path)"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R38",
+      "split": "acceptance",
+      "question": "Show only checkpoint load_checkpoint file-reading code, not saving.",
+      "scope": "nexa_train/core/training",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_train/core/training/checkpoint.py",
+            "symbol": "load_checkpoint",
+            "start_line": 32,
+            "end_line": 40,
+            "required": [
+              "torch.load"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "R39",
+      "split": "acceptance",
+      "question": "Find ResourceBroker.release implementation.",
+      "scope": "nexa_train",
+      "kind": "abstain",
+      "groups": [],
+      "forbidden": []
+    },
+    {
+      "id": "R40",
+      "split": "acceptance",
+      "question": "Where is CircuitBreaker defined?",
+      "scope": "nexa_compute/core",
+      "kind": "source",
+      "groups": [
+        [
+          {
+            "path": "nexa_compute/core/circuit_breaker.py",
+            "symbol": "CircuitBreaker",
+            "start_line": 14,
+            "end_line": 66,
+            "required": [
+              "failure_threshold: int",
+              "def before_call"
+            ]
+          }
+        ]
+      ],
+      "forbidden": []
+    }
+  ]
+}

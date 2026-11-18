@@ -1,0 +1,86 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":39-41 (anchor 39, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_invalid_direction_rejected(self) -> None:\n        with pytest.raises(ValueError, match=\"direction\"):\n            Rubric(\"accuracy\", 0.9, direction=\"sideways\")\ntest \"tests/coverage/test_coverage_boost_f.py\":216-221 (anchor 216, blob 74e4388491cf594a2dd6c83c425d690c015c81d6)\n    def test_component_score_invalid_direction(self):\n        from nexa_compute.evaluation.multimodal_alignment import _component_score\n        import pytest\n\n        with pytest.raises(ValueError, match=\"unsupported threshold direction\"):\n            _component_score(0.5, direction=\"other\", threshold=0.5)\ntest \"tests/coverage/test_coverage_boost_f.py\":237-242 (anchor 237, blob 74e4388491cf594a2dd6c83c425d690c015c81d6)\n    def test_gate_pass_invalid_direction(self):\n        from nexa_compute.evaluation.multimodal_alignment import _gate_pass\n        import pytest\n\n        with pytest.raises(ValueError):\n            _gate_pass(0.5, direction=\"bad\", threshold=0.5)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 39,
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 41,
+        "match_terms": [
+          "direction",
+          "rubric",
+          "sideway"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/evals/test_evals_core.py",
+        "role": "test",
+        "start_line": 39,
+        "symbol": "TestJudge.test_invalid_direction_rejected",
+        "text": "    def test_invalid_direction_rejected(self) -> None:\n        with pytest.raises(ValueError, match=\"direction\"):\n            Rubric(\"accuracy\", 0.9, direction=\"sideways\")"
+      },
+      {
+        "anchor_line": 216,
+        "blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 221,
+        "match_terms": [
+          "direction"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/coverage/test_coverage_boost_f.py",
+        "role": "test",
+        "start_line": 216,
+        "symbol": "TestMultimodalAlignment.test_component_score_invalid_direction",
+        "text": "    def test_component_score_invalid_direction(self):\n        from nexa_compute.evaluation.multimodal_alignment import _component_score\n        import pytest\n\n        with pytest.raises(ValueError, match=\"unsupported threshold direction\"):\n            _component_score(0.5, direction=\"other\", threshold=0.5)"
+      },
+      {
+        "anchor_line": 237,
+        "blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 242,
+        "match_terms": [
+          "direction"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/coverage/test_coverage_boost_f.py",
+        "role": "test",
+        "start_line": 237,
+        "symbol": "TestMultimodalAlignment.test_gate_pass_invalid_direction",
+        "text": "    def test_gate_pass_invalid_direction(self):\n        from nexa_compute.evaluation.multimodal_alignment import _gate_pass\n        import pytest\n\n        with pytest.raises(ValueError):\n            _gate_pass(0.5, direction=\"bad\", threshold=0.5)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

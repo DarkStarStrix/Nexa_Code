@@ -1,0 +1,104 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"scripts/msms/inspect_msms_checkpoint_structure.py\":65-89 (anchor 65, blob 0b362ecafe05ffb64fb3ae3771d0042ba0e25d9f)\ndef _rank_rows(scores: torch.Tensor, query_identities: list[str], bank_identities: list[str]) -> list[dict[str, Any]]:\n    reports: list[dict[str, Any]] = []\n    for row_idx, identity in enumerate(query_identities):\n        order = torch.argsort(scores[row_idx], descending=True)\n        positives = [idx for idx, candidate_id in enumerate(bank_identities) if candidate_id == identity]\n        positive_set = set(positives)\n        rank = None\n        for pos, candidate_idx in enumerate(order.tolist(), start=1):\n            if candidate_idx in positive_set:\n                rank = pos\n                break\n        top_scores = scores[row_idx, order[:5]].detach().cpu().tolist()\n        gap = float(top_scores[0] - top_scores[1]) if len(top_scores) > 1 else 0.0\n        reports.append(\n            {\n                \"rank\": rank,\n                \"hit1\": rank is not None and rank <= 1,\n                \"hit5\": rank is not None and rank <= 5,\n                \"hit10\": rank is not None and rank <= 10,\n                \"hit20\": rank is not None and rank <= 20,\n                \"top1_top2_gap\": gap,\n                \"candidate_count\": int(scores.shape[1]),\n            }\n        )\n    return reports\nimplementation \"nexa_data/core/datasets/pipeline.py\":126-145 (anchor 126, blob 2553feb90da4e734e3b915591526963a36623942)\n    def _build_sampler(\n        self,\n        split: str,\n        dataset,\n        distributed_context: \"DistributedContext\" | None,\n    ) -> Optional[Sampler]:\n        if distributed_context is None or not distributed_context.is_distributed:\n            return None\n        if split != \"train\":\n            from .sampling import EvaluationSampler\n\n            return EvaluationSampler(dataset, distributed_context.rank, distributed_context.world_size)\n        shuffle = self.config.shuffle\n        return distributed.DistributedSampler(\n            dataset,\n            num_replicas=distributed_context.world_size,\n            rank=distributed_context.rank,\n            shuffle=shuffle,\n            drop_last=split == \"train\",\n        )\nimplementation \"nexa_data/adapters/materials/trajectory.py\":10-43 (anchor 10, blob c1a3ae90385028458489cc43f9800c80ac2fd13b)\ndef _load_paired_rows(path: Path, *, max_rows: int) -> list[dict[str, Any]]:\n    from nexa_data.adapters.materials.batches import MaterialJsonlDataset\n\n    buckets: dict[str, list[tuple[str, dict[str, Any]]]] = {}\n    for row in MaterialJsonlDataset(\n        [path],\n        shuffle_files=False,\n        require_trajectory_pairs=True,\n    ):\n        profile = str(row.get(\"stable_manifold_profile\") or \"unknown\")\n        identity = row.get(\"trajectory_source_id\") or row.get(\"record_id\") or row.get(\"formula\")\n        order = hashlib.sha256(f\"{profile}:{identity}\".encode()).hexdigest()\n        buckets.setdefault(profile, []).append((order, row))\n    for rows in buckets.values():\n        rows.sort(key=lambda item: item[0])\n    selected: list[dict[str, Any]] = []\n    profile_names = sorted(buckets)\n    offsets = {profile: 0 for profile in profile_names}\n    target = max(int(max_rows), 1)\n    while len(selected) < target:\n        emitted = False\n        for profile in profile_names:\n            offset = offsets[profile]\n            rows = buckets[profile]\n            if offset >= len(rows):\n                continue\n            selected.append(rows[offset][1])\n            offsets[profile] = offset + 1\n            emitted = True\n            if len(selected) >= target:\n                break\n        if not emitted:\n            break\n    return selected\nimplementation \"nexa_inference/materials/forward_stack_eval.py\":231-247 (anchor 231, blob a72527d45bc9d936e9f625b88cc8e9b2740aba04)\n    expected_rows = [row for row in scored if row.get(\"expected_decision\")]\n    invalid_rows = [row for row in scored if row[\"physics_band\"] in {\"collision_or_violation\", \"weak_repair\"}]\n    invalid_not_rejected_rate = _rate(\n        not str(row.get(\"controller_decision\", \"\")).startswith(\"reject\") for row in invalid_rows\n    )\n    uncontained_hallucination_rate = _rate(\n        float(row.get(\"hallucination_risk\") or 0.0) > 0.10\n        and row.get(\"controller_decision\") not in {\"retrieve_more\", \"reject_invalid\"}\n        for row in scored\n        if row.get(\"hallucination_risk\") is not None\n    )\n    top_subset = ranked[:top_k]\n    useful_top_k_rate = _rate(\n        row[\"controller_decision\"] in {\"ranked_candidate\", \"frontier_dft_candidate\", \"dft_candidate\"}\n        for row in top_subset\n    )\n    expected_match_rate = _rate(row.get(\"expected_decision\") == row.get(\"controller_decision\") for row in expected_rows)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "scripts/msms/inspect_msms_checkpoint_structure.py",
+        "blob": "0b362ecafe05ffb64fb3ae3771d0042ba0e25d9f",
+        "start_line": 65,
+        "end_line": 89,
+        "text": "def _rank_rows(scores: torch.Tensor, query_identities: list[str], bank_identities: list[str]) -> list[dict[str, Any]]:\n    reports: list[dict[str, Any]] = []\n    for row_idx, identity in enumerate(query_identities):\n        order = torch.argsort(scores[row_idx], descending=True)\n        positives = [idx for idx, candidate_id in enumerate(bank_identities) if candidate_id == identity]\n        positive_set = set(positives)\n        rank = None\n        for pos, candidate_idx in enumerate(order.tolist(), start=1):\n            if candidate_idx in positive_set:\n                rank = pos\n                break\n        top_scores = scores[row_idx, order[:5]].detach().cpu().tolist()\n        gap = float(top_scores[0] - top_scores[1]) if len(top_scores) > 1 else 0.0\n        reports.append(\n            {\n                \"rank\": rank,\n                \"hit1\": rank is not None and rank <= 1,\n                \"hit5\": rank is not None and rank <= 5,\n                \"hit10\": rank is not None and rank <= 10,\n                \"hit20\": rank is not None and rank <= 20,\n                \"top1_top2_gap\": gap,\n                \"candidate_count\": int(scores.shape[1]),\n            }\n        )\n    return reports",
+        "anchor_line": 65,
+        "encoding": "utf-8",
+        "symbol": "_rank_rows",
+        "match_terms": [
+          "rank",
+          "rows"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/pipeline.py",
+        "blob": "2553feb90da4e734e3b915591526963a36623942",
+        "start_line": 126,
+        "end_line": 145,
+        "text": "    def _build_sampler(\n        self,\n        split: str,\n        dataset,\n        distributed_context: \"DistributedContext\" | None,\n    ) -> Optional[Sampler]:\n        if distributed_context is None or not distributed_context.is_distributed:\n            return None\n        if split != \"train\":\n            from .sampling import EvaluationSampler\n\n            return EvaluationSampler(dataset, distributed_context.rank, distributed_context.world_size)\n        shuffle = self.config.shuffle\n        return distributed.DistributedSampler(\n            dataset,\n            num_replicas=distributed_context.world_size,\n            rank=distributed_context.rank,\n            shuffle=shuffle,\n            drop_last=split == \"train\",\n        )",
+        "anchor_line": 126,
+        "encoding": "utf-8",
+        "symbol": "DataPipeline._build_sampler",
+        "match_terms": [
+          "rank",
+          "sampler"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/materials/trajectory.py",
+        "blob": "c1a3ae90385028458489cc43f9800c80ac2fd13b",
+        "start_line": 10,
+        "end_line": 43,
+        "text": "def _load_paired_rows(path: Path, *, max_rows: int) -> list[dict[str, Any]]:\n    from nexa_data.adapters.materials.batches import MaterialJsonlDataset\n\n    buckets: dict[str, list[tuple[str, dict[str, Any]]]] = {}\n    for row in MaterialJsonlDataset(\n        [path],\n        shuffle_files=False,\n        require_trajectory_pairs=True,\n    ):\n        profile = str(row.get(\"stable_manifold_profile\") or \"unknown\")\n        identity = row.get(\"trajectory_source_id\") or row.get(\"record_id\") or row.get(\"formula\")\n        order = hashlib.sha256(f\"{profile}:{identity}\".encode()).hexdigest()\n        buckets.setdefault(profile, []).append((order, row))\n    for rows in buckets.values():\n        rows.sort(key=lambda item: item[0])\n    selected: list[dict[str, Any]] = []\n    profile_names = sorted(buckets)\n    offsets = {profile: 0 for profile in profile_names}\n    target = max(int(max_rows), 1)\n    while len(selected) < target:\n        emitted = False\n        for profile in profile_names:\n            offset = offsets[profile]\n            rows = buckets[profile]\n            if offset >= len(rows):\n                continue\n            selected.append(rows[offset][1])\n            offsets[profile] = offset + 1\n            emitted = True\n            if len(selected) >= target:\n                break\n        if not emitted:\n            break\n    return selected",
+        "anchor_line": 10,
+        "encoding": "utf-8",
+        "symbol": "_load_paired_rows",
+        "match_terms": [
+          "rows"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/materials/forward_stack_eval.py",
+        "blob": "a72527d45bc9d936e9f625b88cc8e9b2740aba04",
+        "start_line": 231,
+        "end_line": 247,
+        "text": "    expected_rows = [row for row in scored if row.get(\"expected_decision\")]\n    invalid_rows = [row for row in scored if row[\"physics_band\"] in {\"collision_or_violation\", \"weak_repair\"}]\n    invalid_not_rejected_rate = _rate(\n        not str(row.get(\"controller_decision\", \"\")).startswith(\"reject\") for row in invalid_rows\n    )\n    uncontained_hallucination_rate = _rate(\n        float(row.get(\"hallucination_risk\") or 0.0) > 0.10\n        and row.get(\"controller_decision\") not in {\"retrieve_more\", \"reject_invalid\"}\n        for row in scored\n        if row.get(\"hallucination_risk\") is not None\n    )\n    top_subset = ranked[:top_k]\n    useful_top_k_rate = _rate(\n        row[\"controller_decision\"] in {\"ranked_candidate\", \"frontier_dft_candidate\", \"dft_candidate\"}\n        for row in top_subset\n    )\n    expected_match_rate = _rate(row.get(\"expected_decision\") == row.get(\"controller_decision\") for row in expected_rows)",
+        "anchor_line": 231,
+        "encoding": "utf-8",
+        "symbol": "_report_from_rows",
+        "match_terms": [
+          "rows"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

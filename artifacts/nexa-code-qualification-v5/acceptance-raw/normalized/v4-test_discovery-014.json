@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 334,
+      "line_start": 330,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()"
+    },
+    {
+      "git_blob": "cfb96d8b8b882783fb19b0b84ecc1beafdd21c9d",
+      "line_end": 64,
+      "line_start": 54,
+      "path": "tests/infra/test_rclone_readback.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_hash_corruption_is_not_published_as_verified_and_remains_recoverable(tmp_path, monkeypatch):\n    source, payload, calls, reads, transport = transport_fixture(tmp_path, monkeypatch, \"corrupt\")\n    outbox = SyncOutbox(tmp_path / \"sync/outbox.jsonl\")\n    identity = outbox.enqueue(source, \"wasabi:fixture/checkpoint\", required=True)\n    result = outbox.process(transport, base_delay_seconds=0)\n    assert result[\"pending\"] == 1 and len(reads) == 2\n    assert outbox.state()[identity][\"event\"] == \"retry\"\n    assert not outbox.required_verification(tmp_path, [\"outputs/checkpoint.pt\"])[\"passed\"]\n    assert not any(command[1] == \"rcat\" for command in calls)\n    assert source.read_bytes() == payload\n    assert list((tmp_path / \"cache/verify\").iterdir()) == []"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

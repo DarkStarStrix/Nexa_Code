@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 30,
+      "line_start": 13,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class RunManifest(BaseModel):\n    \"\"\"V4-compliant run manifest schema.\"\"\"\n\n    run_id: str\n    timestamps: Dict[str, Optional[str]] = Field(\n        default_factory=lambda: {\"start\": datetime.now(timezone.utc).isoformat(), \"end\": None}\n    )\n    monorepo_commit: str = \"unknown\"\n    config_snapshot: Dict[str, Any] = Field(default_factory=dict)\n    dataset_version: Optional[str] = None\n    hardware_specs: Dict[str, Any] = Field(default_factory=dict)\n    shard_list: List[str] = Field(default_factory=list)\n    tokens_processed: int = 0\n    metrics: Dict[str, float] = Field(default_factory=dict)\n    wandb_run_id: Optional[str] = None\n    wandb_url: Optional[str] = None\n    exit_status: str = \"running\"  # running, completed, failed, cancelled\n    resume_info: Optional[Dict[str, Any]] = None"
+    },
+    {
+      "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+      "line_end": 52,
+      "line_start": 43,
+      "path": "nexa_compute/clients/local_api.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class LocalGenerationResponse:\n    \"\"\"Structured result returned by the local inference client.\"\"\"\n\n    prompt: str\n    output_text: str\n    latency_ms: float\n    tokens: int\n    model_id: str\n    metadata: Optional[Dict[str, object]] = None\n    raw: Dict[str, object] = field(default_factory=dict)"
+    },
+    {
+      "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+      "line_end": 33,
+      "line_start": 17,
+      "path": "nexa_inference/serving/capabilities.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class ModelCapabilities(BaseModel):\n    \"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"\n\n    model_name: str\n    task: TaskKind = \"embedding\"\n    backend: BackendKind = \"hf_runtime\"\n    framework: str = \"torch\"\n    input_dim: Optional[int] = None\n    output_dim: Optional[int] = None\n    max_batch_size: int = 32\n    timeout_s: int = 30\n    device: Optional[str] = None\n    labels: list[str] = Field(default_factory=list)\n    architecture: Optional[str] = None\n    architecture_kwargs: dict[str, Any] = Field(default_factory=dict)\n    generation_kwargs: dict[str, Any] = Field(default_factory=dict)\n    metadata: dict[str, Any] = Field(default_factory=dict)"
+    },
+    {
+      "git_blob": "9969c992ca21d35382a44d9f73c122026929e4af",
+      "line_end": 113,
+      "line_start": 94,
+      "path": "nexa_compute/workflows/contracts.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class TaskSpec(WorkflowModel):\n    name: str = Field(min_length=2)\n    kind: WorkloadKind\n    entrypoint: str = Field(min_length=1)\n    adapter: str = \"python\"\n    arguments: list[str] = Field(default_factory=list)\n    environment: dict[str, str] = Field(default_factory=dict)\n    depends_on: list[str] = Field(default_factory=list)\n    resources: ResourceSpec = Field(default_factory=ResourceSpec)\n    throughput: ThroughputSpec | None = None\n    image_role: str | None = None\n    executor: ExecutorMode = ExecutorMode.DOCKER\n    inputs: list[str] = Field(default_factory=list)\n    outputs: list[str] = Field(default_factory=list)\n    retry: RetryPolicy = Field(default_factory=RetryPolicy)\n    policy: str | None = None\n    cache: CacheSpec = Field(default_factory=CacheSpec)\n    budget: BudgetSpec = Field(default_factory=BudgetSpec)\n\n    _validate_name = field_validator(\"name\")(_safe_name)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

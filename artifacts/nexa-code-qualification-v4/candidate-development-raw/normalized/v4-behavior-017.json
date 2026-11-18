@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+      "line_end": 54,
+      "line_start": 38,
+      "path": "nexa_compute/workflows/state.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class AttemptRecord(WorkflowStateModel):\n    attempt_id: str\n    run_id: str | None = None\n    parent_attempt_id: str | None = None\n    idempotency_key: str\n    state: str = \"planned\"\n    created_at: str = Field(default_factory=utc_now)\n    updated_at: str = Field(default_factory=utc_now)\n    failure: str | None = None\n    allocation: dict[str, object] | None = None\n    policy_digest: str | None = None\n    rate_card_digest: str | None = None\n    estimated_cost: float | None = None\n    observed_cost: float | None = None\n    cache_key: str | None = None\n    cache_hit: bool = False\n    secret_fingerprints: dict[str, str] = Field(default_factory=dict)"
+    },
+    {
+      "git_blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+      "line_end": 24,
+      "line_start": 14,
+      "path": "nexa_compute/config/project_registry.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class ProjectRecord:\n    slug: str\n    display_name: str\n    lifecycle: str\n    executable_root: str\n    documentation_root: str\n    entrypoints: tuple[str, ...]\n    test_roots: tuple[str, ...]\n    archive_receipt: str\n    reopen_contract: str\n    provenance_record: str"
+    },
+    {
+      "git_blob": "056f6e33e1aa7fc3ff69b98e61119469a2e23cc5",
+      "line_end": 26,
+      "line_start": 22,
+      "path": "nexa_compute/data/staging/nvme_cache.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class ShardRecord(Protocol):\n    \"\"\"Protocol for shard records used by NVMe staging.\"\"\"\n\n    uri: str\n    bytes: int | None"
+    },
+    {
+      "git_blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+      "line_end": 65,
+      "line_start": 57,
+      "path": "nexa_compute/workflows/state.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class TaskRecord(WorkflowStateModel):\n    task_id: str\n    state: TaskState = TaskState.PENDING\n    dependencies: list[str] = Field(default_factory=list)\n    current_attempt_id: str | None = None\n    attempts: list[AttemptRecord] = Field(default_factory=list)\n    readiness_published: bool = False\n    failure: str | None = None\n    artifacts: list[dict[str, object]] = Field(default_factory=list)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

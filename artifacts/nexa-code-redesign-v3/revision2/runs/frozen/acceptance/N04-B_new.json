@@ -1,0 +1,71 @@
+{
+  "id": "N04",
+  "approach": "B_new",
+  "question": "Show test code for partitioning the global batch into disjoint rank samples.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 52.424291003262624,
+  "warm_ms": [
+    52.62737500015646,
+    52.78404099954059
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "tests/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/training/test_distributed_interface.py",
+        "blob": "58f9395f5a4079cf4369021b55f3dc3ace0456d0",
+        "start_line": 31,
+        "end_line": 35,
+        "text": "def test_batch_partitions_global_order_without_padding_or_replay():\n    batch = BatchPlan(24, 3, 2)\n    assert batch.accumulation_steps == 4\n    rows = [list(batch.indices(2, 4, r)) for r in range(2)]\n    assert sorted(rows[0] + rows[1]) == list(range(48, 96)) and not set(rows[0]) & set(rows[1])",
+        "anchor_line": 31,
+        "encoding": "utf-8",
+        "symbol": "test_batch_partitions_global_order_without_padding_or_replay",
+        "match_terms": [
+          "batch",
+          "global",
+          "partition"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_training_units.py",
+        "blob": "488b433c16963de969da0ea249839686946550b0",
+        "start_line": 54,
+        "end_line": 60,
+        "text": "def test_trainer_state_defaults():\n    state = TrainerState()\n    assert state.epoch == 0\n    assert state.global_step == 0\n    assert state.best_metric is None\n    assert state.should_stop is False\n    assert state.rank == 0",
+        "anchor_line": 54,
+        "encoding": "utf-8",
+        "symbol": "test_trainer_state_defaults",
+        "match_terms": [
+          "global",
+          "rank"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.2",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

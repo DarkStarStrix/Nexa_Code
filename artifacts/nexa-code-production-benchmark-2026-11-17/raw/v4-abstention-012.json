@@ -1,0 +1,54 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/versioning.py\":41-84 (anchor 41, blob d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2)\n    def commit(\n        self,\n        name: str,\n        source_dir: Path,\n        metadata: Optional[Dict[str, Any]] = None,\n        parent: Optional[str] = None,\n    ) -> DatasetVersion:\n        \"\"\"Create a new version from a directory.\"\"\"\n        source_dir = source_dir.resolve()\n        if not source_dir.exists():\n            raise FileNotFoundError(f\"Source directory not found: {source_dir}\")\n\n        file_map = {}\n        for root, _, files in os.walk(source_dir):\n            for file in files:\n                file_path = Path(root) / file\n                rel_path = file_path.relative_to(source_dir)\n                file_hash = self._store_blob(file_path)\n                file_map[str(rel_path)] = file_hash\n\n        # Compute version hash\n        version_payload = {\n            \"name\": name,\n            \"files\": file_map,\n            \"metadata\": metadata or {},\n            \"parent\": parent,\n        }\n        version_hash = hashlib.sha256(json.dumps(version_payload, sort_keys=True).encode()).hexdigest()\n\n        from datetime import datetime, timezone\n\n        version = DatasetVersion(\n            name=name,\n            version=version_hash,\n            files=file_map,\n            metadata=metadata or {},\n            created_at=datetime.now(timezone.utc).isoformat(),\n            created_by=os.getenv(\"USER\", \"unknown\"),\n            parent_version=parent,\n        )\n\n        self._save_version_meta(version)\n        LOGGER.info(\"dataset_committed\", extra={\"dataset_name\": name, \"version\": version_hash})\n        return version"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/versioning.py",
+        "blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "start_line": 41,
+        "end_line": 84,
+        "text": "    def commit(\n        self,\n        name: str,\n        source_dir: Path,\n        metadata: Optional[Dict[str, Any]] = None,\n        parent: Optional[str] = None,\n    ) -> DatasetVersion:\n        \"\"\"Create a new version from a directory.\"\"\"\n        source_dir = source_dir.resolve()\n        if not source_dir.exists():\n            raise FileNotFoundError(f\"Source directory not found: {source_dir}\")\n\n        file_map = {}\n        for root, _, files in os.walk(source_dir):\n            for file in files:\n                file_path = Path(root) / file\n                rel_path = file_path.relative_to(source_dir)\n                file_hash = self._store_blob(file_path)\n                file_map[str(rel_path)] = file_hash\n\n        # Compute version hash\n        version_payload = {\n            \"name\": name,\n            \"files\": file_map,\n            \"metadata\": metadata or {},\n            \"parent\": parent,\n        }\n        version_hash = hashlib.sha256(json.dumps(version_payload, sort_keys=True).encode()).hexdigest()\n\n        from datetime import datetime, timezone\n\n        version = DatasetVersion(\n            name=name,\n            version=version_hash,\n            files=file_map,\n            metadata=metadata or {},\n            created_at=datetime.now(timezone.utc).isoformat(),\n            created_by=os.getenv(\"USER\", \"unknown\"),\n            parent_version=parent,\n        )\n\n        self._save_version_meta(version)\n        LOGGER.info(\"dataset_committed\", extra={\"dataset_name\": name, \"version\": version_hash})\n        return version",
+        "anchor_line": 41,
+        "encoding": "utf-8",
+        "symbol": "DataVersionControl.commit",
+        "match_terms": [
+          "blob",
+          "commit",
+          "control",
+          "data",
+          "metadata",
+          "version"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "delete",
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

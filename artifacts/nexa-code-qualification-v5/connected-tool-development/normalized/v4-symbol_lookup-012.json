@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+      "line_end": 46,
+      "line_start": 25,
+      "path": "nexa_compute/data/qa/drift.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 1362,
+      "line_start": 1313,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _score_results(\n        self,\n        question: str,\n        section: ReportSection,\n        plan: SearchPlan,\n        results: list[SearchResult],\n        *,\n        existing: list[SearchResult],\n    ) -> list[SearchResult]:\n        existing_domains = Counter(result.domain for result in existing if result.domain)\n        scored_results: list[SearchResult] = []\n        for result in results:\n            canonical_url = self._canonicalize_url(result.url)\n            domain = self._normalize_domain(canonical_url)\n            source_type = self._classify_source_type(domain)\n            authority_score = self._authority_score(source_type)\n            relevance_score = self._relevance_score(question, section, plan, result)\n            novelty_score = max(1.0, 5.0 - float(existing_domains[domain]) * 1.2)\n            freshness_score = self._freshness_score(result)\n            final_score = (\n                0.4 * relevance_score\n                + 0.2 * authority_score\n                + 0.15 * novelty_score\n                + 0.1 * freshness_score\n                + 0.15 * self._question_fit_score(question, section, result)\n            )\n            citation_grade = self._citation_grade(source_type, authority_score, relevance_score, final_score)\n            if citation_grade == \"reject\":\n                continue\n            source_id = self._source_id_for_url(canonical_url)\n            scored_results.append(\n                SearchResult(\n                    title=result.title,\n                    url=canonical_url,\n                    snippet=result.snippet,\n                    content=result.content,\n                    source_id=source_id,\n                    domain=domain,\n                    source_type=source_type,\n                    authority_score=authority_score,\n                    relevance_score=relevance_score,\n                    novelty_score=novelty_score,\n                    freshness_score=freshness_score,\n                    final_score=final_score,\n                    citation_grade=citation_grade,\n                    rationale=self._source_rationale(source_type, relevance_score, authority_score, final_score),\n                )\n            )\n        scored_results.sort(key=lambda item: item.final_score, reverse=True)\n        return scored_results"
+    },
+    {
+      "git_blob": "8d6c02f3bb910a468246f1bba1be59487def212b",
+      "line_end": 89,
+      "line_start": 67,
+      "path": "nexa_evals/llm/analyze_results.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def compute_metrics(merged: pd.DataFrame) -> Dict[str, object]:\n    per_model = merged.groupby(\"model_id\")[METRIC_COLUMNS + [\"overall_score\"]].mean().reset_index()\n    per_domain = merged.groupby([\"model_id\", \"domain\"])[METRIC_COLUMNS].mean().reset_index()\n    per_task = merged.groupby([\"model_id\", \"task_type\"])[METRIC_COLUMNS].mean().reset_index()\n    counts = merged.groupby(\"model_id\")[\"id\"].count().reset_index(name=\"prompt_count\")\n\n    truncation_stats = {}\n    if \"is_truncated\" in merged.columns:\n        truncation_by_model = merged.groupby(\"model_id\")[\"is_truncated\"].agg([\"sum\", \"count\"]).reset_index()\n        truncation_by_model[\"truncation_rate\"] = (\n            truncation_by_model[\"sum\"] / truncation_by_model[\"count\"] * 100\n        ).round(1)\n        truncation_stats = truncation_by_model.rename(\n            columns={\"sum\": \"truncated_count\", \"count\": \"total_count\"}\n        ).to_dict(orient=\"records\")\n\n    return {\n        \"per_model\": per_model.to_dict(orient=\"records\"),\n        \"per_domain\": per_domain.to_dict(orient=\"records\"),\n        \"per_task_type\": per_task.to_dict(orient=\"records\"),\n        \"counts\": counts.to_dict(orient=\"records\"),\n        \"truncation_stats\": truncation_stats,\n    }"
+    },
+    {
+      "git_blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+      "line_end": 70,
+      "line_start": 64,
+      "path": "nexa_compute/core/classification_metrics.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def compute(self, names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n        results: Dict[str, float] = {}\n        for name in names:\n            if name not in self._metrics:\n                raise KeyError(f\"Metric '{name}' not registered\")\n            results[name] = self._metrics[name](outputs, targets)\n        return results"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

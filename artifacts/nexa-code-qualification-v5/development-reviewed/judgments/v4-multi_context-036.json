@@ -1,0 +1,293 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-036",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "literal_anchors": [
+              "@property",
+              "def total_batches(self):",
+              "return self.size // (self.batch_size * self.world_size)"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "07f0aac45ecb8990ffc97db8b5fd138d5d331a17c6a8966bc2ebb0714f10d4b0",
+            "symbols": [
+              {
+                "line_end": 93,
+                "line_start": 21,
+                "symbol": "ResumableBatchSampler"
+              },
+              {
+                "line_end": 35,
+                "line_start": 34,
+                "symbol": "total_batches"
+              },
+              {
+                "line_end": 38,
+                "line_start": 37,
+                "symbol": "__len__"
+              },
+              {
+                "line_end": 48,
+                "line_start": 40,
+                "symbol": "__iter__"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "literal_anchors": [
+              "class EvaluationSampler(Sampler):",
+              "def __init__(self, dataset, rank, world_size):",
+              "if type(rank) is not int or type(world_size) is not int or not 0 <= rank < world_size:"
+            ],
+            "path": "nexa_data/core/datasets/sampling.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "0492eacaaed51d80322b519a117c70a8353f10d40b62e9c738567e6eca565838",
+            "symbols": [
+              {
+                "line_end": 106,
+                "line_start": 96,
+                "symbol": "EvaluationSampler"
+              },
+              {
+                "line_end": 100,
+                "line_start": 97,
+                "symbol": "__init__"
+              },
+              {
+                "line_end": 103,
+                "line_start": 102,
+                "symbol": "__iter__"
+              },
+              {
+                "line_end": 106,
+                "line_start": 105,
+                "symbol": "__len__"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Hugging Face training runner constructs Trainer/TrainingArguments but does not expose training rank-block batch slices or evaluation rank-strided partitioning/tail rules.",
+        "source_refs": [
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need full-global-batch floor/rank block training slices AND evaluation rank-strided range without padding."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "5db7270e857ebca815cd426484d80e544a1a989ca97fda98c6c4bc230cc349a9",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "db89d8a41e37bf48f5c33c7c2980b049cf22933a6925509d24c3246e8e768ec3",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+            "line_end": 478,
+            "line_start": 322,
+            "path": "nexa_train/core/training/hf_runner.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+            "line_end": 478,
+            "line_start": 322,
+            "path": "nexa_train/core/training/hf_runner.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c189a92bf43a3e805004a8b7288b13ca4ae1877ab268d46fd254cc998b56d9a3",
+        "state": "pass"
+      },
+      "passage_sha256": "e82bef883b59a99faae174b3f58755c7a0fec3d59a779005d8375b4598b31c62",
+      "relevance": {
+        "reason": "Hugging Face training runner constructs Trainer/TrainingArguments but does not expose training rank-block batch slices or evaluation rank-strided partitioning/tail rules. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "25e0ddd0e4c258bc711116858554cd6d3c3d3aa2",
+            "line_end": 478,
+            "line_start": 322,
+            "path": "nexa_train/core/training/hf_runner.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 48,
+            "line_start": 33,
+            "path": "nexa_data/core/datasets/sampling.py"
+          },
+          {
+            "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+            "line_end": 106,
+            "line_start": 96,
+            "path": "nexa_data/core/datasets/sampling.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Hugging Face training runner constructs Trainer/TrainingArguments but does not expose training rank-block batch slices or evaluation rank-strided partitioning/tail rules.",
+    "source_refs": [
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 48,
+        "line_start": 33,
+        "path": "nexa_data/core/datasets/sampling.py"
+      },
+      {
+        "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "line_end": 106,
+        "line_start": 96,
+        "path": "nexa_data/core/datasets/sampling.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "978f568c294d2882f862a377626dd0d9c238cf381ad1f0c34f1cb250bacfeabb",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

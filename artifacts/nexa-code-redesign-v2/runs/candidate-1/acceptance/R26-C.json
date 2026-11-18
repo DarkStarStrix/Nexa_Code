@@ -1,0 +1,43 @@
+{
+  "id": "R26",
+  "approach": "C",
+  "question": "Where is CommittedCheckpoint defined and how are digest, byte size and progress validated?",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 112.19379199974355,
+  "warm_ms": [
+    112.53387499891687,
+    102.12970799693721
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "definition",
+    "reason": "Exact definition in the selected committed snapshot; context may be truncated.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 25,
+        "end_line": 43,
+        "text": "class CommittedCheckpoint:\n    path: str\n    sha256: str\n    bytes: int\n    step: int\n    publication_state: str = field(default=\"committed_unverified\", init=False)\n\n    def __post_init__(self):\n        if (\n            not isinstance(self.path, str)\n            or not self.path\n            or not isinstance(self.sha256, str)\n            or re.fullmatch(\"[0-9a-f]{64}\", self.sha256) is None\n            or type(self.bytes) is not int\n            or self.bytes < 1\n            or type(self.step) is not int\n            or self.step < 0\n        ):\n            raise ValueError(\"checkpoint reference requires path, complete SHA-256, size and exact progress\")",
+        "anchor_line": 25,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.recovery.CommittedCheckpoint"
+      }
+    ],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_hybrid",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

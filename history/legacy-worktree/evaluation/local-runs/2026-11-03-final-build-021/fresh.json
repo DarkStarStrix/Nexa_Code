@@ -1,0 +1,119 @@
+[
+  {
+    "question": "Which guard catches a second observation with the same ID inside an evaluation bundle, and where is the duplicate constructed?",
+    "gold": [
+      [
+        "tests/evals/test_protocol_core.py",
+        25
+      ],
+      [
+        "nexa_evals/core/evidence.py",
+        79
+      ]
+    ],
+    "complete": false,
+    "response": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "",
+      "status": "unlinked_candidates",
+      "reason": "The assertion and a reachable candidate guard share a diagnostic. Runtime dispatch is unverified.",
+      "excerpts": [
+        {
+          "path": "tests/evals/test_protocol_core.py",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+          "role": "candidate",
+          "anchor_line": 29,
+          "start_line": 26,
+          "end_line": 37,
+          "text": "    with pytest.raises(ValueError):\n        MeasurementRecord(\"o\", \"m\", float(\"nan\")).validate()\n    with pytest.raises(ValueError, match=\"unknown observation\"):\n        EvidenceBundle(\"p\", (observation,), (MeasurementRecord(\"missing\", \"m\", 1.0),)).validate()\n\n\ndef test_local_ledger_fences_stale_resumer(tmp_path: Path) -> None:\n    ledger = LocalLedger(tmp_path, \"run\")\n    first = ledger.acquire_epoch()\n    second = ledger.acquire_epoch()\n    with pytest.raises(LedgerError):\n        ledger.append(first, \"stale\")\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_evals/core/evidence.py",
+          "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+          "role": "candidate",
+          "anchor_line": 86,
+          "start_line": 83,
+          "end_line": 94,
+          "text": "        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")\n\n    def content_identity(self) -> str:\n        self.validate()\n        payload = {\n            \"protocol_id\": self.protocol_id,\n            \"observations\": [asdict(x) for x in self.observations],\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "first": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "scope": "",
+        "parser_failure_count": 0,
+        "status": "unlinked_candidates",
+        "link": null,
+        "assertion_match": {
+          "test_path": "tests/evals/test_protocol_core.py",
+          "target_path": "nexa_evals/core/evidence.py",
+          "assertion_line": 29,
+          "guard_line": 86,
+          "message": "unknown observation",
+          "candidate_route": [
+            "EvidenceBundle.validate"
+          ]
+        },
+        "reason": "The assertion and a reachable candidate guard share a diagnostic. Runtime dispatch is unverified."
+      },
+      "followup": null
+    }
+  },
+  {
+    "question": "Where does validation reject a measurement referencing a missing observation, and which test supplies that reference?",
+    "gold": [
+      [
+        "tests/evals/test_protocol_core.py",
+        29
+      ],
+      [
+        "nexa_evals/core/evidence.py",
+        86
+      ]
+    ],
+    "complete": true,
+    "response": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "",
+      "status": "unlinked_candidates",
+      "reason": "The selected exception block and a raise in the called source are candidates. Runtime behavior is unverified.",
+      "excerpts": [
+        {
+          "path": "tests/evals/test_protocol_core.py",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153",
+          "role": "candidate",
+          "anchor_line": 29,
+          "start_line": 26,
+          "end_line": 37,
+          "text": "    with pytest.raises(ValueError):\n        MeasurementRecord(\"o\", \"m\", float(\"nan\")).validate()\n    with pytest.raises(ValueError, match=\"unknown observation\"):\n        EvidenceBundle(\"p\", (observation,), (MeasurementRecord(\"missing\", \"m\", 1.0),)).validate()\n\n\ndef test_local_ledger_fences_stale_resumer(tmp_path: Path) -> None:\n    ledger = LocalLedger(tmp_path, \"run\")\n    first = ledger.acquire_epoch()\n    second = ledger.acquire_epoch()\n    with pytest.raises(LedgerError):\n        ledger.append(first, \"stale\")\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_evals/core/evidence.py",
+          "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+          "role": "candidate",
+          "anchor_line": 86,
+          "start_line": 83,
+          "end_line": 94,
+          "text": "        for measurement in self.measurements:\n            measurement.validate()\n            if measurement.observation_id not in seen:\n                raise ValueError(f\"measurement references unknown observation: {measurement.observation_id}\")\n            if measurement.protocol_id and measurement.protocol_id != self.protocol_id:\n                raise ValueError(\"measurement protocol does not match bundle\")\n\n    def content_identity(self) -> str:\n        self.validate()\n        payload = {\n            \"protocol_id\": self.protocol_id,\n            \"observations\": [asdict(x) for x in self.observations],\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "first": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "scope": "",
+        "parser_failure_count": 0,
+        "status": "unlinked_candidates",
+        "link": null,
+        "candidate_selection": "traced",
+        "reason": "The selected exception block and a raise in the called source are candidates. Runtime behavior is unverified."
+      },
+      "followup": null
+    }
+  }
+]

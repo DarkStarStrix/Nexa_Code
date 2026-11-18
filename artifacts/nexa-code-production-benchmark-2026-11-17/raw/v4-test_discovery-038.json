@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_bootstrap_estimators.py\":33-40 (anchor 33, blob ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8)\ndef test_constant_paired_difference_has_no_bootstrap_variation():\n    rows = [\n        MeasurementRecord(f\"{g}-{arm}\", \"m\", base + offset, group=g)\n        for g, base in [(\"first\", 0), (\"second\", 100)]\n        for arm, offset in [(\"a\", 3), (\"b\", 0)]\n    ]\n    result = aggregate(MetricDefinition(\"m\", \"delta\", \"paired_difference\"), rows, bootstrap=100, seed=5)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (3, 3, 3)\ntest \"tests/materials/test_nexamat_v35_routed_periodic.py\":141-169 (anchor 141, blob ce855438f2898780fe1e05dc49eefa8c69387bdc)\ndef test_v26_zero_initialized_router_preserves_v25_conservative_surface() -> None:\n    torch = pytest.importorskip(\"torch\")\n    batch = collate_material_records([_row()])\n    v25 = _model(\"metastable_manifold_v25\").eval()\n    v26, report = upgrade_to_routed_periodic_field(v25)\n    v26.eval()\n    assert report[\"missing_keys\"] and all(\n        key.startswith((\"structure_router.\", \"routed_periodic_experts.\")) for key in report[\"missing_keys\"]\n    )\n    assert not report[\"unexpected_keys\"]\n    assert report[\"routed_expert_contract\"] == \"edge_scalar_vector_v2\"\n\n    with torch.no_grad():\n        baseline = _forward(v25, batch)\n        routed = _forward(v26, batch)\n    for key in (\n        \"conservative_energy_per_atom\",\n        \"trajectory_source_forces\",\n        \"fractional_positions\",\n        \"lattice\",\n        \"encoder_site_embedding\",\n        \"stability_context\",\n        \"stability_hull_bin_logits\",\n        \"stability_relaxation_convergence_logits\",\n        \"stability_post_relax_validity_logits\",\n        \"stability_metastable_logits\",\n    ):\n        assert torch.allclose(routed[key], baseline[key], atol=1e-6, rtol=1e-6)\n    assert torch.count_nonzero(routed[\"routed_periodic_adapter_norms\"]) == 0\ntest \"tests/materials/test_nexamat_v4_progressive_campaign.py\":84-91 (anchor 84, blob 52e755e4e15a33ec317cfb901ad1c40427d87643)\ndef test_mechanism_gate_rejects_post_relax_validity_regression() -> None:\n    baseline = _evidence(mean_group=(0.05, 0.20, 0.40, 0.60) * 4, post_valid=0.90)\n    candidate = _evidence(mean_group=(0.03, 0.06, 0.12, 0.30) * 4, post_valid=0.84)\n\n    result = mechanism_gate(baseline, candidate)\n\n    assert result[\"passed\"] is False\n    assert result[\"checks\"][\"post_relax_validity_non_regression\"] is False\ntest \"tests/materials/test_nexamat_metastable_contract.py\":416-449 (anchor 416, blob 8051bf77cf3f8491040de3db88bbcbeae3069036)\ndef test_paired_external_state_uses_stored_time_and_is_deterministic() -> None:\n    import torch\n\n    batch = collate_material_records([_trajectory_row()])\n    assert batch.metadata[\"stable_manifold_profile\"] == [\"semiconductors\"]\n    model = build_material_stable_crystal_generator(\n        hidden_dim=16,\n        latent_dim=8,\n        timesteps=101,\n        max_atomic_number=32,\n        graph_layers=1,\n        radial_basis=8,\n        architecture_name=\"metastable_manifold_v4\",\n    )\n    kwargs = {\n        \"diffusion_noisy_fractional_positions\": batch.diffusion_noisy_fractional_positions,\n        \"diffusion_noisy_lattice\": batch.diffusion_noisy_lattice,\n        \"diffusion_noisy_atomic_numbers\": batch.diffusion_noisy_atomic_numbers,\n    }\n    first = model(batch, diffusion_seed=1, **kwargs)\n    second = model(batch, diffusion_seed=999, **kwargs)\n\n    assert first[\"t_float\"].tolist() == pytest.approx([0.75])\n    assert first[\"coord_noise_sigma\"].tolist() == pytest.approx([0.12])\n    assert first[\"lattice_noise_sigma\"].tolist() == pytest.approx([0.08])\n    assert torch.allclose(first[\"fractional_positions\"], second[\"fractional_positions\"])\n    assert torch.allclose(first[\"lattice\"], second[\"lattice\"])\n    assert torch.allclose(\n        first[\"coord_residual_target\"].sum(dim=1),\n        torch.zeros_like(first[\"coord_residual_target\"].sum(dim=1)),\n        atol=1e-6,\n    )\n    assert first[\"lattice_strain_residual\"].shape == (1, 9)\n    assert first[\"lattice_strain_side\"] == \"left\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/evals/test_bootstrap_estimators.py",
+        "blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "start_line": 33,
+        "end_line": 40,
+        "text": "def test_constant_paired_difference_has_no_bootstrap_variation():\n    rows = [\n        MeasurementRecord(f\"{g}-{arm}\", \"m\", base + offset, group=g)\n        for g, base in [(\"first\", 0), (\"second\", 100)]\n        for arm, offset in [(\"a\", 3), (\"b\", 0)]\n    ]\n    result = aggregate(MetricDefinition(\"m\", \"delta\", \"paired_difference\"), rows, bootstrap=100, seed=5)\n    assert (result.value, result.uncertainty[\"lower\"], result.uncertainty[\"upper\"]) == (3, 3, 3)",
+        "anchor_line": 33,
+        "encoding": "utf-8",
+        "symbol": "test_constant_paired_difference_has_no_bootstrap_variation",
+        "match_terms": [
+          "bootstrap",
+          "difference",
+          "offset",
+          "paired"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_v35_routed_periodic.py",
+        "blob": "ce855438f2898780fe1e05dc49eefa8c69387bdc",
+        "start_line": 141,
+        "end_line": 169,
+        "text": "def test_v26_zero_initialized_router_preserves_v25_conservative_surface() -> None:\n    torch = pytest.importorskip(\"torch\")\n    batch = collate_material_records([_row()])\n    v25 = _model(\"metastable_manifold_v25\").eval()\n    v26, report = upgrade_to_routed_periodic_field(v25)\n    v26.eval()\n    assert report[\"missing_keys\"] and all(\n        key.startswith((\"structure_router.\", \"routed_periodic_experts.\")) for key in report[\"missing_keys\"]\n    )\n    assert not report[\"unexpected_keys\"]\n    assert report[\"routed_expert_contract\"] == \"edge_scalar_vector_v2\"\n\n    with torch.no_grad():\n        baseline = _forward(v25, batch)\n        routed = _forward(v26, batch)\n    for key in (\n        \"conservative_energy_per_atom\",\n        \"trajectory_source_forces\",\n        \"fractional_positions\",\n        \"lattice\",\n        \"encoder_site_embedding\",\n        \"stability_context\",\n        \"stability_hull_bin_logits\",\n        \"stability_relaxation_convergence_logits\",\n        \"stability_post_relax_validity_logits\",\n        \"stability_metastable_logits\",\n    ):\n        assert torch.allclose(routed[key], baseline[key], atol=1e-6, rtol=1e-6)\n    assert torch.count_nonzero(routed[\"routed_periodic_adapter_norms\"]) == 0",
+        "anchor_line": 141,
+        "encoding": "utf-8",
+        "symbol": "test_v26_zero_initialized_router_preserves_v25_conservative_surface",
+        "match_terms": [
+          "baseline",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_v4_progressive_campaign.py",
+        "blob": "52e755e4e15a33ec317cfb901ad1c40427d87643",
+        "start_line": 84,
+        "end_line": 91,
+        "text": "def test_mechanism_gate_rejects_post_relax_validity_regression() -> None:\n    baseline = _evidence(mean_group=(0.05, 0.20, 0.40, 0.60) * 4, post_valid=0.90)\n    candidate = _evidence(mean_group=(0.03, 0.06, 0.12, 0.30) * 4, post_valid=0.84)\n\n    result = mechanism_gate(baseline, candidate)\n\n    assert result[\"passed\"] is False\n    assert result[\"checks\"][\"post_relax_validity_non_regression\"] is False",
+        "anchor_line": 84,
+        "encoding": "utf-8",
+        "symbol": "test_mechanism_gate_rejects_post_relax_validity_regression",
+        "match_terms": [
+          "baseline",
+          "regression"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "blob": "8051bf77cf3f8491040de3db88bbcbeae3069036",
+        "start_line": 416,
+        "end_line": 449,
+        "text": "def test_paired_external_state_uses_stored_time_and_is_deterministic() -> None:\n    import torch\n\n    batch = collate_material_records([_trajectory_row()])\n    assert batch.metadata[\"stable_manifold_profile\"] == [\"semiconductors\"]\n    model = build_material_stable_crystal_generator(\n        hidden_dim=16,\n        latent_dim=8,\n        timesteps=101,\n        max_atomic_number=32,\n        graph_layers=1,\n        radial_basis=8,\n        architecture_name=\"metastable_manifold_v4\",\n    )\n    kwargs = {\n        \"diffusion_noisy_fractional_positions\": batch.diffusion_noisy_fractional_positions,\n        \"diffusion_noisy_lattice\": batch.diffusion_noisy_lattice,\n        \"diffusion_noisy_atomic_numbers\": batch.diffusion_noisy_atomic_numbers,\n    }\n    first = model(batch, diffusion_seed=1, **kwargs)\n    second = model(batch, diffusion_seed=999, **kwargs)\n\n    assert first[\"t_float\"].tolist() == pytest.approx([0.75])\n    assert first[\"coord_noise_sigma\"].tolist() == pytest.approx([0.12])\n    assert first[\"lattice_noise_sigma\"].tolist() == pytest.approx([0.08])\n    assert torch.allclose(first[\"fractional_positions\"], second[\"fractional_positions\"])\n    assert torch.allclose(first[\"lattice\"], second[\"lattice\"])\n    assert torch.allclose(\n        first[\"coord_residual_target\"].sum(dim=1),\n        torch.zeros_like(first[\"coord_residual_target\"].sum(dim=1)),\n        atol=1e-6,\n    )\n    assert first[\"lattice_strain_residual\"].shape == (1, 9)\n    assert first[\"lattice_strain_side\"] == \"left\"",
+        "anchor_line": 416,
+        "encoding": "utf-8",
+        "symbol": "test_paired_external_state_uses_stored_time_and_is_deterministic",
+        "match_terms": [
+          "paired",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

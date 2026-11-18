@@ -1,0 +1,167 @@
+diff --git a/nexa_code/guards.py b/nexa_code/guards.py
+index ac98cdf..541e77d 100644
+--- a/nexa_code/guards.py
++++ b/nexa_code/guards.py
+@@ -213,7 +213,8 @@ def asserted_seeds(sources, rows, question):
+                     for word in tokens(arg.value)
+                 }
+                 covered = question & message_words
+-                if len(covered) < 2 or not (question & literal_words):
++                full_message = message_words and covered == message_words
++                if len(covered) < 2 or not (full_message or question & literal_words):
+                     continue
+                 row = (
+                     os.fsencode(path),
+diff --git a/nexa_code/pairing.py b/nexa_code/pairing.py
+index 89796d6..a3c4599 100644
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -2,6 +2,7 @@
+ 
+ import ast
+ from collections import Counter
++from functools import lru_cache
+ import math
+ import os
+ from pathlib import PurePosixPath
+@@ -91,6 +92,16 @@ def bindings(tree, path):
+     )
+ 
+ 
++def parse_source(path, body):
++    tree = ast.parse(body)
++    return body.split("\n"), tree, *bindings(tree, path)
++
++
++# Import bindings depend on the path. Keep the key content-sensitive and
++# bound both entry count and input size for long-lived MCP processes.
++cached_source = lru_cache(maxsize=48)(parse_source)
++
++
+ class Sources:
+     def __init__(self, db, params):
+         self.db = db
+@@ -110,10 +121,10 @@ class Sources:
+             ).fetchall()
+             source = None
+             if rows:
+-                lines = "\n".join(row[2] for row in rows).split("\n")
++                body = "\n".join(row[2] for row in rows)
+                 try:
+-                    tree = ast.parse("\n".join(lines))
+-                    source = (rows[0][0], lines, tree, *bindings(tree, path))
++                    parse = cached_source if len(body) <= 32768 else parse_source
++                    source = (rows[0][0], *parse(path, body))
+                 except (SyntaxError, ValueError, RecursionError):
+                     pass
+             self.cache[path] = source
+@@ -219,7 +230,7 @@ def implementation_anchor(resolved, question, context, expected):
+     # A re-raising handler is evidence for a failure observed by the test.
+     # Match the written type as a ranking hint, without inferring runtime dispatch.
+     handling = set()
+-    for node in local_nodes(fn):
++    for node in local_nodes(fn) if types else ():
+         if (
+             isinstance(node, ast.ExceptHandler)
+             and node.type
+@@ -296,6 +307,18 @@ def pair_candidates(sources, rows, question, hints, *, include_wrappers=False):
+             continue
+         # Only infer a receiver from a single, unconditional direct constructor assignment.
+         _, stable, local = bindings(test, path)
++        # Direct assignments consumed by a later assertion distinguish the
++        # behavior being checked from fixture setup in the same test.
++        assigned_calls = {}
++        observed_calls = set()
++        for stmt in test.body:
++            if isinstance(stmt, ast.Assign) and isinstance(stmt.value, ast.Call) and len(stmt.targets) == 1:
++                target = stmt.targets[0]
++                if isinstance(target, ast.Name) and target.id in stable:
++                    assigned_calls[target.id] = stmt.value
++            elif isinstance(stmt, ast.Assert):
++                observed_calls.update(assigned_calls[n.id] for n in ast.walk(stmt.test)
++                                      if isinstance(n, ast.Name) and n.id in assigned_calls)
+         instances = {
+             stmt.targets[0].id: (stmt.lineno, dotted(stmt.value.func))
+             for stmt in test.body
+@@ -364,6 +387,15 @@ def pair_candidates(sources, rows, question, hints, *, include_wrappers=False):
+                 - rank / 4
+                 - min(2, abs(call.lineno - row[4]) / 16)
+             )
++            if include_wrappers and call in observed_calls:
++                value += 4
++            if include_wrappers and any(
++                len(tokens(message)) >= 2 and tokens(message) <= question
++                and implrow[6].lstrip().startswith("raise ")
++                and message in implrow[6].lower()
++                for message in expected[0]
++            ):
++                evidence["diagnostic_match"] = True
+             testrow = row
+             if not row[4] - 5 <= call.lineno <= row[4] + 4:
+                 testrow = (
+diff --git a/nexa_code/retrieval.py b/nexa_code/retrieval.py
+index b475e6c..6826688 100644
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -331,13 +331,15 @@ def rank_passages(db, params, match, terms, limit):
+ 
+     # Prioritize executable passages covering several question terms.
+     # Keep original BM25 order as the tie breaker.
++    prefixes = [term[:max(4, len(term) - 2)] for term in terms]
++    lengths = {len(prefix) for prefix in prefixes}
++
+     def relevance(row):
+         path, _, kind, name, start, end, body = row
+         path = os.fsdecode(path)
+         words = set(re.findall(r"[^\W_]+", (body + " " + name).lower()))
+-        overlap = sum(
+-            any(w.startswith(t[: max(4, len(t) - 2)]) for w in words) for t in terms
+-        )
++        available = {word[:size] for word in words for size in lengths}
++        overlap = sum(prefix in available for prefix in prefixes)
+         return (
+             overlap
+             + (5 if end - start < 8 else 1) * (row in exact)
+@@ -445,7 +447,7 @@ def rank_revision(revision, query, scope, limit, *, evidence_only=False):
+             if evidence_only:
+                 sources = Sources(db, params)
+                 pair = best_evidence_pair(sources, seeds, terms, hints)
+-                if not pair or "forwarded_guard" not in pair[2]:
++                if not pair or ("forwarded_guard" not in pair[2] and not pair[2].get("diagnostic_match")):
+                     matched = select_assertion(
+                         sources, pair, rows, tokens(query), hints
+                     )
+diff --git a/tests/test_nexa_code.py b/tests/test_nexa_code.py
+index 57e81fb..baa7e0f 100644
+--- a/tests/test_nexa_code.py
++++ b/tests/test_nexa_code.py
+@@ -66,6 +66,29 @@ class SnapshotTests(unittest.TestCase):
+     def index(self, sha):
+         return build_index(self.config, "demo", sha)
+ 
++    def test_matching_guard_keeps_both_citations_across_changed_snapshot(self):
++        worker = self.repo / "p" / "worker.py"
++        test = self.repo / "p" / "test_worker.py"
++        for message in ("parcel size changed", "parcel digest changed"):
++            worker.write_text(
++                "def load_parcel(parcel):\n"
++                "    if not parcel:\n"
++                f"        raise ValueError('{message}')\n"
++            )
++            test.write_text(
++                "import pytest\nfrom p.worker import load_parcel\n"
++                "def test_changed_parcel():\n"
++                f"    with pytest.raises(ValueError, match='{message}'):\n"
++                "        load_parcel(None)\n"
++            )
++            sha = self.commit()
++            self.index(sha)
++            result = read_evidence(self.config, "demo", sha, f"Where does the parcel loader reject {message}?")
++            excerpts = result["excerpts"]
++            self.assertEqual([h["path"] for h in excerpts], ["p/test_worker.py", "p/worker.py"])
++            self.assertTrue(all(message in h["text"] for h in excerpts))
++            self.assertTrue(result["link"]["diagnostic_match"])
++
+     def test_snapshot_reports_database_access_failure_without_hiding_cause(self):
+         self.index(self.first)
+         error = sqlite3.OperationalError("unable to open database file")

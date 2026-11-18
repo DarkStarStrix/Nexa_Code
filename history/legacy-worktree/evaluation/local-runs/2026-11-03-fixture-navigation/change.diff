@@ -1,0 +1,940 @@
+--- before/nexa_code/mutation_candidates.py
++++ after/nexa_code/mutation_candidates.py
+@@ -37,7 +37,11 @@
+     }
+ 
+     def shared(values):
+-        return sorted(v for v in values - ignore if len(v) >= 4 and any(w.startswith(v) for w in words))
++        return sorted(
++            v
++            for v in values - ignore
++            if len(v) >= 4 and any(w.startswith(v) for w in words)
++        )
+ 
+     return shared(dirs)[:2] or shared(names)[:2]
+ 
+@@ -67,7 +71,11 @@
+             return
+         ip, cls = owner
+         fns = [f for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == tail]
+-        dest = (ip, sources.load(ip), fns[0]) if len(fns) == 1 and not fns[0].decorator_list else None
++        dest = (
++            (ip, sources.load(ip), fns[0])
++            if len(fns) == 1 and not fns[0].decorator_list
++            else None
++        )
+     else:
+         return
+     if dest:
+@@ -75,7 +83,9 @@
+             (
+                 k.value.value
+                 for k in spec.keywords
+-                if k.arg == "match" and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str)
++                if k.arg == "match"
++                and isinstance(k.value, ast.Constant)
++                and isinstance(k.value.value, str)
+             ),
+             None,
+         )
+@@ -86,15 +96,28 @@
+     methods = {"write_bytes", "write_text", "touch", "unlink", "symlink_to"}
+     nodes = list(local_nodes(test))
+     for n in nodes:
+-        if not isinstance(n, ast.Call) or not isinstance(n.func, ast.Attribute) or n.func.attr not in methods:
++        if (
++            not isinstance(n, ast.Call)
++            or not isinstance(n.func, ast.Attribute)
++            or n.func.attr not in methods
++        ):
+             continue
+         literals = {
+-            l.value.lower() for l in ast.walk(n) if isinstance(l, ast.Constant) and isinstance(l.value, str)
++            (
++                value.decode("utf-8", errors="replace")
++                if isinstance(value, bytes)
++                else value
++            ).lower()
++            for node in ast.walk(n)
++            if isinstance(node, ast.Constant)
++            for value in [node.value]
++            if isinstance(value, (str, bytes))
+         }
+         controls = {
+             l.value.lower()
+             for b in nodes
+-            if isinstance(b, ast.If) and any(s.lineno <= n.lineno <= s.end_lineno for s in b.body)
++            if isinstance(b, ast.If)
++            and any(s.lineno <= n.lineno <= s.end_lineno for s in b.body)
+             for l in ast.walk(b.test)
+             if isinstance(l, ast.Constant) and isinstance(l.value, str)
+         }
+@@ -112,16 +135,21 @@
+         re.I,
+     ):
+         return
++    topic = tokens(question)
+     owners = owner_terms(rows, question)
+-    topic = tokens(question)
+-    q = " OR ".join(f'"{w}"' for w in owners)
+-    owner_filter = f"path : ({q}) AND " if owners else ""
+-    hits = lookup(
+-        f'path : tests AND {owner_filter}body : ("write bytes" OR "write text" OR touch OR unlink OR "symlink to") AND ({match})'
++    owner_query = " OR ".join(f'"{word}"' for word in owners)
++    predicate = f'body : ("write bytes" OR "write text" OR touch OR unlink OR "symlink to") AND ({match})'
++    targeted = (
++        lookup(f"path : tests AND path : ({owner_query}) AND {predicate}")
++        if owners
++        else []
++    )
++    hits = list(
++        dict.fromkeys([*targeted[:8], *lookup(f"path : tests AND {predicate}")[:8]])
+     )
+     choices = {}
+     seen = set()
+-    for row in hits[:8]:
++    for row in hits:
+         path = PurePosixPath(os.fsdecode(row[0]))
+         if path.suffix != ".py" or (path, row[3]) in seen:
+             continue
+@@ -130,20 +158,52 @@
+         if not src:
+             continue
+         test = next(
+-            (f for f in src[2].body if isinstance(f, ast.FunctionDef) and f.name == row[3]),
++            (
++                f
++                for f in src[2].body
++                if isinstance(f, ast.FunctionDef) and f.name == row[3]
++            ),
+             None,
+         )
+         if not test:
+             continue
+-        for operation, terms, literals in fixture_operations(test, topic):
++        operations = list(fixture_operations(test, topic))
++        for operation, terms, literals in operations:
+             for ctx in test.body:
+                 if not isinstance(ctx, ast.With) or ctx.lineno <= operation.lineno:
+                     continue
++                receiver = ast.dump(operation.func.value)
++                if any(
++                    operation.lineno < other.lineno < ctx.lineno
++                    and ast.dump(other.func.value) == receiver
++                    for other, _, _ in operations
++                ):
++                    continue
++                repeated = any(
++                    other.lineno < operation.lineno
++                    and ast.dump(other.func.value) == receiver
++                    for other, _, _ in operations
++                )
+                 callee = expected_call(src, path, test, ctx, sources)
+                 if not callee:
+                     continue
+                 (ip, data, fn), exc, msg = callee
+-                for n in local_nodes(fn):
++                nodes = list(local_nodes(fn))
++                calls = {
++                    dotted(node.func) for node in nodes if isinstance(node, ast.Call)
++                }
++                local = bindings(fn, ip)[2]
++                helpers = [
++                    helper
++                    for helper in data[2].body
++                    if isinstance(helper, ast.FunctionDef)
++                    and helper.name in calls & data[4]
++                    and helper.name not in local
++                    and not helper.decorator_list
++                ]
++                for helper in helpers[:6]:
++                    nodes.extend(local_nodes(helper))
++                for n in nodes:
+                     if (
+                         not isinstance(n, ast.Raise)
+                         or not isinstance(n.exc, ast.Call)
+@@ -158,14 +218,41 @@
+                     ]
+                     if msg and not any(msg.lower() in t for t in texts):
+                         continue
+-                    if not msg and not any(
+-                        lit and len(lit) > 3 and lit in text for lit in literals for text in texts
+-                    ):
+-                        continue
+                     context = tokens(" ".join(texts) + " " + fn.name)
++                    literal_match = any(
++                        lit and len(lit) > 3 and lit in text
++                        for lit in literals
++                        for text in texts
++                    )
++                    if not msg and not literal_match:
++                        specific = (context & topic) - {
++                            "test",
++                            "file",
++                            "input",
++                            "output",
++                            "value",
++                            "the",
++                            "and",
++                            "which",
++                        }
++                        if len(specific) < 3:
++                            continue
+                     if len(context & topic) < (2 if msg else 1):
+                         continue
+-                    score = len(context & topic) + len(terms & topic) + len(tokens(test.name) & topic)
++                    score = (
++                        len(context & topic)
++                        + len(terms & topic)
++                        + len(tokens(test.name) & topic)
++                        + repeated
++                    )
++                    start = n.lineno
++                    for branch in nodes:
++                        if isinstance(branch, ast.If) and n in branch.body:
++                            start = max(branch.lineno, n.lineno - 8)
++                    anchor = max(
++                        range(start, n.lineno + 1),
++                        key=lambda line: len(tokens(data[1][line - 1]) & topic),
++                    )
+                     index = ctx.lineno if msg else operation.lineno
+                     hit = (
+                         (*row[:4], index, index, src[1][index - 1]),
+@@ -174,12 +261,12 @@
+                             data[0],
+                             "text",
+                             fn.name,
+-                            n.lineno,
+-                            n.lineno,
+-                            data[1][n.lineno - 1],
++                            anchor,
++                            anchor,
++                            data[1][anchor - 1],
+                         ),
+                     )
+-                    choices[hit] = score
++                    choices[hit] = (bool(msg), literal_match, row in targeted, score)
+     order = sorted(choices, key=choices.get, reverse=True)
+     if order and (len(order) == 1 or choices[order[0]] > choices[order[1]]):
+         return list(order[0])
+@@ -189,7 +276,9 @@
+     """Use a literal asserted on the return value to find the emitting function."""
+     from .assertions import asserted_results
+ 
+-    if not re.search(r"\b(?:diagnostic|validator|validation|report(?:s|ed)?)\b", question, re.I):
++    if not re.search(
++        r"\b(?:diagnostic|validator|validation|report(?:s|ed)?)\b", question, re.I
++    ):
+         return None
+     owners = owner_terms(rows, question)
+     if not owners:
+@@ -205,7 +294,9 @@
+         "does",
+     }
+     query_owner = " OR ".join(f'"{w}"' for w in owners)
+-    hits = lookup(f'path : tests AND path : ({query_owner}) AND body : "assert any" AND ({match})')
++    hits = lookup(
++        f'path : tests AND path : ({query_owner}) AND body : "assert any" AND ({match})'
++    )
+     choices = {}
+     for r in hits:
+         path = PurePosixPath(os.fsdecode(r[0]))
+@@ -213,7 +304,11 @@
+         if not src:
+             continue
+         test = next(
+-            (f for f in src[2].body if isinstance(f, ast.FunctionDef) and f.name == r[3]),
++            (
++                f
++                for f in src[2].body
++                if isinstance(f, ast.FunctionDef) and f.name == r[3]
++            ),
+             None,
+         )
+         if not test:
+@@ -235,7 +330,11 @@
+             if not dest:
+                 continue
+             ip, data, fn = dest
+-            returns = {dotted(node.value) for node in local_nodes(fn) if isinstance(node, ast.Return)}
++            returns = {
++                dotted(node.value)
++                for node in local_nodes(fn)
++                if isinstance(node, ast.Return)
++            }
+             if len(returns) != 1:
+                 continue
+             collection = next(iter(returns))
+@@ -260,7 +359,9 @@
+                     ):
+                         continue
+                     if not any(
+-                        isinstance(v, ast.Constant) and isinstance(v.value, str) and msg in v.value
++                        isinstance(v, ast.Constant)
++                        and isinstance(v.value, str)
++                        and msg in v.value
+                         for v in ast.walk(op.args[0])
+                     ):
+                         continue
+@@ -278,7 +379,11 @@
+                         ),
+                     )
+                     owner_words = tokens(str(ip) + " " + str(path))
+-                    choices[pair] = 2 * len(shared - owner_words) + len(shared) + len(owner_words & topic)
++                    choices[pair] = (
++                        2 * len(shared - owner_words)
++                        + len(shared)
++                        + len(owner_words & topic)
++                    )
+     order = sorted(choices, key=choices.get, reverse=True)
+     if order and (len(order) == 1 or choices[order[0]] > choices[order[1]]):
+         return list(order[0])
+--- before/nexa_code/observed_candidates.py
++++ after/nexa_code/observed_candidates.py
+@@ -87,7 +87,11 @@
+             continue
+         calls = [assigned[s.value.id] for s in subs]
+         name = dotted(calls[0].func)
+-        if name != dotted(calls[1].func) or name not in src[3] or name in bindings(test, path)[2]:
++        if (
++            name != dotted(calls[1].func)
++            or name not in src[3]
++            or name in bindings(test, path)[2]
++        ):
+             continue
+         if max(c.end_lineno for c in calls) >= check.lineno:
+             continue
+@@ -109,7 +113,15 @@
+                 check.lineno,
+                 src[1][check.lineno - 1],
+             ),
+-            (os.fsencode(ip), oid, "text", fn.name, start, end, "\n".join(body[start - 1 : end])),
++            (
++                os.fsencode(ip),
++                oid,
++                "text",
++                fn.name,
++                start,
++                end,
++                "\n".join(body[start - 1 : end]),
++            ),
+         )
+ 
+ 
+@@ -118,11 +130,17 @@
+         return
+     for call, exc, msg in asserted_messages(test, lines=src[1], quoted=True):
+         name = dotted(call.func)
+-        if name not in src[3] or name in bindings(test, path)[2] or not ("'" in msg or '"' in msg):
++        if (
++            name not in src[3]
++            or name in bindings(test, path)[2]
++            or not ("'" in msg or '"' in msg)
++        ):
+             continue
+         owner = imported_class(sources, src[3][name])
+         if owner:
+-            pair = constructor_from_owner(sources, path, owner[0], owner[1].name, topic, lookup)
++            pair = constructor_from_owner(
++                sources, path, owner[0], owner[1].name, topic, lookup
++            )
+             if pair:
+                 yield (pair[:2], pair[2])
+     for ctx in test.body:
+@@ -146,7 +164,11 @@
+         if not literals:
+             continue
+         for n in local_nodes(fn):
+-            if not isinstance(n, ast.Raise) or not isinstance(n.exc, ast.Call) or dotted(n.exc.func) != exc:
++            if (
++                not isinstance(n, ast.Raise)
++                or not isinstance(n.exc, ast.Call)
++                or dotted(n.exc.func) != exc
++            ):
+                 continue
+             if not any(
+                 v in lit.value
+@@ -185,14 +207,20 @@
+         if not src:
+             continue
+         for test in src[2].body:
+-            if not isinstance(test, ast.FunctionDef) or not test.name.startswith("test_"):
++            if not isinstance(test, ast.FunctionDef) or not test.name.startswith(
++                "test_"
++            ):
+                 continue
+             shared = topic & tokens(str(p) + " " + test.name)
+             if len(shared) < 2:
+                 continue
++            for pair in selected_inputs(sources, p, src, test, topic):
++                found[pair] = (len(shared), None)
+             for pair in compared_returns(sources, p, src, test, topic):
+                 found[pair] = (len(shared), None)
+-            for pair, proof in exception_observations(sources, p, src, test, topic, lookup):
++            for pair, proof in exception_observations(
++                sources, p, src, test, topic, lookup
++            ):
+                 found[tuple(pair)] = (len(shared), proof)
+     order = sorted(found, key=lambda p: found[p][0], reverse=True)
+     if order and (len(order) == 1 or found[order[0]][0] > found[order[1]][0]):
+@@ -212,7 +240,9 @@
+         if not src:
+             continue
+         for test in src[2].body:
+-            if not isinstance(test, ast.FunctionDef) or not test.name.startswith("test_"):
++            if not isinstance(test, ast.FunctionDef) or not test.name.startswith(
++                "test_"
++            ):
+                 continue
+             key = (path, test.lineno)
+             if key in seen or not test.lineno <= row[4] <= test.end_lineno:
+@@ -223,12 +253,20 @@
+                 continue
+             local = bindings(test, path)[2]
+             for stmt in test.body:
+-                if not (isinstance(stmt, ast.Assert) and isinstance(stmt.test, ast.Compare)
+-                        and len(stmt.test.ops) == 1 and isinstance(stmt.test.ops[0], ast.Eq)):
++                if not (
++                    isinstance(stmt, ast.Assert)
++                    and isinstance(stmt.test, ast.Compare)
++                    and len(stmt.test.ops) == 1
++                    and isinstance(stmt.test.ops[0], ast.Eq)
++                ):
+                     continue
+                 call, expected = stmt.test.left, stmt.test.comparators[0]
+-                if not (isinstance(call, ast.Call) and isinstance(expected, ast.Constant)
+-                        and isinstance(expected.value, str) and len(expected.value) >= 4):
++                if not (
++                    isinstance(call, ast.Call)
++                    and isinstance(expected, ast.Constant)
++                    and isinstance(expected.value, str)
++                    and len(expected.value) >= 4
++                ):
+                     continue
+                 name = dotted(call.func)
+                 if name not in src[3] or name in local:
+@@ -247,23 +285,123 @@
+                     if name in stable:
+                         callbacks.add(name)
+                     head, _, attr = name.partition(".")
+-                    if (data[3].get(head) == "re" and attr == "sub"
+-                            and head not in bindings(fn, ip)[2] and len(node.args) >= 2):
++                    if (
++                        data[3].get(head) == "re"
++                        and attr == "sub"
++                        and head not in bindings(fn, ip)[2]
++                        and len(node.args) >= 2
++                    ):
+                         callbacks.add(dotted(node.args[1]))
+                 for helper in fn.body:
+-                    if (isinstance(helper, ast.FunctionDef) and helper.name in callbacks & stable
+-                            and not helper.decorator_list):
++                    if (
++                        isinstance(helper, ast.FunctionDef)
++                        and helper.name in callbacks & stable
++                        and not helper.decorator_list
++                    ):
+                         nodes.extend(local_nodes(helper))
+                 for node in nodes:
+-                    if not (isinstance(node, ast.Return) and isinstance(node.value, ast.Constant)
+-                            and isinstance(node.value.value, str) and len(node.value.value) >= 4
+-                            and node.value.value in expected.value):
++                    if not (
++                        isinstance(node, ast.Return)
++                        and isinstance(node.value, ast.Constant)
++                        and isinstance(node.value.value, str)
++                        and len(node.value.value) >= 4
++                        and node.value.value in expected.value
++                    ):
+                         continue
+                     pair = (
+-                        (row[0], src[0], "text", test.name, stmt.lineno, stmt.end_lineno, src[1][stmt.lineno - 1]),
+-                        (os.fsencode(ip), data[0], "text", fn.name, node.lineno, node.lineno, data[1][node.lineno - 1]),
++                        (
++                            row[0],
++                            src[0],
++                            "text",
++                            test.name,
++                            stmt.lineno,
++                            stmt.end_lineno,
++                            src[1][stmt.lineno - 1],
++                        ),
++                        (
++                            os.fsencode(ip),
++                            data[0],
++                            "text",
++                            fn.name,
++                            node.lineno,
++                            node.lineno,
++                            data[1][node.lineno - 1],
++                        ),
+                     )
+                     found[pair] = len(shared)
+     order = sorted(found, key=found.get, reverse=True)
+     if order and (len(order) == 1 or found[order[0]] > found[order[1]]):
+         return list(order[0])
++
++
++def selected_inputs(sources, path, src, test, topic):
++    """Locate the input-key read named by a test's asserted source metadata."""
++    stable = bindings(test, path)[1]
++    assigned = {
++        stmt.targets[0].id: stmt.value
++        for stmt in test.body
++        if isinstance(stmt, ast.Assign)
++        and len(stmt.targets) == 1
++        and isinstance(stmt.targets[0], ast.Name)
++        and stmt.targets[0].id in stable
++        and isinstance(stmt.value, ast.Call)
++    }
++    for check in test.body:
++        if not (
++            isinstance(check, ast.Assert)
++            and isinstance(check.test, ast.Compare)
++            and len(check.test.ops) == 1
++            and isinstance(check.test.ops[0], ast.Eq)
++        ):
++            continue
++        value, expected = check.test.left, check.test.comparators[0]
++        if not (
++            isinstance(value, ast.Subscript)
++            and isinstance(expected, ast.Constant)
++            and isinstance(expected.value, str)
++            and len(tokens(expected.value) & topic) >= 2
++        ):
++            continue
++        while isinstance(value, ast.Subscript):
++            value = value.value
++        if not isinstance(value, ast.Name) or value.id not in assigned:
++            continue
++        call = assigned[value.id]
++        name = dotted(call.func)
++        if (
++            call.end_lineno >= check.lineno
++            or name not in src[3]
++            or name in bindings(test, path)[2]
++        ):
++            continue
++        target = from_module(sources, src[3][name])
++        if not target:
++            continue
++        ip, data, fn = target
++        inputs = {arg.arg for arg in fn.args.args} & bindings(fn, ip)[1]
++        reads = [
++            node
++            for node in local_nodes(fn)
++            if isinstance(node, ast.Call)
++            and isinstance(node.func, ast.Attribute)
++            and node.func.attr == "get"
++            and dotted(node.func.value) in inputs
++            and node.args
++            and isinstance(node.args[0], ast.Constant)
++            and node.args[0].value == expected.value
++        ]
++        if len(reads) != 1:
++            continue
++        line = reads[0].lineno
++        yield (
++            (
++                os.fsencode(path),
++                src[0],
++                "text",
++                test.name,
++                check.lineno,
++                check.end_lineno,
++                src[1][check.lineno - 1],
++            ),
++            (os.fsencode(ip), data[0], "text", fn.name, line, line, data[1][line - 1]),
++        )
+--- before/nexa_code/obligations.py
++++ after/nexa_code/obligations.py
+@@ -9,6 +9,18 @@
+ 
+ 
+ def unsupported_action(sources, rows, question):
++    evidence = tokens(" ".join(row[6] + " " + row[3] for row in rows[:2]))
++    replacement = re.search(
++        r"\baccept\w*\s+(?:a|an)\s+([a-z ]+?)\s+instead of\b", question, re.I
++    )
++    destination = re.search(
++        r"\bsend\w*\b.*?\bto\s+(?:a|an)\s+([a-z ]+)[?.]?$", question, re.I
++    )
++    for requirement in (replacement, destination):
++        if requirement:
++            needed = tokens(requirement[1]) - {"the", "and"}
++            if needed and not needed <= evidence:
++                return "The selected passages do not establish the requested replacement or destination."
+     requested = re.search(
+         r"\b(queue|queues|send|sends|open|opens)\s+(?:a|an)\s+"
+         r"([a-z]+(?:\s+[a-z]+){0,2}?)(?=\s+(?:when|for|after|before|to)\b|[?.]|$)",
+@@ -21,8 +33,12 @@
+         evidence = tokens(" ".join(row[6] + " " + row[3] for row in rows[:2]))
+         if needed and not needed <= evidence:
+             return "The selected passages do not establish the requested action and its object."
+-    follows = re.search(r"\b(?:follows?|traverses?)\s+(?:file\s+)?symlinks?\b", question, re.I)
+-    if not follows or re.search(r"\b(?:not|never|refuse\w*|reject\w*|prevent\w*)\b", question, re.I):
++    follows = re.search(
++        r"\b(?:follows?|traverses?)\s+(?:file\s+)?symlinks?\b", question, re.I
++    )
++    if not follows or re.search(
++        r"\b(?:not|never|refuse\w*|reject\w*|prevent\w*)\b", question, re.I
++    ):
+         return None
+     for row in rows[:2]:
+         path = PurePosixPath(os.fsdecode(row[0]))
+@@ -34,8 +50,20 @@
+         for node in ast.walk(src[2]):
+             if not isinstance(node, ast.If) or not row[4] <= node.lineno <= row[5]:
+                 continue
+-            terms = node.test.values if isinstance(node.test, ast.BoolOp) and isinstance(node.test.op, ast.Or) else [node.test]
+-            if any(isinstance(term, ast.Call) and dotted(term.func).endswith(".is_symlink")
+-                   for term in terms) and len(node.body) == 1 and isinstance(node.body[0], ast.Continue):
++            terms = (
++                node.test.values
++                if isinstance(node.test, ast.BoolOp)
++                and isinstance(node.test.op, ast.Or)
++                else [node.test]
++            )
++            if (
++                any(
++                    isinstance(term, ast.Call)
++                    and dotted(term.func).endswith(".is_symlink")
++                    for term in terms
++                )
++                and len(node.body) == 1
++                and isinstance(node.body[0], ast.Continue)
++            ):
+                 return "The candidate skips symlinks; it does not establish the requested traversal."
+     return None
+--- before/tests/test_input_evidence.py
++++ after/tests/test_input_evidence.py
+@@ -0,0 +1,139 @@
++import unittest
++from pathlib import PurePosixPath
++
++from nexa_code.observed_candidates import selected_inputs
++from nexa_code.mutation_candidates import mutation_candidates
++from nexa_code.obligations import unsupported_action
++from nexa_code.pairing import tokens
++from test_candidate_selection import SourceFiles
++
++
++class InputEvidenceTests(unittest.TestCase):
++    def test_metadata_key_points_to_input_read_and_rejects_ambiguous_reads(self):
++        test = (
++            "from metrics import report\ndef test_force_metrics():\n"
++            '    result = report({})\n    assert result["source"]["cosine"] == "stable_force_cosine"'
++        )
++        for extra, count in [
++            ("", 1),
++            ('    another = row.get("stable_force_cosine")\n', 0),
++        ]:
++            impl = (
++                'def report(row):\n    value = row.get("stable_force_cosine", row.get("force_cosine"))\n'
++                + extra
++                + '    return {"source": {"cosine": "stable_force_cosine"}}'
++            )
++            files = SourceFiles({"test_metrics.py": test, "metrics.py": impl})
++            path = PurePosixPath("test_metrics.py")
++            source = files.load(path)
++            pairs = list(
++                selected_inputs(
++                    files,
++                    path,
++                    source,
++                    source[2].body[1],
++                    tokens("Which stable force cosine is selected?"),
++                )
++            )
++            self.assertEqual(len(pairs), count)
++            if pairs:
++                self.assertEqual((pairs[0][0][4], pairs[0][1][4]), (4, 2))
++
++    def test_bytes_mutation_can_reach_a_called_local_helper(self):
++        text = (
++            "import pytest\nfrom restore import adopt\ndef test_campaign_restore():\n"
++            '    path.write_bytes(b"tampered")\n    with pytest.raises(ValueError):\n        adopt(path)'
++        )
++        impl = (
++            "def verify(path):\n    if path.hash != expected:\n"
++            '        raise ValueError("campaign source data identity mismatch")\n'
++            "def adopt(path):\n    verify(path)"
++        )
++        row = (b"test_restore.py", "test", "text", "test_campaign_restore", 4, 6, text)
++        for invoked in (True, False):
++            files = SourceFiles(
++                {
++                    "test_restore.py": text,
++                    "restore.py": impl
++                    if invoked
++                    else impl.replace("    verify(path)", "    return path"),
++                }
++            )
++            pair = mutation_candidates(
++                files,
++                [row],
++                "Which campaign source data identity check rejects tampered input?",
++                '"tampered"',
++                lambda q: [row],
++            )
++            self.assertEqual(bool(pair), invoked)
++            if pair:
++                self.assertEqual((pair[0][4], pair[1][4]), (4, 3))
++
++    def test_unknown_replacement_and_destination_are_not_supported_by_subject_overlap(
++        self,
++    ):
++        source = 'def read():\n    return dataset.load("unknown")'
++        row = (b"reader.py", "blob", "text", "read", 1, 2, source)
++        files = SourceFiles({"reader.py": source})
++        for query in [
++            "Where does this accept a voiceprint instead of checking a digest?",
++            "Where does this send an unknown dataset to a remote repair service?",
++        ]:
++            self.assertIsNotNone(unsupported_action(files, [row], query))
++        present = (
++            *row[:6],
++            "def read():\n    return remote_repair_service.send(dataset)",
++        )
++        self.assertIsNone(
++            unsupported_action(
++                files, [present], "Where does it send data to a remote repair service?"
++            )
++        )
++
++    def test_latest_write_is_selected_and_literal_beats_topic_only(self):
++        repeated = (
++            "import pytest\nfrom restore import adopt\ndef test_campaign_restore():\n"
++            '    path.write_bytes(b"original")\n    path.write_bytes(b"tampered")\n'
++            "    with pytest.raises(ValueError):\n        adopt(path)"
++        )
++        impl = (
++            "def adopt(path):\n    if path.hash != expected:\n"
++            '        raise ValueError("campaign source data identity mismatch")'
++        )
++        files = SourceFiles({"test_restore.py": repeated, "restore.py": impl})
++        row = (
++            b"test_restore.py",
++            "test",
++            "text",
++            "test_campaign_restore",
++            4,
++            7,
++            repeated,
++        )
++        pair = mutation_candidates(
++            files,
++            [row],
++            "Which campaign source data identity check rejects changed input bytes?",
++            '"campaign"',
++            lambda q: [row],
++        )
++        self.assertIsNotNone(pair)
++        self.assertEqual(pair[0][4], 5)
++        text = (
++            "import pytest\nfrom store import load\ndef test_evidence_artifact():\n"
++            '    path.write_text("{}")\n    (root / "unexpected").touch()\n'
++            "    with pytest.raises(ValueError):\n        load(path)"
++        )
++        impl = 'def load(path):\n    raise ValueError("unexpected evidence artifact contents")'
++        files = SourceFiles({"test_store.py": text, "store.py": impl})
++        row = (b"test_store.py", "test", "text", "test_evidence_artifact", 4, 7, text)
++        pair = mutation_candidates(
++            files,
++            [row],
++            "Which evidence artifact check rejects an unexpected file?",
++            '"evidence"',
++            lambda q: [row],
++        )
++        self.assertIsNotNone(pair)
++        self.assertEqual(pair[0][4], 5)
+--- before/evaluation/real_repo_acceptance_v2.json
++++ after/evaluation/real_repo_acceptance_v2.json
+@@ -0,0 +1,149 @@
++{
++  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
++  "created_utc": "2026-11-04T00:31:50.078901+00:00",
++  "cases": [
++    {
++      "id": "checkpoint-replacement",
++      "kind": "pair",
++      "scope": "",
++      "q": "If serializing a replacement training checkpoint raises, which save path leaves the existing checkpoint readable, and which regression checks both its bytes and restored weight?",
++      "literal": "staged.replace",
++      "gold": [
++        {
++          "role": "test",
++          "path": "tests/training/test_checkpoint_failure_paths.py",
++          "line": 19,
++          "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
++          "text": "    assert path.read_bytes() == previous"
++        },
++        {
++          "role": "implementation",
++          "path": "nexa_train/core/training/checkpoint.py",
++          "line": 26,
++          "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
++          "text": "        staged.replace(path)"
++        }
++      ]
++    },
++    {
++      "id": "image-removal",
++      "kind": "pair",
++      "scope": "",
++      "q": "When a project image asks to remove protected distributions or a malformed name, which validation rejects the recipe, and which parameterized regression exercises those inputs?",
++      "literal": "distribution removal",
++      "gold": [
++        {
++          "role": "test",
++          "path": "tests/repo/test_project_image_spec.py",
++          "line": 84,
++          "blob": "f8590499b00ee67d2712f9532c4087614e749538",
++          "text": "    with pytest.raises(ValueError, match=\"distribution removal\"):"
++        },
++        {
++          "role": "implementation",
++          "path": "nexa_infra/docker/project_spec.py",
++          "line": 54,
++          "blob": "603780848da40cf5fed36063da1cc7b3895634ea",
++          "text": "        raise ValueError(\"invalid or protected distribution removal\")"
++        }
++      ]
++    },
++    {
++      "id": "cache-expiry",
++      "kind": "pair",
++      "scope": "",
++      "q": "Where does the embedding cache discard an entry after its TTL has elapsed, and which test verifies that an expired cached vector cannot be retrieved?",
++      "literal": "self.ttl",
++      "gold": [
++        {
++          "role": "test",
++          "path": "tests/inference/test_inference_features.py",
++          "line": 65,
++          "blob": "3d07d4391815bf339e43b512486b0445e949240a",
++          "text": "    assert cache.get(\"b\") is None  # expired by TTL"
++        },
++        {
++          "role": "implementation",
++          "path": "nexa_inference/spectral/caching.py",
++          "line": 24,
++          "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
++          "text": "        if time.time() - timestamp > self.ttl:"
++        }
++      ]
++    },
++    {
++      "id": "stream-readiness",
++      "kind": "pair",
++      "scope": "",
++      "q": "Before freezing scientific stream exclusions, where is an incomplete shard inventory refused, and which test supplies fewer shards than expected?",
++      "literal": "complete pinned inventory",
++      "gold": [
++        {
++          "role": "test",
++          "path": "tests/nexa_sci/test_stream_selection.py",
++          "line": 38,
++          "blob": "ea149b04bcecd3da7a97f4b8f7d4987d8040c66e",
++          "text": "    with pytest.raises(ValueError, match=\"complete\"):"
++        },
++        {
++          "role": "implementation",
++          "path": "nexa_data/adapters/nexa_sci/stream_selection.py",
++          "line": 14,
++          "blob": "8e2cd44eb0843852e2a726c437dd2090e57feb4c",
++          "text": "        raise ValueError(\"complete pinned inventory required before freezing exclusions\")"
++        }
++      ]
++    },
++    {
++      "id": "cancel-ownership",
++      "kind": "pair",
++      "scope": "",
++      "q": "If stopping a running workflow cannot confirm that computation ended, where does cancellation retain ownership, and which regression verifies the resources remain allocated for a retry?",
++      "literal": "stop did not confirm",
++      "gold": [
++        {
++          "role": "test",
++          "path": "tests/workflows/test_artifact_and_cancellation_integrity.py",
++          "line": 115,
++          "blob": "ffbf2c067e597a40d3daf255cf75789a79da50af",
++          "text": "    assert len(scheduler.broker.active(inventory)) == 1"
++        },
++        {
++          "role": "implementation",
++          "path": "nexa_compute/workflows/scheduler.py",
++          "line": 158,
++          "blob": "c33c187bce103e646cdba00c5b2867ae342d061e",
++          "text": "                        raise RuntimeError(\"stop did not confirm workload cessation\")"
++        }
++      ]
++    },
++    {
++      "id": "foreign-cache",
++      "kind": "outside",
++      "scope": "nexa_models",
++      "q": "Within this package, where does the embedding cache discard entries whose TTL has elapsed?",
++      "literal": "self.ttl",
++      "gold": [
++        {
++          "role": "implementation",
++          "path": "nexa_inference/spectral/caching.py",
++          "line": 24,
++          "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
++          "text": "        if time.time() - timestamp > self.ttl:"
++        }
++      ]
++    },
++    {
++      "id": "cache-sliding-expiry",
++      "kind": "absent",
++      "scope": "nexa_inference/spectral",
++      "q": "Which embedding cache get branch resets the insertion timestamp on every successful hit so its TTL starts again?",
++      "literal": "sliding expiration",
++      "gold": []
++    }
++  ],
++  "design": "Five previously unqueried behaviors across training, infrastructure, inference, data and workflow ownership. Gold pinned by direct Git inspection before retrieval. Two excerpts of up to 12 lines, 8192 bytes. Pass: at least 4/5 complete pairs, both controls empty, every prior gold retained. No tuning on this set before qualification.",
++  "negative_evidence": {
++    "cache-sliding-expiry": "EmbeddingCache.get reads the insertion timestamp, deletes expired values, then updates LRU order only. Only set writes (time.time(), embedding). This control tests a plausible but absent sliding-expiry contract, not a nonsensical request."
++  }
++}
+--- before/evaluation/REAL_REPO_EVAL.md
++++ after/evaluation/REAL_REPO_EVAL.md
+@@ -1,11 +1,11 @@
+ # Nexa_Code 23-pair goal and real repository qualification
+ 
+-By November 10, 2026, America/New_York, a single compact read_evidence call must return both pinned lines for all 23 frozen scale questions on each of the three existing snapshots. Today it returns 18/23 on each. For any claimed improvement, compare the full per-question results, including partial hits and controls. A preserved aggregate can hide a lost case.
++By November 10, 2026, America/New_York, a single compact read_evidence call must return both pinned lines for all 23 frozen scale questions on each of the three existing snapshots. At goal creation it returned 18/23 on each. For any claimed improvement, compare the full per-question results, including partial hits and controls. A preserved aggregate can hide a lost case.
+ 
+ | Gate | Real repository | 1M-line fixture | 2M-line fixture |
+ |---|---:|---:|---:|
+ | Warm p95 ceiling, ms | 115 | 155 | 280 |
+-| Current paired warm p95, ms | 102.5 | 141.0 | 256.3 |
++| Goal-start paired warm p95, ms | 102.5 | 141.0 | 256.3 |
+ | Whole-repository complete pairs required | 26/26 | 26/26 | 26/26 |
+ | Minimum older stress complete pairs | 23/32 | 24/32 | 24/32 |
+ 
+@@ -46,3 +46,11 @@
+ ## First acceptance attempt, November 3
+ 
+ The source-navigation candidate met 23/23 at all three sizes and preserved the frozen correctness and latency gates. Its first acceptance run found 1/5 complete pairs and abstained on 1/2 controls. The full goal remains open. The detailed evidence is in local-runs/2026-11-03-source-navigation/REPORT.md. This acceptance set is now exposed. Preserve it as regression evidence when using its failures to improve the engine, and freeze a new independent set before the next qualification.
++
++## Fixture-navigation progress and replacement qualification, November 3
++
++The next candidate preserved 23/23 scale pairs and all previous gold hits at all sizes. Paired warm workflow p95 was 93.6/143.7/270.1 ms. A separate read_evidence replay verified identical first-two anchors for all 81 question/size combinations; the paired timing remains a workflow measurement, not an MCP round trip.
++
++After using acceptance-v1 failures for development, that exposed set improved to 4/5 complete pairs and 2/2 empty controls. The original development set remained 1/5, with 1/2 controls empty. Neither is independent qualification. The new real_repo_acceptance_v2.json was pinned before querying and returned 3/5 complete pairs, with 1/2 controls empty. It failed the 80% plus all-controls gate. MCP round-trip p95 on v2 was 89.7 ms; seeded Git had no complete pair, all five partial pairs, both controls empty, and p95 73.4 ms. Both arms were stable with no tool errors across three measured repetitions.
++
++The v2 suite covers checkpoint replacement, image-input validation, embedding-cache expiry, incomplete stream inventory and unconfirmed workflow cancellation. It also checks an out-of-scope cache query and the unsupported claim that cache hits restart TTL. Cache expiry selected workflow scheduling, cancellation selected runtime storage, and the TTL-reset control returned related but unsupported excerpts. Preserve v2 as development if using these failures for a fix, then freeze a new acceptance set. Complete evidence is in local-runs/2026-11-03-fixture-navigation/REPORT.md. The full goal remains active.
+--- before/evaluation/stress_replay.py
++++ after/evaluation/stress_replay.py
+@@ -22,6 +22,7 @@
+ 
+ 
+ REAL_REPO_MANIFESTS = {
++    "real_repo_acceptance_v2.json": "f8a8834f924a44b57e00b139cb2a178c28cbd70bf191462245f51bb9d8df4e14",
+     "real_repo_development_v1.json": "47e213b880cec65a68f1f047b892ceb948f3fdd77b00480a797750bd4702181c",
+     "real_repo_acceptance_v1.json": "5e4af022e5f8bfadb26a7b25fb757eb679b3a1d3c91517305bce8c7fe7225eef",
+ }

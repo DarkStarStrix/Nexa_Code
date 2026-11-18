@@ -1,0 +1,59 @@
+--- a/nexa_code/obligations.py
++++ b/nexa_code/obligations.py
+@@ -11,6 +11,9 @@
+ def unsupported_action(sources, rows, question):
+     removal_claim = re.search(r"\bby\s+(?:deleting|removing|pruning)\b", question, re.I)
+     if removal_claim and not re.search(r"\b(?:not|never)\s+by\b", question, re.I):
++        paths = [PurePosixPath(os.fsdecode(row[0])) for row in rows[:2]]
++        if paths and all(path.name.startswith("test_") or "tests" in path.parts for path in paths):
++            return "Test-only candidates do not establish the requested implementation removal operation."
+         for row in rows[:2]:
+             path = PurePosixPath(os.fsdecode(row[0]))
+             if path.suffix != ".py" or path.name.startswith("test_") or "tests" in path.parts:
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -323,6 +323,7 @@
+ 
+ def rank_passages(db, params, match, terms, limit, primary=None):
+     rows, count, common_terms = primary if primary is not None else lexical_pool(db,params,match,terms,limit)
++    rows = list(rows)
+     # Exact method names are useful even when the surrounding code uses different vocabulary.
+     named = ranked_definitions(db, params, terms, count, common_terms)
+     exact = [row for row in named if row[3].rsplit(".", 1)[-1].lower() in terms]
+@@ -495,7 +496,9 @@
+                 )
+         elif limit >= 2 and not early:
+             hints = {word.lower() for word in re.findall(r"\b[A-Z]{2,}\b", query)}
+-            seeds = rows[:12]
++            lexical_tests = [row for row in primary[0][:12]
++                             if PurePosixPath(os.fsdecode(row[0])).name.startswith("test_")] if primary else []
++            seeds = list(dict.fromkeys([*lexical_tests, *rows[:12]]))
+             if hints:
+                 exact_hint = " OR ".join(f'"{term}"' for term in sorted(hints))
+                 seed_match = (
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -388,10 +388,6 @@
+         )
+         context = tokens(nearby)
+         shared = question & tokens(str(path) + " " + test.name + " " + nearby)
+-        if hints and not hints.intersection(
+-            tokens(str(path) + " " + test.name + " " + nearby)
+-        ):
+-            continue
+         if not shared or (len(shared) < 2 and not include_wrappers):
+             continue
+         # Only infer a receiver from a single, unconditional direct constructor assignment.
+@@ -441,6 +437,12 @@
+             if not resolved:
+                 continue
+             impl, oid, lines, fn = resolved
++            if hints and not hints.intersection(tokens(str(path) + " " + test.name + " " + nearby
++                                                       + " " + str(impl) + " " + " ".join(lines[fn.lineno-1:fn.end_lineno]))):
++                continue
++            source_topic = question & tokens(str(impl) + " " + fn.name + " " + " ".join(lines[fn.lineno-1:fn.end_lineno]))
++            if len(shared) < 2 and len(source_topic) >= 3:
++                shared = shared | source_topic
+             expected = expected_errors(test, call)
+             evidence = dict(
+                 test_path=str(path),

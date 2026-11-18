@@ -1,0 +1,30 @@
+{
+  "case": "F05",
+  "frozen_result": "fail, retained",
+  "finding": "Incomplete gold alternatives: a returned test checks tampered checkpoint rejection and unchanged model state. It satisfies the user request even though the key selected a different test.",
+  "alternative": {
+    "role": "test",
+    "path": "tests/training/test_shared_checkpoint.py",
+    "blob": "a53f2ee8d1049828225e4af9f70444a008b553ba",
+    "start_line": 93,
+    "end_line": 123,
+    "text": "def test_checkpoint_tampering_rejects_incomplete_state(tmp_path, fault):\n    def worker(context):\n        model = torch.nn.Linear(2, 2)\n        optimizer = torch.optim.AdamW(model.parameters())\n        artifact = context.save_checkpoint(\n            tmp_path / \"state.pt\", model, optimizer, step=0, cursor={}, identity={\"fixture\": \"bad\"}\n        )\n        path = Path(artifact.path)\n        if fault == \"truncated\":\n            path.write_bytes(b\"truncated\")\n            bad = artifact\n        else:\n            state = torch.load(path, weights_only=True)\n            if fault == \"contributors\":\n                state[\"contributors_by_rank\"] = [{}, {}]\n            if fault == \"rank_buffers\":\n                state[\"buffers_by_rank\"] = []\n            if fault == \"rank_rng\":\n                del state[\"rng_by_rank\"]\n            if fault == \"unknown\":\n                state[\"schema\"] = \"unknown\"\n            if fault == \"optimizer\":\n                state[\"optimizer\"] = {}\n            torch.save(state, path)\n            bad = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, 0)\n        before = {key: value.clone() for key, value in model.state_dict().items()}\n        with pytest.raises(ValueError):\n            context.restore_checkpoint(bad, model, optimizer, identity={\"fixture\": \"bad\"})\n        assert all(torch.equal(value, before[key]) for key, value in model.state_dict().items())\n\n    run_distributed_training(DistributedTrainingSpec(1, 4, 2), worker)",
+    "anchor_line": 93,
+    "encoding": "utf-8",
+    "symbol": "test_checkpoint_tampering_rejects_incomplete_state",
+    "match_terms": [
+      "checkpoint",
+      "model"
+    ],
+    "operations": [
+      "validate"
+    ],
+    "context_truncated": false
+  },
+  "raw_score_not_rewritten": true,
+  "supplemental_score": {
+    "passed": 50,
+    "total": 52
+  },
+  "independent_judge": false
+}

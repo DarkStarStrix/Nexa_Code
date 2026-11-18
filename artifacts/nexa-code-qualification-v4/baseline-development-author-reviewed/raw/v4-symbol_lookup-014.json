@@ -1,0 +1,73 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/qa/schema.py\":52-73 (anchor 52, blob 1b54290551d48532d514409fae0ec422dc80d503)\ndef validate_jsonl_file(\n    path: Path,\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate a JSONL document against simple schema constraints.\"\"\"\n\n    records: list[Mapping[str, object]] = []\n    with Path(path).open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            line = line.strip()\n            if not line:\n                continue\n            try:\n                payload = json.loads(line)\n            except json.JSONDecodeError as exc:\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: invalid JSON ({exc})\"])\n            if not isinstance(payload, Mapping):\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: expected object record\"])\n            records.append(payload)\n    return validate_records(records, required_fields=required_fields, minimum_rows=minimum_rows)\nimplementation \"nexa_compute/data/qa/schema.py\":33-49 (anchor 33, blob 1b54290551d48532d514409fae0ec422dc80d503)\ndef validate_records(\n    records: Iterable[Mapping[str, object]],\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate that a collection of records satisfies basic schema properties.\"\"\"\n\n    messages: list[str] = []\n    row_count = 0\n    for row_count, record in enumerate(records, start=1):\n        missing = _require_fields(record, required_fields)\n        if missing:\n            messages.append(f\"row {row_count}: missing fields {missing}\")\n    if minimum_rows is not None and row_count < minimum_rows:\n        messages.append(f\"expected at least {minimum_rows} rows but found {row_count}\")\n    return SchemaCheckResult(passed=not messages, messages=messages)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 52,
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 73,
+        "match_terms": [
+          "field",
+          "jsonl",
+          "minimum",
+          "rows",
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/data/qa/schema.py",
+        "role": "implementation",
+        "start_line": 52,
+        "symbol": "validate_jsonl_file",
+        "text": "def validate_jsonl_file(\n    path: Path,\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate a JSONL document against simple schema constraints.\"\"\"\n\n    records: list[Mapping[str, object]] = []\n    with Path(path).open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            line = line.strip()\n            if not line:\n                continue\n            try:\n                payload = json.loads(line)\n            except json.JSONDecodeError as exc:\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: invalid JSON ({exc})\"])\n            if not isinstance(payload, Mapping):\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: expected object record\"])\n            records.append(payload)\n    return validate_records(records, required_fields=required_fields, minimum_rows=minimum_rows)"
+      },
+      {
+        "anchor_line": 33,
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 49,
+        "match_terms": [
+          "field",
+          "minimum",
+          "rows",
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/data/qa/schema.py",
+        "role": "implementation",
+        "start_line": 33,
+        "symbol": "validate_records",
+        "text": "def validate_records(\n    records: Iterable[Mapping[str, object]],\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate that a collection of records satisfies basic schema properties.\"\"\"\n\n    messages: list[str] = []\n    row_count = 0\n    for row_count, record in enumerate(records, start=1):\n        missing = _require_fields(record, required_fields)\n        if missing:\n            messages.append(f\"row {row_count}: missing fields {missing}\")\n    if minimum_rows is not None and row_count < minimum_rows:\n        messages.append(f\"expected at least {minimum_rows} rows but found {row_count}\")\n    return SchemaCheckResult(passed=not messages, messages=messages)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

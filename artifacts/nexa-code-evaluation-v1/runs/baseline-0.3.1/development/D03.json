@@ -1,0 +1,33 @@
+{
+  "id": "D03",
+  "question": "Where are checkpoint files saved atomically?",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 54.71,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_data/scripts/stream_process_pipeline.py",
+        "blob": "6cb79f607854d7ffae0be67f019002d3613c6d0d",
+        "role": "candidate",
+        "anchor_line": 336,
+        "start_line": 333,
+        "end_line": 344,
+        "text": "    return False\n\n\ndef write_checkpoint_atomic(checkpoint_file: Path, checkpoint: \"PipelineCheckpoint\") -> None:\n    \"\"\"Persist checkpoint atomically to avoid partial writes during crashes.\"\"\"\n    checkpoint.last_update = time.time()\n    tmp_path = checkpoint_file.with_suffix(f\"{checkpoint_file.suffix}.tmp\")\n    tmp_path.write_text(json.dumps(checkpoint.to_dict(), indent=2))\n    tmp_path.replace(checkpoint_file)\n\n\ndef get_vm_scratch_space() -> Path:\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

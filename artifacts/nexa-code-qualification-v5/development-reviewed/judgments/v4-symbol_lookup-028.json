@@ -1,0 +1,382 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-028",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "literal_anchors": [
+              "class ModelCapabilities(BaseModel):",
+              "\"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"",
+              "model_name: str"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "30e75633e16569c22b068a4849b3d2749d11b8223854be935e5a959aea87d3b4",
+            "symbols": [
+              {
+                "line_end": 40,
+                "line_start": 17,
+                "symbol": "ModelCapabilities"
+              }
+            ]
+          },
+          "covering_passages": [
+            2
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "ModelCapabilities.generation_kwargs is a per-instance dict; architecture_kwargs is a distinct field."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full raw source-only response, verification flags and preserved reason inspected; no positive test/runtime/behavior-proof claim is emitted.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 33,
+        "line_start": 17,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Fresh requested source/proof/ambiguous-owner intent checked; Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 33,
+        "line_start": 17,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "c45bbb0b9e6133af226120c70546b0518be7b0c7c50b1a79f9d2140d795239a3",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "39e4682d2692d9fc55543f04a2abc7e2a4fcad4abcc5ae30d6c61dbd1c30abae",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 30,
+            "line_start": 13,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 30,
+            "line_start": 13,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7da4f08ca731cdf0141eef79e17c1b6245e481335ef63f1d72ac04c1f6867744",
+        "state": "pass"
+      },
+      "passage_sha256": "08c31057c066bd51057a47fb7a8ea6513735601e9fae904e64055a4fff0af8ac",
+      "relevance": {
+        "reason": "Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant. Passage 0 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 30,
+            "line_start": 13,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+        "source_refs": [
+          {
+            "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+            "line_end": 52,
+            "line_start": 43,
+            "path": "nexa_compute/clients/local_api.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+            "line_end": 52,
+            "line_start": 43,
+            "path": "nexa_compute/clients/local_api.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "f1c3b7c14ae8c73ce692de536fb83c5461cde001d7eab1aeb473dc777d72abd7",
+        "state": "pass"
+      },
+      "passage_sha256": "d38ec69c7e137997ff83732d02dd9cf80755044a26cc1969ee99c6eea35b3018",
+      "relevance": {
+        "reason": "Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant. Passage 1 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+            "line_end": 52,
+            "line_start": 43,
+            "path": "nexa_compute/clients/local_api.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "30e75633e16569c22b068a4849b3d2749d11b8223854be935e5a959aea87d3b4",
+        "state": "pass"
+      },
+      "passage_sha256": "ffca464d2f119e76ac5cecb35d454effd1820feaf68945fd50770fa9c85cdb82",
+      "relevance": {
+        "reason": "Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant. Passage 2 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+        "source_refs": [
+          {
+            "git_blob": "9969c992ca21d35382a44d9f73c122026929e4af",
+            "line_end": 113,
+            "line_start": 94,
+            "path": "nexa_compute/workflows/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "9969c992ca21d35382a44d9f73c122026929e4af",
+            "line_end": 113,
+            "line_start": 94,
+            "path": "nexa_compute/workflows/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9969c992ca21d35382a44d9f73c122026929e4af",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a244fb1f17c9e3d0eda34c76bef3daa11394258ab3443f1d6ac79267049f2a5d",
+        "state": "pass"
+      },
+      "passage_sha256": "fd34ebbecd0ec1a932ded4bb24f9c6cc5050884f42197269789a42315dbb0952",
+      "relevance": {
+        "reason": "Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant. Passage 3 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "9969c992ca21d35382a44d9f73c122026929e4af",
+            "line_end": 113,
+            "line_start": 94,
+            "path": "nexa_compute/workflows/contracts.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 33,
+            "line_start": 17,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Only third passage ModelCapabilities declares generation_kwargs. RunManifest, LocalGenerationResponse and workflow TaskSpec do not own that serving field. Requested context is present but the primary and three extras are irrelevant.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 33,
+        "line_start": 17,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "2b8986d69b15dbab30c6a7674a881b7856c0aa9b3be1773933cc55cdfb4758fd",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "D20",
+  "question": "Which checkpoint test proves the previous file bytes are preserved after serialization fails?",
+  "kind": "proof",
+  "passed": true,
+  "status": "supported_relationship",
+  "matched_gold": [
+    "save_checkpoint",
+    "test_failed_replacement_preserves_readable_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 32.271,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "tests/training/test_checkpoint_failure_paths.py",
+        "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+        "role": "test",
+        "anchor_line": 19,
+        "start_line": 16,
+        "end_line": 27,
+        "text": "    previous = path.read_bytes()\n    with pytest.raises(ValueError, match=\"serialization failed\"):\n        save_checkpoint({\"weight\": BrokenPayload()}, tmp_path)\n    assert path.read_bytes() == previous\n    assert load_checkpoint(path)[\"weight\"].item() == 42\n    assert list(tmp_path.iterdir()) == [path]\n    assert save_checkpoint({\"weight\": torch.tensor(43)}, tmp_path) == path\n    assert load_checkpoint(path)[\"weight\"].item() == 43\n\n\n@pytest.mark.parametrize(\"kind\", [\"missing\", \"corrupt\", \"no_model\"])\ndef test_required_resume_failure_never_reaches_fit(tmp_path, monkeypatch, kind):\n",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "role": "implementation",
+        "anchor_line": 26,
+        "start_line": 23,
+        "end_line": 34,
+        "text": "            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\n\n\ndef load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "supported_relationship",
+    "link": null,
+    "behavior_proof": {
+      "kind": "checkpoint_byte_preservation",
+      "test_path": "tests/training/test_checkpoint_failure_paths.py",
+      "assertion_line": 19,
+      "target_path": "nexa_train/core/training/checkpoint.py",
+      "guard_line": 26
+    },
+    "reason": "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; the resolved writer serializes into a temporary file before replacing the destination.",
+    "server_version": "0.4.0",
+    "retrieval_route": "strict_relationship",
+    "source_mode": "committed_snapshot"
+  }
+}

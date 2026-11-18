@@ -1,0 +1,359 @@
+{
+  "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "rounds": 3,
+  "arms": {
+    "mcp": {
+      "p50_ms": 76.53037500131177,
+      "p95_ms": 89.68654199998127,
+      "timed_calls": 21,
+      "errors": 0,
+      "errors_including_warmup": 0,
+      "unstable": 0,
+      "counts": {
+        "pair": {
+          "complete": 3,
+          "miss": 2
+        },
+        "outside": {
+          "abstained": 1
+        },
+        "absent": {
+          "unlinked_candidates": 1
+        }
+      },
+      "cases": {
+        "checkpoint-replacement": {
+          "outcome": "complete",
+          "stable": true,
+          "rank1": true,
+          "status": "static_pair",
+          "link": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/training/test_checkpoint_failure_paths.py",
+              12,
+              23,
+              15
+            ],
+            [
+              "nexa_train/core/training/checkpoint.py",
+              20,
+              31,
+              23
+            ]
+          ]
+        },
+        "image-removal": {
+          "outcome": "complete",
+          "stable": true,
+          "rank1": true,
+          "status": "static_pair",
+          "link": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/repo/test_project_image_spec.py",
+              82,
+              93,
+              85
+            ],
+            [
+              "nexa_infra/docker/project_spec.py",
+              51,
+              62,
+              54
+            ]
+          ]
+        },
+        "cache-expiry": {
+          "outcome": "miss",
+          "stable": true,
+          "rank1": false,
+          "status": "static_pair",
+          "link": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/workflows/test_stable_kernel_foundation.py",
+              328,
+              339,
+              334
+            ],
+            [
+              "nexa_compute/workflows/scheduler.py",
+              84,
+              95,
+              87
+            ]
+          ]
+        },
+        "stream-readiness": {
+          "outcome": "complete",
+          "stable": true,
+          "rank1": true,
+          "status": "static_pair",
+          "link": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_stream_selection.py",
+              36,
+              47,
+              41
+            ],
+            [
+              "nexa_data/adapters/nexa_sci/stream_selection.py",
+              10,
+              21,
+              13
+            ]
+          ]
+        },
+        "cancel-ownership": {
+          "outcome": "miss",
+          "stable": true,
+          "rank1": false,
+          "status": "static_pair",
+          "link": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/runtime/test_runtime_correctness.py",
+              353,
+              364,
+              356
+            ],
+            [
+              "nexa_compute/runtime/store.py",
+              106,
+              117,
+              109
+            ]
+          ]
+        },
+        "foreign-cache": {
+          "outcome": "abstained",
+          "stable": true,
+          "rank1": false,
+          "status": "insufficient_evidence",
+          "link": false,
+          "ranks": [],
+          "places": []
+        },
+        "cache-sliding-expiry": {
+          "outcome": "unlinked_candidates",
+          "stable": true,
+          "rank1": false,
+          "status": "unlinked_candidates",
+          "link": false,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "nexa_inference/spectral/caching.py",
+              18,
+              29,
+              21
+            ],
+            [
+              "nexa_inference/spectral/spectral_server.py",
+              194,
+              205,
+              197
+            ]
+          ]
+        }
+      }
+    },
+    "git": {
+      "p50_ms": 67.32999999803724,
+      "p95_ms": 73.3504579984583,
+      "timed_calls": 21,
+      "errors": 0,
+      "errors_including_warmup": 0,
+      "unstable": 0,
+      "counts": {
+        "pair": {
+          "partial": 5
+        },
+        "outside": {
+          "abstained": 1
+        },
+        "absent": {
+          "abstained": 1
+        }
+      },
+      "cases": {
+        "checkpoint-replacement": {
+          "outcome": "partial",
+          "stable": true,
+          "rank1": false,
+          "status": "literal_matches",
+          "link": false,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/msms/utils.py",
+              1628,
+              1639,
+              1631
+            ],
+            [
+              "nexa_train/core/training/checkpoint.py",
+              23,
+              34,
+              26
+            ]
+          ]
+        },
+        "image-removal": {
+          "outcome": "partial",
+          "stable": true,
+          "rank1": true,
+          "status": "literal_matches",
+          "link": false,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_infra/docker/project_spec.py",
+              51,
+              62,
+              54
+            ],
+            [
+              "nexa_infra/docker/publisher.py",
+              247,
+              258,
+              250
+            ]
+          ]
+        },
+        "cache-expiry": {
+          "outcome": "partial",
+          "stable": true,
+          "rank1": true,
+          "status": "literal_matches",
+          "link": false,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_inference/spectral/caching.py",
+              14,
+              25,
+              17
+            ]
+          ]
+        },
+        "stream-readiness": {
+          "outcome": "partial",
+          "stable": true,
+          "rank1": true,
+          "status": "literal_matches",
+          "link": false,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_data/adapters/nexa_sci/stream_selection.py",
+              11,
+              22,
+              14
+            ],
+            [
+              "projects/nexa_sci/audits/stream_rights_job.py",
+              109,
+              120,
+              112
+            ]
+          ]
+        },
+        "cancel-ownership": {
+          "outcome": "partial",
+          "stable": true,
+          "rank1": true,
+          "status": "literal_matches",
+          "link": false,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/workflows/scheduler.py",
+              155,
+              166,
+              158
+            ]
+          ]
+        },
+        "foreign-cache": {
+          "outcome": "abstained",
+          "stable": true,
+          "rank1": false,
+          "status": "empty",
+          "link": false,
+          "ranks": [],
+          "places": []
+        },
+        "cache-sliding-expiry": {
+          "outcome": "abstained",
+          "stable": true,
+          "rank1": false,
+          "status": "empty",
+          "link": false,
+          "ranks": [],
+          "places": []
+        }
+      }
+    }
+  }
+}

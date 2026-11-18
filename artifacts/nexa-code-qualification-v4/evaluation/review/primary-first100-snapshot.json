@@ -1,0 +1,602 @@
+[
+  {
+    "category": "symbol_lookup",
+    "question": "Where is RetryPolicy declared, including its attempt limit and the validation performed when it is created?",
+    "refs": "retry:33-54",
+    "facets": "Dataclass fields max_attempts/base_delay/max_delay/jitter and __post_init__ validation must be visible."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the helper that extracts a numeric retry_after attribute from an exception.",
+    "refs": "retry:91-100",
+    "facets": "Attribute lookup, accepted int/float/string types, float conversion, and None for unusable values identify this helper."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "I need the direct async retry entry point, not its decorator factory. Where is it?",
+    "refs": "retry:135-166",
+    "facets": "async_retry_call awaits the callable and implements the retry loop."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which retry module function calculates exponential delay and jitter?",
+    "refs": "retry:66-74",
+    "facets": "_compute_delay caps exponential base delay, applies optional retry_after and random jitter."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the error type that retains both the exhausted retry count and original exception.",
+    "refs": "retry:57-63",
+    "facets": "RetryError stores last_exception and attempts; a generic RuntimeError is insufficient."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Show the public state property of the circuit breaker.",
+    "refs": "breaker:64-66",
+    "facets": "CircuitBreaker.state returns the internal state string."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where are the circuit breaker failure threshold, recovery timeout, and half-open trial count configured?",
+    "refs": "breaker:13-27",
+    "facets": "CircuitBreaker dataclass fields and initialization establish these options."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which classification-metric helper uses sklearn precision_score with macro averaging?",
+    "refs": "classify:18-21",
+    "facets": "precision uses argmax predictions and average=\"macro\", zero_division=0."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the classification AUROC helper and its binary versus multiclass branch.",
+    "refs": "classify:36-41",
+    "facets": "auroc softmaxes outputs, selects column 1 for two classes, and uses multi_class=\"ovo\" otherwise."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where is root discovery based on finding pyproject.toml implemented?",
+    "refs": "paths:6-11",
+    "facets": "project_root resolves the input path and searches it and its ancestors."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the DeduplicationReport fields, especially the representation of duplicate row identities.",
+    "refs": "dedup:14-20",
+    "facets": "Fields total_records, duplicates_removed, duplicates: Sequence[int] are required."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which QA result type carries drift metric, threshold, score, flagged, and details?",
+    "refs": "drift:14-22",
+    "facets": "DriftReport contains all five named fields."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where does SchemaCheckResult turn validation messages into a printable report?",
+    "refs": "schema:17-25",
+    "facets": "report joins messages with a newline; result fields contextualize the method."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the JSONL schema-validation entry point that accepts required_fields and minimum_rows.",
+    "refs": "schema:52-73",
+    "facets": "validate_jsonl_file parses object records and delegates collection checks."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which dataset-version field records the predecessor version?",
+    "refs": "version:18-28",
+    "facets": "DatasetVersion.parent_version is Optional[str], default None; parent in commit is related context."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the CAS helper that splits a digest into a two-character shard directory and remaining filename.",
+    "refs": "version:124-126",
+    "facets": "DataVersionControl._get_blob_path returns blob_store / digest[:2] / digest[2:]."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where is the Estimate result schema for protocol aggregation defined?",
+    "refs": "aggregate:15-24",
+    "facets": "Estimate records value, denominator, excluded, unresolved, statistical_unit, uncertainty, and status."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the comparison request type containing required_population, required_protocol, required_metrics, and paired.",
+    "refs": "compare:11-18",
+    "facets": "ComparisonSpec declares these requirements and metadata."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which protocol metric declaration supplies the default denominator and invalid-value policy?",
+    "refs": "metrics:12-23",
+    "facets": "MetricDefinition has denominator=\"eligible\", invalid_policy=\"exclude_and_report\"."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Show the ScientificScorer protocol method and its input and output types.",
+    "refs": "metrics:26-29",
+    "facets": "assess accepts LockedProtocol and EvidenceBundle and returns Sequence[MeasurementRecord]."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate ProtocolMetricRegistry.get, the lookup that returns a declared metric rather than executing a callable.",
+    "refs": "metrics:59-76",
+    "facets": "ProtocolMetricRegistry.get indexes MetricDefinition entries by name; callable compute is not the requested operation."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which evaluation protocol object contains references and acceptance criteria?",
+    "refs": "protocol:15-26",
+    "facets": "Protocol dataclass includes references and acceptance mappings."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the constructor that converts a mapping into a Protocol object.",
+    "refs": "protocol:74-86",
+    "facets": "protocol_from_mapping normalizes mappings, tuples, inputs and version/code identity."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where is the external-payload reference type that stores URI, digest, byte count and schema?",
+    "refs": "evidence:18-24",
+    "facets": "PayloadRef declares uri/digest/bytes/schema plus metadata."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the observation record fields used to identify a provider revision and evaluation protocol.",
+    "refs": "evidence:27-36",
+    "facets": "ObservationRecord.provider_revision and protocol_id appear alongside observation/trial/attempt/status."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which evidence helper appends validated observation or measurement records as JSON lines?",
+    "refs": "evidence:100-110",
+    "facets": "append_jsonl validates each record, appends canonical JSON, flushes and returns digest of this batch."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where are the permitted inference task and backend names declared?",
+    "refs": "caps:13-14",
+    "facets": "TaskKind and BackendKind Literal aliases list task and backend values."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the serving manifest field for generation-specific keyword arguments.",
+    "refs": "caps:17-33",
+    "facets": "ModelCapabilities.generation_kwargs is a per-instance dict; architecture_kwargs is a distinct field."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the function that emits a sorted, indented JSON capability manifest.",
+    "refs": "caps:119-120",
+    "facets": "dump_capabilities serializes model_dump(mode=\"json\") with indent=2 and sort_keys=True."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where is checkpoint task inference implemented for a missing explicit task?",
+    "refs": "caps:106-116",
+    "facets": "_infer_task checks task/problem_type then output_dim and defaults to embedding."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which sampler API records that the trainer has actually consumed batches?",
+    "refs": "sampling:56-59",
+    "facets": "ResumableBatchSampler.commit advances next_batch under monotone bounded validation; iterator alone does not commit."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the saved map-sampler schema marker and all the state fields persisted with it.",
+    "refs": "sampling:61-73",
+    "facets": "state_dict emits schema nexa.map_sampler.v1, identity/layout, seed/shuffle, epoch/next_batch."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Show the evaluation sampler that assigns rows by rank stride without padding.",
+    "refs": "sampling:96-106",
+    "facets": "EvaluationSampler builds range(rank,len(dataset),world_size)."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where is the data filter that yields only records whose label belongs to an allowed set?",
+    "refs": "label:8-11",
+    "facets": "filter_by_label preserves feature/label tuples for allowed labels."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the helper controlling trust of Hugging Face remote model code.",
+    "refs": "trust:8-17",
+    "facets": "should_trust_remote_code checks exact membership in a comma-separated environment allowlist."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where are the supported alert severity strings defined?",
+    "refs": "alerts:19-23",
+    "facets": "AlertSeverity defines INFO, WARNING, ERROR, CRITICAL."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which alert backend sends a requests.post webhook, with a retry policy?",
+    "refs": "alerts:54-99",
+    "facets": "SlackBackend constructs Slack attachments and calls retry_call(requests.post,...)."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the global alert-manager convenience accessor.",
+    "refs": "alerts:145-150",
+    "facets": "get_alert_manager returns _ALERT_MANAGER; send_alert forwards separately."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which budget configuration field defaults the warning threshold to eighty percent?",
+    "refs": "cost:14-18",
+    "facets": "BudgetConfig.alert_threshold_percent defaults to 80.0."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where does CostMonitor accumulate a project charge before checking its budget?",
+    "refs": "cost:33-39",
+    "facets": "track_cost initializes missing spend, adds amount, calls _check_budget."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the lineage edge record and its direction fields.",
+    "refs": "lineage:21-25",
+    "facets": "LineageEdge has source, target, type; node metadata is a different record."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which LineageGraph method recursively finds consumers of a node?",
+    "refs": "lineage:61-78",
+    "facets": "get_downstream follows edges whose source equals current, returning target IDs."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the run-manifest fields for dataset identity, code revision, and shard list.",
+    "refs": "manifest:13-30",
+    "facets": "RunManifest.dataset_version, monorepo_commit and shard_list are required anchors."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where is the UTC timestamp helper implemented?",
+    "refs": "time:1-9",
+    "facets": "utc_timestamp returns datetime.now(timezone.utc).isoformat()."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Find the blocking-section timeout context manager and its custom exception.",
+    "refs": "timeout:11-39",
+    "facets": "ExecutionTimeoutError and execution_timeout with signal and fallback branches."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which text helper collapses arbitrary whitespace into single spaces and trims the ends?",
+    "refs": "text:19-22",
+    "facets": "normalize_whitespace uses re.sub(r\"\\s+\", \" \", text).strip()."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Locate the constant used to estimate token count when tiktoken is unavailable.",
+    "refs": "text:15-16 text:25-38",
+    "facets": "TOKEN_FALLBACK_DIVISOR=4 is used by estimate_token_count fallback."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Where are the configurable minimum character and token lengths for teacher-output filtering?",
+    "refs": "filters:32-40",
+    "facets": "FilterConfig defaults min_char_length=120, min_token_length=80."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Show SampleGate.filter_sample, including the returned acceptance boolean and rejection reason.",
+    "refs": "gate:56-110",
+    "facets": "filter_sample returns (bool,str) and validates judge responses/safety before acceptance."
+  },
+  {
+    "category": "symbol_lookup",
+    "question": "Which FilterStats property computes accepted samples as a fraction of total samples?",
+    "refs": "gate:20-38",
+    "facets": "acceptance_rate handles zero total and returns accepted/total; rejection_rate is complementary."
+  },
+  {
+    "category": "behavior",
+    "question": "An exception matches both retry_exceptions and give_up_exceptions. Which rule wins?",
+    "refs": "retry:77-88",
+    "facets": "give_up_exceptions is checked first and prevents retry; non_retry_exceptions also vetoes retry."
+  },
+  {
+    "category": "behavior",
+    "question": "A server asks us to wait longer than max_delay. Does retry_after stay capped at max_delay?",
+    "refs": "retry:66-74",
+    "facets": "Exponential delay is capped before max(delay,retry_after); retry_after can exceed max_delay and jitter follows."
+  },
+  {
+    "category": "behavior",
+    "question": "When async work is cancelled inside the retry loop, is cancellation wrapped as RetryError?",
+    "refs": "retry:135-166",
+    "facets": "asyncio.CancelledError is re-raised before generic exception handling; cancellation is not wrapped or retried."
+  },
+  {
+    "category": "behavior",
+    "question": "Does a retry circuit breaker recheck before_call on every attempt or once per direct call?",
+    "refs": "retry:103-132",
+    "facets": "before_call occurs outside while, once; success/failure hooks occur inside attempts."
+  },
+  {
+    "category": "behavior",
+    "question": "If I set max_delay below base_delay, does policy creation reject my configuration?",
+    "refs": "retry:46-54",
+    "facets": "max_delay is raised to base_delay; invalid attempts/base delay/jitter raise ValueError."
+  },
+  {
+    "category": "behavior",
+    "question": "What happens when all retries fail: do I receive the last exception directly?",
+    "refs": "retry:57-63 retry:124-132",
+    "facets": "retry_call raises RetryError chained from original exception; object retains exception and attempt count."
+  },
+  {
+    "category": "behavior",
+    "question": "After a half-open circuit trial fails, does it wait for the normal failure threshold?",
+    "refs": "breaker:48-62",
+    "facets": "half_open failure trips immediately; _trip resets timestamp/counts and opens."
+  },
+  {
+    "category": "behavior",
+    "question": "Once recovery_timeout elapses, what limits the number of half-open trial calls?",
+    "refs": "breaker:29-40",
+    "facets": "before_call transitions open to half_open, resets trials, rejects at half_open_max_calls then increments."
+  },
+  {
+    "category": "behavior",
+    "question": "What state and counters does a successful dependency call restore in CircuitBreaker?",
+    "refs": "breaker:42-46",
+    "facets": "on_success zeroes failure_count and half_open_attempts and sets closed."
+  },
+  {
+    "category": "behavior",
+    "question": "How does binary AUROC select its scores, compared with multiclass AUROC?",
+    "refs": "classify:36-41",
+    "facets": "Binary uses softmax column 1; multiclass passes full probabilities with ovo."
+  },
+  {
+    "category": "behavior",
+    "question": "Is classification RMSE computed from argmax class predictions?",
+    "refs": "classify:44-47",
+    "facets": "rmse squeezes detached raw outputs and targets into numpy and square-roots sklearn MSE; it does not argmax."
+  },
+  {
+    "category": "behavior",
+    "question": "If I register an existing name in the legacy classification registry, is it rejected or replaced?",
+    "refs": "classify:50-70",
+    "facets": "register directly assigns _metrics[name], replacing existing names; do not confuse protocol registry duplicate guards."
+  },
+  {
+    "category": "behavior",
+    "question": "When a repository marker cannot be found, does project_root quietly use the current directory?",
+    "refs": "paths:6-11",
+    "facets": "It raises FileNotFoundError after resolving and exhausting ancestors."
+  },
+  {
+    "category": "behavior",
+    "question": "Does minhash_deduplicate actually compare signatures or use its threshold today?",
+    "refs": "dedup:23-37",
+    "facets": "Current implementation counts the iterable and reports zero duplicates; key_fn and threshold unused."
+  },
+  {
+    "category": "behavior",
+    "question": "Can compute_drift currently flag a shifted distribution?",
+    "refs": "drift:25-46",
+    "facets": "It ignores both distributions, returns score=0.0 and flagged=False, preserves requested metric and threshold."
+  },
+  {
+    "category": "behavior",
+    "question": "How are blank JSONL lines handled, and are syntax errors reported with physical line numbers?",
+    "refs": "schema:52-73",
+    "facets": "Blank lines are skipped; enumerate counts physical lines and invalid JSON returns an immediate failing result."
+  },
+  {
+    "category": "behavior",
+    "question": "Does a record with a required key whose value is None count as missing?",
+    "refs": "schema:28-49",
+    "facets": "_require_fields checks membership only, not value type or nullness."
+  },
+  {
+    "category": "behavior",
+    "question": "If several rows miss required fields, does collection validation stop at the first bad row?",
+    "refs": "schema:33-49",
+    "facets": "It accumulates one message per deficient row, checks minimum_rows afterward, then passed=not messages."
+  },
+  {
+    "category": "behavior",
+    "question": "Do dataset version hashes incorporate metadata and parent identity, or just file bytes?",
+    "refs": "version:53-68",
+    "facets": "Version payload includes name, file digest map, metadata or {}, and parent; sorted JSON is hashed."
+  },
+  {
+    "category": "behavior",
+    "question": "Does dataset checkout clear unrelated existing files from its target directory?",
+    "refs": "version:86-100",
+    "facets": "It creates directories and copy2s declared files; it performs no target cleanup."
+  },
+  {
+    "category": "behavior",
+    "question": "How does the CAS writer avoid copying a blob that is already present?",
+    "refs": "version:102-122",
+    "facets": "It hashes content first, tests blob_path.exists, and only stages/copies/renames absent blobs."
+  },
+  {
+    "category": "behavior",
+    "question": "What does aggregation return when every selected measurement is invalid or nonfinite?",
+    "refs": "aggregate:35-44",
+    "facets": "Estimate value=None, denominator=0, excluded=len(selected), unresolved count and status insufficient_evidence."
+  },
+  {
+    "category": "behavior",
+    "question": "Does the aggregate denominator count bootstrap groups or individual valid records?",
+    "refs": "aggregate:46-60 aggregate:95-103",
+    "facets": "Sampling units may be groups/pairs, but returned denominator is len(valid), individual records."
+  },
+  {
+    "category": "behavior",
+    "question": "How are absent weights treated for weighted_mean and rate, and what happens if the total weight is zero?",
+    "refs": "aggregate:62-79",
+    "facets": "Missing weight becomes 1.0; total zero raises ValueError; weighted values divided by total."
+  },
+  {
+    "category": "behavior",
+    "question": "Can two sealed evaluation results be compared without declaring population and protocol requirements?",
+    "refs": "compare:29-53",
+    "facets": "Missing required_protocol and required_population add reasons and make comparison incompatible, regardless of sealing."
+  },
+  {
+    "category": "behavior",
+    "question": "If there is only one comparison result, which status is returned?",
+    "refs": "compare:29-34",
+    "facets": "Immediate insufficient_evidence with at least-two-results reason, before other compatibility checks."
+  },
+  {
+    "category": "behavior",
+    "question": "Does a paired comparison infer its pairing key from observation IDs?",
+    "refs": "compare:35-40",
+    "facets": "paired requires truthy metadata pairing_key; absence appends incompatibility reason."
+  },
+  {
+    "category": "behavior",
+    "question": "What is the difference between replacing a callable metric and registering one in nexa_evals?",
+    "refs": "classify:61-62 metrics:41-44",
+    "facets": "Legacy classification register overwrites; nexa_evals MetricRegistry raises ValueError for duplicate name."
+  },
+  {
+    "category": "behavior",
+    "question": "What material is hidden from acquisition adapters by LockedProtocol.acquisition_view?",
+    "refs": "protocol:59-71",
+    "facets": "It builds visible Protocol omitting references and acceptance while preserving original protocol_id and other listed fields."
+  },
+  {
+    "category": "behavior",
+    "question": "Does obtaining a Protocol identity validate unique trial IDs and metric names?",
+    "refs": "protocol:28-48",
+    "facets": "identity invokes validate before canonical asdict hash; validate rejects empty/nonunique trial IDs and metric names."
+  },
+  {
+    "category": "behavior",
+    "question": "Can a valid MeasurementRecord contain NaN, or a negative observation weight?",
+    "refs": "evidence:58-64",
+    "facets": "Valid value must be finite and not None; supplied weight must be finite and non-negative."
+  },
+  {
+    "category": "behavior",
+    "question": "Does EvidenceBundle validation permit measurements naming an observation that is not in the bundle?",
+    "refs": "evidence:74-88",
+    "facets": "No: records validated, known IDs collected, unknown measurement observation raises ValueError."
+  },
+  {
+    "category": "behavior",
+    "question": "Does append_jsonl return the digest of the entire existing file or only the newly appended records?",
+    "refs": "evidence:100-110",
+    "facets": "Rows contains only records from this invocation; return _digest(rows), not a read/hash of file contents."
+  },
+  {
+    "category": "behavior",
+    "question": "When config and checkpoint files both exist, which capability source wins?",
+    "refs": "caps:43-68",
+    "facets": "Existing config handled first, validated and returned before checkpoint metadata branch."
+  },
+  {
+    "category": "behavior",
+    "question": "If checkpoint metadata loading fails, what does the metadata helper return?",
+    "refs": "caps:92-103",
+    "facets": "It catches Exception and returns {}; non-dict payload also becomes {}. Do not claim error propagation."
+  },
+  {
+    "category": "behavior",
+    "question": "With only a model reference and no files, what task/backend does capability loading choose?",
+    "refs": "caps:86-89",
+    "facets": "Reference creates generation task and vllm backend; no arguments raises ValueError."
+  },
+  {
+    "category": "behavior",
+    "question": "For task inference, how does output_dim=1 differ from output_dim=2?",
+    "refs": "caps:106-116",
+    "facets": "Without recognized explicit task, integer 1 -> regression; other ints -> classification; no integer -> embedding."
+  },
+  {
+    "category": "behavior",
+    "question": "Does merely iterating the resumable sampler advance its committed cursor?",
+    "refs": "sampling:40-59",
+    "facets": "Iterator yields from next_batch without assignment; commit explicitly updates next_batch."
+  },
+  {
+    "category": "behavior",
+    "question": "What does setting the same epoch do compared with switching epochs?",
+    "refs": "sampling:50-54",
+    "facets": "Invalid epochs rejected; changed epoch sets epoch and next_batch=0; unchanged leaves cursor."
+  },
+  {
+    "category": "behavior",
+    "question": "Are incomplete global batches padded or omitted by ResumableBatchSampler?",
+    "refs": "sampling:33-48",
+    "facets": "total_batches is floor size/(batch_size*world_size); iteration yields only those full global batches."
+  },
+  {
+    "category": "behavior",
+    "question": "May exact native recovery use a DataLoader with two worker processes?",
+    "refs": "sampling:109-121",
+    "facets": "num_workers !=0 raises ValueError; constructed loader forces zero workers."
+  },
+  {
+    "category": "behavior",
+    "question": "Does the trusted-remote-code allowlist support wildcard model families?",
+    "refs": "trust:8-17",
+    "facets": "Comma-separated stripped exact model IDs; wildcard unsupported and membership literal."
+  },
+  {
+    "category": "behavior",
+    "question": "If one alert backend raises, does AlertManager stop dispatching to subsequent backends?",
+    "refs": "alerts:126-142",
+    "facets": "Each backend.send is inside its own try/except; error logged and loop continues."
+  },
+  {
+    "category": "behavior",
+    "question": "Do Slack alerts fail their caller when the retry helper exhausts attempts?",
+    "refs": "alerts:90-99",
+    "facets": "SlackBackend.send catches Exception and logs failed_to_send_slack_alert; no rethrow."
+  },
+  {
+    "category": "behavior",
+    "question": "When spending reaches exactly one hundred percent, is a warning or critical alert used?",
+    "refs": "cost:41-60",
+    "facets": "percent >=100 selects CRITICAL; threshold warning is elif."
+  },
+  {
+    "category": "behavior",
+    "question": "Does registering an already present lineage node update its name or metadata?",
+    "refs": "lineage:35-37",
+    "facets": "add_node only creates absent IDs; existing node stays as-is."
+  },
+  {
+    "category": "behavior",
+    "question": "Which statuses set a RunManifest end timestamp, and do supplied metrics replace the whole dictionary?",
+    "refs": "manifest:47-53",
+    "facets": "completed/failed/cancelled set end; truthy metrics update existing dict rather than replace."
+  },
+  {
+    "category": "behavior",
+    "question": "On a platform without SIGALRM, can execution_timeout interrupt a blocked call immediately?",
+    "refs": "timeout:34-39",
+    "facets": "Fallback measures elapsed only after yield returns; raises afterward, cannot preempt block."
+  },
+  {
+    "category": "behavior",
+    "question": "When text chunk overlap is as large as the chunk, is there a guard against a zero stride?",
+    "refs": "text:59-74",
+    "facets": "Both character and token branch clamp stride with max(1,...), progressing even if overlap>=chunk."
+  },
+  {
+    "category": "behavior",
+    "question": "If no samples were filtered, what acceptance and rejection fractions does FilterStats report?",
+    "refs": "gate:20-38",
+    "facets": "acceptance_rate=0.0 when total=0; rejection_rate=1.0-acceptance_rate yields 1.0."
+  }
+]

@@ -1,0 +1,271 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "line_end": 53,
+        "line_start": 47,
+        "path": "nexa_compute/core/manifests.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-047",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "literal_anchors": [
+              "def update_status(self, status: str, metrics: Optional[Dict[str, float]] = None) -> None:",
+              "\"\"\"Update run status and metrics.\"\"\"",
+              "self.exit_status = status"
+            ],
+            "path": "nexa_compute/core/manifests.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "8482bbe37891badc4d21568dd4f05b1895b1f40c644b9d4e7039b37cf8bcf9b1",
+            "symbols": [
+              {
+                "line_end": 53,
+                "line_start": 13,
+                "symbol": "RunManifest"
+              },
+              {
+                "line_end": 53,
+                "line_start": 47,
+                "symbol": "update_status"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "update_status names completed/failed/cancelled for end time and uses metrics.update. Covered: Terminal status set and dictionary merging Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "completed/failed/cancelled set end; truthy metrics update existing dict rather than replace."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "line_end": 53,
+        "line_start": 47,
+        "path": "nexa_compute/core/manifests.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "line_end": 53,
+        "line_start": 47,
+        "path": "nexa_compute/core/manifests.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "1fe246d163983153de7baab8ebc642089ebca17136e258fe6cb670ea71e05f4f",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "2de228ec814fa37482dc95205d62a732245f1eaff73e3b2998f1d3278cdd2f60",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8482bbe37891badc4d21568dd4f05b1895b1f40c644b9d4e7039b37cf8bcf9b1",
+        "state": "pass"
+      },
+      "passage_sha256": "864f3d268a23ccab22cb908bd0e2fc111d0ba1d9d53fead6274195ba27823de7",
+      "relevance": {
+        "reason": "update_status names completed/failed/cancelled for end time and uses metrics.update.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 45,
+            "line_start": 41,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 45,
+            "line_start": 41,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "15b5f2ec1426cc274e0c8510b824207547d50efcbf1cf167a44ca9bc0572de91",
+        "state": "pass"
+      },
+      "passage_sha256": "3f370e02efc35da50baeb2d4590449403f2eb5dc729028229a24f1052edcd184",
+      "relevance": {
+        "reason": "Manifest load performs JSON reconstruction, not terminal status changes or metric merging.",
+        "source_refs": [
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 45,
+            "line_start": 41,
+            "path": "nexa_compute/core/manifests.py"
+          },
+          {
+            "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+            "line_end": 53,
+            "line_start": 47,
+            "path": "nexa_compute/core/manifests.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "update_status names completed/failed/cancelled for end time and uses metrics.update.",
+    "source_refs": [
+      {
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "line_end": 53,
+        "line_start": 47,
+        "path": "nexa_compute/core/manifests.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "97af274d7e59873d4e5dea541f3f082ae1545219e45449bc6c17fbdaba423866",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "line_end": 53,
+        "line_start": 47,
+        "path": "nexa_compute/core/manifests.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

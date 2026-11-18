@@ -1,0 +1,159 @@
+{
+  "abstention": {
+    "reason": "Compare explicit insufficient-evidence status against frozen expectation",
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavioral_proof-022",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 44,
+            "line_start": 35,
+            "literal_anchors": [
+              "class MetricRegistry:",
+              "\"\"\"Backward-compatible callable registry used by scalar tasks.\"\"\"",
+              "def __init__(self, metrics: Dict[str, MetricFn] | None = None) -> None:"
+            ],
+            "path": "nexa_evals/core/metrics.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "15739425608378870e1536d958576cd30644707dfae25af0e3bd8918b90c6dcf",
+            "symbols": [
+              {
+                "line_end": 56,
+                "line_start": 35,
+                "symbol": "MetricRegistry"
+              },
+              {
+                "line_end": 39,
+                "line_start": 38,
+                "symbol": "__init__"
+              },
+              {
+                "line_end": 44,
+                "line_start": 41,
+                "symbol": "register"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 50,
+            "line_start": 45,
+            "literal_anchors": [
+              "def test_register_compute_and_duplicate_guard(self) -> None:",
+              "registry = MetricRegistry()",
+              "registry.register(\"double\", lambda x: x * 2)"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "25b1e89a6eb6d69cf910e8018117fc0618789f294efe69b2d1d9191c3a482453",
+            "symbols": [
+              {
+                "line_end": 55,
+                "line_start": 44,
+                "symbol": "TestMetricRegistry"
+              },
+              {
+                "line_end": 50,
+                "line_start": 45,
+                "symbol": "test_register_compute_and_duplicate_guard"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 10,
+            "line_start": 10,
+            "literal_anchors": [
+              "from nexa_evals import EvalRunSpec, MetricRegistry, Rubric, TaskRegistry, judge_metrics, run_eval"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3d568472630bfa64c25dc7e05b02b97fb928294cc1abe1506a39a7ae45976d18",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "b2908369d383cea55849377a455016f0418aaeda",
+            "line_end": 17,
+            "line_start": 16,
+            "literal_anchors": [
+              "from nexa_evals.core.judge import Rubric, judge_metrics",
+              "from nexa_evals.core.metrics import MetricDefinition, MetricRegistry, ProtocolMetricRegistry"
+            ],
+            "path": "nexa_evals/__init__.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "eed612cfeb96db4d2f066c5027a616a7ccb236461ae34f7b44b91ebbd0a5cd4c",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "First register double then second register same name; guard raises already registered; test match exact. Legacy classification registry excluded."
+      ]
+    }
+  ],
+  "expected_status": "behavior_supported",
+  "false_proof": {
+    "reason": "Status/proof-key absence cannot establish absence of stronger free-prose claims; inspect preserved semantic prose and raw response",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "explicit_proof",
+    "observed": "strict_relationship",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "0d543bd3e45f35a05c8f5193778512b03a78e682a75a24dfd441d408911458c1",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "No primary passage extracted",
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "49fd7f75a5786ff89ba192e0685332ddbc0020bd165f41a33d3980f634601146",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "fail"
+  }
+}

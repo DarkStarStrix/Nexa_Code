@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 472,
+      "line_start": 466,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_preserves_binary_content(self, tmp_path):\n        src = tmp_path / \"src.bin\"\n        dst = tmp_path / \"dst.bin\"\n        content = bytes(range(256))\n        src.write_bytes(content)\n        _copy_file_with_retry(src, dst)\n        assert dst.read_bytes() == content"
+    },
+    {
+      "git_blob": "36f47ab3c322c310fece89d9047b8848da1eaad5",
+      "line_end": 464,
+      "line_start": 426,
+      "path": "tests/infra/test_experiment_runtime.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_artifact_mirror_routes_all_output_checkpoints_into_versioned_prefix(tmp_path: Path) -> None:\n    class RecordingTransport:\n        def __init__(self) -> None:\n            self.destinations: list[str] = []\n\n        def upload_and_verify(self, source: Path, destination: str, sha256: str, size: int) -> None:\n            assert source.stat().st_size == size\n            assert hashlib.sha256(source.read_bytes()).hexdigest() == sha256\n            self.destinations.append(destination)\n\n    checkpoint = tmp_path / \"outputs\" / \"pretrain\" / \"step-000256.pt\"\n    checkpoint.parent.mkdir(parents=True)\n    checkpoint.write_bytes(b\"synthetic-checkpoint\")\n    optimizer_checkpoint = tmp_path / \"outputs\" / \"optimization-smoke\" / \"final.pt\"\n    optimizer_checkpoint.parent.mkdir()\n    optimizer_checkpoint.write_bytes(b\"synthetic-optimizer-checkpoint\")\n    metrics = checkpoint.parent / \"metrics.jsonl\"\n    metrics.write_text(\"{}\\n\", encoding=\"utf-8\")\n    transport = RecordingTransport()\n    mirror = ArtifactMirror(\n        run_root=tmp_path,\n        prefix=\"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/runs/v0.1.0/run-1\",\n        checkpoint_prefix=\"wasabi:nexa-sci/Nexa_Sci/NexaMOE_Mini/checkpoints/v0.1.0/run-1\",\n        outbox=SyncOutbox(tmp_path / \"sync\" / \"outbox.jsonl\"),\n        transport=transport,  # type: ignore[arg-type]\n        interval_seconds=60,\n        required_paths=set(),\n    )\n\n    mirror.scan_and_process()\n\n    assert len(transport.destinations) == 3\n    checkpoint_destinations = [item for item in transport.destinations if \"/checkpoints/v0.1.0/run-1/\" in item]\n    assert len(checkpoint_destinations) == 2\n    assert any(item.endswith(\"step-000256.pt\") for item in checkpoint_destinations)\n    assert any(item.endswith(\"final.pt\") for item in checkpoint_destinations)\n    assert any(\n        \"/runs/v0.1.0/run-1/objects/\" in item and item.endswith(\"metrics.jsonl\") for item in transport.destinations\n    )"
+    },
+    {
+      "git_blob": "5fd8136d00b8c92799d5f18490f9095dd247650b",
+      "line_end": 50,
+      "line_start": 41,
+      "path": "tests/infra/test_kernel_intake.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_intake_verifies_archive_then_publishes_exact_payload(tmp_path: Path) -> None:\n    archive = tmp_path / \"release.tar.gz\"\n    _archive(archive, _valid_members())\n\n    release = intake_kernel_release(\n        archive, expected_archive_sha256=_sha256(archive), destination=tmp_path / \"installed\"\n    )\n\n    assert release.release_id == \"v1.2.3\"\n    assert (tmp_path / \"installed\" / \"bin\" / \"kernel.so\").read_bytes() == b\"verified-kernel\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

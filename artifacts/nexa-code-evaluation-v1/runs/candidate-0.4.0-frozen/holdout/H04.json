@@ -1,0 +1,115 @@
+{
+  "id": "H04",
+  "question": "What checks checkpoint experiment and progress identity during restoration?",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "restore_training_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 872.099,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/core/controller.py",
+        "blob": "3058a207f3f8a6e480b89f2c9c88ec56b5ab4eb5",
+        "start_line": 1041,
+        "end_line": 1056,
+        "text": "        if status[\"tmux_active\"]:\n            return {\"resumed\": False, \"reason\": \"session_already_active\", **status}\n        manifest = status.get(\"manifest\") or {}\n        state = manifest.get(\"state\")\n        if state in {RuntimeState.AWAITING_USER_TERMINATION.value, RuntimeState.FAILED_HOLD.value}:\n            return {\"resumed\": False, \"reason\": f\"run_is_in_{state}\", **status}\n        if not manifest:\n            raise RuntimeError(\"durable run manifest is missing; resume cannot reconstruct the capsule\")\n        if manifest.get(\"spec_sha256\") != model_sha256(spec):\n            raise RuntimeError(\"resume specification does not match the durable run manifest\")\n        stages = status.get(\"stages\") or {}\n        train_passed = bool((stages.get(\"train\") or {}).get(\"passed\"))\n        eval_passed = bool((stages.get(\"eval\") or {}).get(\"passed\"))\n        if state in {RuntimeState.RUNNING.value, RuntimeState.EVALUATING.value}:\n            if not train_passed and spec.train.resume_command is None:\n                raise RuntimeError(\"interrupted training requires train.resume_command; refusing a from-scratch replay\")",
+        "anchor_line": 1041,
+        "encoding": "utf-8",
+        "symbol": "ExperimentController.resume",
+        "match_terms": [
+          "experiment",
+          "identity"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 425,
+        "end_line": 442,
+        "text": "        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")",
+        "anchor_line": 425,
+        "encoding": "utf-8",
+        "symbol": "restore_training_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "experiment",
+          "identity",
+          "progress"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/catalog.py",
+        "blob": "c29dbcacdb2629170d70a8453803315350704cd4",
+        "start_line": 339,
+        "end_line": 345,
+        "text": "def resume_experiment(catalog_path: Path, experiment_id: str, *, repo_root: Path, env_file: Path) -> dict[str, Any]:\n    spec = load_catalog_spec(catalog_path, experiment_id, repo_root=repo_root)\n    return ExperimentController(\n        repo_root=repo_root,\n        local_state_root=repo_root / \".nexa\" / \"experiments\",\n        validator=resolve_validator(spec),\n    ).resume(spec, env_file=env_file)",
+        "anchor_line": 339,
+        "encoding": "utf-8",
+        "symbol": "resume_experiment",
+        "match_terms": [
+          "experiment"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 229,
+        "end_line": 236,
+        "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+        "anchor_line": 229,
+        "encoding": "utf-8",
+        "symbol": "TrainingContext.restore_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "identity"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

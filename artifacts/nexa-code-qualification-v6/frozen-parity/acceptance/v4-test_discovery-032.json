@@ -1,0 +1,85 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/data/test_data_units.py\":291-293 (anchor 291, blob ad298f03e02d8918fc6603ea586f7d112cd64126)\ndef test_npz_preserves_exact_class_identities(tmp_path, labels):\n    _write_npz(tmp_path / \"train.npz\", np.zeros((2, 4)), labels)\n    assert NpzClassificationDataset(tmp_path, split=\"train\").labels.tolist() == labels.tolist()\ntest \"tests/nexa_mol/test_information_limit.py\":8-19 (anchor 8, blob c27e4c2ee62168be049cf0d9071223f44eb2ac7d)\ndef test_randomization_preserves_process_and_split_marginals():\n    inputs = np.arange(160, dtype=float).reshape(40, 4)\n    splits = np.array([\"train\"] * 20 + [\"test\"] * 20)\n    result = control_features(inputs, 2, splits, \"randomized\", 7)\n    np.testing.assert_array_equal(result[:, :2], inputs[:, :2])\n    assert not np.array_equal(result[:, 2:], inputs[:, 2:])\n    for split in set(splits):\n        np.testing.assert_array_equal(\n            np.sort(result[splits == split, 2:], axis=0), np.sort(inputs[splits == split, 2:], axis=0)\n        )\n    np.testing.assert_array_equal(result, control_features(inputs, 2, splits, \"randomized\", 7))\n    assert not np.array_equal(result, control_features(inputs, 2, splits, \"randomized\", 23))\ntest \"tests/nexa_sci/test_flow_candidate_selection.py\":59-61 (anchor 59, blob 5acd11f4a857c1c1f29e99867b12b28624336357)\ndef test_gpu_candidate_integer_recovery_state_must_be_exact():\n    with pytest.raises(ValueError, match=\"integer state\"):\n        relative_error(torch.tensor(4), torch.tensor(5))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/data/test_data_units.py",
+        "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+        "start_line": 291,
+        "end_line": 293,
+        "text": "def test_npz_preserves_exact_class_identities(tmp_path, labels):\n    _write_npz(tmp_path / \"train.npz\", np.zeros((2, 4)), labels)\n    assert NpzClassificationDataset(tmp_path, split=\"train\").labels.tolist() == labels.tolist()",
+        "anchor_line": 291,
+        "encoding": "utf-8",
+        "symbol": "test_npz_preserves_exact_class_identities",
+        "match_terms": [
+          "array",
+          "exact",
+          "identitie",
+          "preserve",
+          "uint64"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/nexa_mol/test_information_limit.py",
+        "blob": "c27e4c2ee62168be049cf0d9071223f44eb2ac7d",
+        "start_line": 8,
+        "end_line": 19,
+        "text": "def test_randomization_preserves_process_and_split_marginals():\n    inputs = np.arange(160, dtype=float).reshape(40, 4)\n    splits = np.array([\"train\"] * 20 + [\"test\"] * 20)\n    result = control_features(inputs, 2, splits, \"randomized\", 7)\n    np.testing.assert_array_equal(result[:, :2], inputs[:, :2])\n    assert not np.array_equal(result[:, 2:], inputs[:, 2:])\n    for split in set(splits):\n        np.testing.assert_array_equal(\n            np.sort(result[splits == split, 2:], axis=0), np.sort(inputs[splits == split, 2:], axis=0)\n        )\n    np.testing.assert_array_equal(result, control_features(inputs, 2, splits, \"randomized\", 7))\n    assert not np.array_equal(result, control_features(inputs, 2, splits, \"randomized\", 23))",
+        "anchor_line": 8,
+        "encoding": "utf-8",
+        "symbol": "test_randomization_preserves_process_and_split_marginals",
+        "match_terms": [
+          "array",
+          "float",
+          "preserve"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/nexa_sci/test_flow_candidate_selection.py",
+        "blob": "5acd11f4a857c1c1f29e99867b12b28624336357",
+        "start_line": 59,
+        "end_line": 61,
+        "text": "def test_gpu_candidate_integer_recovery_state_must_be_exact():\n    with pytest.raises(ValueError, match=\"integer state\"):\n        relative_error(torch.tensor(4), torch.tensor(5))",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "test_gpu_candidate_integer_recovery_state_must_be_exact",
+        "match_terms": [
+          "exact",
+          "integer"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [
+      "identitie"
+    ],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

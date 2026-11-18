@@ -1,0 +1,274 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": true,
+  "case_id": "v4-behavior-050",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "literal_anchors": [
+              "@dataclass",
+              "class FilterStats:",
+              "\"\"\"Statistics from filtering operation.\"\"\""
+            ],
+            "path": "nexa_data/distill/sample_gate.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a0b455f6544466e6758209497ba46edd0cac3cc581fe1c033a6294bb0fcfa181",
+            "symbols": [
+              {
+                "line_end": 38,
+                "line_start": 21,
+                "symbol": "FilterStats"
+              },
+              {
+                "line_end": 34,
+                "line_start": 31,
+                "symbol": "acceptance_rate"
+              },
+              {
+                "line_end": 38,
+                "line_start": 37,
+                "symbol": "rejection_rate"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "rejection_rate is explicitly one minus acceptance_rate. Covered: Zero total gives acceptance0 and rejection1 Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "acceptance_rate=0.0 when total=0; rejection_rate=1.0-acceptance_rate yields 1.0."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "8e301f8b2cf912595db86eafca5af1e51d6b19da54cf357ddbaf41bf738fd849",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "4211c7566cedbf2824d3711746928402929dd12dabc431fa2f41d911802377be",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 37,
+            "path": "nexa_data/distill/sample_gate.py"
+          },
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 37,
+            "path": "nexa_data/distill/sample_gate.py"
+          },
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "38f7702757f93612f531226b4e85d463ef4db456958e103ffa27f24105df5bb2",
+        "state": "pass"
+      },
+      "passage_sha256": "ecff53df7a158674034762d723ef459f26298b2279450a9741e710ea8d73f7d5",
+      "relevance": {
+        "reason": "rejection_rate is explicitly one minus acceptance_rate.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 37,
+            "path": "nexa_data/distill/sample_gate.py"
+          },
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 34,
+            "line_start": 31,
+            "path": "nexa_data/distill/sample_gate.py"
+          },
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 34,
+            "line_start": 31,
+            "path": "nexa_data/distill/sample_gate.py"
+          },
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6087df49b9cab0edbdc6b9b65c55a4d02860a03919f3840f82a6fad1fa40655f",
+        "state": "pass"
+      },
+      "passage_sha256": "a27a9f526e877354aefa1dc48bc43e48ecbf6dbcc4cb018cf8cbea8f82b444d7",
+      "relevance": {
+        "reason": "acceptance_rate explicitly returns0 for total_samples==0, completing the zero-total argument.",
+        "source_refs": [
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 34,
+            "line_start": 31,
+            "path": "nexa_data/distill/sample_gate.py"
+          },
+          {
+            "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+            "line_end": 38,
+            "line_start": 20,
+            "path": "nexa_data/distill/sample_gate.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "rejection_rate is explicitly one minus acceptance_rate.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "bcf6cba2666a546e7d32bc1a54bace31eee89decc1e5a1d5a5c5f244fc7b72ec",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "line_end": 38,
+        "line_start": 20,
+        "path": "nexa_data/distill/sample_gate.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

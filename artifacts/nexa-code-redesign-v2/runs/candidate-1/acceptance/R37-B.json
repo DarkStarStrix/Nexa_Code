@@ -1,0 +1,111 @@
+{
+  "id": "R37",
+  "approach": "B",
+  "question": "Show only checkpoint save_checkpoint atomic persistence code, not restoration.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 108.8960839988431,
+  "warm_ms": [
+    108.96795799999381,
+    305.2575000001525
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "nexa_train/core/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "start_line": 15,
+        "end_line": 29,
+        "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+        "anchor_line": 15,
+        "encoding": "utf-8",
+        "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "start_line": 15,
+        "end_line": 29,
+        "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+        "anchor_line": 15,
+        "encoding": "utf-8",
+        "symbol": "save_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 297,
+        "end_line": 368,
+        "text": "def save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)",
+        "anchor_line": 297,
+        "encoding": "utf-8",
+        "symbol": "save_training_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 211,
+        "end_line": 227,
+        "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+        "anchor_line": 211,
+        "encoding": "utf-8",
+        "symbol": "TrainingContext.save_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [
+      "load"
+    ],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

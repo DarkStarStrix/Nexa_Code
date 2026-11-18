@@ -1,0 +1,41 @@
+{
+  "id": "D01",
+  "question": "Where is HostInventory defined?",
+  "kind": "definition",
+  "passed": true,
+  "status": "definition",
+  "matched_gold": [
+    "HostInventory"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 341.753,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "definition",
+    "reason": "Exact definition in the selected committed snapshot; context may be truncated.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 155,
+        "end_line": 175,
+        "text": "class HostInventory(ControlModel):\n    host: str\n    fingerprint: str = Field(min_length=16)\n    gpu_ids: tuple[str, ...] = ()\n    cpu_total: int = Field(ge=1)\n    memory_total_bytes: int | None = Field(default=None, ge=0)\n    scratch_free_bytes: int | None = Field(default=None, ge=0)\n\n    @classmethod\n    def from_machine(\n        cls, machine: MachineProfile, *, cpu_total: int, memory_total_bytes: int | None = None\n    ) -> \"HostInventory\":\n        gpu_ids = tuple(device.uuid or f\"index-{device.index}\" for device in machine.gpus)\n        return cls(\n            host=machine.target,\n            fingerprint=_digest(machine),\n            gpu_ids=gpu_ids,\n            cpu_total=cpu_total,\n            memory_total_bytes=memory_total_bytes,\n            scratch_free_bytes=machine.free_disk_bytes,\n        )",
+        "anchor_line": 155,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.workflows.control_plane.HostInventory"
+      }
+    ],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

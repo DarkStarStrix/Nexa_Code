@@ -1,0 +1,51 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":75-89 (anchor 75, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def validate_state_dict(self, state):\n        expected = self.state_dict()\n        if (\n            not isinstance(state, dict)\n            or set(state) != set(expected)\n            or any(state[key] != value for key, value in expected.items() if key not in (\"epoch\", \"next_batch\"))\n        ):\n            raise ValueError(\"sampler identity/layout differs\")\n        if (\n            type(state[\"epoch\"]) is not int\n            or state[\"epoch\"] < 0\n            or type(state[\"next_batch\"]) is not int\n            or not 0 <= state[\"next_batch\"] <= self.total_batches\n        ):\n            raise ValueError(\"invalid saved sampler cursor\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 75,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 89,
+        "match_terms": [
+          "dataset",
+          "identity",
+          "layout",
+          "sampler"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 75,
+        "symbol": "ResumableBatchSampler.validate_state_dict",
+        "text": "    def validate_state_dict(self, state):\n        expected = self.state_dict()\n        if (\n            not isinstance(state, dict)\n            or set(state) != set(expected)\n            or any(state[key] != value for key, value in expected.items() if key not in (\"epoch\", \"next_batch\"))\n        ):\n            raise ValueError(\"sampler identity/layout differs\")\n        if (\n            type(state[\"epoch\"]) is not int\n            or state[\"epoch\"] < 0\n            or type(state[\"next_batch\"]) is not int\n            or not 0 <= state[\"next_batch\"] <= self.total_batches\n        ):\n            raise ValueError(\"invalid saved sampler cursor\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

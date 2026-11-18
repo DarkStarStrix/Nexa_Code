@@ -1,0 +1,1091 @@
+{
+  "case_id": "v4-multi_context-050",
+  "category": "multi_context",
+  "primary_state": "fail",
+  "abstention_required": false,
+  "trace": {
+    "operations": [
+      "validate"
+    ],
+    "topics": [
+      "action",
+      "call",
+      "citation",
+      "filter",
+      "heuristic",
+      "level",
+      "lower",
+      "output",
+      "teacher",
+      "they",
+      "verb"
+    ],
+    "identifiers": [],
+    "known_identifiers": [],
+    "discovery": [
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "has_action_verbs",
+        "start": 43,
+        "end": 48
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "DoctorMode.check_rust_validation",
+        "start": 1993,
+        "end": 1997
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastability_teacher_v2.py",
+        "name": "test_teacher_v2_is_reproducible_across_output_directories",
+        "start": 224,
+        "end": 233
+      },
+      {
+        "path": "scripts/materials/build_nexamat_hard_valid_teacher_set.py",
+        "name": "build_hard_valid_teacher_set",
+        "start": 64,
+        "end": 71
+      },
+      {
+        "path": "tests/materials/test_nexamat_v27_force_foundation_teacher.py",
+        "name": "test_v27_teacher_rejects_incomplete_trajectory_windows",
+        "start": 269,
+        "end": 291
+      },
+      {
+        "path": "scripts/materials/run_nexamat_metastability_teacher_v2_data_build.py",
+        "name": "_validate_contract_feasibility",
+        "start": 383,
+        "end": 408
+      },
+      {
+        "path": "nexa_data/distill/pipeline.py",
+        "name": "DistillationPipeline.filter_teacher",
+        "start": 188,
+        "end": 207
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "validate_shards",
+        "start": 1203,
+        "end": 1210
+      },
+      {
+        "path": "nexa_evals/llm/evaluate_distillation.py",
+        "name": "evaluate_teacher_outputs",
+        "start": 12,
+        "end": 80
+      },
+      {
+        "path": "nexa_compute/data/quality.py",
+        "name": "DataValidator.validate_schema",
+        "start": 64,
+        "end": 66
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_f.py",
+        "name": "TestRustQuality.test_filter_config_to_rust_calls_extension",
+        "start": 290,
+        "end": 300
+      },
+      {
+        "path": "nexa_data/scripts/validate_distillation_data.py",
+        "name": "validate_distillation_data",
+        "start": 68,
+        "end": 75
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestDistillationPipelineConfig.test_filter_teacher_delegates_to_run_filtering",
+        "start": 118,
+        "end": 125
+      },
+      {
+        "path": "nexa_compute/data/quality.py",
+        "name": "DataValidator.validate_quality",
+        "start": 68,
+        "end": 113
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestApplyFilters.test_short_output_fails_length",
+        "start": 285,
+        "end": 291
+      },
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "basic_filters",
+        "start": 72,
+        "end": 79
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestApplyFilters.test_valid_output_passes",
+        "start": 293,
+        "end": 300
+      },
+      {
+        "path": "nexa_data/scripts/post_process_distillation.py",
+        "name": "has_actionable_verb",
+        "start": 127,
+        "end": 132
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestApplyFilters.test_citation_banned",
+        "start": 302,
+        "end": 309
+      },
+      {
+        "path": "nexa_perf/cli.py",
+        "name": "validate_command",
+        "start": 79,
+        "end": 81
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestRunFiltering.test_produces_output",
+        "start": 333,
+        "end": 351
+      },
+      {
+        "path": "nexa_inference/spectral/exporters.py",
+        "name": "ModelProcessor.check_environment",
+        "start": 377,
+        "end": 386
+      },
+      {
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "name": "OutputArtifact.validate_sha256",
+        "start": 142,
+        "end": 145
+      },
+      {
+        "path": "scripts/materials/audit_nexamat_trajectory_family_contract.py",
+        "name": "audit_trajectory_family_contract",
+        "start": 78,
+        "end": 85
+      },
+      {
+        "path": "nexa_compute/workflows/readiness.py",
+        "name": "validate_attempt_outputs",
+        "start": 43,
+        "end": 89
+      },
+      {
+        "path": "nexa_data/adapters/nexa_mol/pipeline.py",
+        "name": "validate_and_clean",
+        "start": 113,
+        "end": 120
+      },
+      {
+        "path": "tests/data/test_data_runtime.py",
+        "name": "test_partition_validation_rejects_bad_output_evidence",
+        "start": 203,
+        "end": 234
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_foundation_teacher.py",
+        "name": "_stage_surface",
+        "start": 321,
+        "end": 324
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_artifact_mirror_routes_all_output_checkpoints_into_versioned_prefix.RecordingTransport.upload_and_verify",
+        "start": 431,
+        "end": 434
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+        "name": "validate_v27_force_comparison_baseline",
+        "start": 237,
+        "end": 261
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "name": "test_external_force_oracle_rejects_unknown_teacher_target_policy",
+        "start": 2534,
+        "end": 2536
+      },
+      {
+        "path": "nexa_data/scripts/post_process_distillation.py",
+        "name": "is_valid_json_structure",
+        "start": 334,
+        "end": 369
+      },
+      {
+        "path": "tests/materials/test_nexamat_tensor_product_force_bridge.py",
+        "name": "test_tensor_product_teacher_blend_rejects_invalid_mix",
+        "start": 169,
+        "end": 176
+      },
+      {
+        "path": "nexa_train/materials/v35_routed_periodic.py",
+        "name": "validate_routed_periodic_resume_contract",
+        "start": 172,
+        "end": 187
+      },
+      {
+        "path": "tests/materials/test_nexamat_v32_shared_energy.py",
+        "name": "test_v32_teacher_audit_rejects_unreachable_or_inconsistent_rollout",
+        "start": 286,
+        "end": 302
+      },
+      {
+        "path": "nexa_data/msms/cli.py",
+        "name": "cmd_validate_shards",
+        "start": 1042,
+        "end": 1049
+      },
+      {
+        "path": "tests/native/test_quality_destination_identity.py",
+        "name": "test_filter_rejects_alias_without_modifying_any_file",
+        "start": 16,
+        "end": 31
+      },
+      {
+        "path": "scripts/repo/validate_repo_structure.py",
+        "name": "_validate_no_python_cache_artifacts",
+        "start": 113,
+        "end": 120
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_data_extension.py",
+        "name": "test_symlink_output_rejected",
+        "start": 135,
+        "end": 140
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v7_factorized_composition.py",
+        "name": "validate_v7_code_contract",
+        "start": 135,
+        "end": 142
+      },
+      {
+        "path": "tests/workflows/test_artifact_and_cancellation_integrity.py",
+        "name": "test_cache_rejects_empty_serialized_outputs",
+        "start": 128,
+        "end": 133
+      },
+      {
+        "path": "scripts/repo/validate_repo_structure.py",
+        "name": "_validate_no_ds_store",
+        "start": 96,
+        "end": 103
+      },
+      {
+        "path": "tests/workflows/test_control_plane_expansion.py",
+        "name": "test_artifact_cache_rejects_quarantined_outputs",
+        "start": 86,
+        "end": 96
+      },
+      {
+        "path": "nexa_inference/materials/stack_alignment_audit.py",
+        "name": "_readiness_rejects_smoke",
+        "start": 217,
+        "end": 221
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "build_stable_manifold_teacher_set",
+        "start": 114,
+        "end": 272
+      },
+      {
+        "path": "nexa_data/distill/filter_pairs.py",
+        "name": "load_filter_config",
+        "start": 43,
+        "end": 46
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "split_teacher_rows_source_disjoint",
+        "start": 275,
+        "end": 329
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_teacher_source_identity",
+        "start": 332,
+        "end": 345
+      },
+      {
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "name": "audit_v32_teacher_contract",
+        "start": 177,
+        "end": 184
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_teacher_row",
+        "start": 751,
+        "end": 875
+      },
+      {
+        "path": "scripts/materials/train_nexamat_v11_basin_controller.py",
+        "name": "training_regime_contract",
+        "start": 472,
+        "end": 479
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_teacher_training_priority",
+        "start": 891,
+        "end": 913
+      },
+      {
+        "path": "nexa_compute/config/schema.py",
+        "name": "DataSplitConfig.check_sum",
+        "start": 40,
+        "end": 43
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_write_teacher_csv",
+        "start": 1346,
+        "end": 1380
+      },
+      {
+        "path": "scripts/repo/check_dashboard_compatibility.py",
+        "name": "verify_distribution",
+        "start": 27,
+        "end": 34
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "DoctorMode.check_dependencies",
+        "start": 2066,
+        "end": 2071
+      },
+      {
+        "path": "nexa_data/distill/filter_pairs.py",
+        "name": "apply_filters",
+        "start": 49,
+        "end": 61
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "TieredValidator",
+        "start": 1046,
+        "end": 1165
+      },
+      {
+        "path": "nexa_data/distill/filter_pairs.py",
+        "name": "run_filtering",
+        "start": 77,
+        "end": 94
+      },
+      {
+        "path": "scripts/repo/validate.py",
+        "name": "_run",
+        "start": 33,
+        "end": 37
+      },
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "FilterConfig",
+        "start": 33,
+        "end": 40
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+        "name": "verify_v27_force_comparison_rows",
+        "start": 277,
+        "end": 284
+      },
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "contains_citation_markers",
+        "start": 51,
+        "end": 54
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/server/config.py",
+        "name": "Config.validate",
+        "start": 59,
+        "end": 66
+      },
+      {
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "name": "process_sample",
+        "start": 447,
+        "end": 454
+      },
+      {
+        "path": "nexa_data/filters/basic.py",
+        "name": "filter_by_label",
+        "start": 8,
+        "end": 11
+      },
+      {
+        "path": "nexa_data/adapters/nexa_sci/hydrogel_pilot.py",
+        "name": "validate_pilot",
+        "start": 106,
+        "end": 109
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "ScalingLevel",
+        "start": 61,
+        "end": 74
+      },
+      {
+        "path": "scripts/materials/build_nexamat_real_trajectory_pairs.py",
+        "name": "build_real_trajectory_pairs",
+        "start": 205,
+        "end": 212
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "ScalingLevel.targets",
+        "start": 69,
+        "end": 74
+      },
+      {
+        "path": "scripts/materials/train_nexamat_v35_routed_periodic.py",
+        "name": "run",
+        "start": 503,
+        "end": 510
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "build_metastability_teacher_v2",
+        "start": 77,
+        "end": 265
+      },
+      {
+        "path": "nexa_train/backends/multimodal.py",
+        "name": "_format_stack_alignment_record",
+        "start": 174,
+        "end": 181
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "_prepare_immutable_output",
+        "start": 301,
+        "end": 304
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "DoctorMode.check_config_schema",
+        "start": 1929,
+        "end": 1930
+      },
+      {
+        "path": "nexa_inference/materials/controller_output_eval.py",
+        "name": "evaluate_controller_outputs",
+        "start": 66,
+        "end": 169
+      },
+      {
+        "path": "scripts/repo/validate.py",
+        "name": "main",
+        "start": 49,
+        "end": 52
+      },
+      {
+        "path": "nexa_inference/materials/controller_output_eval.py",
+        "name": "_target_output",
+        "start": 248,
+        "end": 259
+      },
+      {
+        "path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "name": "validate_connections",
+        "start": 56,
+        "end": 60
+      },
+      {
+        "path": "nexa_inference/materials/controller_output_eval.py",
+        "name": "_prediction_output",
+        "start": 262,
+        "end": 276
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "has_action_verbs",
+        "start": 43,
+        "end": 48
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "DoctorMode.check_rust_validation",
+        "start": 1993,
+        "end": 1997
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastability_teacher_v2.py",
+        "name": "test_teacher_v2_is_reproducible_across_output_directories",
+        "start": 224,
+        "end": 233
+      },
+      {
+        "path": "scripts/materials/build_nexamat_hard_valid_teacher_set.py",
+        "name": "build_hard_valid_teacher_set",
+        "start": 64,
+        "end": 71
+      },
+      {
+        "path": "tests/materials/test_nexamat_v27_force_foundation_teacher.py",
+        "name": "test_v27_teacher_rejects_incomplete_trajectory_windows",
+        "start": 269,
+        "end": 291
+      },
+      {
+        "path": "scripts/materials/run_nexamat_metastability_teacher_v2_data_build.py",
+        "name": "_validate_contract_feasibility",
+        "start": 383,
+        "end": 408
+      },
+      {
+        "path": "nexa_data/distill/pipeline.py",
+        "name": "DistillationPipeline.filter_teacher",
+        "start": 188,
+        "end": 207
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "validate_shards",
+        "start": 1203,
+        "end": 1210
+      },
+      {
+        "path": "nexa_evals/llm/evaluate_distillation.py",
+        "name": "evaluate_teacher_outputs",
+        "start": 12,
+        "end": 80
+      },
+      {
+        "path": "nexa_compute/data/quality.py",
+        "name": "DataValidator.validate_schema",
+        "start": 64,
+        "end": 66
+      },
+      {
+        "path": "tests/coverage/test_coverage_boost_f.py",
+        "name": "TestRustQuality.test_filter_config_to_rust_calls_extension",
+        "start": 290,
+        "end": 300
+      },
+      {
+        "path": "nexa_data/scripts/validate_distillation_data.py",
+        "name": "validate_distillation_data",
+        "start": 68,
+        "end": 75
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestDistillationPipelineConfig.test_filter_teacher_delegates_to_run_filtering",
+        "start": 118,
+        "end": 125
+      },
+      {
+        "path": "nexa_compute/data/quality.py",
+        "name": "DataValidator.validate_quality",
+        "start": 68,
+        "end": 113
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestApplyFilters.test_short_output_fails_length",
+        "start": 285,
+        "end": 291
+      },
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "basic_filters",
+        "start": 72,
+        "end": 79
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestApplyFilters.test_valid_output_passes",
+        "start": 293,
+        "end": 300
+      },
+      {
+        "path": "nexa_data/scripts/post_process_distillation.py",
+        "name": "has_actionable_verb",
+        "start": 127,
+        "end": 132
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestApplyFilters.test_citation_banned",
+        "start": 302,
+        "end": 309
+      },
+      {
+        "path": "nexa_perf/cli.py",
+        "name": "validate_command",
+        "start": 79,
+        "end": 81
+      },
+      {
+        "path": "tests/distill/test_distill_units.py",
+        "name": "TestRunFiltering.test_produces_output",
+        "start": 333,
+        "end": 351
+      },
+      {
+        "path": "nexa_inference/spectral/exporters.py",
+        "name": "ModelProcessor.check_environment",
+        "start": 377,
+        "end": 386
+      },
+      {
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "name": "OutputArtifact.validate_sha256",
+        "start": 142,
+        "end": 145
+      },
+      {
+        "path": "scripts/materials/audit_nexamat_trajectory_family_contract.py",
+        "name": "audit_trajectory_family_contract",
+        "start": 78,
+        "end": 85
+      },
+      {
+        "path": "nexa_compute/workflows/readiness.py",
+        "name": "validate_attempt_outputs",
+        "start": 43,
+        "end": 89
+      },
+      {
+        "path": "nexa_data/adapters/nexa_mol/pipeline.py",
+        "name": "validate_and_clean",
+        "start": 113,
+        "end": 120
+      },
+      {
+        "path": "tests/data/test_data_runtime.py",
+        "name": "test_partition_validation_rejects_bad_output_evidence",
+        "start": 203,
+        "end": 234
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_foundation_teacher.py",
+        "name": "_stage_surface",
+        "start": 321,
+        "end": 324
+      },
+      {
+        "path": "tests/infra/test_experiment_runtime.py",
+        "name": "test_artifact_mirror_routes_all_output_checkpoints_into_versioned_prefix.RecordingTransport.upload_and_verify",
+        "start": 431,
+        "end": 434
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+        "name": "validate_v27_force_comparison_baseline",
+        "start": 237,
+        "end": 261
+      },
+      {
+        "path": "tests/materials/test_nexamat_metastable_contract.py",
+        "name": "test_external_force_oracle_rejects_unknown_teacher_target_policy",
+        "start": 2534,
+        "end": 2536
+      },
+      {
+        "path": "nexa_data/scripts/post_process_distillation.py",
+        "name": "is_valid_json_structure",
+        "start": 334,
+        "end": 369
+      },
+      {
+        "path": "tests/materials/test_nexamat_tensor_product_force_bridge.py",
+        "name": "test_tensor_product_teacher_blend_rejects_invalid_mix",
+        "start": 169,
+        "end": 176
+      },
+      {
+        "path": "nexa_train/materials/v35_routed_periodic.py",
+        "name": "validate_routed_periodic_resume_contract",
+        "start": 172,
+        "end": 187
+      },
+      {
+        "path": "tests/materials/test_nexamat_v32_shared_energy.py",
+        "name": "test_v32_teacher_audit_rejects_unreachable_or_inconsistent_rollout",
+        "start": 286,
+        "end": 302
+      },
+      {
+        "path": "nexa_data/msms/cli.py",
+        "name": "cmd_validate_shards",
+        "start": 1042,
+        "end": 1049
+      },
+      {
+        "path": "tests/native/test_quality_destination_identity.py",
+        "name": "test_filter_rejects_alias_without_modifying_any_file",
+        "start": 16,
+        "end": 31
+      },
+      {
+        "path": "scripts/repo/validate_repo_structure.py",
+        "name": "_validate_no_python_cache_artifacts",
+        "start": 113,
+        "end": 120
+      },
+      {
+        "path": "tests/nexa_sci/test_cycle7_data_extension.py",
+        "name": "test_symlink_output_rejected",
+        "start": 135,
+        "end": 140
+      },
+      {
+        "path": "scripts/materials/preflight_nexamat_v7_factorized_composition.py",
+        "name": "validate_v7_code_contract",
+        "start": 135,
+        "end": 142
+      },
+      {
+        "path": "tests/workflows/test_artifact_and_cancellation_integrity.py",
+        "name": "test_cache_rejects_empty_serialized_outputs",
+        "start": 128,
+        "end": 133
+      },
+      {
+        "path": "scripts/repo/validate_repo_structure.py",
+        "name": "_validate_no_ds_store",
+        "start": 96,
+        "end": 103
+      },
+      {
+        "path": "tests/workflows/test_control_plane_expansion.py",
+        "name": "test_artifact_cache_rejects_quarantined_outputs",
+        "start": 86,
+        "end": 96
+      },
+      {
+        "path": "nexa_inference/materials/stack_alignment_audit.py",
+        "name": "_readiness_rejects_smoke",
+        "start": 217,
+        "end": 221
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "build_stable_manifold_teacher_set",
+        "start": 114,
+        "end": 272
+      },
+      {
+        "path": "nexa_data/distill/filter_pairs.py",
+        "name": "load_filter_config",
+        "start": 43,
+        "end": 46
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "split_teacher_rows_source_disjoint",
+        "start": 275,
+        "end": 329
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_teacher_source_identity",
+        "start": 332,
+        "end": 345
+      },
+      {
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "name": "audit_v32_teacher_contract",
+        "start": 177,
+        "end": 184
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_teacher_row",
+        "start": 751,
+        "end": 875
+      },
+      {
+        "path": "scripts/materials/train_nexamat_v11_basin_controller.py",
+        "name": "training_regime_contract",
+        "start": 472,
+        "end": 479
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_teacher_training_priority",
+        "start": 891,
+        "end": 913
+      },
+      {
+        "path": "nexa_compute/config/schema.py",
+        "name": "DataSplitConfig.check_sum",
+        "start": 40,
+        "end": 43
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "_write_teacher_csv",
+        "start": 1346,
+        "end": 1380
+      },
+      {
+        "path": "scripts/repo/check_dashboard_compatibility.py",
+        "name": "verify_distribution",
+        "start": 27,
+        "end": 34
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "DoctorMode.check_dependencies",
+        "start": 2066,
+        "end": 2071
+      },
+      {
+        "path": "nexa_data/distill/filter_pairs.py",
+        "name": "apply_filters",
+        "start": 49,
+        "end": 61
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "TieredValidator",
+        "start": 1046,
+        "end": 1165
+      },
+      {
+        "path": "nexa_data/distill/filter_pairs.py",
+        "name": "run_filtering",
+        "start": 77,
+        "end": 94
+      },
+      {
+        "path": "scripts/repo/validate.py",
+        "name": "_run",
+        "start": 33,
+        "end": 37
+      },
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "FilterConfig",
+        "start": 33,
+        "end": 40
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+        "name": "verify_v27_force_comparison_rows",
+        "start": 277,
+        "end": 284
+      },
+      {
+        "path": "nexa_data/distill/utils/filters.py",
+        "name": "contains_citation_markers",
+        "start": 51,
+        "end": 54
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/server/config.py",
+        "name": "Config.validate",
+        "start": 59,
+        "end": 66
+      },
+      {
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "name": "process_sample",
+        "start": 447,
+        "end": 454
+      },
+      {
+        "path": "nexa_data/filters/basic.py",
+        "name": "filter_by_label",
+        "start": 8,
+        "end": 11
+      },
+      {
+        "path": "nexa_data/adapters/nexa_sci/hydrogel_pilot.py",
+        "name": "validate_pilot",
+        "start": 106,
+        "end": 109
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "ScalingLevel",
+        "start": 61,
+        "end": 74
+      },
+      {
+        "path": "scripts/materials/build_nexamat_real_trajectory_pairs.py",
+        "name": "build_real_trajectory_pairs",
+        "start": 205,
+        "end": 212
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "ScalingLevel.targets",
+        "start": 69,
+        "end": 74
+      },
+      {
+        "path": "scripts/materials/train_nexamat_v35_routed_periodic.py",
+        "name": "run",
+        "start": 503,
+        "end": 510
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "build_metastability_teacher_v2",
+        "start": 77,
+        "end": 265
+      },
+      {
+        "path": "nexa_train/backends/multimodal.py",
+        "name": "_format_stack_alignment_record",
+        "start": 174,
+        "end": 181
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "_prepare_immutable_output",
+        "start": 301,
+        "end": 304
+      },
+      {
+        "path": "nexa_data/msms/utils.py",
+        "name": "DoctorMode.check_config_schema",
+        "start": 1929,
+        "end": 1930
+      },
+      {
+        "path": "nexa_inference/materials/controller_output_eval.py",
+        "name": "evaluate_controller_outputs",
+        "start": 66,
+        "end": 169
+      },
+      {
+        "path": "scripts/repo/validate.py",
+        "name": "main",
+        "start": 49,
+        "end": 52
+      },
+      {
+        "path": "nexa_inference/materials/controller_output_eval.py",
+        "name": "_target_output",
+        "start": 248,
+        "end": 259
+      },
+      {
+        "path": "projects/nexa_sci/tools/bind_cycle3.py",
+        "name": "validate_connections",
+        "start": 56,
+        "end": 60
+      },
+      {
+        "path": "nexa_inference/materials/controller_output_eval.py",
+        "name": "_prediction_output",
+        "start": 262,
+        "end": 276
+      }
+    ],
+    "eligible": [
+      {
+        "path": "scripts/materials/build_nexamat_hard_valid_teacher_set.py",
+        "name": "build_hard_valid_teacher_set",
+        "start": 12,
+        "end": 165
+      },
+      {
+        "path": "scripts/materials/run_nexamat_metastability_teacher_v2_data_build.py",
+        "name": "_validate_contract_feasibility",
+        "start": 383,
+        "end": 408
+      },
+      {
+        "path": "nexa_data/scripts/validate_distillation_data.py",
+        "name": "validate_distillation_data",
+        "start": 12,
+        "end": 174
+      },
+      {
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "name": "OutputArtifact.validate_sha256",
+        "start": 142,
+        "end": 145
+      },
+      {
+        "path": "nexa_compute/workflows/readiness.py",
+        "name": "validate_attempt_outputs",
+        "start": 43,
+        "end": 89
+      },
+      {
+        "path": "scripts/materials/build_nexamat_v27_force_foundation_teacher.py",
+        "name": "_stage_surface",
+        "start": 181,
+        "end": 324
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "build_stable_manifold_teacher_set",
+        "start": 114,
+        "end": 272
+      },
+      {
+        "path": "nexa_data/adapters/materials/teacher.py",
+        "name": "split_teacher_rows_source_disjoint",
+        "start": 275,
+        "end": 329
+      },
+      {
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "name": "audit_v32_teacher_contract",
+        "start": 85,
+        "end": 190
+      },
+      {
+        "path": "nexa_data/materials/sample_pipeline.py",
+        "name": "process_sample",
+        "start": 414,
+        "end": 457
+      },
+      {
+        "path": "scripts/materials/train_nexamat_v35_routed_periodic.py",
+        "name": "run",
+        "start": 486,
+        "end": 805
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "build_metastability_teacher_v2",
+        "start": 77,
+        "end": 265
+      },
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "_prepare_immutable_output",
+        "start": 301,
+        "end": 304
+      }
+    ],
+    "selected": [
+      {
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "name": "build_metastability_teacher_v2",
+        "start": 102,
+        "end": 120
+      },
+      {
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "name": "OutputArtifact.validate_sha256",
+        "start": 142,
+        "end": 145
+      }
+    ]
+  },
+  "declared_anchor_reachability": {
+    "discovery": true,
+    "verification_pool": true,
+    "eligible": false,
+    "selected": false
+  },
+  "diagnostic_stage": "declared_anchor_rejected_by_candidate_filters"
+}

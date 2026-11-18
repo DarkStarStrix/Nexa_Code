@@ -1,0 +1,59 @@
+{
+  "id": "F15",
+  "approach": "B_new",
+  "question": "Find test source exercising an explicit weights_only_fork with a fresh optimizer.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 78.75666699692374,
+  "warm_ms": [
+    77.195624999149,
+    79.43541599888704
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "tests/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/training/test_distributed_interface.py",
+        "blob": "58f9395f5a4079cf4369021b55f3dc3ace0456d0",
+        "start_line": 294,
+        "end_line": 311,
+        "text": "def test_weights_only_fork_is_explicit_and_requires_fresh_optimizer(tmp_path):\n    spec = DistributedTrainingSpec(1, 4, 2, reproducibility=\"strict\")\n    run_distributed_training(spec, _single, str(tmp_path))\n    ref = json.loads((tmp_path / \"artifact.json\").read_text())\n    ref.pop(\"publication_state\")\n\n    def fork(ctx):\n        model = torch.nn.Linear(2, 2)\n        optimizer = torch.optim.AdamW(model.parameters())\n        progress = ctx.restore_checkpoint(CommittedCheckpoint(**ref), model, optimizer, identity={\"data\": \"fixture\"})\n        assert progress == {\"step\": 0, \"cursor\": {}, \"mode\": \"weights_only_fork\", \"parent_step\": 1}\n        assert not optimizer.state\n        model(torch.ones(2, 2)).sum().backward()\n        optimizer.step()\n        with pytest.raises(ValueError, match=\"fresh optimizer\"):\n            ctx.restore_checkpoint(CommittedCheckpoint(**ref), model, optimizer, identity={\"data\": \"fixture\"})\n\n    run_distributed_training(replace(spec, resume_mode=\"weights_only_fork\"), fork)",
+        "anchor_line": 294,
+        "encoding": "utf-8",
+        "symbol": "test_weights_only_fork_is_explicit_and_requires_fresh_optimizer",
+        "match_terms": [
+          "explicit",
+          "fork",
+          "fresh",
+          "only",
+          "optimizer",
+          "weight"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [
+      "exercis"
+    ],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

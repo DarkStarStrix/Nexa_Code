@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+      "line_end": 97,
+      "line_start": 90,
+      "path": "nexa_evals/core/evidence.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def content_identity(self) -> str:\n        self.validate()\n        payload = {\n            \"protocol_id\": self.protocol_id,\n            \"observations\": [asdict(x) for x in self.observations],\n            \"measurements\": [asdict(x) for x in self.measurements],\n        }\n        return _digest(payload)"
+    },
+    {
+      "git_blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+      "line_end": 231,
+      "line_start": 217,
+      "path": "nexa_data/msms/utils.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def check(self, sample_id: str, shard_index: int = 0) -> bool:\n        self.total_checked += 1\n        if self.use_bloom_filter and self.bloom_filter:\n            if sample_id not in self.bloom_filter:\n                self.bloom_filter.add(sample_id)\n                self._add_to_db(sample_id, shard_index)\n                return False\n        cursor = self.conn.execute(\"SELECT 1 FROM seen_ids WHERE sample_id = ?\", (sample_id,))\n        if cursor.fetchone():\n            self.duplicate_count += 1\n            return True\n        self._add_to_db(sample_id, shard_index)\n        if self.use_bloom_filter and self.bloom_filter:\n            self.bloom_filter.add(sample_id)\n        return False"
+    },
+    {
+      "git_blob": "1c4283a8794676af134cba902542c60875536bfa",
+      "line_end": 100,
+      "line_start": 71,
+      "path": "nexa_infra/experiments/ssh_binding.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_binding(binding: SSHBinding, *, current_pod_id: str, current_host: str) -> dict:\n    if binding.pod_id != current_pod_id:\n        raise ValueError(\"SSH binding belongs to another allocation\")\n    if binding.host != current_host:\n        raise ValueError(\"SSH route differs from the current assigned provider route\")\n    identity = Path(binding.identity_file)\n    if not identity.is_file() or key_fingerprint(identity) != binding.identity_fingerprint:\n        raise ValueError(\"configured SSH identity changed; no fallback key will be selected\")\n    hosts = Path(binding.known_hosts_file)\n    if hashlib.sha256(hosts.read_bytes()).hexdigest() != binding.known_hosts_sha256:\n        raise ValueError(\"pinned SSH host keys changed\")\n    result = subprocess.run([\"ssh\", \"-G\", binding.alias], check=True, capture_output=True, text=True, timeout=15)\n    effective: dict[str, list[str]] = {}\n    for line in result.stdout.splitlines():\n        key, _, value = line.partition(\" \")\n        effective.setdefault(key, []).append(value)\n    expected = {\n        \"hostname\": [binding.host],\n        \"user\": [binding.user],\n        \"port\": [str(binding.port)],\n        \"identityfile\": [binding.identity_file],\n        \"identitiesonly\": [\"yes\"],\n        \"userknownhostsfile\": [binding.known_hosts_file],\n        \"controlpath\": [binding.control_path],\n    }\n    if any(effective.get(key) != value for key, value in expected.items()):\n        raise ValueError(\"effective OpenSSH configuration differs from the reviewed binding\")\n    if effective.get(\"stricthostkeychecking\") not in ([\"true\"], [\"yes\"]):\n        raise ValueError(\"strict SSH host-key checking is required\")\n    return {\"passed\": True, \"pod_id\": binding.pod_id, \"alias\": binding.alias, \"fallback_keys_allowed\": False}"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

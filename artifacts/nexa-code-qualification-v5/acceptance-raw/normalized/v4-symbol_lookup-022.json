@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+      "line_end": 213,
+      "line_start": 199,
+      "path": "nexa_evals/core/runner.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def seal_protocol_result(\n    spec: EvalProtocolRunSpec, evidence: EvidenceBundle, estimates: Mapping[str, Any], *, population_id: str = \"unknown\"\n) -> EvaluationResult:\n    evidence.validate()\n    result = EvaluationResult(\n        uuid4().hex,\n        spec.protocol.protocol_id,\n        population_id,\n        evidence.content_identity(),\n        dict(estimates),\n        acceptance=\"not_evaluated\",\n    )\n    destination = spec.artifacts_root / spec.project_slug / \"protocol\" / result.result_id\n    write_evaluation_result(result, destination)\n    return result"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 1665,
+      "line_start": 1648,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _extract_best_json_object(self, text: str, preferred_keys: tuple[str, ...] = ()) -> dict[str, Any]:\n        decoder = json.JSONDecoder()\n        candidates: list[tuple[int, int, dict[str, Any]]] = []\n        for start_idx, ch in enumerate(text):\n            if ch != \"{\":\n                continue\n            try:\n                parsed, end_idx = decoder.raw_decode(text[start_idx:])\n            except json.JSONDecodeError:\n                continue\n            if not isinstance(parsed, dict):\n                continue\n            score = sum(10 for key in preferred_keys if key in parsed) + len(parsed)\n            candidates.append((score, end_idx, parsed))\n        if not candidates:\n            raise ValueError(\"Unable to locate JSON object in model output.\")\n        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)\n        return candidates[0][2]"
+    },
+    {
+      "git_blob": "a985d6a20e91df6bdf2027dae987d1c09cfa60d9",
+      "line_end": 30,
+      "line_start": 12,
+      "path": "nexa_data/adapters/nexa_sci/source_alignment.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def original_reference(metadata: dict, source: str) -> tuple[str, str]:\n    if not re.fullmatch(r\"PMC\\d+\", source) or str(metadata.get(\"pmcid\")) != source:\n        raise ValueError(\"original article identity mismatch\")\n    version = str(metadata.get(\"version\"))\n    if not version.isdecimal():\n        raise ValueError(\"original article version is missing\")\n    parts = urlsplit(metadata[\"text_url\"])\n    query = parse_qs(parts.query, strict_parsing=True)\n    if (\n        parts.scheme != \"s3\"\n        or parts.netloc != \"pmc-oa-opendata\"\n        or parts.fragment\n        or not re.fullmatch(r\"/\" + source + r\"\\.\" + version + r\"/[^/]+\\.txt\", parts.path)\n        or set(query) != {\"md5\"}\n        or len(query[\"md5\"]) != 1\n        or not re.fullmatch(r\"[0-9a-f]{32}\", query[\"md5\"][0])\n    ):\n        raise ValueError(\"original article reference is outside the declared version/checksum contract\")\n    return \"https://pmc-oa-opendata.s3.amazonaws.com\" + parts.path, query[\"md5\"][0]"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

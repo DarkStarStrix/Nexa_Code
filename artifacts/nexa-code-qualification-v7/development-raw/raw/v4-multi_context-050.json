@@ -1,0 +1,69 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/materials/metastability_teacher_v2.py\":102-120 (anchor 102, blob b5e7267f990dfa0bec219d5afd70805818165a56)\n    levels = (\n        tuple(ScalingLevel(*values) for values in DEFAULT_SCALING_LEVELS)\n        if scaling_levels is None\n        else tuple(scaling_levels)\n    )\n    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\"\nimplementation \"nexa_compute/data_runtime/contracts.py\":142-145 (anchor 142, blob 9dcec114a94cee1f64ef058204eada076f5685b5)\n    def validate_sha256(cls, value: str) -> str:\n        if any(character not in \"0123456789abcdef\" for character in value.lower()):\n            raise ValueError(\"sha256 must be hexadecimal\")\n        return value.lower()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 102,
+        "blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 120,
+        "match_terms": [
+          "level",
+          "output",
+          "teacher"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "role": "implementation",
+        "start_line": 102,
+        "symbol": "build_metastability_teacher_v2",
+        "text": "    levels = (\n        tuple(ScalingLevel(*values) for values in DEFAULT_SCALING_LEVELS)\n        if scaling_levels is None\n        else tuple(scaling_levels)\n    )\n    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\""
+      },
+      {
+        "anchor_line": 142,
+        "blob": "9dcec114a94cee1f64ef058204eada076f5685b5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 145,
+        "match_terms": [
+          "lower",
+          "output"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/data_runtime/contracts.py",
+        "role": "implementation",
+        "start_line": 142,
+        "symbol": "OutputArtifact.validate_sha256",
+        "text": "    def validate_sha256(cls, value: str) -> str:\n        if any(character not in \"0123456789abcdef\" for character in value.lower()):\n            raise ValueError(\"sha256 must be hexadecimal\")\n        return value.lower()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev5",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

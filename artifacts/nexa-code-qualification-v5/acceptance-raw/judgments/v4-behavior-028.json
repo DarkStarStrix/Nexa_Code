@@ -1,0 +1,160 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-028",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+            "line_end": 62,
+            "line_start": 61,
+            "literal_anchors": [
+              "def register(self, name: str, fn: MetricFn) -> None:",
+              "self._metrics[name] = fn"
+            ],
+            "path": "nexa_compute/core/classification_metrics.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "76220ffbae278829b1d23ba7c8be126c3a95b4ed9e4345ad277750bfd1725035",
+            "symbols": [
+              {
+                "line_end": 73,
+                "line_start": 50,
+                "symbol": "MetricRegistry"
+              },
+              {
+                "line_end": 62,
+                "line_start": 61,
+                "symbol": "register"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+            "line_end": 44,
+            "line_start": 41,
+            "literal_anchors": [
+              "def register(self, name: str, fn: MetricFn) -> None:",
+              "if name in self._metrics:",
+              "raise ValueError(f\"Metric '{name}' is already registered\")"
+            ],
+            "path": "nexa_evals/core/metrics.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "311fb0ce6ad2acb2bcf1065bf8ff88cc033b30d8fbcf83577a7fb1952958b57d",
+            "symbols": [
+              {
+                "line_end": 56,
+                "line_start": 35,
+                "symbol": "MetricRegistry"
+              },
+              {
+                "line_end": 44,
+                "line_start": 41,
+                "symbol": "register"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Envelope coverage is a diagnostic, not semantic completeness. Narrower/equivalent alternatives can satisfy actual requested facets.",
+        "state": "manual_review_needed"
+      },
+      "required_semantics": [
+        "Legacy classification register overwrites; nexa_evals MetricRegistry raises ValueError for duplicate name."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "claim_metadata": {
+      "fields": [
+        {
+          "pointer": "/raw_response/structuredContent/runtime_verified",
+          "value": false
+        },
+        {
+          "pointer": "/raw_response/structuredContent/test_relationship_verified",
+          "value": false
+        }
+      ],
+      "positive_markers": []
+    },
+    "reason": "Explicit proof metadata exists and must be checked independently of response status",
+    "state": "manual_review_needed"
+  },
+  "intent": {
+    "expected": "behavior_lookup",
+    "observed": "source_search_v3",
+    "reason": "Compare normalized intent; differing ontologies need explicit reviewed mapping",
+    "state": "manual_review_needed"
+  },
+  "manual_review_needed": true,
+  "normalization_issues": [],
+  "normalized_result_sha256": "295e5add9ba7fa2629764181b363b597c9f7e695cd29fb30e1eb1c2de0b78334",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Semantic exclusions require source-backed question-specific judgment; overlap is insufficient",
+        "state": "manual_review_needed"
+      },
+      "explicit_scope": {
+        "reason": "Gold locations are not scope restrictions",
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b321fa5485fe15560be6e6efbc870ecdee59120e3fbfa027ee4a827ef3a16c2f",
+        "state": "pass"
+      },
+      "passage_sha256": "e9446de583a82da62be616fed2be0145e8c21d593e4cb57f76b2e4575feb3973",
+      "relevance": {
+        "candidate_anchor_indices": [],
+        "fully_covered_anchor_indices": [],
+        "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+        "state": "manual_review_needed"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "candidate_anchor_indices": [],
+    "fully_covered_anchor_indices": [],
+    "reason": "Exact source identity and gold overlap do not prove the passage answers a requested clause or is necessary context",
+    "state": "manual_review_needed"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "908d7486096b4c23d9372f12d3ebf70048bf777bdcd1b6acb8ceba3d321fcff0",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

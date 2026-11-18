@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/security/hf_remote_code.py\":8-17 (anchor 8, blob 421e2d804e205bbeef9339dc5cffdbf0d6c9113c)\ndef should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted\nimplementation \"nexa_models/adapters/materials/model.py\":2130-2130 (anchor 2130, blob 55f1b912248460475e57d2a4aa7bb0a47549ce85)\n        return _Model(*args, **kwargs)\nimplementation \"nexa_models/adapters/materials/model.py\":1909-1909 (anchor 1909, blob 55f1b912248460475e57d2a4aa7bb0a47549ce85)\n        return _Model(*args, **kwargs)\nimplementation \"nexa_compute/models/registry.py\":40-64 (anchor 40, blob d5b68fdce45cbc822ce6225aa214c1a2b3c33ae9)\n    def get_version(self, name: str, version: str) -> Optional[ModelVersion]:\n        \"\"\"Retrieve full metadata for a specific version.\"\"\"\n        with _connect(self.db_path) as conn:\n            row = conn.execute(\n                \"SELECT uri, meta_json, created_at FROM models WHERE name = ? AND version = ?\",\n                (name, version),\n            ).fetchone()\n\n        if not row:\n            return None\n\n        meta = json.loads(row[\"meta_json\"])\n        return ModelVersion(\n            name=name,\n            version=version,\n            uri=row[\"uri\"],\n            architecture=meta.get(\"architecture\", \"unknown\"),\n            hyperparameters=meta.get(\"hyperparameters\", {}),\n            dataset_versions=meta.get(\"datasets\", []),\n            metrics=meta.get(\"metrics\", {}),\n            created_at=row[\"created_at\"],\n            created_by=meta.get(\"created_by\", \"unknown\"),\n            stage=ModelStage(meta.get(\"stage\", \"development\")),\n            tags=[],  # Tags are stored separately, would need another query\n        )"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/security/hf_remote_code.py",
+        "blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+        "start_line": 8,
+        "end_line": 17,
+        "text": "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted",
+        "anchor_line": 8,
+        "encoding": "utf-8",
+        "symbol": "should_trust_remote_code",
+        "match_terms": [
+          "model",
+          "remote",
+          "trusted",
+          "wildcard"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/model.py",
+        "blob": "55f1b912248460475e57d2a4aa7bb0a47549ce85",
+        "start_line": 2130,
+        "end_line": 2130,
+        "text": "        return _Model(*args, **kwargs)",
+        "anchor_line": 2130,
+        "encoding": "utf-8",
+        "symbol": "EquivariantPotentialModel.__new__",
+        "match_terms": [
+          "model",
+          "support"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/model.py",
+        "blob": "55f1b912248460475e57d2a4aa7bb0a47549ce85",
+        "start_line": 1909,
+        "end_line": 1909,
+        "text": "        return _Model(*args, **kwargs)",
+        "anchor_line": 1909,
+        "encoding": "utf-8",
+        "symbol": "LocalInvariantPotentialModel.__new__",
+        "match_terms": [
+          "model",
+          "support"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/models/registry.py",
+        "blob": "d5b68fdce45cbc822ce6225aa214c1a2b3c33ae9",
+        "start_line": 40,
+        "end_line": 64,
+        "text": "    def get_version(self, name: str, version: str) -> Optional[ModelVersion]:\n        \"\"\"Retrieve full metadata for a specific version.\"\"\"\n        with _connect(self.db_path) as conn:\n            row = conn.execute(\n                \"SELECT uri, meta_json, created_at FROM models WHERE name = ? AND version = ?\",\n                (name, version),\n            ).fetchone()\n\n        if not row:\n            return None\n\n        meta = json.loads(row[\"meta_json\"])\n        return ModelVersion(\n            name=name,\n            version=version,\n            uri=row[\"uri\"],\n            architecture=meta.get(\"architecture\", \"unknown\"),\n            hyperparameters=meta.get(\"hyperparameters\", {}),\n            dataset_versions=meta.get(\"datasets\", []),\n            metrics=meta.get(\"metrics\", {}),\n            created_at=row[\"created_at\"],\n            created_by=meta.get(\"created_by\", \"unknown\"),\n            stage=ModelStage(meta.get(\"stage\", \"development\")),\n            tags=[],  # Tags are stored separately, would need another query\n        )",
+        "anchor_line": 40,
+        "encoding": "utf-8",
+        "symbol": "EnhancedModelRegistry.get_version",
+        "match_terms": [
+          "model"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

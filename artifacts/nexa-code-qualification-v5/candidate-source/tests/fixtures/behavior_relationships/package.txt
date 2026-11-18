@@ -1,0 +1,34 @@
+"""Model training, backend selection, and the public native PyTorch trainer."""
+
+from __future__ import annotations
+
+from importlib import import_module
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from nexa_train.core.training.trainer import TorchTrainer as TorchTrainer
+
+__all__ = [
+    "TorchTrainer",
+    "DistributedTrainingSpec",
+    "run_distributed_training",
+    "train",
+    "launcher",
+    "distill",
+]
+
+
+def __getattr__(name: str) -> Any:
+    if name in ("DistributedTrainingSpec", "run_distributed_training"):
+        value = getattr(import_module("nexa_train.distributed"), name)
+        globals()[name] = value
+        return value
+    if name == "TorchTrainer":
+        trainer = import_module("nexa_train.core.training.trainer").TorchTrainer
+        globals()[name] = trainer
+        return trainer
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

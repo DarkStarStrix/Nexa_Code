@@ -1,0 +1,45 @@
+test_exact_owner_and_field_conjunction (__main__.RetrievalMechanismTests.test_exact_owner_and_field_conjunction) ... ok
+test_independent_fixture_semantics (__main__.RetrievalMechanismTests.test_independent_fixture_semantics) ... ok
+test_no_gratuitous_same_domain_extra_passages (__main__.RetrievalMechanismTests.test_no_gratuitous_same_domain_extra_passages) ... ok
+test_rare_body_match_survives_title_pressure_and_source_order (__main__.RetrievalMechanismTests.test_rare_body_match_survives_title_pressure_and_source_order) ... 
+  test_rare_body_match_survives_title_pressure_and_source_order (__main__.RetrievalMechanismTests.test_rare_body_match_survives_title_pressure_and_source_order) (title_decoys=224, target_first=False) ... FAIL
+  test_rare_body_match_survives_title_pressure_and_source_order (__main__.RetrievalMechanismTests.test_rare_body_match_survives_title_pressure_and_source_order) (title_decoys=224, target_first=True) ... FAIL
+test_two_distinct_source_facets_are_both_returned (__main__.RetrievalMechanismTests.test_two_distinct_source_facets_are_both_returned) ... FAIL
+
+======================================================================
+FAIL: test_rare_body_match_survives_title_pressure_and_source_order (__main__.RetrievalMechanismTests.test_rare_body_match_survives_title_pressure_and_source_order) (title_decoys=224, target_first=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/mechanism-tests/test_retrieval_mechanisms.py", line 168, in test_rare_body_match_survives_title_pressure_and_source_order
+    self.require_source(results[0]);self.assertTrue(self.covered(results[0]['excerpts'],target,lo,hi),'Rare body match was lost under title pressure or source ordering')
+                                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Rare body match was lost under title pressure or source ordering
+
+======================================================================
+FAIL: test_rare_body_match_survives_title_pressure_and_source_order (__main__.RetrievalMechanismTests.test_rare_body_match_survives_title_pressure_and_source_order) (title_decoys=224, target_first=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/mechanism-tests/test_retrieval_mechanisms.py", line 168, in test_rare_body_match_survives_title_pressure_and_source_order
+    self.require_source(results[0]);self.assertTrue(self.covered(results[0]['excerpts'],target,lo,hi),'Rare body match was lost under title pressure or source ordering')
+                                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Rare body match was lost under title pressure or source ordering
+
+======================================================================
+FAIL: test_two_distinct_source_facets_are_both_returned (__main__.RetrievalMechanismTests.test_two_distinct_source_facets_are_both_returned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/mechanism-tests/test_retrieval_mechanisms.py", line 186, in test_two_distinct_source_facets_are_both_returned
+    data=results[0];self.require_source(data)
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/mechanism-tests/test_retrieval_mechanisms.py", line 152, in require_source
+    self.assertEqual(response.get('status'),'source_evidence')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'source_evidence'
+- insufficient_evidence
++ source_evidence
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.418s
+
+FAILED (failures=3)

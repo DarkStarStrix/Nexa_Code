@@ -1,0 +1,307 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-027",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "literal_anchors": [
+              "TaskKind = Literal[\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"]",
+              "BackendKind = Literal[\"hf_runtime\", \"vllm\", \"auto\"]"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "c06f3109911721cb0954d85de518f8c832e9d49ba42090a3a9e7a6f4ef7819d7",
+            "symbols": []
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "TaskKind and BackendKind Literal aliases list task and backend values."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "f1fe912cd9c883d9932485c18851c70e98137e8d0cab67dc48ad2fbfd8a6002d",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "920be94d2c28e74f60ddda7e353221b47bfc5bf49ecc9167dced620b85efe0e7",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+            "line_end": 254,
+            "line_start": 121,
+            "path": "nexa_inference/serving/server.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+            "line_end": 254,
+            "line_start": 121,
+            "path": "nexa_inference/serving/server.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "95664923610723f37141fb3480a6c512a589e2413aa40796ff232d9f9e6e6a89",
+        "state": "pass"
+      },
+      "passage_sha256": "c065d01102988d09e814869cfc648b98ecff36c74af551ea1f5b07aab974a8d9",
+      "relevance": {
+        "reason": "HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated. Passage 0 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+            "line_end": 254,
+            "line_start": 121,
+            "path": "nexa_inference/serving/server.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+            "line_end": 260,
+            "line_start": 256,
+            "path": "nexa_inference/serving/server.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+            "line_end": 260,
+            "line_start": 256,
+            "path": "nexa_inference/serving/server.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7a9f3348152a70f07d32407284d07a6a93d651450ceed1415acdb0b6d3cc0195",
+        "state": "pass"
+      },
+      "passage_sha256": "d9bfb6cb0c05795670f5a95b4d731c34bc0ad3aaddd870d356498be9331b7e6d",
+      "relevance": {
+        "reason": "HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "08848ed9d81d445cd88f2dc86b65f6c76c35789f",
+            "line_end": 260,
+            "line_start": 256,
+            "path": "nexa_inference/serving/server.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2219,
+            "line_start": 2218,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2219,
+            "line_start": 2218,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9299696029f49b52a931e24d0c99ba98c8d362dbfcea0323303ecfccc9a928ca",
+        "state": "pass"
+      },
+      "passage_sha256": "526927c355fa918c27c2ffd3167d3af617d670a08b275aa995250a81f38391f9",
+      "relevance": {
+        "reason": "HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+            "line_end": 2219,
+            "line_start": 2218,
+            "path": "nexa_train/backends/msms.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 14,
+            "line_start": 13,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "HTTP route setup and model-name validation consume capabilities without declaring legal TaskKind/BackendKind names. MSMS metric naming is unrelated.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 14,
+        "line_start": 13,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "d97cc2805ceaffec23bc4e2e4a52d705601834b8dfa018c6a95df98a23e0d742",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/workflows/state.py\":38-54 (anchor 38, blob a66f61eebb2849a8acd02fbea8e58db002b595d1)\nclass AttemptRecord(WorkflowStateModel):\n    attempt_id: str\n    run_id: str | None = None\n    parent_attempt_id: str | None = None\n    idempotency_key: str\n    state: str = \"planned\"\n    created_at: str = Field(default_factory=utc_now)\n    updated_at: str = Field(default_factory=utc_now)\n    failure: str | None = None\n    allocation: dict[str, object] | None = None\n    policy_digest: str | None = None\n    rate_card_digest: str | None = None\n    estimated_cost: float | None = None\n    observed_cost: float | None = None\n    cache_key: str | None = None\n    cache_hit: bool = False\n    secret_fingerprints: dict[str, str] = Field(default_factory=dict)\nimplementation \"nexa_inference/materials/benchmark_candidates.py\":3369-3374 (anchor 3369, blob 1371e315474ee9163d11809694aafaac1b2211ac)\ndef _atomic_number_count_key(atomic_numbers: Iterable[int]) -> tuple[tuple[int, int], ...]:\n    counts: dict[int, int] = {}\n    for value in atomic_numbers:\n        atomic_number = int(value)\n        counts[atomic_number] = counts.get(atomic_number, 0) + 1\n    return tuple(sorted(counts.items()))",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 38,
+        "blob": "a66f61eebb2849a8acd02fbea8e58db002b595d1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 54,
+        "match_terms": [
+          "key",
+          "none",
+          "record"
+        ],
+        "operations": [],
+        "path": "nexa_compute/workflows/state.py",
+        "role": "implementation",
+        "start_line": 38,
+        "symbol": "AttemptRecord",
+        "text": "class AttemptRecord(WorkflowStateModel):\n    attempt_id: str\n    run_id: str | None = None\n    parent_attempt_id: str | None = None\n    idempotency_key: str\n    state: str = \"planned\"\n    created_at: str = Field(default_factory=utc_now)\n    updated_at: str = Field(default_factory=utc_now)\n    failure: str | None = None\n    allocation: dict[str, object] | None = None\n    policy_digest: str | None = None\n    rate_card_digest: str | None = None\n    estimated_cost: float | None = None\n    observed_cost: float | None = None\n    cache_key: str | None = None\n    cache_hit: bool = False\n    secret_fingerprints: dict[str, str] = Field(default_factory=dict)"
+      },
+      {
+        "anchor_line": 3369,
+        "blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 3374,
+        "match_terms": [
+          "count",
+          "key"
+        ],
+        "operations": [],
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "role": "implementation",
+        "start_line": 3369,
+        "symbol": "_atomic_number_count_key",
+        "text": "def _atomic_number_count_key(atomic_numbers: Iterable[int]) -> tuple[tuple[int, int], ...]:\n    counts: dict[int, int] = {}\n    for value in atomic_numbers:\n        atomic_number = int(value)\n        counts[atomic_number] = counts.get(atomic_number, 0) + 1\n    return tuple(sorted(counts.items()))"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

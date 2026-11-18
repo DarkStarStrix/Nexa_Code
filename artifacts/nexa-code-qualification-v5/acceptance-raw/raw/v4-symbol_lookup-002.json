@@ -1,0 +1,46 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":91-100 (anchor 91, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\ndef _extract_retry_after(exc: BaseException) -> Optional[float]:\n    retry_after = getattr(exc, \"retry_after\", None)\n    if retry_after is None:\n        return None\n    if isinstance(retry_after, (int, float, str)):\n        try:\n            return float(retry_after)\n        except (ValueError, TypeError):\n            return None\n    return None",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 91,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 100,
+        "match_terms": [
+          "exception",
+          "extract",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 91,
+        "symbol": "_extract_retry_after",
+        "text": "def _extract_retry_after(exc: BaseException) -> Optional[float]:\n    retry_after = getattr(exc, \"retry_after\", None)\n    if retry_after is None:\n        return None\n    if isinstance(retry_after, (int, float, str)):\n        try:\n            return float(retry_after)\n        except (ValueError, TypeError):\n            return None\n    return None"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

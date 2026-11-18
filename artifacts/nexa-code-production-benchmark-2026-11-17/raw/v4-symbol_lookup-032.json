@@ -1,0 +1,67 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/msms/utils.py\":2073-2095 (anchor 2073, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    def run_all_checks(self) -> Tuple[bool, List[DoctorCheck]]:\n        self.checks = []\n        self.checks.append(self.check_config_schema())\n        self.checks.append(self.check_machine_compatibility())\n        self.checks.append(self.check_dependencies())\n\n        cfg = None\n        if self.config_path and self.config_path.exists():\n            try:\n                _, _, load_config = _get_config()\n                cfg = load_config(self.config_path)\n            except Exception:\n                pass\n\n        if cfg:\n            self.checks.append(self.check_hdf5_sample_read(cfg))\n            self.checks.append(self.check_disk_ram(cfg))\n\n        self.checks.append(self.check_rust_validation())\n        self.checks.append(self.check_arrow_write())\n\n        all_passed = all(check.passed for check in self.checks)\n        return all_passed, self.checks\nimplementation \"nexa_inference/spectral/exporters.py\":60-67 (anchor 60, blob aa1a29cac5066ac1afcb488f8875f5a90e4af4b0)\ndef export_json_schema(embeddings: np.ndarray, spectrum_ids: List[str], output_path: Path) -> Path:\n    \"\"\"Export embeddings to JSON schema friendly format.\"\"\"\n    payload = [\n        {\"spectrum_id\": spectrum_id, \"embedding\": vector.tolist()}\n        for spectrum_id, vector in zip(spectrum_ids, embeddings, strict=False)\n    ]\n    output_path.write_text(json.dumps(payload, indent=2))\n    return output_path"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 2073,
+        "end_line": 2095,
+        "text": "    def run_all_checks(self) -> Tuple[bool, List[DoctorCheck]]:\n        self.checks = []\n        self.checks.append(self.check_config_schema())\n        self.checks.append(self.check_machine_compatibility())\n        self.checks.append(self.check_dependencies())\n\n        cfg = None\n        if self.config_path and self.config_path.exists():\n            try:\n                _, _, load_config = _get_config()\n                cfg = load_config(self.config_path)\n            except Exception:\n                pass\n\n        if cfg:\n            self.checks.append(self.check_hdf5_sample_read(cfg))\n            self.checks.append(self.check_disk_ram(cfg))\n\n        self.checks.append(self.check_rust_validation())\n        self.checks.append(self.check_arrow_write())\n\n        all_passed = all(check.passed for check in self.checks)\n        return all_passed, self.checks",
+        "anchor_line": 2073,
+        "encoding": "utf-8",
+        "symbol": "DoctorMode.run_all_checks",
+        "match_terms": [
+          "all",
+          "schema"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/spectral/exporters.py",
+        "blob": "aa1a29cac5066ac1afcb488f8875f5a90e4af4b0",
+        "start_line": 60,
+        "end_line": 67,
+        "text": "def export_json_schema(embeddings: np.ndarray, spectrum_ids: List[str], output_path: Path) -> Path:\n    \"\"\"Export embeddings to JSON schema friendly format.\"\"\"\n    payload = [\n        {\"spectrum_id\": spectrum_id, \"embedding\": vector.tolist()}\n        for spectrum_id, vector in zip(spectrum_ids, embeddings, strict=False)\n    ]\n    output_path.write_text(json.dumps(payload, indent=2))\n    return output_path",
+        "anchor_line": 60,
+        "encoding": "utf-8",
+        "symbol": "export_json_schema",
+        "match_terms": [
+          "schema"
+        ],
+        "operations": [
+          "save"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "save"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

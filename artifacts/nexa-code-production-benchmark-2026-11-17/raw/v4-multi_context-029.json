@@ -1,0 +1,99 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_infra/experiments/remote.py\":257-270 (anchor 257, blob 6fb0e0c3fda58f7834dffdafc93a36d990c6ab59)\ndef _record_stage_wandb(stage: StageSpec, *, run_root: Path, ledger: LineageLedger) -> None:\n    if stage.wandb_reference_path is None:\n        return\n    path = (run_root / stage.wandb_reference_path).resolve()\n    try:\n        path.relative_to(run_root.resolve())\n    except ValueError as exc:\n        raise ValueError(\"stage W&B reference escapes the durable run root\") from exc\n    if not path.is_file():\n        raise FileNotFoundError(f\"stage did not emit its declared W&B reference: {stage.wandb_reference_path}\")\n    payload = json.loads(path.read_text(encoding=\"utf-8\"))\n    if not isinstance(payload, dict) or not payload.get(\"project\") or not payload.get(\"run_id\"):\n        raise ValueError(\"stage W&B reference must contain project and run_id\")\n    ledger.record_wandb({str(key): str(value) for key, value in payload.items()})\nimplementation \"nexa_evals/core/evidence.py\":38-42 (anchor 38, blob eacb4d641b6609cec94340633f1c5f573e751998)\n    def validate(self) -> None:\n        if not self.observation_id or not self.trial_id or self.attempt < 0:\n            raise ValueError(\"observation identity is invalid\")\n        if self.status not in {\"complete\", \"failed\", \"completion_unknown\"}:\n            raise ValueError(f\"unsupported observation status: {self.status}\")\nimplementation \"nexa_train/adapters/cfd/data.py\":107-178 (anchor 107, blob b288290d45d5d399beaa8c1855bcafcfec0b185e)\n    missing = sorted(required.difference(record))\n    if missing:\n        raise ValueError(f\"NexaCFD record is missing required keys: {missing}\")\n\n    case_id = str(record[\"case_id\"]).strip()\n    if not case_id:\n        raise ValueError(\"case_id must be non-empty\")\n    for status_name in (\"quality_status\", \"canonicalization_status\"):\n        if record[status_name] != \"accepted\":\n            raise ValueError(f\"{status_name} must be 'accepted' before a record is model-eligible\")\n    provenance = record[\"provenance\"]\n    if not isinstance(provenance, Mapping):\n        raise ValueError(\"provenance must be a mapping\")\n    missing_provenance = [key for key in PROVENANCE_KEYS if not str(provenance.get(key, \"\")).strip()]\n    if missing_provenance:\n        raise ValueError(f\"provenance is missing required values: {missing_provenance}\")\n    for uri_key in (\n        \"native_case_uri\",\n        \"canonical_tensor_uri\",\n        \"quality_receipt_uri\",\n        \"canonicalization_receipt_uri\",\n    ):\n        if not str(provenance[uri_key]).startswith(\"wasabi:\"):\n            raise ValueError(f\"{uri_key} must reference Wasabi object storage\")\n    for digest_key in DIGEST_KEYS:\n        if SHA256_PATTERN.fullmatch(str(provenance[digest_key])) is None:\n            raise ValueError(f\"{digest_key} must use sha256:<64 lowercase hex characters>\")\n    normalization_schema_id = str(record[\"normalization_schema_id\"]).strip()\n    if not normalization_schema_id:\n        raise ValueError(\"normalization_schema_id must be non-empty\")\n    pressure_reference = record[\"pressure_reference\"]\n    if not isinstance(pressure_reference, Mapping):\n        raise ValueError(\"pressure_reference must be a mapping\")\n    if pressure_reference.get(\"kind\") not in {\"gauge\", \"absolute\"}:\n        raise ValueError(\"pressure_reference.kind must be 'gauge' or 'absolute'\")\n    if not isinstance(pressure_reference.get(\"reference_pa\"), (int, float)):\n        raise ValueError(\"pressure_reference.reference_pa must be numeric\")\n\n    parameter_names = tuple(str(value) for value in record[\"parameter_names\"])\n    parameter_units = tuple(str(value) for value in record[\"parameter_units\"])\n    if len(parameter_names) != scalar_parameter_dim or len(set(parameter_names)) != len(parameter_names):\n        raise ValueError(\"parameter_names must be unique and match scalar_parameter_dim\")\n    if len(parameter_units) != scalar_parameter_dim or any(not unit for unit in parameter_units):\n        raise ValueError(\"parameter_units must be non-empty and match scalar_parameter_dim\")\n    units = record[\"units\"]\n    if not isinstance(units, Mapping):\n        raise ValueError(\"units must be a mapping\")\n    if tuple(units.get(\"fields\", ())) != FIELD_UNITS:\n        raise ValueError(f\"field units/order must be {FIELD_UNITS}\")\n    if tuple(units.get(\"engineering\", ())) != ENGINEERING_UNITS:\n        raise ValueError(f\"engineering units/order must be {ENGINEERING_UNITS}\")\n    geometry = _float_tensor(record[\"geometry\"], name=\"geometry\")\n    parameters = _float_tensor(record[\"parameters\"], name=\"parameters\")\n    target_fields = _float_tensor(record[\"fields\"], name=\"fields\")\n    engineering = _float_tensor(record[\"engineering\"], name=\"engineering\")\n    expected_geometry = (geometry_channels, *canonical_shape)\n    if tuple(geometry.shape) != expected_geometry:\n        raise ValueError(f\"geometry must have shape {expected_geometry}, got {tuple(geometry.shape)}\")\n    if tuple(parameters.shape) != (scalar_parameter_dim,):\n        raise ValueError(f\"parameters must have shape {(scalar_parameter_dim,)}, got {tuple(parameters.shape)}\")\n    if tuple(target_fields.shape) != (5, *canonical_shape):\n        raise ValueError(f\"fields must have shape {(5, *canonical_shape)}, got {tuple(target_fields.shape)}\")\n    if tuple(engineering.shape) != (3,):\n        raise ValueError(f\"engineering must have shape (3,), got {tuple(engineering.shape)}\")\n\n    fluid_mask = _mask_tensor(record[\"fluid_mask\"], name=\"fluid_mask\", spatial_shape=canonical_shape)\n    solid_mask = _mask_tensor(record[\"solid_mask\"], name=\"solid_mask\", spatial_shape=canonical_shape)\n    if not fluid_mask.any() or not solid_mask.any():\n        raise ValueError(\"fluid_mask and solid_mask must each contain at least one active cell\")\n    if torch.logical_and(fluid_mask, solid_mask).any():\n        raise ValueError(\"fluid_mask and solid_mask must be disjoint\")\n    field_valid_mask = torch.as_tensor(record[\"field_valid_mask\"], dtype=torch.bool)\nimplementation \"nexa_perf/cli.py\":22-33 (anchor 22, blob 5b2b954d1baba9c9a75fce720570b83401124962)\ndef schema_command(record: str) -> None:\n    \"\"\"Print the canonical JSON schema for an operator-supplied record.\"\"\"\n    models = {\n        \"observations\": ObservationBatch,\n        \"evidence\": Evidence,\n        \"campaign\": Campaign,\n        \"decision\": PromotionDecision,\n    }\n    if record not in models:\n        typer.echo(f\"Unknown record; choose one of: {', '.join(models)}\", err=True)\n        raise typer.Exit(1)\n    typer.echo(json.dumps(models[record].model_json_schema(), sort_keys=True))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_infra/experiments/remote.py",
+        "blob": "6fb0e0c3fda58f7834dffdafc93a36d990c6ab59",
+        "start_line": 257,
+        "end_line": 270,
+        "text": "def _record_stage_wandb(stage: StageSpec, *, run_root: Path, ledger: LineageLedger) -> None:\n    if stage.wandb_reference_path is None:\n        return\n    path = (run_root / stage.wandb_reference_path).resolve()\n    try:\n        path.relative_to(run_root.resolve())\n    except ValueError as exc:\n        raise ValueError(\"stage W&B reference escapes the durable run root\") from exc\n    if not path.is_file():\n        raise FileNotFoundError(f\"stage did not emit its declared W&B reference: {stage.wandb_reference_path}\")\n    payload = json.loads(path.read_text(encoding=\"utf-8\"))\n    if not isinstance(payload, dict) or not payload.get(\"project\") or not payload.get(\"run_id\"):\n        raise ValueError(\"stage W&B reference must contain project and run_id\")\n    ledger.record_wandb({str(key): str(value) for key, value in payload.items()})",
+        "anchor_line": 257,
+        "encoding": "utf-8",
+        "symbol": "_record_stage_wandb",
+        "match_terms": [
+          "payload",
+          "record",
+          "reference"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/evidence.py",
+        "blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "start_line": 38,
+        "end_line": 42,
+        "text": "    def validate(self) -> None:\n        if not self.observation_id or not self.trial_id or self.attempt < 0:\n            raise ValueError(\"observation identity is invalid\")\n        if self.status not in {\"complete\", \"failed\", \"completion_unknown\"}:\n            raise ValueError(f\"unsupported observation status: {self.status}\")",
+        "anchor_line": 38,
+        "encoding": "utf-8",
+        "symbol": "ObservationRecord.validate",
+        "match_terms": [
+          "observation",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/adapters/cfd/data.py",
+        "blob": "b288290d45d5d399beaa8c1855bcafcfec0b185e",
+        "start_line": 107,
+        "end_line": 178,
+        "text": "    missing = sorted(required.difference(record))\n    if missing:\n        raise ValueError(f\"NexaCFD record is missing required keys: {missing}\")\n\n    case_id = str(record[\"case_id\"]).strip()\n    if not case_id:\n        raise ValueError(\"case_id must be non-empty\")\n    for status_name in (\"quality_status\", \"canonicalization_status\"):\n        if record[status_name] != \"accepted\":\n            raise ValueError(f\"{status_name} must be 'accepted' before a record is model-eligible\")\n    provenance = record[\"provenance\"]\n    if not isinstance(provenance, Mapping):\n        raise ValueError(\"provenance must be a mapping\")\n    missing_provenance = [key for key in PROVENANCE_KEYS if not str(provenance.get(key, \"\")).strip()]\n    if missing_provenance:\n        raise ValueError(f\"provenance is missing required values: {missing_provenance}\")\n    for uri_key in (\n        \"native_case_uri\",\n        \"canonical_tensor_uri\",\n        \"quality_receipt_uri\",\n        \"canonicalization_receipt_uri\",\n    ):\n        if not str(provenance[uri_key]).startswith(\"wasabi:\"):\n            raise ValueError(f\"{uri_key} must reference Wasabi object storage\")\n    for digest_key in DIGEST_KEYS:\n        if SHA256_PATTERN.fullmatch(str(provenance[digest_key])) is None:\n            raise ValueError(f\"{digest_key} must use sha256:<64 lowercase hex characters>\")\n    normalization_schema_id = str(record[\"normalization_schema_id\"]).strip()\n    if not normalization_schema_id:\n        raise ValueError(\"normalization_schema_id must be non-empty\")\n    pressure_reference = record[\"pressure_reference\"]\n    if not isinstance(pressure_reference, Mapping):\n        raise ValueError(\"pressure_reference must be a mapping\")\n    if pressure_reference.get(\"kind\") not in {\"gauge\", \"absolute\"}:\n        raise ValueError(\"pressure_reference.kind must be 'gauge' or 'absolute'\")\n    if not isinstance(pressure_reference.get(\"reference_pa\"), (int, float)):\n        raise ValueError(\"pressure_reference.reference_pa must be numeric\")\n\n    parameter_names = tuple(str(value) for value in record[\"parameter_names\"])\n    parameter_units = tuple(str(value) for value in record[\"parameter_units\"])\n    if len(parameter_names) != scalar_parameter_dim or len(set(parameter_names)) != len(parameter_names):\n        raise ValueError(\"parameter_names must be unique and match scalar_parameter_dim\")\n    if len(parameter_units) != scalar_parameter_dim or any(not unit for unit in parameter_units):\n        raise ValueError(\"parameter_units must be non-empty and match scalar_parameter_dim\")\n    units = record[\"units\"]\n    if not isinstance(units, Mapping):\n        raise ValueError(\"units must be a mapping\")\n    if tuple(units.get(\"fields\", ())) != FIELD_UNITS:\n        raise ValueError(f\"field units/order must be {FIELD_UNITS}\")\n    if tuple(units.get(\"engineering\", ())) != ENGINEERING_UNITS:\n        raise ValueError(f\"engineering units/order must be {ENGINEERING_UNITS}\")\n    geometry = _float_tensor(record[\"geometry\"], name=\"geometry\")\n    parameters = _float_tensor(record[\"parameters\"], name=\"parameters\")\n    target_fields = _float_tensor(record[\"fields\"], name=\"fields\")\n    engineering = _float_tensor(record[\"engineering\"], name=\"engineering\")\n    expected_geometry = (geometry_channels, *canonical_shape)\n    if tuple(geometry.shape) != expected_geometry:\n        raise ValueError(f\"geometry must have shape {expected_geometry}, got {tuple(geometry.shape)}\")\n    if tuple(parameters.shape) != (scalar_parameter_dim,):\n        raise ValueError(f\"parameters must have shape {(scalar_parameter_dim,)}, got {tuple(parameters.shape)}\")\n    if tuple(target_fields.shape) != (5, *canonical_shape):\n        raise ValueError(f\"fields must have shape {(5, *canonical_shape)}, got {tuple(target_fields.shape)}\")\n    if tuple(engineering.shape) != (3,):\n        raise ValueError(f\"engineering must have shape (3,), got {tuple(engineering.shape)}\")\n\n    fluid_mask = _mask_tensor(record[\"fluid_mask\"], name=\"fluid_mask\", spatial_shape=canonical_shape)\n    solid_mask = _mask_tensor(record[\"solid_mask\"], name=\"solid_mask\", spatial_shape=canonical_shape)\n    if not fluid_mask.any() or not solid_mask.any():\n        raise ValueError(\"fluid_mask and solid_mask must each contain at least one active cell\")\n    if torch.logical_and(fluid_mask, solid_mask).any():\n        raise ValueError(\"fluid_mask and solid_mask must be disjoint\")\n    field_valid_mask = torch.as_tensor(record[\"field_valid_mask\"], dtype=torch.bool)",
+        "anchor_line": 107,
+        "encoding": "utf-8",
+        "symbol": "prepare_nexacfd_record",
+        "match_terms": [
+          "record",
+          "reference",
+          "schema"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_perf/cli.py",
+        "blob": "5b2b954d1baba9c9a75fce720570b83401124962",
+        "start_line": 22,
+        "end_line": 33,
+        "text": "def schema_command(record: str) -> None:\n    \"\"\"Print the canonical JSON schema for an operator-supplied record.\"\"\"\n    models = {\n        \"observations\": ObservationBatch,\n        \"evidence\": Evidence,\n        \"campaign\": Campaign,\n        \"decision\": PromotionDecision,\n    }\n    if record not in models:\n        typer.echo(f\"Unknown record; choose one of: {', '.join(models)}\", err=True)\n        raise typer.Exit(1)\n    typer.echo(json.dumps(models[record].model_json_schema(), sort_keys=True))",
+        "anchor_line": 22,
+        "encoding": "utf-8",
+        "symbol": "schema_command",
+        "match_terms": [
+          "observation",
+          "record",
+          "schema"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

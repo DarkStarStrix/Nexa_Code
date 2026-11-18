@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "a5e94f727f1418001ba6bd03acac9d2e7ab7659e",
+      "line_end": 118,
+      "line_start": 115,
+      "path": "nexa_compute/monitoring/metrics.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def record_api_request(method: str, endpoint: str, status_code: int, latency: float) -> None:\n        \"\"\"Record API request metrics.\"\"\"\n        API_REQUESTS_TOTAL.labels(method=method, endpoint=endpoint, status_code=status_code).inc()\n        API_REQUEST_LATENCY.labels(method=method, endpoint=endpoint).observe(latency)"
+    },
+    {
+      "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+      "line_end": 2666,
+      "line_start": 2655,
+      "path": "nexa_inference/materials/benchmark_candidates.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _sampler_projection_record_for_offset(metadata: dict[str, Any], offset: int) -> dict[str, Any]:\n    records = metadata.get(\"records\") if isinstance(metadata, dict) else None\n    record = records[offset] if isinstance(records, list) and offset < len(records) else {}\n    return {\n        \"policy\": metadata.get(\"policy\", \"charge_balanced_dp\") if isinstance(metadata, dict) else \"charge_balanced_dp\",\n        \"applied\": bool(metadata.get(\"applied\")) if isinstance(metadata, dict) else False,\n        \"beam_size\": int(metadata.get(\"beam_size\", 0) or 0) if isinstance(metadata, dict) else 0,\n        \"projection_success_rate\": float(metadata.get(\"projection_success_rate\", 0.0) or 0.0)\n        if isinstance(metadata, dict)\n        else 0.0,\n        **dict(record),\n    }"
+    },
+    {
+      "git_blob": "681572b1974a68ba926ef82be46a369096a19229",
+      "line_end": 35,
+      "line_start": 34,
+      "path": "nexa_data/core/datasets/sampling.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def total_batches(self):\n        return self.size // (self.batch_size * self.world_size)"
+    },
+    {
+      "git_blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+      "line_end": 854,
+      "line_start": 791,
+      "path": "nexa_data/adapters/materials/batches.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    has_external_noisy = any(\n        row.get(\"diffusion_noisy_atomic_numbers\") is not None\n        and row.get(\"diffusion_noisy_fractional_positions\") is not None\n        and row.get(\"diffusion_noisy_lattice\") is not None\n        for row in records\n    )\n    diffusion_noisy_atomic_numbers = (\n        torch.zeros((batch_size, max_atoms), dtype=torch.long) if has_external_noisy else None\n    )\n    diffusion_noisy_fractional_positions = (\n        torch.zeros((batch_size, max_atoms, 3), dtype=torch.float32) if has_external_noisy else None\n    )\n    diffusion_noisy_lattice = torch.zeros((batch_size, 3, 3), dtype=torch.float32) if has_external_noisy else None\n    has_noisy_forces = any(row.get(\"diffusion_noisy_forces_ev_per_angstrom\") is not None for row in records)\n    diffusion_noisy_forces = torch.zeros((batch_size, max_atoms, 3), dtype=torch.float32) if has_noisy_forces else None\n    diffusion_noisy_force_mask = torch.zeros((batch_size, max_atoms), dtype=torch.bool) if has_noisy_forces else None\n    has_noisy_stress = any(row.get(\"diffusion_noisy_stress_gpa\") is not None for row in records)\n    diffusion_noisy_stress = torch.zeros((batch_size, 3, 3), dtype=torch.float32) if has_noisy_stress else None\n    diffusion_noisy_stress_mask = torch.zeros((batch_size,), dtype=torch.bool) if has_noisy_stress else None\n    has_noisy_energy = any(row.get(\"diffusion_noisy_energy_per_atom_ev\") is not None for row in records)\n    diffusion_noisy_energy_per_atom = torch.zeros((batch_size,), dtype=torch.float32) if has_noisy_energy else None\n    diffusion_noisy_energy_mask = torch.zeros((batch_size,), dtype=torch.bool) if has_noisy_energy else None\n    diffusion_external_noisy_mask = torch.zeros((batch_size,), dtype=torch.bool) if has_external_noisy else None\n    force_supervision_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    has_foundation_cache = any(\n        row.get(\"foundation_energy_per_atom_ev\") is not None\n        and row.get(\"foundation_forces_ev_per_angstrom\") is not None\n        and row.get(\"foundation_cell_energy_gradient_gpa\") is not None\n        for row in records\n    )\n    foundation_energy_per_atom = torch.zeros((batch_size,), dtype=torch.float32) if has_foundation_cache else None\n    foundation_forces = torch.zeros((batch_size, max_atoms, 3), dtype=torch.float32) if has_foundation_cache else None\n    foundation_cell_energy_gradient_gpa = (\n        torch.zeros((batch_size, 3, 3), dtype=torch.float32) if has_foundation_cache else None\n    )\n    foundation_cache_mask = torch.zeros((batch_size,), dtype=torch.bool) if has_foundation_cache else None\n    trajectory_pair_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    trajectory_coord_target_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    trajectory_lattice_target_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    trajectory_t = torch.zeros((batch_size,), dtype=torch.float32)\n    trajectory_t_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    trajectory_coord_sigma = torch.zeros((batch_size,), dtype=torch.float32)\n    trajectory_coord_sigma_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    trajectory_lattice_sigma = torch.zeros((batch_size,), dtype=torch.float32)\n    trajectory_lattice_sigma_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    trajectory_energy_delta = torch.zeros((batch_size,), dtype=torch.float32)\n    trajectory_energy_delta_mask = torch.zeros((batch_size,), dtype=torch.bool)\n    rollout_steps = max(\n        (len(row.get(\"trajectory_rollout_step_mask\") or []) for row in records),\n        default=0,\n    )\n    has_trajectory_rollout = rollout_steps > 0\n    trajectory_rollout_fractional_positions = (\n        torch.zeros((batch_size, rollout_steps, max_atoms, 3), dtype=torch.float32) if has_trajectory_rollout else None\n    )\n    trajectory_rollout_lattices = (\n        torch.zeros((batch_size, rollout_steps, 3, 3), dtype=torch.float32) if has_trajectory_rollout else None\n    )\n    trajectory_rollout_forces = (\n        torch.zeros((batch_size, rollout_steps, max_atoms, 3), dtype=torch.float32) if has_trajectory_rollout else None\n    )\n    trajectory_rollout_force_mask = (\n        torch.zeros((batch_size, rollout_steps, max_atoms), dtype=torch.bool) if has_trajectory_rollout else None\n    )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

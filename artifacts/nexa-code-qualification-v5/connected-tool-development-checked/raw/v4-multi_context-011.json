@@ -1,0 +1,92 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/qa/schema.py\":24-25 (anchor 24, blob 1b54290551d48532d514409fae0ec422dc80d503)\n    def report(self) -> str:\n        return \"\\n\".join(self.messages)\nimplementation \"nexa_compute/clients/openrouter.py\":285-290 (anchor 285, blob 81a12ebfa50097ad61616fd50cea88bd69654723)\ndef _format_messages(prompt: str, system_prompt: Optional[str]) -> List[Dict[str, str]]:\n    messages: List[Dict[str, str]] = []\n    if system_prompt:\n        messages.append({\"role\": \"system\", \"content\": system_prompt})\n    messages.append({\"role\": \"user\", \"content\": prompt})\n    return messages\nimplementation \"nexa_compute/data/quality.py\":26-66 (anchor 26, blob 2001a0fade2cb3b71dafe24ec730c417be1a5cfd)\n    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )\nimplementation \"nexa_compute/research/core/agent.py\":1720-1721 (anchor 1720, blob 844757130e8ebf1ebdd91d8c820838104ff922fc)\n    def _clean_json_string(self, value: str) -> str:\n        return bytes(value, \"utf-8\").decode(\"unicode_escape\").strip()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 24,
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 25,
+        "match_terms": [
+          "message",
+          "schema"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/qa/schema.py",
+        "role": "implementation",
+        "start_line": 24,
+        "symbol": "SchemaCheckResult.report",
+        "text": "    def report(self) -> str:\n        return \"\\n\".join(self.messages)"
+      },
+      {
+        "anchor_line": 285,
+        "blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 290,
+        "match_terms": [
+          "message"
+        ],
+        "operations": [],
+        "path": "nexa_compute/clients/openrouter.py",
+        "role": "implementation",
+        "start_line": 285,
+        "symbol": "_format_messages",
+        "text": "def _format_messages(prompt: str, system_prompt: Optional[str]) -> List[Dict[str, str]]:\n    messages: List[Dict[str, str]] = []\n    if system_prompt:\n        messages.append({\"role\": \"system\", \"content\": system_prompt})\n    messages.append({\"role\": \"user\", \"content\": prompt})\n    return messages"
+      },
+      {
+        "anchor_line": 26,
+        "blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 66,
+        "match_terms": [
+          "schema"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/quality.py",
+        "role": "implementation",
+        "start_line": 26,
+        "symbol": "DataValidator.validate_schema",
+        "text": "    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )"
+      },
+      {
+        "anchor_line": 1720,
+        "blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 1721,
+        "match_terms": [
+          "string"
+        ],
+        "operations": [],
+        "path": "nexa_compute/research/core/agent.py",
+        "role": "implementation",
+        "start_line": 1720,
+        "symbol": "ResearchAgent._clean_json_string",
+        "text": "    def _clean_json_string(self, value: str) -> str:\n        return bytes(value, \"utf-8\").decode(\"unicode_escape\").strip()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

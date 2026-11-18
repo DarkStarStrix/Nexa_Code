@@ -1,0 +1,280 @@
+{
+  "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "cases": [
+    {
+      "id": "workflow",
+      "question": "The producer left unreadable JSON on disk. Show the documented rule, the line that rejects it, and the test where its dependent evaluation stays blocked.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/readiness.py",
+          "line": 59,
+          "text": "            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")",
+          "blob": "dae2b8191aafdfdd41f628ab129972c239ecd286"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_stable_kernel_foundation.py",
+          "line": 327,
+          "text": "    assert receipt.tasks[\"evaluate\"].state is TaskState.BLOCKED",
+          "blob": "b75879ee6370d2c31475af1ac9f70899800dffb6"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/overview/UNIFIED_NEXA_RUNTIME.md",
+          "line": 404,
+          "text": "Validated output manifests gate downstream tasks; a process exiting",
+          "blob": "3c0458c9a2655b380028d642823c4d53de970c3a"
+        }
+      ]
+    },
+    {
+      "id": "input-size",
+      "question": "Can local data preparation detect that an input on disk now has more bytes than its manifest says? Cite the check and the test which modifies the input.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data_runtime/planner.py",
+          "line": 34,
+          "text": "                raise ValueError(f\"local input artifact size changed: {candidate}\")",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04"
+        },
+        {
+          "role": "test",
+          "path": "tests/data/test_data_runtime.py",
+          "line": 134,
+          "text": "    with pytest.raises(ValueError, match=\"size changed\"):",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa"
+        }
+      ]
+    },
+    {
+      "id": "inspection",
+      "question": "In the Unsloth training launcher, what do the operator docs say about a misspelled config key, where does it raise, and how does the regression test show the backend did not run?",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/backends/unsloth_args.py",
+          "line": 61,
+          "text": "            raise ValueError(f\"Unknown Unsloth parameter: {key}\")",
+          "blob": "b2074dce95b408c7e5d7e9adc7270d2189e46b50"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_unsloth_preview.py",
+          "line": 43,
+          "text": "        workload.assert_not_called()",
+          "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/pipelines/TRAINING.md",
+          "line": 26,
+          "text": "Unknown Unsloth dictionary keys fail inspection and execution before training.",
+          "blob": "dfdfb5d7b14fcef0959d8db43e3fe88e1cf3e455"
+        }
+      ]
+    },
+    {
+      "id": "cfd-mask",
+      "question": "For NexaCFD, which field-error calculation drops masked voxels? Show where the regression compares two losses after changing only the invalid targets.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/cfd/objective.py",
+          "line": 39,
+          "text": "    squared_error = (predicted_fields - batch.fields.to(predicted_fields.dtype)).square() * mask",
+          "blob": "d6ddc0f73fcac30ea30d904b6fa8165762b77a38"
+        },
+        {
+          "role": "test",
+          "path": "tests/cfd/test_nexacfd_training_adapter.py",
+          "line": 193,
+          "text": "    assert torch.equal(first[\"field_loss\"], second[\"field_loss\"])",
+          "blob": "b8501803c5101dc5b70736605ea20eb7c18981fc"
+        }
+      ]
+    },
+    {
+      "id": "unknown-model",
+      "question": "A spectral checkpoint contains an architecture the reference registry has never registered. Which exception and which loader regression cover this?",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_models/reference/base.py",
+          "line": 23,
+          "text": "            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")",
+          "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_shared_model_registry.py",
+          "line": 32,
+          "text": "    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):",
+          "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce"
+        }
+      ]
+    },
+    {
+      "id": "ledger-epoch",
+      "question": "An evaluator restarts while the old writer is still around. Cite the append fence and the failing write in the old-epoch ledger test.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/ledger.py",
+          "line": 61,
+          "text": "                raise LedgerError(\"stale ledger epoch\")",
+          "blob": "0e5f55b75440f3255be366e9ba364718076d8f77"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_protocol_core.py",
+          "line": 37,
+          "text": "        ledger.append(first, \"stale\")",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153"
+        }
+      ]
+    },
+    {
+      "id": "mirror-private",
+      "question": "For the experiment mirror, show the code that omits file symlinks and the fixture assertion demonstrating which artifact the transport actually received.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/outbox.py",
+          "line": 45,
+          "text": "            if path.is_symlink() or not path.is_file() or path.suffix in {\".tmp\", \".partial\"}:",
+          "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933"
+        },
+        {
+          "role": "test",
+          "path": "tests/infra/test_experiment_mirror_privacy.py",
+          "line": 45,
+          "text": "    assert source == public",
+          "blob": "df0da8a11e0701917f6b62bc67625b42dc2b93fc"
+        }
+      ]
+    },
+    {
+      "id": "override-conflict",
+      "question": "The experiment catalog supplies a different value for a flag that was already on the training command. Which binding branch refuses it, and which test passes the conflicting value?",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/catalog.py",
+          "line": 197,
+          "text": "                    raise ValueError(f\"Catalog override conflicts with command override: {key}\")",
+          "blob": "c29dbcacdb2629170d70a8453803315350704cd4"
+        },
+        {
+          "role": "test",
+          "path": "tests/infra/test_catalog_override_binding.py",
+          "line": 41,
+          "text": "        _bind_training_stage(stage, {\"batch_size\": 3}, CONFIG)",
+          "blob": "889d24616e8863c21589cf1a32088e9435b56588"
+        }
+      ]
+    },
+    {
+      "id": "native-alias",
+      "question": "Trace the Python native-quality deduplication test through to Rust. Which handle check catches a hardlinked output, and where does the test check the input survived byte for byte?",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "line": 45,
+          "text": "            Ok(handle) if seen.contains(&handle) => return Err(collision()),",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2"
+        },
+        {
+          "role": "test",
+          "path": "tests/native/test_quality_destination_identity.py",
+          "line": 50,
+          "text": "    assert src.read_bytes() == before",
+          "blob": "9179194dee0f6f4bdbf6e6af9fb6286bbc360229"
+        }
+      ]
+    },
+    {
+      "id": "perf-content",
+      "question": "Where does the performance evidence reader reject an unexpected directory entry? Give the check and the test that creates the stray file.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/store.py",
+          "line": 38,
+          "text": "            raise ArtifactError(\"incomplete or unexpected evidence artifact contents\")",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a"
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_evidence_store.py",
+          "line": 34,
+          "text": "        (directory / \"unexpected\").touch()",
+          "blob": "003f5c79559c9bc82d1718614955036e809e1434"
+        }
+      ]
+    },
+    {
+      "id": "script-owner",
+      "question": "A compatibility command names a replacement that cannot be imported from the repository. Where does role validation record the missing module, and where is the diagnostic asserted?",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_ownership.py",
+          "line": 52,
+          "text": "                errors.append(f\"canonical module is missing: {filename}\")",
+          "blob": "272dcf369e5d3c1c292423185742364b46445644"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_script_roles.py",
+          "line": 12,
+          "text": "    assert any(\"canonical module is missing\" in error for error in errors)",
+          "blob": "4d735365658e0c215976b24b8ba0b4a818bf2777"
+        }
+      ]
+    },
+    {
+      "id": "mol-empty",
+      "question": "How does the molecular graph batching adapter respond to an empty list of graph keys? Give its guard and the failing call in the test.",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "line": 61,
+          "text": "            raise ValueError(\"Cannot pack an empty graph batch\")",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57"
+        },
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "line": 43,
+          "text": "        cache.pack([])",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc"
+        }
+      ]
+    },
+    {
+      "id": "sci-routing",
+      "question": "In sparse expert dispatch, where are assignments grouped stably, and where does the scientific model regression compare the reordered forward result with the reference?",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/llm/model.py",
+          "line": 153,
+          "text": "        order = assignments.argsort(stable=True)",
+          "blob": "671f080964590c4b49f26388e6f813104e0d2d40"
+        },
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_sorted_dispatch.py",
+          "line": 30,
+          "text": "    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)",
+          "blob": "68f67c2d922a07118511fe728697e649e0583085"
+        }
+      ]
+    }
+  ],
+  "provenance": "Developer-authored held-back wordings for known families. Do not tune on the results."
+}

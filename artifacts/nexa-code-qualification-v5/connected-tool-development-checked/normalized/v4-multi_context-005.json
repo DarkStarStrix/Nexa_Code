@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+      "line_end": 27,
+      "line_start": 19,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __post_init__(self) -> None:\n        if self.failure_threshold < 1:\n            raise ValueError(\"failure_threshold must be >= 1\")\n        if self.half_open_max_calls < 1:\n            raise ValueError(\"half_open_max_calls must be >= 1\")\n        self._state = \"closed\"\n        self._failure_count = 0\n        self._last_failure_timestamp = 0.0\n        self._half_open_attempts = 0"
+    },
+    {
+      "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+      "line_end": 40,
+      "line_start": 29,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1"
+    },
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 49,
+      "line_start": 33,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def validate_records(\n    records: Iterable[Mapping[str, object]],\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate that a collection of records satisfies basic schema properties.\"\"\"\n\n    messages: list[str] = []\n    row_count = 0\n    for row_count, record in enumerate(records, start=1):\n        missing = _require_fields(record, required_fields)\n        if missing:\n            messages.append(f\"row {row_count}: missing fields {missing}\")\n    if minimum_rows is not None and row_count < minimum_rows:\n        messages.append(f\"expected at least {minimum_rows} rows but found {row_count}\")\n    return SchemaCheckResult(passed=not messages, messages=messages)"
+    },
+    {
+      "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+      "line_end": 239,
+      "line_start": 211,
+      "path": "nexa_data/msms/shard_writer.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _validate_record_batch(self, records: List[Dict]) -> None:\n        \"\"\"Validate a batch of records before writing.\"\"\"\n        for record in records:\n            sample_id = record[\"sample_id\"]\n\n            # Check required fields\n            required_fields = [\"mzs\", \"ints\", \"precursor_mz\", \"charge\"]\n            for field in required_fields:\n                if field not in record:\n                    raise ValueError(f\"Missing required field '{field}' in sample {sample_id}\")\n\n            mzs = record[\"mzs\"] if isinstance(record[\"mzs\"], np.ndarray) else np.array(record[\"mzs\"])\n            ints = record[\"ints\"] if isinstance(record[\"ints\"], np.ndarray) else np.array(record[\"ints\"])\n\n            # Check shape consistency\n            if len(mzs) != len(ints):\n                raise ValueError(f\"Shape mismatch in sample {sample_id}: mzs={len(mzs)}, ints={len(ints)}\")\n\n            # Check for non-finite values\n            if not np.isfinite(mzs).all() or not np.isfinite(ints).all():\n                raise ValueError(f\"Non-finite values in sample {sample_id}\")\n\n            # Check for negative m/z\n            if (mzs <= 0).any():\n                raise ValueError(f\"Negative m/z values in sample {sample_id}\")\n\n            # Check precursor_mz\n            if not np.isfinite(record[\"precursor_mz\"]) or record[\"precursor_mz\"] <= 0:\n                raise ValueError(f\"Invalid precursor_mz in sample {sample_id}\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

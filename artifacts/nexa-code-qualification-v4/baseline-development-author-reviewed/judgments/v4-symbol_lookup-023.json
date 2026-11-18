@@ -1,0 +1,381 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-023",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "literal_anchors": [
+              "def protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:",
+              "return Protocol(",
+              "claim=str(payload[\"claim\"]),"
+            ],
+            "path": "nexa_evals/core/protocol.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "bafdac4b2ca65ec2ddc6fd29d04ca5cd5456472aabd80307fe1a815a9be9d735",
+            "symbols": [
+              {
+                "line_end": 86,
+                "line_start": 74,
+                "symbol": "protocol_from_mapping"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "protocol_from_mapping normalizes mappings, tuples, inputs and version/code identity."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 86,
+        "line_start": 74,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 86,
+        "line_start": 74,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "8db82b60c3d4f37605807865bf99874a000a6ba133f407b3b6fd0da663a9e0d1",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "527ce6244a05f3867e6e626ac2e607dd3f185f98b0bb002bee0c9518e6f030e2",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "bafdac4b2ca65ec2ddc6fd29d04ca5cd5456472aabd80307fe1a815a9be9d735",
+        "state": "pass"
+      },
+      "passage_sha256": "988da29c599c066b026d99d32e3042d4285cd101805a0f0416bb1db9526caf51",
+      "relevance": {
+        "reason": "protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 99,
+            "line_start": 94,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 99,
+            "line_start": 94,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1657ce421c80c00bae419bfa708c1d2fbbe3b7f60f9babb9c8a6d3936226c140",
+        "state": "pass"
+      },
+      "passage_sha256": "5beb5acfd40943681eabe211531ca0c507661d77abdca26a843dd4821e27024a",
+      "relevance": {
+        "reason": "protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+            "line_end": 99,
+            "line_start": 94,
+            "path": "nexa_evals/cli.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b3f95922addd608fca1a0a932032e981310028d1e2186d20078c1bf7fbbb78f1",
+        "state": "pass"
+      },
+      "passage_sha256": "a3f2d570309ed7f00e070593d9400e65bbd77178753ea0231a4f0338b960664a",
+      "relevance": {
+        "reason": "protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 71,
+            "line_start": 59,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+            "line_end": 128,
+            "line_start": 125,
+            "path": "nexa_compute/core/policies.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+            "line_end": 128,
+            "line_start": 125,
+            "path": "nexa_compute/core/policies.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "628c8f6ef643767c89e277275068e66965a02f38cf7dd6c2f963c1bbd9fe13c0",
+        "state": "pass"
+      },
+      "passage_sha256": "2b6eb973cb67d4820a8661ec53b298c4a499a6b900d66f989c2e400ad5b3d43f",
+      "relevance": {
+        "reason": "protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+            "line_end": 128,
+            "line_start": 125,
+            "path": "nexa_compute/core/policies.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "protocol_from_mapping is the exact mapping-to-Protocol constructor. CLI caller, acquisition redaction and generic mapping coercion are distinct operations with no necessary missing constructor clause.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 86,
+        "line_start": 74,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "67699f64633dbb5b0d64a4c324aeea57000670170a8ff6eff1455baa419ccceb",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit with frozen commit, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

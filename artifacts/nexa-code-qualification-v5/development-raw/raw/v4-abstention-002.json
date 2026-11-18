@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":46-54 (anchor 46, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 46,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 54,
+        "match_terms": [
+          "attempt",
+          "core",
+          "policy",
+          "py",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 46,
+        "symbol": "RetryPolicy.__post_init__",
+        "text": "    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

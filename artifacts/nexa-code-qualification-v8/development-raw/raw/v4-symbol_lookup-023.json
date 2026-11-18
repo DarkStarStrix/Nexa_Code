@@ -1,0 +1,79 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":74-86 (anchor 74, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\ndef protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:\n    return Protocol(\n        claim=str(payload[\"claim\"]),\n        population=dict(payload.get(\"population\", {})),\n        subject=dict(payload.get(\"subject\", {})),\n        trials=tuple(dict(x) for x in payload.get(\"trials\", ())),\n        metrics=tuple(dict(x) for x in payload.get(\"metrics\", ())),\n        references=dict(payload.get(\"references\", {})),\n        acceptance=dict(payload.get(\"acceptance\", {})),\n        inputs=tuple(str(x) for x in payload.get(\"inputs\", ())),\n        code_identity=str(payload.get(\"code_identity\", \"unknown\")),\n        version=str(payload.get(\"version\", \"1\")),\n    )\nimplementation \"nexa_compute/core/policies.py\":125-128 (anchor 125, blob d0d2a1fece673709cace8798cf351df36f157363)\ndef _as_mapping(value: object) -> Mapping[str, object]:\n    if isinstance(value, Mapping):\n        return value\n    return {}\nimplementation \"nexa_data/tool_protocol/mix_datasets.py\":41-67 (anchor 41, blob 7830f084f380839178b2356bfb3b0b3b6b1122c5)\ndef _convert_sft_records(records: Iterable[dict], split: str, *, count: int) -> List[dict]:\n    frame = pd.DataFrame(records)\n    if frame.empty:\n        return []\n    frame = frame.copy()\n    frame[\"score\"] = frame[\"prompt\"].astype(str).map(_deterministic_score)\n    frame = frame.sort_values(\"score\").head(count)\n    converted: List[dict] = []\n    for _, row in frame.iterrows():\n        converted.append(\n            {\n                \"id\": f\"sft-{row['id']}\",\n                \"split\": split,\n                \"category\": \"sft_base\",\n                \"messages\": [\n                    {\"role\": \"user\", \"content\": row[\"prompt\"]},\n                    {\"role\": \"assistant\", \"content\": row[\"response\"]},\n                ],\n                \"source_prompt_id\": row[\"id\"],\n                \"metadata\": {\n                    \"domain\": row.get(\"domain\"),\n                    \"template_name\": row.get(\"template_name\"),\n                    \"source\": \"original_sft\",\n                },\n            }\n        )\n    return converted",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 74,
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 86,
+        "match_terms": [
+          "mapping",
+          "protocol"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/protocol.py",
+        "role": "implementation",
+        "start_line": 74,
+        "symbol": "protocol_from_mapping",
+        "text": "def protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:\n    return Protocol(\n        claim=str(payload[\"claim\"]),\n        population=dict(payload.get(\"population\", {})),\n        subject=dict(payload.get(\"subject\", {})),\n        trials=tuple(dict(x) for x in payload.get(\"trials\", ())),\n        metrics=tuple(dict(x) for x in payload.get(\"metrics\", ())),\n        references=dict(payload.get(\"references\", {})),\n        acceptance=dict(payload.get(\"acceptance\", {})),\n        inputs=tuple(str(x) for x in payload.get(\"inputs\", ())),\n        code_identity=str(payload.get(\"code_identity\", \"unknown\")),\n        version=str(payload.get(\"version\", \"1\")),\n    )"
+      },
+      {
+        "anchor_line": 125,
+        "blob": "d0d2a1fece673709cace8798cf351df36f157363",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 128,
+        "match_terms": [
+          "mapping",
+          "object"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/policies.py",
+        "role": "implementation",
+        "start_line": 125,
+        "symbol": "_as_mapping",
+        "text": "def _as_mapping(value: object) -> Mapping[str, object]:\n    if isinstance(value, Mapping):\n        return value\n    return {}"
+      },
+      {
+        "anchor_line": 41,
+        "blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 67,
+        "match_terms": [
+          "convert",
+          "protocol"
+        ],
+        "operations": [],
+        "path": "nexa_data/tool_protocol/mix_datasets.py",
+        "role": "implementation",
+        "start_line": 41,
+        "symbol": "_convert_sft_records",
+        "text": "def _convert_sft_records(records: Iterable[dict], split: str, *, count: int) -> List[dict]:\n    frame = pd.DataFrame(records)\n    if frame.empty:\n        return []\n    frame = frame.copy()\n    frame[\"score\"] = frame[\"prompt\"].astype(str).map(_deterministic_score)\n    frame = frame.sort_values(\"score\").head(count)\n    converted: List[dict] = []\n    for _, row in frame.iterrows():\n        converted.append(\n            {\n                \"id\": f\"sft-{row['id']}\",\n                \"split\": split,\n                \"category\": \"sft_base\",\n                \"messages\": [\n                    {\"role\": \"user\", \"content\": row[\"prompt\"]},\n                    {\"role\": \"assistant\", \"content\": row[\"response\"]},\n                ],\n                \"source_prompt_id\": row[\"id\"],\n                \"metadata\": {\n                    \"domain\": row.get(\"domain\"),\n                    \"template_name\": row.get(\"template_name\"),\n                    \"source\": \"original_sft\",\n                },\n            }\n        )\n    return converted"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

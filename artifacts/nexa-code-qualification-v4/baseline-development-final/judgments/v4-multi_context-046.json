@@ -1,0 +1,411 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-046",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "literal_anchors": [
+              "def to_json(self) -> str:",
+              "return json.dumps(",
+              "{"
+            ],
+            "path": "nexa_compute/data/lineage.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3eeb47e01373a1051af37684a5ab96bc02e33f20d4bafc8cd4b697d184ae6f99",
+            "symbols": [
+              {
+                "line_end": 102,
+                "line_start": 28,
+                "symbol": "LineageGraph"
+              },
+              {
+                "line_end": 87,
+                "line_start": 80,
+                "symbol": "to_json"
+              },
+              {
+                "line_end": 91,
+                "line_start": 89,
+                "symbol": "save"
+              },
+              {
+                "line_end": 102,
+                "line_start": 94,
+                "symbol": "load"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "add_node creates a node but is not invoked by serializer/deserializer and does not show reconstruction from JSON. Covered: Lineage JSON serialization Missing: LineageGraph.load node metadata reconstruction and edge reconstruction",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Need to_json node/edge __dict__ lists, save, load LineageNode/LineageEdge reconstruction."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "407dc4585ab01a4766e9e9b619abbc3271a94546a75f88ab080e1d3e8ea437fe",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "8ceb5e5debe8fe07725985e3fde053193117e37750c8d2c9c84131f3660b82f9",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 37,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 37,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "567a6c08584155b9c36b3706c63c33cd94b03a438f03a436438a7d02cbac32fc",
+        "state": "pass"
+      },
+      "passage_sha256": "f06d09304cfbae27c1175c8269b28c69123745fc2a733789a4a253b8aa7683ba",
+      "relevance": {
+        "reason": "add_node creates a node but is not invoked by serializer/deserializer and does not show reconstruction from JSON.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 37,
+            "line_start": 35,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 87,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 87,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "45b4cced6468d5eafa5c6460e1f62b13ce7a7bc83e318b04de1d9baf7cca135c",
+        "state": "pass"
+      },
+      "passage_sha256": "d9bcf0ee35ebcf7eeaa924eef49dc6a6fde6f576156199c5084b13bbfd56e866",
+      "relevance": {
+        "reason": "to_json emits node/edge dictionaries, answering serialization.",
+        "source_refs": [
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 87,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+            "line_end": 1232,
+            "line_start": 1228,
+            "path": "nexa_compute/research/core/agent.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+            "line_end": 1232,
+            "line_start": 1228,
+            "path": "nexa_compute/research/core/agent.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "f3645a3e16ce2c3cab266cb2fc161faeefbf3f713066a7cb18c5bf2aec339003",
+        "state": "pass"
+      },
+      "passage_sha256": "85d1a6e968f8f7d2f1cd8afb370d5a9b5194b100e541a0b1d88f0c074e6c7d98",
+      "relevance": {
+        "reason": "Research-agent generic JSON persistence is not the LineageGraph deserializer.",
+        "source_refs": [
+          {
+            "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+            "line_end": 1232,
+            "line_start": 1228,
+            "path": "nexa_compute/research/core/agent.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "line_end": 1684,
+            "line_start": 1657,
+            "path": "nexa_train/materials/backend.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "line_end": 1684,
+            "line_start": 1657,
+            "path": "nexa_train/materials/backend.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "2e52578eb0618b79c30e039db276579f8ab27935f48253e1961037723b901cda",
+        "state": "pass"
+      },
+      "passage_sha256": "e26d15960ad8eb55c225575b5efbbc9a2d9fc4ac3a5dbd9751d3db2b078e1954",
+      "relevance": {
+        "reason": "Materials training receipts do not serialize/deserialize lineage nodes.",
+        "source_refs": [
+          {
+            "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+            "line_end": 1684,
+            "line_start": 1657,
+            "path": "nexa_train/materials/backend.py"
+          },
+          {
+            "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+            "line_end": 102,
+            "line_start": 80,
+            "path": "nexa_compute/data/lineage.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "add_node creates a node but is not invoked by serializer/deserializer and does not show reconstruction from JSON.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "67b5d47ee2cea53b499650f2686d73b7fd25fbf7212214521245e280d89241ee",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "line_end": 102,
+        "line_start": 80,
+        "path": "nexa_compute/data/lineage.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

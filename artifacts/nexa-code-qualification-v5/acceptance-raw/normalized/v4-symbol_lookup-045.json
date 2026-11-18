@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "9c1ae3f22d4d91473c3c804bbe4f190e62292f75",
+      "line_end": 39,
+      "line_start": 16,
+      "path": "nexa_compute/core/timeout.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def execution_timeout(seconds: Optional[float], *, message: str = \"Operation timed out\") -> Iterator[None]:\n    \"\"\"Context manager that raises if the block exceeds ``seconds`` wall-clock time.\"\"\"\n    if not seconds or seconds <= 0:\n        yield\n        return\n\n    if hasattr(signal, \"SIGALRM\"):\n\n        def _handler(signum, frame):  # pragma: no cover - depends on OS\n            raise ExecutionTimeoutError(message)\n\n        previous = signal.signal(signal.SIGALRM, _handler)\n        signal.setitimer(signal.ITIMER_REAL, seconds)\n        try:\n            yield\n        finally:\n            signal.setitimer(signal.ITIMER_REAL, 0)\n            signal.signal(signal.SIGALRM, previous)\n    else:\n        start = time.perf_counter()\n        yield\n        elapsed = time.perf_counter() - start\n        if elapsed > seconds:\n            raise ExecutionTimeoutError(message)"
+    },
+    {
+      "git_blob": "8d1ad220271c8d02864218ce989b6748466f1dc4",
+      "line_end": 201,
+      "line_start": 179,
+      "path": "nexa_compute/monitoring/tracing.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def span_context(\n    name: str,\n    attributes: Optional[Dict[str, Any]] = None,\n    kind: Any = None,\n) -> Generator[Span, None, None]:\n    \"\"\"Context manager for manual spans.\"\"\"\n    if not _OTEL_AVAILABLE:\n        yield cast(Any, None)\n        return\n    tracer = get_tracer()\n    if tracer is None:  # pragma: no cover - defensive fallback\n        yield cast(Any, None)\n        return\n    span_kind = kind if kind is not None else trace.SpanKind.INTERNAL\n    with tracer.start_as_current_span(name, kind=span_kind) as span:\n        if attributes:\n            span.set_attributes(attributes)\n        try:\n            yield span\n        except Exception as exc:\n            span.record_exception(exc)\n            span.set_status(Status(StatusCode.ERROR, str(exc)))\n            raise"
+    },
+    {
+      "git_blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+      "line_end": 838,
+      "line_start": 802,
+      "path": "nexa_compute/research/core/agent.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    async def _review_section(self, contract: InquiryContract, section: ReportSection, draft: str) -> SectionReview:\n        review_results = self._review_prompt_evidence(\n            section.research.search_history, draft, limit=self._review_evidence_limit\n        )\n        payload = {\n            \"inquiry_contract\": self._contract_payload(contract),\n            \"section\": {\n                \"title\": section.title,\n                \"guiding_question\": section.guiding_question or section.title,\n                \"content\": section.content,\n                \"draft\": draft,\n                \"cited_claims\": self._cited_claim_frame(draft, review_results),\n                \"search_results\": [self._render_search_result(result, content_limit=180) for result in review_results],\n            },\n        }\n        raw = await self._complete_with_role(\n            \"checker\",\n            f\"{_SECTION_REVIEW_PROMPT}\\n\\nSection JSON:\\n{json.dumps(payload, indent=2)}\",\n            max_tokens=1400,\n            timeout_s=self._review_timeout_s,\n            stage_name=\"review_section\",\n            section=section,\n        )\n        review = self._parse_section_review(raw)\n        valid_urls = {result.url for result in section.research.search_history}\n        valid_ids = {result.source_id for result in section.research.search_history if result.source_id}\n        review.supporting_urls = [url for url in review.supporting_urls if url in valid_urls]\n        review.supporting_source_ids = [\n            source_id for source_id in review.supporting_source_ids if source_id in valid_ids\n        ]\n        if not review.supporting_source_ids and review.supporting_urls:\n            review.supporting_source_ids = [\n                result.source_id\n                for result in section.research.search_history\n                if result.url in review.supporting_urls and result.source_id\n            ]\n        return review"
+    },
+    {
+      "git_blob": "09e04d859abc652e7e49a82d3592bdefaf683eba",
+      "line_end": 163,
+      "line_start": 162,
+      "path": "scripts/repo/audit_rings.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def blocking(self) -> bool:\n        return (self.ring == 1 and self.code in {\"IMP\", \"MAIN\", \"SYN\"}) or self.code in {\"ASSERT\", \"MUTATE\"}"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

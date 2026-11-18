@@ -1,0 +1,64 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+      "line_end": 103,
+      "line_start": 92,
+      "path": "nexa_inference/serving/capabilities.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _load_checkpoint_metadata(checkpoint_path: Path) -> dict[str, Any]:\n    # Security fix (CWE-502): use weights_only=True to prevent arbitrary code\n    # execution via malicious pickle payloads embedded in checkpoint files.\n    # This function only reads metadata (plain dicts), so weights_only=True is\n    # safe and sufficient here.\n    try:\n        payload = torch.load(checkpoint_path, map_location=\"cpu\", weights_only=True)\n    except Exception:\n        return {}\n    if isinstance(payload, dict):\n        return payload\n    return {}"
+    },
+    {
+      "git_blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+      "line_end": 2138,
+      "line_start": 2100,
+      "path": "nexa_train/backends/msms.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _load_checkpoint(\n        path: Path,\n        model: nn.Module,\n        optimizer: torch.optim.Optimizer | None = None,\n        *,\n        reset_structure_head: bool = False,\n        reset_retrieval_head: bool = False,\n    ) -> dict[str, Any]:\n        payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n        module = model.module if hasattr(model, \"module\") else model\n        model_state = dict(payload[\"model_state\"])\n        if reset_structure_head:\n            prefixes = (\n                \"structure_head.\",\n                \"structure_query.\",\n                \"target_projection.\",\n                \"retrieval_bilinear.\",\n                \"retrieval_pair_mlp.\",\n                \"local_rerank_mlp.\",\n            )\n            model_state = {k: v for k, v in model_state.items() if not k.startswith(prefixes)}\n        elif reset_retrieval_head:\n            prefixes = (\n                \"structure_query.\",\n                \"target_projection.\",\n                \"retrieval_bilinear.\",\n                \"retrieval_pair_mlp.\",\n                \"local_rerank_mlp.\",\n            )\n            model_state = {k: v for k, v in model_state.items() if not k.startswith(prefixes)}\n        state_result = module.load_state_dict(model_state, strict=False)\n        if state_result.missing_keys or state_result.unexpected_keys:\n            print(\n                \"[nexa-train][msms] checkpoint_state_mismatch=\"\n                f\"missing={list(state_result.missing_keys)} unexpected={list(state_result.unexpected_keys)}\"\n            )\n        if optimizer is not None and \"optimizer_state\" in payload:\n            optimizer.load_state_dict(payload[\"optimizer_state\"])\n        return payload"
+    },
+    {
+      "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+      "line_end": 112,
+      "line_start": 70,
+      "path": "nexa_inference/serving/runtime.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _load_model(self) -> nn.Module:\n        try:\n            model = torch.jit.load(str(self.checkpoint_path), map_location=self.device)\n            return model.eval()\n        except Exception as exc:\n            LOGGER.debug(\"torch.jit.load failed for %s, trying state-dict load: %s\", self.checkpoint_path, exc)\n\n        # Security fix (CWE-502): attempt weights_only=True first to prevent\n        # arbitrary code execution via malicious pickle payloads.  Fall back to\n        # weights_only=False only when the operator has explicitly opted in via\n        # NEXA_ALLOW_UNSAFE_CHECKPOINT, since that path can execute arbitrary\n        # code embedded in a malicious checkpoint.\n        try:\n            checkpoint = torch.load(self.checkpoint_path, map_location=self.device, weights_only=True)\n        except Exception as exc:\n            allow_unsafe = os.environ.get(\"NEXA_ALLOW_UNSAFE_CHECKPOINT\", \"\").lower() in {\"1\", \"true\", \"yes\"}\n            if not allow_unsafe:\n                raise RuntimeError(\n                    f\"Checkpoint {self.checkpoint_path} could not be loaded with weights_only=True \"\n                    f\"({exc}). Loading it with weights_only=False can execute arbitrary code. \"\n                    \"If this checkpoint is from a trusted source, set NEXA_ALLOW_UNSAFE_CHECKPOINT=1 to allow it.\"\n                ) from exc\n            LOGGER.warning(\n                \"Loading %s with weights_only=False (NEXA_ALLOW_UNSAFE_CHECKPOINT set). \"\n                \"This is unsafe for untrusted checkpoints.\",\n                self.checkpoint_path,\n            )\n            checkpoint = torch.load(self.checkpoint_path, map_location=self.device, weights_only=False)\n        if isinstance(checkpoint, nn.Module):\n            checkpoint.to(self.device)\n            return checkpoint\n        if isinstance(checkpoint, dict):\n            maybe_model = checkpoint.get(\"model\")\n            if isinstance(maybe_model, nn.Module):\n                maybe_model.to(self.device)\n                return maybe_model\n            state_dict = checkpoint.get(\"model_state_dict\") or checkpoint.get(\"state_dict\")\n            if state_dict is not None:\n                model = build_model_architecture(self.capabilities)\n                model.load_state_dict(state_dict)\n                model.to(self.device)\n                return model\n        raise ValueError(f\"Unsupported checkpoint format for generic torch runtime: {self.checkpoint_path}\")"
+    },
+    {
+      "git_blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+      "line_end": 4131,
+      "line_start": 4109,
+      "path": "nexa_train/materials/backend.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _load_checkpoint(\n    path: Path,\n    *,\n    model: Any,\n    optimizer: Any | None,\n    torch: Any,\n    ignore_mismatched_shapes: bool = False,\n    strict_model_state: bool = False,\n    expected_model_architecture: str | None = None,\n    allowed_missing_prefixes: tuple[str, ...] = (),\n) -> dict[str, Any]:\n    payload = load_model_checkpoint(\n        path,\n        model=model,\n        torch=torch,\n        ignore_mismatched_shapes=ignore_mismatched_shapes,\n        strict_model_state=strict_model_state,\n        expected_model_architecture=expected_model_architecture,\n        allowed_missing_prefixes=allowed_missing_prefixes,\n    )\n    if optimizer is not None and \"optimizer\" in payload:\n        optimizer.load_state_dict(payload[\"optimizer\"])\n    return payload"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

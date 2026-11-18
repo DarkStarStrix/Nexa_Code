@@ -1,0 +1,38 @@
+{
+  "repo": "nexa",
+  "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+  "scope": "",
+  "status": "partial_evidence",
+  "reason": "Static source walkthrough of TorchTrainer.resume_from_checkpoint and its same-class fit state loads; not runtime or test proof. Optimizer/scheduler state is stashed only when reset_optimizer_on_resume is false. Missing-file handling and the outcome of incompatible state loading are not established by these excerpts; other checkpoint APIs may differ.",
+  "excerpts": [
+    {
+      "role": "implementation",
+      "path": "nexa_train/core/training/trainer.py",
+      "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+      "start_line": 336,
+      "end_line": 366,
+      "text": "    def resume_from_checkpoint(self, model: nn.Module, payload: Dict[str, Any], *, strict: bool = True) -> None:\n        \"\"\"Restore model weights and trainer state from checkpoint payload.\n\n        By default (`reset_optimizer_on_resume=True`) the optimizer and\n        scheduler are NOT restored \u2014 each resume starts with a fresh optimizer.\n        This is the designed behaviour for the foundational and refinement\n        training phases: a clean momentum state forces the model to prove its\n        representations are robust without relying on accumulated gradients.\n\n        Set `reset_optimizer_on_resume=False` in CheckpointConfig for the\n        polish phase, where the model is already settled and continuity of the\n        optimisation trajectory is preferable over the hard-reset pressure.\n        \"\"\"\n        state_dict = payload.get(\"model_state\")\n        if state_dict is not None:\n            model.load_state_dict(state_dict, strict=strict)\n        trainer_state = payload.get(\"trainer_state\") or {}\n        last_epoch = trainer_state.get(\"epoch\", -1)\n        self.state.epoch = max(0, last_epoch + 1)\n        self.state.global_step = trainer_state.get(\"global_step\", 0)\n        self.state.best_metric = trainer_state.get(\"best_metric\")\n        self.state.should_stop = False\n        rng_state = payload.get(\"rng_state\")\n        if rng_state is not None:\n            torch.set_rng_state(rng_state)\n        cuda_rng_state = payload.get(\"cuda_rng_state\")\n        if cuda_rng_state is not None and torch.cuda.is_available():\n            torch.cuda.set_rng_state_all(cuda_rng_state)\n        if not self.config.training.checkpoint.reset_optimizer_on_resume:\n            self._stashed_optimizer_state = payload.get(\"optimizer_state\")\n            self._stashed_scheduler_state = payload.get(\"scheduler_state\")",
+      "anchor_line": 336,
+      "encoding": "utf-8"
+    },
+    {
+      "role": "implementation",
+      "path": "nexa_train/core/training/trainer.py",
+      "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+      "start_line": 116,
+      "end_line": 121,
+      "text": "        optimizer = self._build_optimizer(model)\n        if self._stashed_optimizer_state is not None:\n            optimizer.load_state_dict(self._stashed_optimizer_state)\n        scheduler = self._build_scheduler(optimizer)\n        if self._stashed_scheduler_state is not None and scheduler is not None:\n            scheduler.load_state_dict(self._stashed_scheduler_state)",
+      "anchor_line": 116,
+      "encoding": "utf-8"
+    }
+  ],
+  "link": null,
+  "coverage": {
+    "model": "strict_flag_forwarded_default_true",
+    "optimizer": "conditional_stash_and_fit_load",
+    "scheduler": "conditional_stash_and_fit_load",
+    "training_step": "payload_global_step_assignment",
+    "missing_checkpoint": "unresolved",
+    "incompatible_checkpoint": "strict_load_call_only"
+  }
+}

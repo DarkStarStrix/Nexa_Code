@@ -1,0 +1,83 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -16,7 +16,7 @@
+ from .owner_candidates import named_class_candidates
+ from .block_candidates import duplicate_requested, selected_block
+ from .docs_candidates import document_candidate
+-from .observed_candidates import observation_candidates, literal_result_candidates, configured_branch_candidates
++from .observed_candidates import observation_candidates, literal_result_candidates, configured_branch_candidates, declared_script_candidate
+ from .routes import independent_route, shortlist_route
+ from .assertions import constructor_diagnostic, refine_unlinked, select_assertion
+ from .receivers import FAILURE_QUERY, branch_result, key_assertion, named_method_pair, receiver_assertion
+@@ -471,6 +471,10 @@
+             if not early:
+                 primary = lexical_pool(db,params,match,terms,limit)
+                 early, route_reason = shortlist_route(sources, primary[0], query, match, lookup)
++                if not early:
++                    early = declared_script_candidate(sources, primary[0], tokens(query))
++                    if early:
++                        route_reason = "The leading test references this indexed shell script explicitly. The selected script text and assertion are unlinked candidates; shell behavior is unverified."
+                 if not early:
+                     early = configured_branch_candidates(sources, primary[0], tokens(query))
+                     if early:
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -751,6 +751,58 @@
+                                   (os.fsencode(hp),ho,"text",hf.name,statement.lineno,statement.lineno,hl[statement.lineno-1]))
+                             matches[pair] = pair
+     return next(iter(matches.values())) if len(matches)==1 else None
++
++
++def declared_script_candidate(sources, rows, topic):
++    candidates = {}
++    for row in rows[:3]:
++        path = PurePosixPath(os.fsdecode(row[0]))
++        if not path.name.startswith("test_"):
++            continue
++        src = sources.load(path)
++        if not src:
++            continue
++        declarations = {}
++        for stmt in src[2].body:
++            if not (isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name)
++                    and stmt.targets[0].id in src[4] and isinstance(stmt.value,ast.BinOp)
++                    and isinstance(stmt.value.op,ast.Div) and isinstance(stmt.value.right,ast.Constant)
++                    and isinstance(stmt.value.right.value,str)):
++                continue
++            target = PurePosixPath(stmt.value.right.value)
++            if target.is_absolute() or ".." in target.parts or target.suffix not in {".sh", ".bash"}:
++                continue
++            declarations[stmt.targets[0].id] = target
++        for test in test_functions(src[2]):
++            if not test.lineno <= row[4] <= test.end_lineno:
++                continue
++            local = bindings(test,path)[2]
++            references = {dotted(n.value) for n in ast.walk(test) if isinstance(n,ast.FormattedValue)}
++            for name in references & declarations.keys() - local:
++                target = declarations[name]
++                spans = sources.db.execute("""SELECT v.oid,s.start,s.end,s.body FROM variants v
++                    JOIN members m ON m.variant=v.id JOIN spans s ON s.key=v.key JOIN blobs b ON b.key=v.key
++                    WHERE m.snapshot=? AND substr(v.path,1,length(?))=? AND v.path=?
++                    AND s.kind='text' AND b.state='ok' ORDER BY s.start""",(*sources.params,os.fsencode(target))).fetchall()
++                checks = [n for n in test.body if isinstance(n,ast.Assert)]
++                if not spans or not checks:
++                    continue
++                check = max(checks,key=lambda n:len(tokens(ast.unparse(n.test)) & topic))
++                scored=[]
++                for oid,start,end,body in spans:
++                    words=tokens(body)
++                    overlap={q for q in topic if len(q)>=3 and any(w==q or len(q)>=5 and w.startswith(q) for w in words)}
++                    preserve = any(w.startswith("preserv") for w in topic)
++                    boost = 3 if preserve and "continue" in words and "if" in body and any(w.startswith("alias") for w in words) else 0
++                    scored.append((len(overlap)+boost,oid,start,end,body))
++                scored.sort(key=lambda x:x[0],reverse=True)
++                if not scored[0][0] or len(scored)>1 and scored[0][0]==scored[1][0]:
++                    continue
++                _,oid,start,end,body=scored[0]
++                pair=((os.fsencode(path),src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
++                      (os.fsencode(target),oid,"text","",start,end,body))
++                candidates[pair]=pair
++    return next(iter(candidates.values())) if len(candidates)==1 else None
+ 
+ def observation_candidates(sources, rows, topic, lookup, query=""):
+     found = {}

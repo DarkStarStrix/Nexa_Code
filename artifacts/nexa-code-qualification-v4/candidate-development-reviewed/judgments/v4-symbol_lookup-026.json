@@ -1,0 +1,380 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-026",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "literal_anchors": [
+              "def append_jsonl(path: Path, records: Iterable[ObservationRecord | MeasurementRecord]) -> str:",
+              "path.parent.mkdir(parents=True, exist_ok=True)",
+              "rows = []"
+            ],
+            "path": "nexa_evals/core/evidence.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "1007bf3a95fc2ca1caa8a25862d52aadb6776bd25b7ce03ba4b58446c45650e6",
+            "symbols": [
+              {
+                "line_end": 110,
+                "line_start": 100,
+                "symbol": "append_jsonl"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "append_jsonl validates each record, appends canonical JSON, flushes and returns digest of this batch."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 110,
+        "line_start": 100,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 110,
+        "line_start": 100,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "a3bc93ae9fee2362c45f459ca7e39737c420c6d61525b227077b471006bcc8d4",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "d9cf582e479af87ba387875ab5fbfce6b7e4b4405090de91c281c7f0207f79ef",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 64,
+            "line_start": 58,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 64,
+            "line_start": 58,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a23e42fafda362883d22d44d399b7fcd21dc43101828cb0fee7f9858bc8c954e",
+        "state": "pass"
+      },
+      "passage_sha256": "2bdbe435fafa0387ddee54259030b2e51cb1646546bb15d886053bdc8987d1df",
+      "relevance": {
+        "reason": "Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned. Passage 0 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 64,
+            "line_start": 58,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+            "line_end": 144,
+            "line_start": 133,
+            "path": "nexa_evals/core/runner.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+            "line_end": 144,
+            "line_start": 133,
+            "path": "nexa_evals/core/runner.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b8ef76bab512853b7b5dfd23f13157ba9567500b0fd145d40b9f9d798dcb08f2",
+        "state": "pass"
+      },
+      "passage_sha256": "525f86f83b02785b0ac87690c19693cc4114893cab95460957c48572814a7aa8",
+      "relevance": {
+        "reason": "Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+            "line_end": 144,
+            "line_start": 133,
+            "path": "nexa_evals/core/runner.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 42,
+            "line_start": 38,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 42,
+            "line_start": 38,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "2afc6dae366966d1424e0218899a124312b541cf827525068bfedbeb2c610598",
+        "state": "pass"
+      },
+      "passage_sha256": "7d74a2312140d961507a40365a55f6a66bf68171061da19ec0cc325ef9cc7643",
+      "relevance": {
+        "reason": "Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 42,
+            "line_start": 38,
+            "path": "nexa_evals/core/evidence.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+            "line_end": 131,
+            "line_start": 123,
+            "path": "nexa_evals/core/runner.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+        "source_refs": [
+          {
+            "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+            "line_end": 131,
+            "line_start": 123,
+            "path": "nexa_evals/core/runner.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "1c6d07311828bfefb6668113c36c49b6eef06df179401fbe6db494244b2b2b97",
+        "state": "pass"
+      },
+      "passage_sha256": "b9132741fc850050112e0d07eab603bdbe1773b567f723aa37715703c162a8cb",
+      "relevance": {
+        "reason": "Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+            "line_end": 131,
+            "line_start": 123,
+            "path": "nexa_evals/core/runner.py"
+          },
+          {
+            "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+            "line_end": 110,
+            "line_start": 100,
+            "path": "nexa_evals/core/evidence.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Record validators do not append JSONL; EvidenceWriter methods append in-memory lists/ledger events without identifying the raw validated-record JSONL helper. No append_jsonl operation or necessary binding is returned.",
+    "source_refs": [
+      {
+        "git_blob": "eacb4d641b6609cec94340633f1c5f573e751998",
+        "line_end": 110,
+        "line_start": 100,
+        "path": "nexa_evals/core/evidence.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "f6b07c14347c6ec9f68afa5cf297542973a1d77fb108395bee01289843b05723",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

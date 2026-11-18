@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/test_resilience.py\":16-28 (anchor 16, blob f9d9474073a6c94d4a1be0a93d970596cfc63c6a)\ndef test_retry_call_succeeds_after_failures(monkeypatch):\n    attempts = {\"count\": 0}\n\n    def flaky() -> str:\n        attempts[\"count\"] += 1\n        if attempts[\"count\"] < 3:\n            raise ValueError(\"transient\")\n        return \"ok\"\n\n    monkeypatch.setattr(time, \"sleep\", lambda _: None)\n    result = retry_call(flaky, policy=RetryPolicy(max_attempts=5, retry_exceptions=(ValueError,)))\n    assert result == \"ok\"\n    assert attempts[\"count\"] == 3",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 16,
+        "blob": "f9d9474073a6c94d4a1be0a93d970596cfc63c6a",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 28,
+        "match_terms": [
+          "attempt",
+          "flaky",
+          "retry",
+          "succeed"
+        ],
+        "operations": [],
+        "path": "tests/test_resilience.py",
+        "role": "test",
+        "start_line": 16,
+        "symbol": "test_retry_call_succeeds_after_failures",
+        "text": "def test_retry_call_succeeds_after_failures(monkeypatch):\n    attempts = {\"count\": 0}\n\n    def flaky() -> str:\n        attempts[\"count\"] += 1\n        if attempts[\"count\"] < 3:\n            raise ValueError(\"transient\")\n        return \"ok\"\n\n    monkeypatch.setattr(time, \"sleep\", lambda _: None)\n    result = retry_call(flaky, policy=RetryPolicy(max_attempts=5, retry_exceptions=(ValueError,)))\n    assert result == \"ok\"\n    assert attempts[\"count\"] == 3"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

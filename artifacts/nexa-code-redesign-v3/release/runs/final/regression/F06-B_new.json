@@ -1,0 +1,103 @@
+{
+  "id": "F06",
+  "approach": "B_new",
+  "question": "Locate test definitions for global sample partitioning, including the no-overlap assertion.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 86.97408299849485,
+  "warm_ms": [
+    80.35550000204239,
+    88.72054200037383
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "tests/training",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/training/test_gradient_accumulation.py",
+        "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+        "start_line": 143,
+        "end_line": 151,
+        "text": "def test_empty_loader_emits_no_optimizer_or_batch_events():\n    model = _model()\n    before = model.weight.detach().clone()\n    trainer, callback, schedulers = _trainer(4, epochs=2)\n    state = trainer.fit(model, UnsizedBatches([]))\n    assert state.global_step == 0\n    assert callback.steps == []\n    assert schedulers[0].last_epoch == 0\n    torch.testing.assert_close(model.weight, before)",
+        "anchor_line": 143,
+        "encoding": "utf-8",
+        "symbol": "test_empty_loader_emits_no_optimizer_or_batch_events",
+        "match_terms": [
+          "global",
+          "no"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_train_backend_hf.py",
+        "blob": "e8547631f48d7bff456c949c273d06b5d5cec179",
+        "start_line": 123,
+        "end_line": 127,
+        "text": "    def test_no_wandb_default_false(self):\n        from nexa_compute.training.hf_runner import HFTrainingConfig\n\n        cfg = HFTrainingConfig()\n        assert cfg.no_wandb is False",
+        "anchor_line": 123,
+        "encoding": "utf-8",
+        "symbol": "TestHFTrainingConfig.test_no_wandb_default_false",
+        "match_terms": [
+          "no"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_distributed_interface.py",
+        "blob": "58f9395f5a4079cf4369021b55f3dc3ace0456d0",
+        "start_line": 31,
+        "end_line": 35,
+        "text": "def test_batch_partitions_global_order_without_padding_or_replay():\n    batch = BatchPlan(24, 3, 2)\n    assert batch.accumulation_steps == 4\n    rows = [list(batch.indices(2, 4, r)) for r in range(2)]\n    assert sorted(rows[0] + rows[1]) == list(range(48, 96)) and not set(rows[0]) & set(rows[1])",
+        "anchor_line": 31,
+        "encoding": "utf-8",
+        "symbol": "test_batch_partitions_global_order_without_padding_or_replay",
+        "match_terms": [
+          "global",
+          "partition"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/training/test_gradient_accumulation.py",
+        "blob": "929da8dc88a530fc73d69a51970cc157a2eb63cb",
+        "start_line": 342,
+        "end_line": 383,
+        "text": "def test_noop_resume_preserves_checkpoint_and_next_epoch(tmp_path, limit, reset_optimizer):\n    model = _model()\n    initial, initial_callback, _ = _trainer(4)\n    initial.config.training.checkpoint.dir = str(tmp_path)\n    initial.callbacks.add(CheckpointSaver(initial.config.training.checkpoint))\n    initial.fit(model, UnsizedBatches(_batches(1)))\n    path = checkpoint_path(initial.config.training.checkpoint)\n    before = path.read_bytes()\n    payload = load_checkpoint(path, map_location=\"cpu\")\n    assert payload[\"trainer_state\"] == {\"epoch\": 0, \"global_step\": 1, \"best_metric\": None}\n\n    class MustNotIterate:\n        def __iter__(self):\n            raise AssertionError(\"no-op resume must not read training data\")\n\n    initial.config.training.epochs = 2 if limit == \"steps\" else 1\n    initial.config.training.max_steps = 1 if limit == \"steps\" else None\n    initial.config.training.checkpoint.reset_optimizer_on_resume = reset_optimizer\n    for attempt in range(2):\n        initial.resume_from_checkpoint(model, load_checkpoint(path, map_location=\"cpu\"))\n        initial.fit(model, MustNotIterate())\n        assert initial_callback.ended == 2 + attempt\n        assert path.read_bytes() == before, \"no-op training must not overwrite the resume checkpoint\"\n\n    resumed, callback, _ = _trainer(4, epochs=2, max_steps=2)\n    resumed.config.training.checkpoint.dir = str(tmp_path)\n    resumed.callbacks.add(CheckpointSaver(resumed.config.training.checkpoint))\n    epochs = []\n\n    class EpochObserver(Callback):\n        def on_epoch_start(self, state, model):\n            epochs.append(state.epoch)\n\n    resumed.callbacks.add(EpochObserver())\n    resumed.resume_from_checkpoint(model, load_checkpoint(path, map_location=\"cpu\"))\n    reference, _ = _reference(deepcopy(model), _batches(1), 4)\n    state = resumed.fit(model, UnsizedBatches(_batches(1)))\n    assert epochs == [1]\n    assert state.global_step == 2\n    assert callback.steps == [2]\n    torch.testing.assert_close(model.weight, reference.weight, rtol=1e-12, atol=1e-12)\n    assert load_checkpoint(path, map_location=\"cpu\")[\"trainer_state\"][\"epoch\"] == 1",
+        "anchor_line": 342,
+        "encoding": "utf-8",
+        "symbol": "test_noop_resume_preserves_checkpoint_and_next_epoch",
+        "match_terms": [
+          "global",
+          "no"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/inference/test_inference_features.py\":43-55 (anchor 43, blob 3d07d4391815bf339e43b512486b0445e949240a)\ndef test_reranker_filters_by_retention_time_and_metadata():\n    reranker = Reranker(rt_tolerance=0.05)\n    results = [\n        {\"score\": 0.2, \"metadata\": {\"retention_time\": 1.00, \"instrument\": \"QTOF\"}},\n        {\"score\": 0.9, \"metadata\": {\"retention_time\": 1.20, \"instrument\": \"Orbitrap\"}},\n    ]\n    reranked = reranker.rerank(\n        results,\n        query_metadata={\"retention_time\": 1.01},\n        metadata_filters={\"instrument\": \"QTOF\"},\n    )\n    assert len(reranked) == 1\n    assert reranked[0][\"metadata\"][\"instrument\"] == \"QTOF\"\ntest \"tests/coverage/test_coverage_boost_a.py\":122-125 (anchor 122, blob aa46c915bcb021462afa6d3ca2d05b073dccbc75)\n    def test_no_limits_never_reclaims(self):\n        from nexa_compute.core.policies import RetentionPolicy\n\n        assert RetentionPolicy().should_reclaim(version_count=100) is False",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 43,
+        "blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 55,
+        "match_terms": [
+          "metadata",
+          "qtof",
+          "rerank",
+          "retention",
+          "time",
+          "tolerance"
+        ],
+        "operations": [],
+        "path": "tests/inference/test_inference_features.py",
+        "role": "test",
+        "start_line": 43,
+        "symbol": "test_reranker_filters_by_retention_time_and_metadata",
+        "text": "def test_reranker_filters_by_retention_time_and_metadata():\n    reranker = Reranker(rt_tolerance=0.05)\n    results = [\n        {\"score\": 0.2, \"metadata\": {\"retention_time\": 1.00, \"instrument\": \"QTOF\"}},\n        {\"score\": 0.9, \"metadata\": {\"retention_time\": 1.20, \"instrument\": \"Orbitrap\"}},\n    ]\n    reranked = reranker.rerank(\n        results,\n        query_metadata={\"retention_time\": 1.01},\n        metadata_filters={\"instrument\": \"QTOF\"},\n    )\n    assert len(reranked) == 1\n    assert reranked[0][\"metadata\"][\"instrument\"] == \"QTOF\""
+      },
+      {
+        "anchor_line": 122,
+        "blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 125,
+        "match_terms": [
+          "limit",
+          "retention"
+        ],
+        "operations": [],
+        "path": "tests/coverage/test_coverage_boost_a.py",
+        "role": "test",
+        "start_line": 122,
+        "symbol": "TestRetentionPolicy.test_no_limits_never_reclaims",
+        "text": "    def test_no_limits_never_reclaims(self):\n        from nexa_compute.core.policies import RetentionPolicy\n\n        assert RetentionPolicy().should_reclaim(version_count=100) is False"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/timeout.py\":16-39 (anchor 16, blob 9c1ae3f22d4d91473c3c804bbe4f190e62292f75)\ndef execution_timeout(seconds: Optional[float], *, message: str = \"Operation timed out\") -> Iterator[None]:\n    \"\"\"Context manager that raises if the block exceeds ``seconds`` wall-clock time.\"\"\"\n    if not seconds or seconds <= 0:\n        yield\n        return\n\n    if hasattr(signal, \"SIGALRM\"):\n\n        def _handler(signum, frame):  # pragma: no cover - depends on OS\n            raise ExecutionTimeoutError(message)\n\n        previous = signal.signal(signal.SIGALRM, _handler)\n        signal.setitimer(signal.ITIMER_REAL, seconds)\n        try:\n            yield\n        finally:\n            signal.setitimer(signal.ITIMER_REAL, 0)\n            signal.signal(signal.SIGALRM, previous)\n    else:\n        start = time.perf_counter()\n        yield\n        elapsed = time.perf_counter() - start\n        if elapsed > seconds:\n            raise ExecutionTimeoutError(message)\nimplementation \"scripts/repo/validate_model_registry.py\":41-83 (anchor 41, blob 9857ada078a5895f9723ce81742c04351c91888f)\ndef _validate_entry(entry: Any, *, seen: set[str], index: int) -> None:\n    context = f\"entries[{index}]\"\n    if not isinstance(entry, dict):\n        raise ValueError(f\"{context}: entry must be an object\")\n    if entry.get(\"schema_version\") != VALID_ENTRY_SCHEMA:\n        raise ValueError(f\"{context}: schema_version must be `{VALID_ENTRY_SCHEMA}`\")\n\n    model_id = _require_nonempty_string(entry, \"model_id\", context)\n    if model_id in seen:\n        raise ValueError(f\"{context}: duplicate model_id `{model_id}`\")\n    seen.add(model_id)\n\n    _require_nonempty_string(entry, \"project\", context)\n    if entry.get(\"mode\") not in VALID_MODES:\n        raise ValueError(f\"{context}: mode must be one of {sorted(VALID_MODES)}\")\n    if entry.get(\"status\") not in VALID_STATUSES:\n        raise ValueError(f\"{context}: status must be one of {sorted(VALID_STATUSES)}\")\n\n    artifact = _require_mapping(entry, \"artifact\", context)\n    _require_nonempty_string(artifact, \"checkpoint_uri\", f\"{context}.artifact\")\n    _require_nonempty_string(artifact, \"registry_reference\", f\"{context}.artifact\")\n\n    dataset = _require_mapping(entry, \"dataset\", context)\n    _require_nonempty_string(dataset, \"name\", f\"{context}.dataset\")\n    _require_nonempty_string(dataset, \"uri\", f\"{context}.dataset\")\n\n    training = _require_mapping(entry, \"training\", context)\n    if not training:\n        raise ValueError(f\"{context}.training: must not be empty\")\n\n    evaluation = _require_mapping(entry, \"evaluation\", context)\n    primary_metrics = _require_mapping(evaluation, \"primary_metrics\", f\"{context}.evaluation\")\n    if not primary_metrics:\n        raise ValueError(f\"{context}.evaluation.primary_metrics: must not be empty\")\n    evidence_paths = evaluation.get(\"evidence_paths\", [])\n    if not isinstance(evidence_paths, list) or not all(\n        isinstance(path, str) and path.strip() for path in evidence_paths\n    ):\n        raise ValueError(f\"{context}.evaluation.evidence_paths: must be a list of non-empty strings\")\n\n    lineage = _require_mapping(entry, \"lineage\", context)\n    if not lineage:\n        raise ValueError(f\"{context}.lineage: must not be empty\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 16,
+        "blob": "9c1ae3f22d4d91473c3c804bbe4f190e62292f75",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 39,
+        "match_terms": [
+          "handler",
+          "signal",
+          "timeout"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "nexa_compute/core/timeout.py",
+        "role": "implementation",
+        "start_line": 16,
+        "symbol": "execution_timeout",
+        "text": "def execution_timeout(seconds: Optional[float], *, message: str = \"Operation timed out\") -> Iterator[None]:\n    \"\"\"Context manager that raises if the block exceeds ``seconds`` wall-clock time.\"\"\"\n    if not seconds or seconds <= 0:\n        yield\n        return\n\n    if hasattr(signal, \"SIGALRM\"):\n\n        def _handler(signum, frame):  # pragma: no cover - depends on OS\n            raise ExecutionTimeoutError(message)\n\n        previous = signal.signal(signal.SIGALRM, _handler)\n        signal.setitimer(signal.ITIMER_REAL, seconds)\n        try:\n            yield\n        finally:\n            signal.setitimer(signal.ITIMER_REAL, 0)\n            signal.signal(signal.SIGALRM, previous)\n    else:\n        start = time.perf_counter()\n        yield\n        elapsed = time.perf_counter() - start\n        if elapsed > seconds:\n            raise ExecutionTimeoutError(message)"
+      },
+      {
+        "anchor_line": 41,
+        "blob": "9857ada078a5895f9723ce81742c04351c91888f",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 83,
+        "match_terms": [
+          "entry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "scripts/repo/validate_model_registry.py",
+        "role": "implementation",
+        "start_line": 41,
+        "symbol": "_validate_entry",
+        "text": "def _validate_entry(entry: Any, *, seen: set[str], index: int) -> None:\n    context = f\"entries[{index}]\"\n    if not isinstance(entry, dict):\n        raise ValueError(f\"{context}: entry must be an object\")\n    if entry.get(\"schema_version\") != VALID_ENTRY_SCHEMA:\n        raise ValueError(f\"{context}: schema_version must be `{VALID_ENTRY_SCHEMA}`\")\n\n    model_id = _require_nonempty_string(entry, \"model_id\", context)\n    if model_id in seen:\n        raise ValueError(f\"{context}: duplicate model_id `{model_id}`\")\n    seen.add(model_id)\n\n    _require_nonempty_string(entry, \"project\", context)\n    if entry.get(\"mode\") not in VALID_MODES:\n        raise ValueError(f\"{context}: mode must be one of {sorted(VALID_MODES)}\")\n    if entry.get(\"status\") not in VALID_STATUSES:\n        raise ValueError(f\"{context}: status must be one of {sorted(VALID_STATUSES)}\")\n\n    artifact = _require_mapping(entry, \"artifact\", context)\n    _require_nonempty_string(artifact, \"checkpoint_uri\", f\"{context}.artifact\")\n    _require_nonempty_string(artifact, \"registry_reference\", f\"{context}.artifact\")\n\n    dataset = _require_mapping(entry, \"dataset\", context)\n    _require_nonempty_string(dataset, \"name\", f\"{context}.dataset\")\n    _require_nonempty_string(dataset, \"uri\", f\"{context}.dataset\")\n\n    training = _require_mapping(entry, \"training\", context)\n    if not training:\n        raise ValueError(f\"{context}.training: must not be empty\")\n\n    evaluation = _require_mapping(entry, \"evaluation\", context)\n    primary_metrics = _require_mapping(evaluation, \"primary_metrics\", f\"{context}.evaluation\")\n    if not primary_metrics:\n        raise ValueError(f\"{context}.evaluation.primary_metrics: must not be empty\")\n    evidence_paths = evaluation.get(\"evidence_paths\", [])\n    if not isinstance(evidence_paths, list) or not all(\n        isinstance(path, str) and path.strip() for path in evidence_paths\n    ):\n        raise ValueError(f\"{context}.evaluation.evidence_paths: must be a list of non-empty strings\")\n\n    lineage = _require_mapping(entry, \"lineage\", context)\n    if not lineage:\n        raise ValueError(f\"{context}.lineage: must not be empty\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

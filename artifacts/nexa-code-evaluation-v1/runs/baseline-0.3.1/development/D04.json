@@ -1,0 +1,33 @@
+{
+  "id": "D04",
+  "question": "Where does load_checkpoint raise when the checkpoint file is missing?",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 70.707,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_compute/config/loader.py",
+        "blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+        "role": "candidate",
+        "anchor_line": 111,
+        "start_line": 108,
+        "end_line": 119,
+        "text": "def load_config(path: str | Path, overrides: Optional[Iterable[str]] = None) -> TrainingConfig:\n    path = Path(path)\n    if not path.exists():\n        raise FileNotFoundError(f\"Config file not found: {path}\")\n    payload = load_mapping(path)\n    if overrides:\n        for override in overrides:\n            payload = _merge_dict(payload, _parse_override(override))\n\n    config = TrainingConfig.model_validate(payload)\n    return config\n\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

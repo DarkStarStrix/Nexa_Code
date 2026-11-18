@@ -1,0 +1,136 @@
+{
+  "abstention": {
+    "reason": "A supported requested source/test exists at independently verified pinned anchors; empty insufficient_evidence is a recall failure.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 472,
+        "line_start": 466,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-021",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 472,
+            "line_start": 466,
+            "literal_anchors": [
+              "def test_preserves_binary_content(self, tmp_path):",
+              "src = tmp_path / \"src.bin\"",
+              "dst = tmp_path / \"dst.bin\""
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a0ccf2ac8f1bf9acdbdfe324e93d50cade67ff8730caea7832f644a030ef164b",
+            "symbols": [
+              {
+                "line_end": 472,
+                "line_start": 458,
+                "symbol": "TestCopyFileWithRetry"
+              },
+              {
+                "line_end": 472,
+                "line_start": 466,
+                "symbol": "test_preserves_binary_content"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Required discoverable source/test exists at pinned anchors, but none was returned. Covered: No requested source/test returned Missing: bytes(range(256)) copied and exact dst bytes asserted.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 472,
+            "line_start": 466,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "bytes(range(256)) copied and exact dst bytes asserted."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 472,
+        "line_start": 466,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Response used proof routing or generic implementation source instead of the requested test-source discovery.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 472,
+        "line_start": 466,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "3477f8a025eff07aa5014b6be48d9347a767c3e36b9b9d6d01085f338ee0abdc",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "1dba688f9bdf0ba5ee1555799217d34f9e3efb1a77ed4bcd2d8fc5e877d20896",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "Required discoverable source/test exists at pinned anchors, but none was returned.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 472,
+        "line_start": 466,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "65dabfa8b67c078833149d56f54ca7bf0ef0d9de1096f34362a1b81da82901ef",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 472,
+        "line_start": 466,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  }
+}

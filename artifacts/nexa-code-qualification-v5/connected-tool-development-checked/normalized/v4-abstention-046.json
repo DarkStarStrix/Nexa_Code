@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+      "line_end": 59,
+      "line_start": 51,
+      "path": "nexa_compute/core/classification_metrics.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self) -> None:\n        self._metrics: Dict[str, MetricFn] = {\n            \"accuracy\": accuracy,\n            \"precision\": precision,\n            \"recall\": recall,\n            \"f1\": f1,\n            \"auroc\": auroc,\n            \"rmse\": rmse,\n        }"
+    },
+    {
+      "git_blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+      "line_end": 73,
+      "line_start": 72,
+      "path": "nexa_compute/core/classification_metrics.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def available(self) -> List[str]:\n        return list(self._metrics)"
+    },
+    {
+      "git_blob": "a5e94f727f1418001ba6bd03acac9d2e7ab7659e",
+      "line_end": 118,
+      "line_start": 115,
+      "path": "nexa_compute/monitoring/metrics.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def record_api_request(method: str, endpoint: str, status_code: int, latency: float) -> None:\n        \"\"\"Record API request metrics.\"\"\"\n        API_REQUESTS_TOTAL.labels(method=method, endpoint=endpoint, status_code=status_code).inc()\n        API_REQUEST_LATENCY.labels(method=method, endpoint=endpoint).observe(latency)"
+    },
+    {
+      "git_blob": "a5e94f727f1418001ba6bd03acac9d2e7ab7659e",
+      "line_end": 112,
+      "line_start": 101,
+      "path": "nexa_compute/monitoring/metrics.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def record_gpu_stats(stats: Dict[str, float], node_id: str = \"local\") -> None:\n        \"\"\"Record GPU utilization statistics.\"\"\"\n        # Expected format: {\"gpu_0_util\": 85.0, \"gpu_0_mem\": 4096.0}\n        for key, value in stats.items():\n            parts = key.split(\"_\")\n            if len(parts) >= 3 and parts[0] == \"gpu\":\n                device_id = parts[1]\n                metric_type = parts[2]  # util or mem\n                if metric_type.startswith(\"util\"):\n                    GPU_UTILIZATION.labels(device_id=device_id, node_id=node_id).set(value)\n                elif metric_type.startswith(\"mem\"):\n                    GPU_MEMORY_USED.labels(device_id=device_id, node_id=node_id).set(value)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

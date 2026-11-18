@@ -1,0 +1,381 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-030",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "literal_anchors": [
+              "def _infer_task(checkpoint: dict[str, Any]) -> TaskKind:",
+              "task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")",
+              "if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:"
+            ],
+            "path": "nexa_inference/serving/capabilities.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "9636a226f7450104dbf2db4a29764a091e19dba93774e5c9516b556e20ea486e",
+            "symbols": [
+              {
+                "line_end": 116,
+                "line_start": 106,
+                "symbol": "_infer_task"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "_infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "_infer_task checks task/problem_type then output_dim and defaults to embedding."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Output explicitly reports runtime_verified=false/test_relationship_verified=false and source_evidence or insufficient_evidence; no stronger behavioral-proof claim was emitted.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 116,
+        "line_start": 106,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Review broad retrieval-route compatibility with requested source versus proof intent; _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 116,
+        "line_start": 106,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "418884803e33aab1e830fec1cf1591d7c967281552810174e52de4f4c13c60fc",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "d4cb7239a4068c06f766d5f3e4277ec446c27efc302a0546965fc3d4abc82034",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9636a226f7450104dbf2db4a29764a091e19dba93774e5c9516b556e20ea486e",
+        "state": "pass"
+      },
+      "passage_sha256": "ed944bd81979496c0fbd50eb076537e6457a135cca59584d3bcdc1db2181fca9",
+      "relevance": {
+        "reason": "_infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule. Passage 0 is direct requested source or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 640,
+            "line_start": 588,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 640,
+            "line_start": 588,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "95e589db6af299d08e17a4b2eea68302c71acd3c17aa92ccb1f160408bc46034",
+        "state": "pass"
+      },
+      "passage_sha256": "ad2630229591f67e5e71f852bd7a1852e2f09c59be23530a62f26302180823e8",
+      "relevance": {
+        "reason": "_infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule. Passage 1 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 640,
+            "line_start": 588,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 502,
+            "line_start": 500,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 502,
+            "line_start": 500,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7ed792ccaa721c5cd870f567c1e909494524624c87204a750889abfd76ed184d",
+        "state": "pass"
+      },
+      "passage_sha256": "6d7e616ebd9ad506bfa11e0645e655c651478b7ed708fb5d1ae7b67b0c1772ee",
+      "relevance": {
+        "reason": "_infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule. Passage 2 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+            "line_end": 502,
+            "line_start": 500,
+            "path": "nexa_inference/materials/generate_structure.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit exclusions checked against actual returned operation: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_inference/serving/runtime.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Scoped/excluded-operation source review: _infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+        "source_refs": [
+          {
+            "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_inference/serving/runtime.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "8a0959b4f0a54596b1ad76d32d8439aa0fd4427d77385d1886485d2b68af3ce5",
+        "state": "pass"
+      },
+      "passage_sha256": "843a8c368a71bc381f5219e9a54e1bd2751b72cef464ad8d1228faf731d407e2",
+      "relevance": {
+        "reason": "_infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule. Passage 3 is not a requested operation or necessary/corrective context.",
+        "source_refs": [
+          {
+            "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+            "line_end": 40,
+            "line_start": 35,
+            "path": "nexa_inference/serving/runtime.py"
+          },
+          {
+            "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+            "line_end": 116,
+            "line_start": 106,
+            "path": "nexa_inference/serving/capabilities.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "_infer_task is the requested missing-explicit-task fallback. Materials checkpoint reconstruction/loading and runtime initialization do not resolve that task-selection rule.",
+    "source_refs": [
+      {
+        "git_blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "line_end": 116,
+        "line_start": 106,
+        "path": "nexa_inference/serving/capabilities.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "9f8aaf0118bc25850bf5a0b6f51ab06090c88bb31931d1ccbb5c919531845791",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit with frozen commit, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

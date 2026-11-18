@@ -1,0 +1,70 @@
+--- a/nexa_code/behavior_relationships.py
++++ b/nexa_code/behavior_relationships.py
+@@ -265,6 +265,9 @@
+ 
+ def behavior_relationship(sources, query, lookup):
+     words = tokens(query)
++    # The general tokenizer omits short words. Keep the explicit backend
++    # identifier as a route hint; the assertion witness still determines support.
++    hf_backend = bool(re.search(r"\bhf\b", query, re.I))
+     if re.search(r"\bnot\b|\bnever\b|n't|\baccept\w*\b", query, re.I):
+         return None
+     numbers = re.findall(r"\d+", query)
+@@ -272,7 +275,7 @@
+         return None
+     if "checkpoint" in words and re.search(r"serializ|old|preserv|overwrite|previous|byte", query, re.I):
+         finder, focus, kind = checkpoint_witness, 'path : (tests AND checkpoint) AND body : "read_bytes"', "checkpoint_byte_preservation"
+-    elif {"launcher", "inspect", "inspection"} & words and {"backend", "unsloth"} & words:
++    elif {"launcher", "inspect", "inspection"} & words and ({"backend", "unsloth"} & words or hf_backend):
+         # Missing configuration and launch-order questions have different claims.
+         if re.search(r"missing|required|before|order|secret|lunar|config path", query, re.I):
+             return None
+@@ -285,7 +288,7 @@
+     ):
+         return None
+     if kind == "launcher_inspection_diagnostic" and not (
+-        re.search(r"reject|unsupported|error|only|refus", query, re.I)
++        re.search(r"reject|unsupported|error|fail|only|refus", query, re.I)
+         and re.search(r"unsupported|non.?unsloth|\bhf\b|only", query, re.I)
+     ):
+         return None
+@@ -295,6 +298,16 @@
+         if witness:
+             target, oid, lines, assertion, guard = witness
+             context = " ".join(source[1][test.lineno - 1:test.end_lineno]) + " " + " ".join(lines)
++            # Short technical identifiers must be present in the selected
++            # evidence, even when the lexical tokenizer omits them.
++            acronyms = re.findall(r"\b[A-Z][A-Z0-9]{1,}\b", query)
++            short_words = re.findall(r"\b[a-zA-Z][a-zA-Z0-9]\b", query)
++            short_prose = {"an", "as", "at", "be", "by", "do", "go", "he", "if", "in", "is",
++                           "it", "me", "my", "no", "of", "on", "or", "so", "to", "up", "us", "we"}
++            acronyms.extend(word for word in short_words if word.lower() not in short_prose)
++            if any(not re.search(r"\b" + re.escape(name) + r"\b", context, re.I)
++                   for name in acronyms):
++                continue
+             allowed = tokens(context) | tokens(str(path)) | tokens(str(target)) | tokens(
+                 "how does which what where implementation regression test prove proves "
+                 "saving save preserve preserves preserved preservation previous old file bytes "
+@@ -304,7 +317,21 @@
+                 "why existing intact destination replacement failing remains proving confirms confirm "
+                 "failure refuses stderr exit code regression proof test supported preservation"
+             )
+-            if words - allowed:
++            # Accept ordinary inflections only when their base is already in
++            # the selected evidence vocabulary. Extra technical requirements
++            # still have to be supported by the same witness.
++            uncovered = words - allowed
++            for word in tuple(uncovered):
++                bases = set()
++                if word.endswith("ed"):
++                    bases.update((word[:-2], word[:-1]))
++                if word.endswith("ing"):
++                    bases.update((word[:-3], word[:-3] + "e"))
++                if word.endswith("ly"):
++                    bases.add(word[:-2])
++                if any(tokens(base) & allowed for base in bases):
++                    uncovered.remove(word)
++            if uncovered:
+                 continue
+             proof = dict(kind=kind, test_path=str(path), assertion_line=assertion,
+                          target_path=str(target), guard_line=guard)

@@ -1,0 +1,101 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/classification_metrics.py\":18-21 (anchor 18, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef precision(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.precision_score(y_true, preds, average=\"macro\", zero_division=0))\nimplementation \"nexa_compute/core/classification_metrics.py\":24-27 (anchor 24, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef recall(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.recall_score(y_true, preds, average=\"macro\", zero_division=0))\nimplementation \"nexa_train/backends/msms.py\":2140-2227 (anchor 2140, blob dbc2cff8cee098d904f445b3f7a17fc69018b1b4)\n    def _embedding_sanity(model: nn.Module, loader: DataLoader, device: torch.device) -> dict[str, float]:\n        model.eval()\n        with torch.no_grad():\n            batch = next(iter(loader))\n            device_batch = _move_batch(batch, device)\n            outputs = model(device_batch)\n            embeddings = outputs[0] if isinstance(outputs, tuple) else outputs\n            emb_std = float(embeddings.std().item())\n            mean_norm = float(embeddings.norm(dim=-1).mean().item())\n            cosine = embeddings @ embeddings.T\n            off_diag = cosine[~torch.eye(cosine.size(0), dtype=torch.bool, device=cosine.device)]\n            metrics = {\n                \"embedding_std\": emb_std,\n                \"embedding_mean_norm\": mean_norm,\n                \"embedding_offdiag_mean_cosine\": float(off_diag.mean().item()) if off_diag.numel() else 0.0,\n            }\n            inchikeys = batch[\"inchikey\"]\n            same_vals: list[float] = []\n            diff_vals: list[float] = []\n            for i in range(len(inchikeys)):\n                for j in range(i + 1, len(inchikeys)):\n                    score = float(cosine[i, j].item())\n                    if inchikeys[i] and inchikeys[i] == inchikeys[j]:\n                        same_vals.append(score)\n                    else:\n                        diff_vals.append(score)\n            if same_vals:\n                metrics[\"same_inchikey_mean_cosine\"] = float(sum(same_vals) / len(same_vals))\n            if diff_vals:\n                metrics[\"different_inchikey_mean_cosine\"] = float(sum(diff_vals) / len(diff_vals))\n            return metrics\n\n    def _validate_dataset_root(dataset_root: Path) -> dict[str, int]:\n        shard_root = dataset_root / \"shards\"\n        counts = {split: len(list((shard_root / split).glob(\"*.parquet\"))) for split in (\"train\", \"val\", \"test\")}\n        if not all(counts.values()):\n            raise FileNotFoundError(f\"Incomplete dataset layout under {dataset_root}: {counts}\")\n        return counts\n\n    def _json_default(value: Any) -> Any:\n        if isinstance(value, Path):\n            return str(value)\n        raise TypeError(f\"Object of type {type(value).__name__} is not JSON serializable\")\n\n    def _append_metrics(step: int, payload: dict[str, Any]) -> None:\n        record = {\"step\": step, **payload}\n        with metrics_history_path.open(\"a\", encoding=\"utf-8\") as handle:\n            handle.write(json.dumps(record, default=_json_default, sort_keys=True))\n            handle.write(\"\\n\")\n        latest_metrics_path.write_text(\n            json.dumps(record, indent=2, default=_json_default, sort_keys=True),\n            encoding=\"utf-8\",\n        )\n\n    def _is_zero_metric_value(value: Any) -> bool:\n        return _pressure_is_zero_metric_value(value)\n\n    def _prune_zero_metric_values(metrics: dict[str, Any]) -> dict[str, Any]:\n        return prune_zero_metric_values(metrics)\n\n    def _format_percent(value: float | int | None) -> str:\n        return _pressure_format_percent(value)\n\n    def _pressure_payload_display(payload: dict[str, Any]) -> dict[str, Any]:\n        return pressure_payload_display(payload)\n\n    def _pressure_summary_display(summary: dict[str, Any]) -> dict[str, Any]:\n        return pressure_summary_display(summary)\n\n    def _metric_pressure_report() -> dict[str, dict[str, Any]]:\n        return metric_pressure_report_from_jsonl(metrics_history_path)\n\n    def _retrieval_watch_only_phase() -> bool:\n        return (\n            bool(getattr(args, \"msms_train_retrieval_watch_only\", False))\n            and float(getattr(args, \"msms_retrieval_weight\", 0.0)) <= 0.0\n        )\n\n    def _primary_metric_names() -> tuple[str, ...]:\n        return primary_metric_names(retrieval_watch_only=_retrieval_watch_only_phase())\n\n    def _primary_pressure_weights() -> dict[str, float]:\n        return primary_pressure_weights(retrieval_watch_only=_retrieval_watch_only_phase())\n\n    def _select_metric_subset(\n        metrics: dict[str, Any], names: tuple[str, ...], *, prune_zero: bool = False\n    ) -> dict[str, Any]:\n        return select_metric_subset(metrics, names, prune_zero=prune_zero)\nimplementation \"nexa_evals/cli.py\":165-177 (anchor 165, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 18,
+        "end_line": 21,
+        "text": "def precision(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.precision_score(y_true, preds, average=\"macro\", zero_division=0))",
+        "anchor_line": 18,
+        "encoding": "utf-8",
+        "symbol": "precision",
+        "match_terms": [
+          "classification",
+          "division",
+          "precision",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 24,
+        "end_line": 27,
+        "text": "def recall(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.recall_score(y_true, preds, average=\"macro\", zero_division=0))",
+        "anchor_line": 24,
+        "encoding": "utf-8",
+        "symbol": "recall",
+        "match_terms": [
+          "classification",
+          "division",
+          "recall",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/backends/msms.py",
+        "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+        "start_line": 2140,
+        "end_line": 2227,
+        "text": "    def _embedding_sanity(model: nn.Module, loader: DataLoader, device: torch.device) -> dict[str, float]:\n        model.eval()\n        with torch.no_grad():\n            batch = next(iter(loader))\n            device_batch = _move_batch(batch, device)\n            outputs = model(device_batch)\n            embeddings = outputs[0] if isinstance(outputs, tuple) else outputs\n            emb_std = float(embeddings.std().item())\n            mean_norm = float(embeddings.norm(dim=-1).mean().item())\n            cosine = embeddings @ embeddings.T\n            off_diag = cosine[~torch.eye(cosine.size(0), dtype=torch.bool, device=cosine.device)]\n            metrics = {\n                \"embedding_std\": emb_std,\n                \"embedding_mean_norm\": mean_norm,\n                \"embedding_offdiag_mean_cosine\": float(off_diag.mean().item()) if off_diag.numel() else 0.0,\n            }\n            inchikeys = batch[\"inchikey\"]\n            same_vals: list[float] = []\n            diff_vals: list[float] = []\n            for i in range(len(inchikeys)):\n                for j in range(i + 1, len(inchikeys)):\n                    score = float(cosine[i, j].item())\n                    if inchikeys[i] and inchikeys[i] == inchikeys[j]:\n                        same_vals.append(score)\n                    else:\n                        diff_vals.append(score)\n            if same_vals:\n                metrics[\"same_inchikey_mean_cosine\"] = float(sum(same_vals) / len(same_vals))\n            if diff_vals:\n                metrics[\"different_inchikey_mean_cosine\"] = float(sum(diff_vals) / len(diff_vals))\n            return metrics\n\n    def _validate_dataset_root(dataset_root: Path) -> dict[str, int]:\n        shard_root = dataset_root / \"shards\"\n        counts = {split: len(list((shard_root / split).glob(\"*.parquet\"))) for split in (\"train\", \"val\", \"test\")}\n        if not all(counts.values()):\n            raise FileNotFoundError(f\"Incomplete dataset layout under {dataset_root}: {counts}\")\n        return counts\n\n    def _json_default(value: Any) -> Any:\n        if isinstance(value, Path):\n            return str(value)\n        raise TypeError(f\"Object of type {type(value).__name__} is not JSON serializable\")\n\n    def _append_metrics(step: int, payload: dict[str, Any]) -> None:\n        record = {\"step\": step, **payload}\n        with metrics_history_path.open(\"a\", encoding=\"utf-8\") as handle:\n            handle.write(json.dumps(record, default=_json_default, sort_keys=True))\n            handle.write(\"\\n\")\n        latest_metrics_path.write_text(\n            json.dumps(record, indent=2, default=_json_default, sort_keys=True),\n            encoding=\"utf-8\",\n        )\n\n    def _is_zero_metric_value(value: Any) -> bool:\n        return _pressure_is_zero_metric_value(value)\n\n    def _prune_zero_metric_values(metrics: dict[str, Any]) -> dict[str, Any]:\n        return prune_zero_metric_values(metrics)\n\n    def _format_percent(value: float | int | None) -> str:\n        return _pressure_format_percent(value)\n\n    def _pressure_payload_display(payload: dict[str, Any]) -> dict[str, Any]:\n        return pressure_payload_display(payload)\n\n    def _pressure_summary_display(summary: dict[str, Any]) -> dict[str, Any]:\n        return pressure_summary_display(summary)\n\n    def _metric_pressure_report() -> dict[str, dict[str, Any]]:\n        return metric_pressure_report_from_jsonl(metrics_history_path)\n\n    def _retrieval_watch_only_phase() -> bool:\n        return (\n            bool(getattr(args, \"msms_train_retrieval_watch_only\", False))\n            and float(getattr(args, \"msms_retrieval_weight\", 0.0)) <= 0.0\n        )\n\n    def _primary_metric_names() -> tuple[str, ...]:\n        return primary_metric_names(retrieval_watch_only=_retrieval_watch_only_phase())\n\n    def _primary_pressure_weights() -> dict[str, float]:\n        return primary_pressure_weights(retrieval_watch_only=_retrieval_watch_only_phase())\n\n    def _select_metric_subset(\n        metrics: dict[str, Any], names: tuple[str, ...], *, prune_zero: bool = False\n    ) -> dict[str, Any]:\n        return select_metric_subset(metrics, names, prune_zero=prune_zero)",
+        "anchor_line": 2140,
+        "encoding": "utf-8",
+        "symbol": "run_msms_backend",
+        "match_terms": [
+          "i",
+          "precision",
+          "so",
+          "zero"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 165,
+        "end_line": 177,
+        "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))",
+        "anchor_line": 165,
+        "encoding": "utf-8",
+        "symbol": "compare_results",
+        "match_terms": [
+          "compare"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

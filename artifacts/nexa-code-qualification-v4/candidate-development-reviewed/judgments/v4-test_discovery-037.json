@@ -1,0 +1,396 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 30,
+        "line_start": 20,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-037",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "literal_anchors": [
+              "def test_rate_bootstrap_uses_same_weights_as_point():",
+              "rows = [MeasurementRecord(str(i), \"m\", float(i == 9), weight=50 if i == 9 else 1) for i in range(10)]",
+              "result = aggregate(MetricDefinition(\"m\", \"success\", \"rate\"), rows, bootstrap=500, seed=17)"
+            ],
+            "path": "tests/evals/test_bootstrap_estimators.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "e02766897fa4f70894f447a9b9a883d1092311cda94bb487d3917012ec7ddb02",
+            "symbols": [
+              {
+                "line_end": 30,
+                "line_start": 20,
+                "symbol": "test_rate_bootstrap_uses_same_weights_as_point"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Candidate material distribution reporting is not an independent weighted bootstrap sampling reconstruction. Covered: No requested independent estimator check Missing: Manual seeded weighted-rate sampling distribution and upper quantile comparison",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Manual random.Random(17) hit simulation checks point50/59 and upper quantile."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 30,
+        "line_start": 20,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 30,
+        "line_start": 20,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "d4d313232947f793d61ab0bbcffa7bb280a905dd1b27a672375d8ac9931e0d23",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "25a33c89b37b892dbed325cdec6603aae85156af561dfec25f0b5ac59a717258",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+            "line_end": 64,
+            "line_start": 13,
+            "path": "tests/materials/test_probe_nexamat_candidate_distribution.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+            "line_end": 64,
+            "line_start": 13,
+            "path": "tests/materials/test_probe_nexamat_candidate_distribution.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a868cb75d013411ab3a1223ef0b277dca29d422ac19c0208838c5cdd88b22cdf",
+        "state": "pass"
+      },
+      "passage_sha256": "03bdecf0d3f9507500f54bf4b0f1f5f266a7a0dfa45f5963f7fefacc62dc9f4b",
+      "relevance": {
+        "reason": "Candidate material distribution reporting is not an independent weighted bootstrap sampling reconstruction.",
+        "source_refs": [
+          {
+            "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+            "line_end": 64,
+            "line_start": 13,
+            "path": "tests/materials/test_probe_nexamat_candidate_distribution.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+            "line_end": 108,
+            "line_start": 67,
+            "path": "tests/materials/test_probe_nexamat_candidate_distribution.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+            "line_end": 108,
+            "line_start": 67,
+            "path": "tests/materials/test_probe_nexamat_candidate_distribution.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "513345f1f3ea13bd630aeb6eb0227eccb218869ea14fdb8a6f01079e94d8ccbd",
+        "state": "pass"
+      },
+      "passage_sha256": "47d372da9a4b0642fec1332557488138b7ea188384317027e70a21596b622e3a",
+      "relevance": {
+        "reason": "Relaxability-context merging is not a weighted bootstrap estimator regression.",
+        "source_refs": [
+          {
+            "git_blob": "98a5730b00acd7baa63da96a226df98852a103df",
+            "line_end": 108,
+            "line_start": 67,
+            "path": "tests/materials/test_probe_nexamat_candidate_distribution.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 45,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 45,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e8618804008c3e2d21ffcf18a5048953d88130ed72452a6a6dc78e70ad872ba8",
+        "state": "pass"
+      },
+      "passage_sha256": "d62e34862e1b8774e240eb5f73d0656658b1886913d2c75b819688ca2de4a254",
+      "relevance": {
+        "reason": "Zero-weight bootstrap failure prevention calls aggregate but does not independently reconstruct the sampling distribution.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 45,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "9e3d5b0e8aded94375e81cec188a10c86ad1ad9a",
+            "line_end": 83,
+            "line_start": 63,
+            "path": "tests/workflows/test_control_plane_expansion.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "9e3d5b0e8aded94375e81cec188a10c86ad1ad9a",
+            "line_end": 83,
+            "line_start": 63,
+            "path": "tests/workflows/test_control_plane_expansion.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "9e3d5b0e8aded94375e81cec188a10c86ad1ad9a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "d04a4528a507e2d4e14366ece18103e3054fbbad0a1bbdb1e7b7d21c2aa3bdb0",
+        "state": "pass"
+      },
+      "passage_sha256": "65f92c9154bffce1ae206223f025804f75c8de4d5f23a06d6be6f97af7052a19",
+      "relevance": {
+        "reason": "Policy cost/rate-card assertions are not bootstrap rate estimation.",
+        "source_refs": [
+          {
+            "git_blob": "9e3d5b0e8aded94375e81cec188a10c86ad1ad9a",
+            "line_end": 83,
+            "line_start": 63,
+            "path": "tests/workflows/test_control_plane_expansion.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 30,
+            "line_start": 20,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Candidate material distribution reporting is not an independent weighted bootstrap sampling reconstruction.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 30,
+        "line_start": 20,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "a59b7bc34d152f5b8d0ad70507bbf60dbf528560d2d1a911c786bf793f76db09",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 30,
+        "line_start": 20,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/registry.py\":192-225 (anchor 192, blob 3732d891383eb7d2c5f61b22c147f888622a05ed)\n    def resolve(self, reference: str) -> str:\n        \"\"\"Resolve a model reference (``name[:selector]``) to a concrete URI.\"\"\"\n\n        if \":\" in reference:\n            name, selector = reference.split(\":\", 1)\n        else:\n            name, selector = reference, \"latest\"\n        name = name.strip()\n        selector = selector.strip()\n\n        if not name:\n            raise RegistryError(\"model reference must include a name\")\n\n        with _connect(self.db_path) as conn:\n            if _is_semver(selector):\n                row = conn.execute(\n                    \"SELECT uri FROM models WHERE name = ? AND version = ?\",\n                    (name, selector),\n                ).fetchone()\n            else:\n                row = conn.execute(\n                    \"\"\"\n                    SELECT m.uri\n                    FROM model_tags t\n                    JOIN models m ON m.name = t.name AND m.version = t.version\n                    WHERE t.name = ? AND t.tag = ?\n                    \"\"\",\n                    (name, selector),\n                ).fetchone()\n\n        if not row:\n            raise RegistryError(f\"model reference not found: {reference}\")\n\n        return str(row[\"uri\"])",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 192,
+        "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 225,
+        "match_terms": [
+          "core",
+          "model",
+          "name",
+          "nexa",
+          "py",
+          "registry",
+          "resolve",
+          "version"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/registry.py",
+        "role": "implementation",
+        "start_line": 192,
+        "symbol": "ModelRegistry.resolve",
+        "text": "    def resolve(self, reference: str) -> str:\n        \"\"\"Resolve a model reference (``name[:selector]``) to a concrete URI.\"\"\"\n\n        if \":\" in reference:\n            name, selector = reference.split(\":\", 1)\n        else:\n            name, selector = reference, \"latest\"\n        name = name.strip()\n        selector = selector.strip()\n\n        if not name:\n            raise RegistryError(\"model reference must include a name\")\n\n        with _connect(self.db_path) as conn:\n            if _is_semver(selector):\n                row = conn.execute(\n                    \"SELECT uri FROM models WHERE name = ? AND version = ?\",\n                    (name, selector),\n                ).fetchone()\n            else:\n                row = conn.execute(\n                    \"\"\"\n                    SELECT m.uri\n                    FROM model_tags t\n                    JOIN models m ON m.name = t.name AND m.version = t.version\n                    WHERE t.name = ? AND t.tag = ?\n                    \"\"\",\n                    (name, selector),\n                ).fetchone()\n\n        if not row:\n            raise RegistryError(f\"model reference not found: {reference}\")\n\n        return str(row[\"uri\"])"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

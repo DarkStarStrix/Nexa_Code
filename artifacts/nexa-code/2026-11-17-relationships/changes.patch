@@ -1,0 +1,84 @@
+--- a/nexa_code/evidence.py
++++ b/nexa_code/evidence.py
+@@ -73,6 +73,7 @@
+     ranked = rank_revision(revision, question, scope, 8, evidence_only=True,
+                            document=supplements is not None and wants_document(question))
+     hits = ranked["matches"][:2]
++    proof = ranked.get("behavior_proof")
+     exact_definition = len(hits) == 1 and hits[0].get("evidence") == "exact class definition"
+     edge = hits[0].get("static_test_call") if len(hits) == 2 else None
+     hop = edge.get("forwarded_guard") if edge else None
+@@ -81,7 +82,7 @@
+     # publication boundary conservative until a behavior proof is available.
+     asks_for_test = re.search(r"\b(?:test|tests|regression|assertion|assertions)\b", question, re.I)
+     relationship = edge or ranked.get("assertion_match") or ranked.get("fixture_call")
+-    if hits and (asks_for_test or relationship):
++    if hits and (asks_for_test or relationship) and not proof:
+         result = dict(
+             repo=repo, sha=revision.sha, scope=scope,
+             parser_failure_count=len(ranked["parser_failures"]),
+@@ -102,9 +103,21 @@
+         scope=scope,
+         parser_failure_count=len(ranked["parser_failures"]),
+         excerpts=[],
+-        status="definition" if exact_definition else "static_pair" if edge else "unlinked_candidates",
++        status="supported_relationship" if proof else "definition" if exact_definition else "static_pair" if edge else "unlinked_candidates",
+         link=edge,
+     )
++    if proof:
++        expected = [(proof["test_path"], proof["assertion_line"]),
++                    (proof["target_path"], proof["guard_line"])]
++        if [(hit["path"], hit["start_line"]) for hit in hits] != expected:
++            raise ValueError("Inconsistent behavior proof citations")
++        result["behavior_proof"] = proof
++        result["reason"] = (
++            "The test asserts unchanged bytes from the same saved checkpoint after serialization fails; "
++            "the resolved writer serializes into a temporary file before replacing the destination."
++            if proof["kind"] == "checkpoint_byte_preservation" else
++            "The test calls the resolved launcher, asserts exit code 2 and reads its guard diagnostic from stderr."
++        )
+     if edge:
+         result["reason"] = "The source links the test call to this definition. Its relevance to the requested behavior is unverified."
+     if not hits:
+@@ -133,6 +146,8 @@
+         ]:
+             raise ValueError("Inconsistent fixture call citation")
+         result.update(fixture_call=call, reason="The test calls this candidate method. No related assertion was established.")
++    elif proof:
++        pass
+     elif exact_definition:
+         result["reason"] = "The exact class definition is present in the selected snapshot and scope."
+     elif not edge:
+@@ -173,7 +188,7 @@
+                 last_oid = entry.oid
+             if verified is not None:
+                 verified[entry.path] = (entry, data)
+-            role = "implementation" if exact_definition else ("test", "implementation")[i] if edge else "candidate"
++            role = ("test", "implementation")[i] if proof else "implementation" if exact_definition else ("test", "implementation")[i] if edge else "candidate"
+             anchor = edge["call_line"] if edge and i == 0 else hit["start_line"]
+             lo, lines = git_window(data, hit, anchor)
+             windows.append((hit, role, anchor, lo, lines))
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -28,6 +28,7 @@
+ from .index import TOKENIZER, db_path, identity, missing
+ from .pairing import tokens, Sources, best_pair, conversion_request, action_evidence, action_lines
+ from .relevance_gate import relevant_evidence
++from .behavior_relationships import behavior_relationship
+ from .repository import Revision, valid_scope
+ 
+ MEMBERS = "JOIN members m ON m.variant=v.id AND m.snapshot=?"
+@@ -457,6 +458,13 @@
+         explicit = re.search(r"\b(?:silently|automatically)\s+([a-z]+)\b", query.lower())
+         early = None
+         sources = Sources(db, params)
++        if evidence_only:
++            proven = behavior_relationship(
++                sources, query,
++                lambda focus, count: ranked_candidates(db, params, focus, count),
++            )
++            if proven:
++                return dict(result, **proven)
+         destination = re.search(r"\bregister\w* .*?\bin ([A-Z][A-Za-z0-9]{2,40})\?\s*$", query)
+         if evidence_only and scope and destination:
+             anchor = db.execute(

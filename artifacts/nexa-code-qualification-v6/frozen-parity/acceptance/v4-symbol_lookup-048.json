@@ -1,0 +1,84 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/distill/utils/filters.py\":57-82 (anchor 57, blob c19797cb149d5053d594c0d5635382257baa2125)\ndef basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags\nimplementation \"nexa_data/distill/filter_pairs.py\":77-94 (anchor 77, blob ccf758827ecce1e27f64d4f6c6e9667e48422319)\ndef run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")\nimplementation \"nexa_data/materials/metastability_teacher_v2.py\":107-120 (anchor 107, blob b5e7267f990dfa0bec219d5afd70805818165a56)\n    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/utils/filters.py",
+        "blob": "c19797cb149d5053d594c0d5635382257baa2125",
+        "start_line": 57,
+        "end_line": 82,
+        "text": "def basic_filters(\n    record: Mapping[str, str],\n    *,\n    config: FilterConfig | None = None,\n) -> MutableMapping[str, bool]:\n    \"\"\"Evaluate heuristic filters and return flag outcomes.\"\"\"\n\n    cfg = config or FilterConfig()\n    output = normalize_whitespace(record.get(\"teacher_output\", \"\"))\n\n    flags: MutableMapping[str, bool] = {}\n\n    flags[\"length_char_ok\"] = len(output) >= cfg.min_char_length\n    flags[\"length_token_ok\"] = estimate_token_count(output) >= cfg.min_token_length\n    if cfg.require_action_verb:\n        verbs = cfg.action_verbs if cfg.action_verbs is not None else None\n        flags[\"action_verb_ok\"] = has_action_verbs(output, verbs=verbs)\n    else:\n        flags[\"action_verb_ok\"] = True\n    if cfg.ban_citations:\n        flags[\"no_citations\"] = not contains_citation_markers(output)\n    else:\n        flags[\"no_citations\"] = True\n\n    flags[\"passes_all\"] = all(flags.values())\n    return flags",
+        "anchor_line": 57,
+        "encoding": "utf-8",
+        "symbol": "basic_filters",
+        "match_terms": [
+          "filter",
+          "length",
+          "output",
+          "teacher",
+          "token"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/filter_pairs.py",
+        "blob": "ccf758827ecce1e27f64d4f6c6e9667e48422319",
+        "start_line": 77,
+        "end_line": 94,
+        "text": "def run_filtering(args: argparse.Namespace) -> None:\n    \"\"\"Execute the heuristic filtering workflow.\"\"\"\n\n    config = load_filter_config(args.config)\n    df = read_parquet(args.src)\n    LOGGER.info(\"Loaded teacher dataset\", extra={\"rows\": len(df), \"path\": str(args.src)})\n\n    filtered = apply_filters(df, config)\n    write_parquet(filtered[filtered[\"quality_pass\"]], args.dst)\n    LOGGER.info(\n        \"Filtered dataset written\",\n        extra={\"rows\": int(filtered[\"quality_pass\"].sum()), \"dst\": str(args.dst)},\n    )\n\n    report = summarize(filtered)\n    LOGGER.info(\"Filter summary\", extra=report)\n    if args.report:\n        args.report.write_text(json.dumps(report, indent=2), encoding=\"utf-8\")",
+        "anchor_line": 77,
+        "encoding": "utf-8",
+        "symbol": "run_filtering",
+        "match_terms": [
+          "filter",
+          "filtering",
+          "teacher"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "start_line": 107,
+        "end_line": 120,
+        "text": "    _validate_policy(\n        targets=resolved_targets,\n        profile_floors=resolved_floors,\n        scaling_levels=levels,\n        profiles=profiles,\n        maximum_atoms=maximum_atoms,\n        minimum_trajectory_source_families=minimum_trajectory_source_families,\n        quota_tolerance=quota_tolerance,\n    )\n\n    output_dir = output_dir.expanduser().resolve()\n    _prepare_immutable_output(output_dir)\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    database_path = output_dir / \".metastability_teacher_v2.sqlite3\"",
+        "anchor_line": 107,
+        "encoding": "utf-8",
+        "symbol": "build_metastability_teacher_v2",
+        "match_terms": [
+          "minimum",
+          "output",
+          "teacher"
+        ],
+        "operations": [],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

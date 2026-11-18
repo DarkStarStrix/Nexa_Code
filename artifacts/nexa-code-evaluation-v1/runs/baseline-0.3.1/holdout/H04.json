@@ -1,0 +1,35 @@
+{
+  "id": "H04",
+  "question": "What checks checkpoint experiment and progress identity during restoration?",
+  "kind": "source",
+  "passed": true,
+  "status": "unlinked_candidates",
+  "matched_gold": [
+    "_restore_v1"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 51.659,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "role": "candidate",
+        "anchor_line": 187,
+        "start_line": 184,
+        "end_line": 195,
+        "text": "        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA_V1:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if state[\"identity\"] != _json_value(identity) or state[\"step\"] != artifact.step:\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    target = model.state_dict()\n    if set(state[\"model\"]) != set(target) or any(\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

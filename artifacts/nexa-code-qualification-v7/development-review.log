@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/evaluator/run.py", line 238, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/evaluator/run.py", line 208, in main
+    judgment=evaluate(row,normalized,verifier,receipts.get(row['id']))
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/evaluator/judge.py", line 116, in evaluate
+    if manual is not None: apply_manual(outcome,case,result,manual,verifier)
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/evaluator/judge.py", line 132, in apply_manual
+    v=receipt[key];validate_manual(v,case,verifier);outcome[key]=v
+                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/evaluator/judge.py", line 155, in validate_manual
+    raise ValueError('Semantic judgments require state, reason and source_refs')
+ValueError: Semantic judgments require state, reason and source_refs

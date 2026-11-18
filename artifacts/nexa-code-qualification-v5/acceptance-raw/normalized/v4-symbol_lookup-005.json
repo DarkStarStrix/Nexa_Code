@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 44,
+      "line_start": 33,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class RetryPolicy:\n    \"\"\"Configuration for retry attempts.\"\"\"\n\n    max_attempts: int = 3\n    base_delay: float = 1.0\n    max_delay: float = 30.0\n    jitter: float = 0.2\n    retry_exceptions: Tuple[Type[BaseException], ...] = (Exception,)\n    non_retry_exceptions: Tuple[Type[BaseException], ...] = ()\n    respect_retry_after: bool = True\n    timeout: Optional[float] = None\n    give_up_exceptions: Tuple[Type[BaseException], ...] = field(default_factory=tuple)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

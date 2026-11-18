@@ -1,0 +1,99 @@
+--- a/nexa_code/observed_candidates.py
++++ b/nexa_code/observed_candidates.py
+@@ -1090,3 +1090,74 @@
+         pairs.add(((tr[0],test_src[0],"text",test.name,check.lineno,check.lineno,test_src[1][check.lineno-1]),
+                    (sr[0],src[0],"text",fn.name,line,line,src[1][line-1])))
+     return next(iter(pairs)) if len(pairs)==1 else None
++
++
++def declared_mapping_candidate(sources, rows, topic):
++    pairs = set()
++    for row in rows[:3]:
++        path = PurePosixPath(os.fsdecode(row[0]))
++        if not path.name.startswith("test_"):
++            continue
++        src = sources.load(path)
++        if not src:
++            continue
++        roots = {}
++        for stmt in src[2].body:
++            if not (isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name)
++                    and stmt.targets[0].id in src[4] and isinstance(stmt.value,ast.Call)
++                    and src[3].get(dotted(stmt.value.func))=="pathlib.Path" and len(stmt.value.args)==1
++                    and not stmt.value.keywords and isinstance(stmt.value.args[0],ast.Constant)
++                    and isinstance(stmt.value.args[0].value,str)):
++                continue
++            roots[stmt.targets[0].id]=PurePosixPath(stmt.value.args[0].value)
++        for test in test_functions(src[2]):
++            if not test.lineno <= row[4] <= test.end_lineno:
++                continue
++            stable, local = bindings(test,path)[1:]
++            loaded = {}
++            for stmt in test.body:
++                if not (isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name)
++                        and stmt.targets[0].id in stable and isinstance(stmt.value,ast.Call) and len(stmt.value.args)==1):
++                    continue
++                name=dotted(stmt.value.func); head,_,tail=name.partition(".")
++                loader=src[3].get(head,"") + ("."+tail if tail else "")
++                read=stmt.value.args[0]
++                if head in local or loader not in {"yaml.safe_load","json.loads"} or not isinstance(read,ast.Call):
++                    continue
++                if not isinstance(read.func,ast.Attribute) or read.func.attr!="read_text":
++                    continue
++                expr=read.func.value
++                if not (isinstance(expr,ast.BinOp) and isinstance(expr.op,ast.Div) and isinstance(expr.left,ast.Name)
++                        and expr.left.id in roots and expr.left.id not in local and isinstance(expr.right,ast.Constant)
++                        and isinstance(expr.right.value,str)):
++                    continue
++                target=roots[expr.left.id]/expr.right.value
++                if target.is_absolute() or ".." in target.parts or target.suffix not in {".yml",".yaml"}:
++                    continue
++                loaded[stmt.targets[0].id]=target
++            for check in test.body:
++                if not (isinstance(check,ast.Assert) and isinstance(check.test,ast.Compare) and len(check.test.ops)==1
++                        and isinstance(check.test.ops[0],ast.Eq) and isinstance(check.test.comparators[0],ast.Constant)
++                        and isinstance(check.test.comparators[0].value,str)):
++                    continue
++                expr=check.test.left;keys=[]
++                while isinstance(expr,ast.Subscript) and isinstance(expr.slice,ast.Constant) and isinstance(expr.slice.value,str):
++                    keys.insert(0,expr.slice.value);expr=expr.value
++                if not keys or not isinstance(expr,ast.Name) or expr.id not in loaded or not tokens(keys[-1]) & topic:
++                    continue
++                target=loaded[expr.id];expected=check.test.comparators[0].value
++                spans=sources.db.execute("""SELECT v.oid,s.start,s.body FROM variants v JOIN members m ON m.variant=v.id
++                    JOIN spans s ON s.key=v.key JOIN blobs b ON b.key=v.key
++                    WHERE m.snapshot=? AND substr(v.path,1,length(?))=? AND v.path=? AND s.kind='text' AND b.state='ok'""",
++                    (*sources.params,os.fsencode(target))).fetchall()
++                hits=set()
++                for oid,start,body in spans:
++                    for offset,line in enumerate(body.splitlines()):
++                        key,sep,value=line.strip().partition(":")
++                        if sep and key==keys[-1] and value.strip().strip(chr(34)+chr(39))==expected:
++                            hits.add((oid,start+offset,line))
++                if len(hits)==1:
++                    oid,line,text=next(iter(hits))
++                    pairs.add(((row[0],src[0],"text",test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
++                               (os.fsencode(target),oid,"text","",line,line,text)))
++    return next(iter(pairs)) if len(pairs)==1 else None
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -16,7 +16,7 @@
+ from .owner_candidates import named_class_candidates
+ from .block_candidates import duplicate_requested, selected_block
+ from .docs_candidates import document_candidate
+-from .observed_candidates import observation_candidates, literal_result_candidates, returned_constructor_candidate, configured_branch_candidates, declared_script_candidate
++from .observed_candidates import observation_candidates, literal_result_candidates, declared_mapping_candidate, returned_constructor_candidate, configured_branch_candidates, declared_script_candidate
+ from .routes import independent_route, shortlist_route
+ from .assertions import constructor_diagnostic, refine_unlinked, select_assertion
+ from .receivers import FAILURE_QUERY, branch_result, key_assertion, named_method_pair, receiver_assertion
+@@ -471,6 +471,10 @@
+             if not early:
+                 primary = lexical_pool(db,params,match,terms,limit)
+                 early, route_reason = shortlist_route(sources, primary[0], query, match, lookup)
++                if not early:
++                    early = declared_mapping_candidate(sources, primary[0], tokens(query))
++                    if early:
++                        route_reason = "The test explicitly loads this indexed configuration path and asserts a matching scalar key/value. Nested YAML semantics and runtime execution are unverified; these are unlinked candidates."
+                 if not early:
+                     early = declared_script_candidate(sources, primary[0], tokens(query))
+                     if early:

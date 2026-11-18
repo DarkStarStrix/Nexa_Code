@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+import os
+
+from pathlib import Path
+
+from tempfile import NamedTemporaryFile
+
+from typing import Any, Dict
+
+import torch
+
+from nexa_compute.config.schema import CheckpointConfig
+
+def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = "model.pt") -> Path:
+    checkpoint_dir = Path(checkpoint_dir)
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    path = checkpoint_dir / filename
+    handle = NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False)
+    staged = Path(handle.name)
+    try:
+        with handle:
+            torch.save(state, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
+    return path
+

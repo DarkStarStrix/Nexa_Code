@@ -1,0 +1,309 @@
+{
+  "candidate": "v4-0.5.5.dev2",
+  "comparisons": {
+    "dev2_vs_baseline": {
+      "abstention": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-multi_context-019"
+          }
+        ],
+        "regressions": [
+          {
+            "after": "fail",
+            "before": "pass",
+            "case_id": "v4-behavioral_proof-004"
+          },
+          {
+            "after": "fail",
+            "before": "pass",
+            "case_id": "v4-behavioral_proof-019"
+          },
+          {
+            "after": "fail",
+            "before": "pass",
+            "case_id": "v4-behavioral_proof-020"
+          }
+        ]
+      },
+      "complete_case_gates": {
+        "gains": [
+          "v4-symbol_lookup-006",
+          "v4-symbol_lookup-018"
+        ],
+        "regressions": []
+      },
+      "context_completeness": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-018",
+            "group_id": "complete-answer"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-024",
+            "group_id": "complete-answer"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-036",
+            "group_id": "complete-answer"
+          }
+        ],
+        "regressions": []
+      },
+      "intent": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-behavioral_proof-004"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-behavioral_proof-019"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-behavioral_proof-020"
+          }
+        ],
+        "regressions": []
+      },
+      "primary_relevance": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-multi_context-019"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-006"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-024"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-027"
+          },
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-036"
+          }
+        ],
+        "regressions": [
+          {
+            "after": "fail",
+            "before": "pass",
+            "case_id": "v4-behavioral_proof-004"
+          },
+          {
+            "after": "fail",
+            "before": "pass",
+            "case_id": "v4-behavioral_proof-019"
+          }
+        ]
+      },
+      "response_identity": {
+        "gains": [],
+        "regressions": []
+      },
+      "status_class": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-multi_context-019"
+          }
+        ],
+        "regressions": []
+      }
+    },
+    "dev2_vs_dev1": {
+      "abstention": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "unjudged",
+            "case_id": "v4-symbol_lookup-006"
+          }
+        ],
+        "regressions": []
+      },
+      "complete_case_gates": {
+        "gains": [
+          "v4-symbol_lookup-006"
+        ],
+        "regressions": []
+      },
+      "context_completeness": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-006",
+            "group_id": "complete-answer"
+          }
+        ],
+        "regressions": []
+      },
+      "intent": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "unjudged",
+            "case_id": "v4-symbol_lookup-006"
+          }
+        ],
+        "regressions": []
+      },
+      "primary_relevance": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-006"
+          }
+        ],
+        "regressions": []
+      },
+      "response_identity": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "unjudged",
+            "case_id": "v4-symbol_lookup-006"
+          }
+        ],
+        "regressions": []
+      },
+      "status_class": {
+        "gains": [
+          {
+            "after": "pass",
+            "before": "fail",
+            "case_id": "v4-symbol_lookup-006"
+          }
+        ],
+        "regressions": []
+      }
+    }
+  },
+  "method": "Compare final source-adjudicated gates; source identity or passage overlap never substitutes for relevance. Passage lists may differ, so cross-run precision is reported with its actual denominator.",
+  "remaining_scope_and_exclusion_failures": [
+    {
+      "case_id": "v4-abstention-007",
+      "gate": "explicit_scope",
+      "line_end": 15,
+      "line_start": 8,
+      "passage_index": 1,
+      "path": "scripts/repo/python.py",
+      "reason": "Scoped/excluded-operation source review: Core project_root body is relevant corrective evidence that only ancestors are searched. scripts/repo/python.py is outside the explicitly limited core/paths.py scope."
+    },
+    {
+      "case_id": "v4-abstention-007",
+      "gate": "exclusions",
+      "line_end": 15,
+      "line_start": 8,
+      "passage_index": 1,
+      "path": "scripts/repo/python.py",
+      "reason": "Explicit exclusions checked against actual returned operation: Core project_root body is relevant corrective evidence that only ancestors are searched. scripts/repo/python.py is outside the explicitly limited core/paths.py scope."
+    },
+    {
+      "case_id": "v4-abstention-008",
+      "gate": "exclusions",
+      "line_end": 37,
+      "line_start": 23,
+      "passage_index": 0,
+      "path": "nexa_compute/data/qa/dedup.py",
+      "reason": "Explicit exclusions checked against actual returned operation: Named body explicitly says placeholder and returns zero duplicates, corrective evidence rather than implemented MinHash; returning it as satisfying source violates explicit stub exclusion."
+    },
+    {
+      "case_id": "v4-multi_context-003",
+      "gate": "exclusions",
+      "line_end": 166,
+      "line_start": 135,
+      "passage_index": 1,
+      "path": "nexa_compute/core/retry.py",
+      "reason": "The question names synchronous retry_call; async_retry_call is not an alternative that supplies its missing extractor context."
+    },
+    {
+      "case_id": "v4-multi_context-005",
+      "gate": "exclusions",
+      "line_end": 27,
+      "line_start": 19,
+      "passage_index": 1,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "reason": "Initialization timestamp0 is the inverse lifecycle stage of recording a fresh open-circuit trip timestamp."
+    },
+    {
+      "case_id": "v4-symbol_lookup-003",
+      "gate": "exclusions",
+      "line_end": 222,
+      "line_start": 197,
+      "passage_index": 1,
+      "path": "nexa_compute/core/retry.py",
+      "reason": "Explicit exclusions checked against actual returned operation: async_retry_call is the requested direct entry point. async_retry is explicitly excluded decorator-factory output."
+    },
+    {
+      "case_id": "v4-test_discovery-015",
+      "gate": "exclusions",
+      "line_end": 342,
+      "line_start": 336,
+      "passage_index": 0,
+      "path": "tests/core/test_core_units.py",
+      "reason": "The normal successful transition to half_open is a different polarity from the requested failed-trial reopening test."
+    },
+    {
+      "case_id": "v4-test_discovery-017",
+      "gate": "exclusions",
+      "line_end": 334,
+      "line_start": 330,
+      "passage_index": 1,
+      "path": "tests/core/test_core_units.py",
+      "reason": "An already-open breaker rejection is a different state from the specified second half-open trial rejection."
+    },
+    {
+      "case_id": "v4-test_discovery-020",
+      "gate": "exclusions",
+      "line_end": 447,
+      "line_start": 441,
+      "passage_index": 1,
+      "path": "tests/core/test_core_units.py",
+      "reason": "The fixture deliberately uses different sizes, violating the explicit same-size condition."
+    },
+    {
+      "case_id": "v4-test_discovery-044",
+      "gate": "exclusions",
+      "line_end": 221,
+      "line_start": 216,
+      "passage_index": 1,
+      "path": "tests/coverage/test_coverage_boost_f.py",
+      "reason": "The explicit requested invalid Rubric direction is sideways; this helper uses other."
+    },
+    {
+      "case_id": "v4-test_discovery-044",
+      "gate": "exclusions",
+      "line_end": 242,
+      "line_start": 237,
+      "passage_index": 2,
+      "path": "tests/coverage/test_coverage_boost_f.py",
+      "reason": "The explicit requested invalid Rubric direction is sideways; this different helper uses bad."
+    }
+  ]
+}

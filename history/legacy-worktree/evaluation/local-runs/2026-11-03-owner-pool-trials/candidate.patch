@@ -1,0 +1,27 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -585,6 +585,24 @@
+             rows = refine_unlinked(sources, rows, tokens(query))
+         if evidence_only and primary and not (units or explicit or scope or early):
+             leading = primary[0][:2]
++            query_words = tokens(query)
++            options = []
++            for test in primary[0][:6]:
++                tp = PurePosixPath(os.fsdecode(test[0]))
++                if not tp.name.startswith("test_"):
++                    continue
++                for source in primary[0][:6]:
++                    sp = PurePosixPath(os.fsdecode(source[0]))
++                    if sp.name.startswith("test_") or sp.suffix != ".py":
++                        continue
++                    owners = set(tp.parts[:-1]) & set(sp.parts[:-1]) - {"tests", "core", "adapters", "scripts"}
++                    if not any(len(owner) >= 5 and any(word.startswith(owner) for word in query_words) for owner in owners):
++                        continue
++                    score = len(tokens(test[3]) & query_words) + len(tokens(source[6]) & query_words)
++                    options.append((score, test, source))
++            options.sort(key=lambda item: item[0], reverse=True)
++            if options and (len(options) == 1 or options[0][0] > options[1][0]):
++                leading = list(options[0][1:])
+             if len(leading) == 2:
+                 paths = [PurePosixPath(os.fsdecode(row[0])) for row in leading]
+                 tests = [path.name.startswith("test_") for path in paths]

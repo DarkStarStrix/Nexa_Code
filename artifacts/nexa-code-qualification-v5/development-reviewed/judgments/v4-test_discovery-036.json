@@ -1,0 +1,258 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 17,
+        "line_start": 10,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-036",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "literal_anchors": [
+              "def test_macro_bootstrap_samples_groups_with_equal_probability():",
+              "rows = [MeasurementRecord(str(i), \"m\", 0, group=\"common\") for i in range(100)]",
+              "rows.append(MeasurementRecord(\"rare\", \"m\", 10, group=\"rare\"))"
+            ],
+            "path": "tests/evals/test_bootstrap_estimators.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "6e0e654315b252327b3877688eafd9085f9bf9e7b10876074a30c72a01d85059",
+            "symbols": [
+              {
+                "line_end": 17,
+                "line_start": 10,
+                "symbol": "test_macro_bootstrap_samples_groups_with_equal_probability"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Macro bootstrap test contains100 common observations and one rare observation with equal-group result bounds. Balancing file sizes is unrelated to measurement bootstrap.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "macro_mean with statistical_unit group and seed7 produces point5, lower0, upper10."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 17,
+        "line_start": 10,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 17,
+        "line_start": 10,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "586b02f1d51a94e8d82a89eaa935c89a7b8236bf5084222d659ebabb40ab85fb",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "859b18aeb812ae604736dc42d92d0c384c49f902578b29de4b94808bca6b1fc3",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6e0e654315b252327b3877688eafd9085f9bf9e7b10876074a30c72a01d85059",
+        "state": "pass"
+      },
+      "passage_sha256": "514bcd21fb98a90134abe3bd645c79c87aef1281fee1286bc3d4449cdbda3278",
+      "relevance": {
+        "reason": "Macro bootstrap test contains100 common observations and one rare observation with equal-group result bounds. Balancing file sizes is unrelated to measurement bootstrap. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+            "line_end": 797,
+            "line_start": 787,
+            "path": "tests/materials/test_materials_production.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+            "line_end": 797,
+            "line_start": 787,
+            "path": "tests/materials/test_materials_production.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0e3cda063d101d3dc40f675d8d24724b053d33229e6c22b566c5794418154c93",
+        "state": "pass"
+      },
+      "passage_sha256": "252cc8101e5d91777b3b7293c70f71d5770edcd8308ea7a9186bfb1e953b3d92",
+      "relevance": {
+        "reason": "Macro bootstrap test contains100 common observations and one rare observation with equal-group result bounds. Balancing file sizes is unrelated to measurement bootstrap. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+            "line_end": 797,
+            "line_start": 787,
+            "path": "tests/materials/test_materials_production.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 17,
+            "line_start": 10,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Macro bootstrap test contains100 common observations and one rare observation with equal-group result bounds. Balancing file sizes is unrelated to measurement bootstrap.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 17,
+        "line_start": 10,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "d5ccfc49ae9d58fe1501218f251ecd92664a81089f846bdaea028bd8539881e3",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

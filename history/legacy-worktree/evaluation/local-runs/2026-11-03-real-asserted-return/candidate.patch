@@ -1,0 +1,23 @@
+--- a/nexa_code/pairing.py
++++ b/nexa_code/pairing.py
+@@ -416,6 +416,7 @@
+                     if isinstance(arg, ast.Name):
+                         passed_calls[arg.id] = stmt.value
+             elif isinstance(stmt, ast.Assert):
++                observed_calls.update({node for node in ast.walk(stmt.test) if isinstance(node, ast.Call)})
+                 used = {n.id for n in ast.walk(stmt.test) if isinstance(n, ast.Name)}
+                 observed_calls.update({passed_calls.get(name, assigned_calls.get(name))
+                                        for name in used if name in passed_calls or name in assigned_calls})
+@@ -462,6 +463,12 @@
+                 definition_end=fn.end_lineno,
+             )
+             scored = implementation_anchor(resolved, question, context, expected)
++            if not scored and fn.name.lower() in question and isinstance(fn.body[-1],ast.Return):
++                asserted = any(isinstance(node,ast.Assert) and any(child is call for child in ast.walk(node.test))
++                               for node in local_nodes(test))
++                if asserted:
++                    line=fn.body[-1].lineno
++                    scored=((os.fsencode(impl),oid,"text",fn.name,line,line,lines[line-1]),1.0)
+             if not scored or len(shared) < 2:
+                 if include_wrappers and expected[0]:
+                     placeholder = (

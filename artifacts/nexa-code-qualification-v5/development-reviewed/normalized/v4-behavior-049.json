@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+      "line_end": 74,
+      "line_start": 41,
+      "path": "nexa_data/distill/utils/texttools.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def chunk_text(\n    text: str,\n    *,\n    max_tokens: int,\n    overlap_tokens: int = 0,\n    model: str = DEFAULT_MODEL,\n) -> List[str]:\n    \"\"\"Split ``text`` into approximate token chunks for teacher prompts.\"\"\"\n\n    if max_tokens <= 0:\n        raise ValueError(\"max_tokens must be positive\")\n    if overlap_tokens < 0:\n        raise ValueError(\"overlap_tokens must be non-negative\")\n\n    normalized = normalize_whitespace(text)\n    if not normalized:\n        return []\n\n    if tiktoken is None:\n        approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR\n        stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)\n        return [normalized[i : i + approx_chunk_chars] for i in range(0, len(normalized), stride)]\n\n    encoding = tiktoken.get_encoding(\"cl100k_base\")\n    tokens = encoding.encode(normalized)\n    chunks: List[str] = []\n    start = 0\n    stride = max(1, max_tokens - overlap_tokens)\n    while start < len(tokens):\n        end = min(len(tokens), start + max_tokens)\n        chunk = encoding.decode(tokens[start:end])\n        chunks.append(chunk)\n        start += stride\n    return chunks"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

@@ -1,0 +1,777 @@
+{
+  "schema_version": 1,
+  "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "notes": "Pinned before new retrieval. Workflow family previously seen. Other families overlap prior topics; this is a broadened regression baseline, not a blind external benchmark. Native source inspection is not a compiled-wrapper execution.",
+  "cases": [
+    {
+      "id": "workflow-direct",
+      "family": "workflow",
+      "group": "platform",
+      "previously_seen": true,
+      "kind": "positive",
+      "question": "Find the platform documentation, implementation, and regression test for blocking downstream tasks when an output manifest is invalid.",
+      "literal": "invalid output manifest",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/readiness.py",
+          "line": 59,
+          "text": "            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")",
+          "blob": "dae2b8191aafdfdd41f628ab129972c239ecd286"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_stable_kernel_foundation.py",
+          "line": 327,
+          "text": "    assert receipt.tasks[\"evaluate\"].state is TaskState.BLOCKED",
+          "blob": "b75879ee6370d2c31475af1ac9f70899800dffb6"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/overview/UNIFIED_NEXA_RUNTIME.md",
+          "line": 404,
+          "text": "Validated output manifests gate downstream tasks; a process exiting",
+          "blob": "3c0458c9a2655b380028d642823c4d53de970c3a"
+        }
+      ]
+    },
+    {
+      "id": "workflow-paraphrase",
+      "family": "workflow",
+      "group": "platform",
+      "previously_seen": true,
+      "kind": "positive",
+      "question": "A preparation task wrote broken JSON. What documents the downstream gating rule, what reports the invalid manifest, and what test checks the dependent task is blocked?",
+      "literal": "invalid output manifest",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/readiness.py",
+          "line": 59,
+          "text": "            errors.append(f\"invalid output manifest {contract.path}: {exc.msg}\")",
+          "blob": "dae2b8191aafdfdd41f628ab129972c239ecd286"
+        },
+        {
+          "role": "test",
+          "path": "tests/workflows/test_stable_kernel_foundation.py",
+          "line": 327,
+          "text": "    assert receipt.tasks[\"evaluate\"].state is TaskState.BLOCKED",
+          "blob": "b75879ee6370d2c31475af1ac9f70899800dffb6"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/overview/UNIFIED_NEXA_RUNTIME.md",
+          "line": 404,
+          "text": "Validated output manifests gate downstream tasks; a process exiting",
+          "blob": "3c0458c9a2655b380028d642823c4d53de970c3a"
+        }
+      ]
+    },
+    {
+      "id": "input-size-direct",
+      "family": "input-size",
+      "group": "data-runtime",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the data runtime reject a local input artifact whose size changed, and which test changes the file before loading the input manifest?",
+      "literal": "local input artifact size changed",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data_runtime/planner.py",
+          "line": 34,
+          "text": "                raise ValueError(f\"local input artifact size changed: {candidate}\")",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04"
+        },
+        {
+          "role": "test",
+          "path": "tests/data/test_data_runtime.py",
+          "line": 134,
+          "text": "    with pytest.raises(ValueError, match=\"size changed\"):",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa"
+        }
+      ]
+    },
+    {
+      "id": "input-size-paraphrase",
+      "family": "input-size",
+      "group": "data-runtime",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "An input file was replaced after its manifest was written. Find the byte-count check in data preparation and the regression test that triggers it.",
+      "literal": "local input artifact size changed",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_compute/data_runtime/planner.py",
+          "line": 34,
+          "text": "                raise ValueError(f\"local input artifact size changed: {candidate}\")",
+          "blob": "a0394d84bd9b4318b0b44ba0624e3d2efb720a04"
+        },
+        {
+          "role": "test",
+          "path": "tests/data/test_data_runtime.py",
+          "line": 134,
+          "text": "    with pytest.raises(ValueError, match=\"size changed\"):",
+          "blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa"
+        }
+      ]
+    },
+    {
+      "id": "inspection-direct",
+      "family": "inspection",
+      "group": "training",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Find the documentation, guard, and test showing an unknown Unsloth parameter is rejected before any workload runs.",
+      "literal": "Unknown Unsloth parameter",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/backends/unsloth_args.py",
+          "line": 61,
+          "text": "            raise ValueError(f\"Unknown Unsloth parameter: {key}\")",
+          "blob": "b2074dce95b408c7e5d7e9adc7270d2189e46b50"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_unsloth_preview.py",
+          "line": 43,
+          "text": "        workload.assert_not_called()",
+          "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/pipelines/TRAINING.md",
+          "line": 26,
+          "text": "Unknown Unsloth dictionary keys fail inspection and execution before training.",
+          "blob": "dfdfb5d7b14fcef0959d8db43e3fe88e1cf3e455"
+        }
+      ]
+    },
+    {
+      "id": "inspection-paraphrase",
+      "family": "inspection",
+      "group": "training",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "A launcher config misspells an Unsloth option. What documents the refusal, what validates the key, and what test proves training was never called?",
+      "literal": "Unknown Unsloth parameter",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/backends/unsloth_args.py",
+          "line": 61,
+          "text": "            raise ValueError(f\"Unknown Unsloth parameter: {key}\")",
+          "blob": "b2074dce95b408c7e5d7e9adc7270d2189e46b50"
+        },
+        {
+          "role": "test",
+          "path": "tests/training/test_unsloth_preview.py",
+          "line": 43,
+          "text": "        workload.assert_not_called()",
+          "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/pipelines/TRAINING.md",
+          "line": 26,
+          "text": "Unknown Unsloth dictionary keys fail inspection and execution before training.",
+          "blob": "dfdfb5d7b14fcef0959d8db43e3fe88e1cf3e455"
+        }
+      ]
+    },
+    {
+      "id": "cfd-mask-direct",
+      "family": "cfd-mask",
+      "group": "cfd-adapter",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does NexaCFD exclude invalid field cells from supervised loss, and which test changes only those cells and compares losses?",
+      "literal": "squared_error",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/cfd/objective.py",
+          "line": 39,
+          "text": "    squared_error = (predicted_fields - batch.fields.to(predicted_fields.dtype)).square() * mask",
+          "blob": "d6ddc0f73fcac30ea30d904b6fa8165762b77a38"
+        },
+        {
+          "role": "test",
+          "path": "tests/cfd/test_nexacfd_training_adapter.py",
+          "line": 193,
+          "text": "    assert torch.equal(first[\"field_loss\"], second[\"field_loss\"])",
+          "blob": "b8501803c5101dc5b70736605ea20eb7c18981fc"
+        }
+      ]
+    },
+    {
+      "id": "cfd-mask-paraphrase",
+      "family": "cfd-mask",
+      "group": "cfd-adapter",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "For the CFD adapter, huge target values outside the validity domain must not change the field objective. Find the calculation and the test comparison.",
+      "literal": "squared_error",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/cfd/objective.py",
+          "line": 39,
+          "text": "    squared_error = (predicted_fields - batch.fields.to(predicted_fields.dtype)).square() * mask",
+          "blob": "d6ddc0f73fcac30ea30d904b6fa8165762b77a38"
+        },
+        {
+          "role": "test",
+          "path": "tests/cfd/test_nexacfd_training_adapter.py",
+          "line": 193,
+          "text": "    assert torch.equal(first[\"field_loss\"], second[\"field_loss\"])",
+          "blob": "b8501803c5101dc5b70736605ea20eb7c18981fc"
+        }
+      ]
+    },
+    {
+      "id": "unknown-model-direct",
+      "family": "unknown-model",
+      "group": "models-inference",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the shared model registry reject an unknown architecture, and which spectral loader test expects that error?",
+      "literal": "Unknown model",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_models/reference/base.py",
+          "line": 23,
+          "text": "            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")",
+          "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_shared_model_registry.py",
+          "line": 32,
+          "text": "    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):",
+          "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce"
+        }
+      ]
+    },
+    {
+      "id": "unknown-model-paraphrase",
+      "family": "unknown-model",
+      "group": "models-inference",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Loading a spectral checkpoint names an unregistered model. Find the shared construction guard and its inference regression test.",
+      "literal": "Unknown model",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_models/reference/base.py",
+          "line": 23,
+          "text": "            raise KeyError(f\"Unknown model '{config.name}'. Registered: {list(self._builders)}\")",
+          "blob": "c8cbbbcc8b8cf20bc05bb51c12be8bfb3b47663a"
+        },
+        {
+          "role": "test",
+          "path": "tests/inference/test_shared_model_registry.py",
+          "line": 32,
+          "text": "    with pytest.raises(KeyError, match=\"Unknown model 'unknown'\"):",
+          "blob": "f719cc830fc46e930087a98237b9fb358f4ba3ce"
+        }
+      ]
+    },
+    {
+      "id": "ledger-epoch-direct",
+      "family": "ledger-epoch",
+      "group": "evaluation",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the evaluation ledger reject a stale epoch on append, and which test acquires a second epoch before attempting the old append?",
+      "literal": "stale ledger epoch",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/ledger.py",
+          "line": 61,
+          "text": "                raise LedgerError(\"stale ledger epoch\")",
+          "blob": "0e5f55b75440f3255be366e9ba364718076d8f77"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_protocol_core.py",
+          "line": 37,
+          "text": "        ledger.append(first, \"stale\")",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153"
+        }
+      ]
+    },
+    {
+      "id": "ledger-epoch-paraphrase",
+      "family": "ledger-epoch",
+      "group": "evaluation",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "An evaluation resumer loses ownership when another resumer acquires a new epoch. Find the fence and the regression test of the stale writer.",
+      "literal": "stale ledger epoch",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/ledger.py",
+          "line": 61,
+          "text": "                raise LedgerError(\"stale ledger epoch\")",
+          "blob": "0e5f55b75440f3255be366e9ba364718076d8f77"
+        },
+        {
+          "role": "test",
+          "path": "tests/evals/test_protocol_core.py",
+          "line": 37,
+          "text": "        ledger.append(first, \"stale\")",
+          "blob": "d3d81a5a5526be4a5660d8888b9e0d8597e74153"
+        }
+      ]
+    },
+    {
+      "id": "mirror-private-direct",
+      "family": "mirror-private",
+      "group": "infrastructure",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does experiment artifact enumeration skip symbolic-link files, and which mirror test verifies only the regular public artifact was uploaded?",
+      "literal": "path.is_symlink()",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/outbox.py",
+          "line": 45,
+          "text": "            if path.is_symlink() or not path.is_file() or path.suffix in {\".tmp\", \".partial\"}:",
+          "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933"
+        },
+        {
+          "role": "test",
+          "path": "tests/infra/test_experiment_mirror_privacy.py",
+          "line": 45,
+          "text": "    assert source == public",
+          "blob": "df0da8a11e0701917f6b62bc67625b42dc2b93fc"
+        }
+      ]
+    },
+    {
+      "id": "mirror-private-paraphrase",
+      "family": "mirror-private",
+      "group": "infrastructure",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "An experiment output links to private input bytes. Find the enumeration exclusion and the mirror test that checks the actual uploaded source is the public file.",
+      "literal": "path.is_symlink()",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/outbox.py",
+          "line": 45,
+          "text": "            if path.is_symlink() or not path.is_file() or path.suffix in {\".tmp\", \".partial\"}:",
+          "blob": "13b1405a14cf0ec3b57c3a231ea51c32bd5c2933"
+        },
+        {
+          "role": "test",
+          "path": "tests/infra/test_experiment_mirror_privacy.py",
+          "line": 45,
+          "text": "    assert source == public",
+          "blob": "df0da8a11e0701917f6b62bc67625b42dc2b93fc"
+        }
+      ]
+    },
+    {
+      "id": "override-conflict-direct",
+      "family": "override-conflict",
+      "group": "infra-training",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the experiment catalog reject a training override that conflicts with an existing command override, and which test supplies both values?",
+      "literal": "Catalog override conflicts",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/catalog.py",
+          "line": 197,
+          "text": "                    raise ValueError(f\"Catalog override conflicts with command override: {key}\")",
+          "blob": "c29dbcacdb2629170d70a8453803315350704cd4"
+        },
+        {
+          "role": "test",
+          "path": "tests/infra/test_catalog_override_binding.py",
+          "line": 41,
+          "text": "        _bind_training_stage(stage, {\"batch_size\": 3}, CONFIG)",
+          "blob": "889d24616e8863c21589cf1a32088e9435b56588"
+        }
+      ]
+    },
+    {
+      "id": "override-conflict-paraphrase",
+      "family": "override-conflict",
+      "group": "infra-training",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "A catalog binds batch size three but the stage command already says two. Find the conflict guard and the test of that exact collision.",
+      "literal": "Catalog override conflicts",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_infra/experiments/catalog.py",
+          "line": 197,
+          "text": "                    raise ValueError(f\"Catalog override conflicts with command override: {key}\")",
+          "blob": "c29dbcacdb2629170d70a8453803315350704cd4"
+        },
+        {
+          "role": "test",
+          "path": "tests/infra/test_catalog_override_binding.py",
+          "line": 41,
+          "text": "        _bind_training_stage(stage, {\"batch_size\": 3}, CONFIG)",
+          "blob": "889d24616e8863c21589cf1a32088e9435b56588"
+        }
+      ]
+    },
+    {
+      "id": "native-alias-direct",
+      "family": "native-alias",
+      "group": "rust-data",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the Rust data-quality writer reject output handles that alias its input, and which Python compiled-wrapper test verifies a deduplication hardlink leaves input bytes intact?",
+      "literal": "distinct files",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "line": 45,
+          "text": "            Ok(handle) if seen.contains(&handle) => return Err(collision()),",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2"
+        },
+        {
+          "role": "test",
+          "path": "tests/native/test_quality_destination_identity.py",
+          "line": 50,
+          "text": "    assert src.read_bytes() == before",
+          "blob": "9179194dee0f6f4bdbf6e6af9fb6286bbc360229"
+        }
+      ]
+    },
+    {
+      "id": "native-alias-paraphrase",
+      "family": "native-alias",
+      "group": "rust-data",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Data-quality deduplication is asked to write through a hardlink to its input. Find the native identity check and the wrapper regression assertion preserving the original bytes.",
+      "literal": "distinct files",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "rust/nexa_data_quality/src/outputs.rs",
+          "line": 45,
+          "text": "            Ok(handle) if seen.contains(&handle) => return Err(collision()),",
+          "blob": "53ce50a3518aac28f83813ae5228db20082fd4e2"
+        },
+        {
+          "role": "test",
+          "path": "tests/native/test_quality_destination_identity.py",
+          "line": 50,
+          "text": "    assert src.read_bytes() == before",
+          "blob": "9179194dee0f6f4bdbf6e6af9fb6286bbc360229"
+        }
+      ]
+    },
+    {
+      "id": "perf-content-direct",
+      "family": "perf-content",
+      "group": "performance",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the performance evidence store reject undeclared artifact files, and which test adds an unexpected entry before loading?",
+      "literal": "incomplete or unexpected evidence artifact contents",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/store.py",
+          "line": 38,
+          "text": "            raise ArtifactError(\"incomplete or unexpected evidence artifact contents\")",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a"
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_evidence_store.py",
+          "line": 34,
+          "text": "        (directory / \"unexpected\").touch()",
+          "blob": "003f5c79559c9bc82d1718614955036e809e1434"
+        }
+      ]
+    },
+    {
+      "id": "perf-content-paraphrase",
+      "family": "perf-content",
+      "group": "performance",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "An extra file appears inside a retained performance receipt directory. Find the contents check and the regression test that injects it.",
+      "literal": "incomplete or unexpected evidence artifact contents",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/store.py",
+          "line": 38,
+          "text": "            raise ArtifactError(\"incomplete or unexpected evidence artifact contents\")",
+          "blob": "79d7292cd04dea98f46a5eb865005dfa6e5f970a"
+        },
+        {
+          "role": "test",
+          "path": "tests/perf/test_evidence_store.py",
+          "line": 34,
+          "text": "        (directory / \"unexpected\").touch()",
+          "blob": "003f5c79559c9bc82d1718614955036e809e1434"
+        }
+      ]
+    },
+    {
+      "id": "script-owner-direct",
+      "family": "script-owner",
+      "group": "scripts",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does command-role validation require a real canonical target for a compatibility script, and which test uses a missing target?",
+      "literal": "canonical module is missing",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_ownership.py",
+          "line": 52,
+          "text": "                errors.append(f\"canonical module is missing: {filename}\")",
+          "blob": "272dcf369e5d3c1c292423185742364b46445644"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_script_roles.py",
+          "line": 12,
+          "text": "    assert any(\"canonical module is missing\" in error for error in errors)",
+          "blob": "4d735365658e0c215976b24b8ba0b4a818bf2777"
+        }
+      ]
+    },
+    {
+      "id": "script-owner-paraphrase",
+      "family": "script-owner",
+      "group": "scripts",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "A legacy script declares a replacement module that does not exist. Find the ownership validator diagnostic and the test checking it.",
+      "literal": "canonical module is missing",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "scripts/repo/validate_ownership.py",
+          "line": 52,
+          "text": "                errors.append(f\"canonical module is missing: {filename}\")",
+          "blob": "272dcf369e5d3c1c292423185742364b46445644"
+        },
+        {
+          "role": "test",
+          "path": "tests/repo/test_script_roles.py",
+          "line": 12,
+          "text": "    assert any(\"canonical module is missing\" in error for error in errors)",
+          "blob": "4d735365658e0c215976b24b8ba0b4a818bf2777"
+        }
+      ]
+    },
+    {
+      "id": "mol-empty-direct",
+      "family": "mol-empty",
+      "group": "mol-adapter",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does the Nexa Mol graph batch cache reject an empty key list, and which test calls it with no keys?",
+      "literal": "Cannot pack an empty graph batch",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "line": 61,
+          "text": "            raise ValueError(\"Cannot pack an empty graph batch\")",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57"
+        },
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "line": 43,
+          "text": "        cache.pack([])",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc"
+        }
+      ]
+    },
+    {
+      "id": "mol-empty-paraphrase",
+      "family": "mol-empty",
+      "group": "mol-adapter",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "The molecular graph cache receives a batch with zero requested molecules. Find its refusal and the regression call that exercises it.",
+      "literal": "Cannot pack an empty graph batch",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/models.py",
+          "line": 61,
+          "text": "            raise ValueError(\"Cannot pack an empty graph batch\")",
+          "blob": "3a01688fd5ab393709b73f05ce9f2a3ab6e1ce57"
+        },
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_batch_cache.py",
+          "line": 43,
+          "text": "        cache.pack([])",
+          "blob": "2b7d655c18ac588ba7212ac8f81e48f16945e7bc"
+        }
+      ]
+    },
+    {
+      "id": "sci-routing-direct",
+      "family": "sci-routing",
+      "group": "sci-adapter",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "Where does sparse expert sorted dispatch group assignments with a stable sort, and which test compares dispatched outputs with the reference?",
+      "literal": "dispatch_sorted",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/llm/model.py",
+          "line": 153,
+          "text": "        order = assignments.argsort(stable=True)",
+          "blob": "671f080964590c4b49f26388e6f813104e0d2d40"
+        },
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_sorted_dispatch.py",
+          "line": 30,
+          "text": "    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)",
+          "blob": "68f67c2d922a07118511fe728697e649e0583085"
+        }
+      ]
+    },
+    {
+      "id": "sci-routing-paraphrase",
+      "family": "sci-routing",
+      "group": "sci-adapter",
+      "previously_seen": false,
+      "kind": "positive",
+      "question": "For the scientific language-model adapter, find the stable grouping in sorted expert dispatch and the test asserting numerical output parity with the original route.",
+      "literal": "dispatch_sorted",
+      "scope": "",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/llm/model.py",
+          "line": 153,
+          "text": "        order = assignments.argsort(stable=True)",
+          "blob": "671f080964590c4b49f26388e6f813104e0d2d40"
+        },
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_sorted_dispatch.py",
+          "line": 30,
+          "text": "    torch.testing.assert_close(actual, expected, rtol=1e-12, atol=1e-12)",
+          "blob": "68f67c2d922a07118511fe728697e649e0583085"
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "family": "moon",
+      "group": "negative-control",
+      "previously_seen": false,
+      "kind": "unsupported",
+      "question": "Where does the evaluation ledger teleport a GPU to the moon?",
+      "literal": "teleport",
+      "scope": "nexa_evals/core",
+      "gold": []
+    },
+    {
+      "id": "sms",
+      "family": "sms",
+      "group": "negative-control",
+      "previously_seen": false,
+      "kind": "unsupported",
+      "question": "Where does the Unsloth argument declaration send an SMS for a typo?",
+      "literal": "send_sms",
+      "scope": "nexa_train/backends",
+      "gold": []
+    },
+    {
+      "id": "blockchain",
+      "family": "blockchain",
+      "group": "negative-control",
+      "previously_seen": false,
+      "kind": "unsupported",
+      "question": "Which blockchain notarizes the molecular graph batch cache?",
+      "literal": "blockchain",
+      "scope": "nexa_train/adapters/nexa_mol",
+      "gold": []
+    },
+    {
+      "id": "wrong-project",
+      "family": "wrong-project",
+      "group": "negative-control",
+      "previously_seen": false,
+      "kind": "unsupported",
+      "question": "Where does the Nexa Mol graph cache reject an empty batch?",
+      "literal": "Cannot pack an empty graph batch",
+      "scope": "nexa_train/adapters/cfd",
+      "gold": []
+    },
+    {
+      "id": "wrong-owner",
+      "family": "wrong-owner",
+      "group": "negative-control",
+      "previously_seen": false,
+      "kind": "unsupported",
+      "question": "Where does the evaluation ledger reject a stale epoch?",
+      "literal": "stale ledger epoch",
+      "scope": "nexa_inference",
+      "gold": []
+    },
+    {
+      "id": "wrong-language",
+      "family": "wrong-language",
+      "group": "negative-control",
+      "previously_seen": false,
+      "kind": "unsupported",
+      "question": "Where does the Rust data quality implementation send Slack alerts for duplicate output handles?",
+      "literal": "slack",
+      "scope": "rust/nexa_data_quality",
+      "gold": []
+    }
+  ]
+}

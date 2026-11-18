@@ -1,0 +1,51 @@
+[
+  {
+    "case": {
+      "question": "Where does recovery automatically replace the history file after retaining entries?",
+      "scope": "nexa_train/adapters/llm",
+      "path": "nexa_train/adapters/llm/recovery.py",
+      "line": 100,
+      "text": "    temporary.replace(path)"
+    },
+    "response": {
+      "repo": "nexa",
+      "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+      "scope": "nexa_train/adapters/llm",
+      "status": "unlinked_candidates",
+      "reason": "No unique static test-to-implementation link established for these candidates.",
+      "excerpts": [
+        {
+          "path": "nexa_train/adapters/llm/recovery.py",
+          "blob": "962f147e4ed9109a1d6905114b150764a142bbdc",
+          "role": "candidate",
+          "anchor_line": 100,
+          "start_line": 94,
+          "end_line": 105,
+          "text": "        os.fsync(handle.fileno())\n    temporary = path.with_name(path.name + \".partial\")\n    with temporary.open(\"wb\") as handle:\n        handle.writelines(retained)\n        handle.flush()\n        os.fsync(handle.fileno())\n    temporary.replace(path)\n    descriptor = os.open(path.parent, os.O_RDONLY)\n    try:\n        os.fsync(descriptor)\n    finally:\n        os.close(descriptor)\n",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "nexa_train/adapters/llm/checkpoint.py",
+          "blob": "d4058203f15af80f18f980bfb2e4e13b342d1fe6",
+          "role": "candidate",
+          "anchor_line": 34,
+          "start_line": 28,
+          "end_line": 39,
+          "text": "        str(path.parent),\n        filename=path.name + \".partial\",\n    )\n    partial = path.with_name(path.name + \".partial\")\n    with partial.open(\"rb\") as handle:\n        os.fsync(handle.fileno())\n    partial.replace(path)\n    descriptor = os.open(path.parent, os.O_RDONLY)\n    try:\n        os.fsync(descriptor)\n    finally:\n        os.close(descriptor)\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "first": {
+        "repo": "nexa",
+        "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+        "scope": "nexa_train/adapters/llm",
+        "parser_failure_count": 0,
+        "status": "unlinked_candidates",
+        "link": null,
+        "reason": "No unique static test-to-implementation link established for these candidates."
+      },
+      "followup": null
+    },
+    "passed": true
+  }
+]

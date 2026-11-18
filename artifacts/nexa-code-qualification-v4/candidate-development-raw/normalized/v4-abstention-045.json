@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+      "line_end": 110,
+      "line_start": 56,
+      "path": "nexa_data/distill/sample_gate.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def filter_sample(self, sample: Dict[str, Any]) -> tuple[bool, str]:\n        \"\"\"Filter a single sample.\n\n        Returns\n        -------\n        tuple[bool, str]\n            (accept, reason) where accept is True if sample passes,\n            and reason describes why it was rejected (empty if accepted).\n        \"\"\"\n        judge_f = sample.get(\"judge_f_response\")\n        judge_r = sample.get(\"judge_r_response\")\n\n        if not judge_f and not judge_r:\n            return False, \"missing_judge_scores\"\n\n        if judge_f:\n            if not isinstance(judge_f, dict):\n                try:\n                    judge_f = json.loads(judge_f)\n                except (json.JSONDecodeError, TypeError):\n                    return False, \"invalid_judge_f_json\"\n\n            if not JUDGE_F_RUBRIC.validate_response(judge_f):\n                return False, \"invalid_judge_f_schema\"\n\n            judge_f_score = JUDGE_F_RUBRIC.compute_mean_score(judge_f)\n            if judge_f_score < self.judge_f_threshold:\n                return False, f\"judge_f_low_score_{judge_f_score:.1f}\"\n\n        if judge_r:\n            if not isinstance(judge_r, dict):\n                try:\n                    judge_r = json.loads(judge_r)\n                except (json.JSONDecodeError, TypeError):\n                    return False, \"invalid_judge_r_json\"\n\n            if not JUDGE_R_RUBRIC.validate_response(judge_r):\n                return False, \"invalid_judge_r_schema\"\n\n            judge_r_score = JUDGE_R_RUBRIC.compute_mean_score(judge_r)\n            if judge_r_score < self.judge_r_threshold:\n                return False, f\"judge_r_low_score_{judge_r_score:.1f}\"\n\n            if judge_r.get(\"requires_human_review\", False):\n                return False, \"safety_flag_human_review\"\n\n            safety_flags = judge_r.get(\"flags\", [])\n            if any(flag.startswith(\"safety\") for flag in safety_flags):\n                if judge_r.get(\"safety_awareness\", 0) < 60:\n                    return False, \"safety_critical_flag\"\n\n        if self.require_both_judges and (not judge_f or not judge_r):\n            return False, \"missing_dual_judge\"\n\n        return True, \"\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

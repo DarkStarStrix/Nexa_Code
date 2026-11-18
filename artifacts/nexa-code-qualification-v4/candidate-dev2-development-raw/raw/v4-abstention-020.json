@@ -1,0 +1,64 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/metrics.py\":62-65 (anchor 62, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)\nimplementation \"nexa_evals/core/metrics.py\":75-76 (anchor 75, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 62,
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 65,
+        "match_terms": [
+          "metric",
+          "protocol",
+          "registry"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/metrics.py",
+        "role": "implementation",
+        "start_line": 62,
+        "symbol": "ProtocolMetricRegistry.__init__",
+        "text": "    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)"
+      },
+      {
+        "anchor_line": 75,
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 76,
+        "match_terms": [
+          "metric",
+          "protocol",
+          "registry"
+        ],
+        "operations": [],
+        "path": "nexa_evals/core/metrics.py",
+        "role": "implementation",
+        "start_line": 75,
+        "symbol": "ProtocolMetricRegistry.all",
+        "text": "    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

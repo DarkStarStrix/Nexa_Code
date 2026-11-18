@@ -1,0 +1,63 @@
+--- a/nexa_code/receivers.py
++++ b/nexa_code/receivers.py
+@@ -165,7 +165,7 @@
+     return ".".join(table[symbol]) if table is not None and symbol in table else None
+ 
+ 
+-def module_attribute_safe(tree, path, name, module):
++def module_attribute_safe(tree, path, name, module, *, literal_collections=False):
+     """Recognize an absent package attribute or an explicit same-module export."""
+     imports, stable, names = bindings(tree, path)
+     if name in names:
+@@ -189,8 +189,30 @@
+     def condition(node):
+         if not (isinstance(node, ast.Compare) and dotted(node.left) == param and len(node.ops) == 1):
+             return None
++        literal = node.comparators[0]
++        if isinstance(literal, ast.Name):
++            if not literal_collections:
++                return None
++            if literal.id in local_names or literal.id not in stable:
++                return None
++            declarations = [stmt for stmt in tree.body if isinstance(stmt, ast.Assign)
++                            and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name)
++                            and stmt.targets[0].id == literal.id]
++            if len(declarations) != 1:
++                return None
++            declaration = declarations[0]
++            allowed = {id(declaration.targets[0])}
++            for comparison in ast.walk(fn):
++                if (isinstance(comparison, ast.Compare) and dotted(comparison.left) == param
++                        and len(comparison.ops) == 1 and isinstance(comparison.ops[0], ast.In)
++                        and len(comparison.comparators) == 1):
++                    allowed.add(id(comparison.comparators[0]))
++            if any(isinstance(ref, ast.Name) and ref.id == literal.id and id(ref) not in allowed
++                   for ref in ast.walk(tree)):
++                return None
++            literal = declaration.value
+         try:
+-            value = ast.literal_eval(node.comparators[0])
++            value = ast.literal_eval(literal)
+         except (ValueError, TypeError, SyntaxError):
+             return None
+         if isinstance(node.ops[0], ast.Eq) and isinstance(value, str):
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -169,6 +169,17 @@
+     if not isinstance(expr, ast.Attribute):
+         return None
+     receiver = expr.value
++    if isinstance(receiver, ast.Name) and receiver.id in src[3] and receiver.id not in local:
++        if replaced_method(test, expr.attr, call.lineno, receiver.id):
++            return None
++        from .receivers import module_attribute_safe
++        module = src[3][receiver.id]
++        stem = PurePosixPath(*module.split("."))
++        parent = stem.parent / "__init__.py"
++        package = sources.load(parent)
++        if package and not module_attribute_safe(package[2], parent, stem.name, module, literal_collections=True):
++            return None
++        return from_module(sources, module + "." + expr.attr)
+     if isinstance(receiver, ast.Name):
+         if replaced_method(test, expr.attr, call.lineno, receiver.id):
+             return None

@@ -1,0 +1,84 @@
+--- a/nexa_code/native_candidates.py
++++ b/nexa_code/native_candidates.py
+@@ -168,3 +168,60 @@
+         if len(matches) == 1:
+             return [test, next(iter(matches))]
+     return None
++
++
++def direct_rust_candidates(sources, query, match, lookup):
++    """Retrieve literal Rust assertions and same-crate guard candidates without a Python wrapper."""
++    if not re.search(r"\b(?:native|rust)\b", query, re.I):
++        return None
++    topic = tokens(query)
++    tests = lookup(f'path : rs AND body : "assert_eq" AND ({match})', 8)
++    choices = {}
++    for path in {PurePosixPath(os.fsdecode(row[0])) for row in tests}:
++        src = rust_text(sources, path)
++        if not src:
++            continue
++        oid, lines = src
++        if any("/*" in line or re.search(r'\br#+"', line) for line in lines):
++            continue
++        for i, line in enumerate(lines):
++            assertion = re.match(r"^\s*assert_eq!\(\s*([a-zA-Z_]\w*)\(", line)
++            if not assertion or line.lstrip().startswith("//"):
++                continue
++            name = assertion[1]
++            shared = tokens(name) & topic
++            if len(shared) < 2:
++                continue
++            definitions = lookup(f'path : rs AND body : "{name}" AND body : "fn"', 8)
++            guards = {}
++            for ip in {PurePosixPath(os.fsdecode(row[0])) for row in definitions}:
++                if ip.parent != path.parent:
++                    continue
++                implementation = rust_text(sources, ip)
++                if not implementation:
++                    continue
++                ioid, body = implementation
++                if any("/*" in text or re.search(r'\br#+"', text) for text in body):
++                    continue
++                span = plain_fn(body, name)
++                if not span:
++                    continue
++                for j in range(span[0]+1, span[1]):
++                    if (body[j].lstrip().startswith("if ") and j+1 < span[1]
++                            and body[j+1].lstrip().startswith("return ")):
++                        words = tokens(body[j]) & topic
++                        if not words:
++                            continue
++                        score = len(words) + 2 * int("zero" in topic and "== 0" in body[j])
++                        guards[(ip,j)] = (score,(os.fsencode(ip),ioid,"text",name,j+1,j+1,body[j]))
++            order = sorted(guards.values(),key=lambda v:v[0],reverse=True)
++            if not order or len(order)>1 and order[0][0]==order[1][0]:
++                continue
++            score = len(shared) + order[0][0]
++            score += 3 * int("zero" in topic and bool(re.search(r",\s*0\)",line)))
++            pair = ((os.fsencode(path),oid,"text",name,i+1,i+1,line),order[0][1])
++            choices[pair] = score
++    order = sorted(choices,key=choices.get,reverse=True)
++    if order and (len(order)==1 or choices[order[0]]>choices[order[1]]):
++        return order[0]
++    return None
+--- a/nexa_code/routes.py
++++ b/nexa_code/routes.py
+@@ -3,7 +3,7 @@
+ import re
+ from .helper_candidates import helper_candidates, parameterized_candidates
+ from .owner_candidates import owner_guard_candidates
+-from .native_candidates import native_candidates
++from .native_candidates import native_candidates, direct_rust_candidates
+ from .mutation_candidates import mutation_candidates, reported_diagnostics
+ from .pairing import tokens
+ from .receivers import receiver_assertion, FAILURE_QUERY
+@@ -12,6 +12,9 @@
+ 
+ 
+ def independent_route(sources, query, match, lookup):
++    direct = direct_rust_candidates(sources, query, match, lookup)
++    if direct:
++        return direct, "A literal Rust assertion and same-directory function guard are candidate evidence. Macro expansion, module resolution and execution are unverified."
+     if re.search(r"\b(?:compare\w*|reference|parity)\b", query, re.I):
+         tests = lookup(f'path : tests AND body : "getattr" AND ({match})', 6)
+         candidate = parameterized_candidates(sources, tests, query)

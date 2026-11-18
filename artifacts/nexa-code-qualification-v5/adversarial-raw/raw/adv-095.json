@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/artifacts.py\":112-123 (anchor 112, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\ndef _fsync_path(path: Path) -> None:\n    if path.is_dir():\n        for child in path.iterdir():\n            _fsync_path(child)\n        fd = os.open(path, os.O_RDONLY)\n        try:\n            os.fsync(fd)\n        finally:  # pragma: no cover - ensure descriptor closed if fsync fails\n            os.close(fd)\n    else:\n        with path.open(\"rb\") as handle:\n            os.fsync(handle.fileno())",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 112,
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 123,
+        "match_terms": [
+          "artifact",
+          "core",
+          "fsync",
+          "nexa",
+          "py"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/artifacts.py",
+        "role": "implementation",
+        "start_line": 112,
+        "symbol": "_fsync_path",
+        "text": "def _fsync_path(path: Path) -> None:\n    if path.is_dir():\n        for child in path.iterdir():\n            _fsync_path(child)\n        fd = os.open(path, os.O_RDONLY)\n        try:\n            os.fsync(fd)\n        finally:  # pragma: no cover - ensure descriptor closed if fsync fails\n            os.close(fd)\n    else:\n        with path.open(\"rb\") as handle:\n            os.fsync(handle.fileno())"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "purpose": "Source retrieval utility and conservative proof/abstention qualification, not scientific runtime readiness or Augment parity.",
+  "source_mode": "committed_snapshot",
+  "splits": {
+    "development": 20,
+    "holdout": 10
+  },
+  "holdout_policy": "Do not inspect holdout results until implementation is frozen. Any follow-up changes require a new evaluation run and retain original holdout failures. Author and evaluator are the same agent; this is not an independent blind qualification.",
+  "pass_rule": "Required code must intersect a gold symbol span; no forbidden symbol may intersect any excerpt. Proof cases require supported_relationship and both code roles; abstention cases require zero excerpts and insufficient_evidence.",
+  "citation_rule": "Every returned excerpt must match pinned Git bytes and blob identity; no scope escape.",
+  "critical_gate": "Zero forbidden-operation hits or invalid citations.",
+  "performance": "Record per-query timings; no latency SLO claimed by this evaluation."
+}

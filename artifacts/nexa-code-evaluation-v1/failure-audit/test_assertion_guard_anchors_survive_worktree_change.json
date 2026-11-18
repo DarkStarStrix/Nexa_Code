@@ -1,0 +1,19 @@
+{
+  "test": "test_assertion_guard_anchors_survive_worktree_change",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where is a repeated packet key reported and tested?",
+      "status": "insufficient_evidence",
+      "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "E\n======================================================================\nERROR: test_assertion_guard_anchors_survive_worktree_change (test_nexa_code.SnapshotTests.test_assertion_guard_anchors_survive_worktree_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 886, in test_assertion_guard_anchors_survive_worktree_change\n    self.assertEqual(result[\"assertion_match\"][\"candidate_route\"], [\"inspect_packet\", \"check_key\"])\n                     ~~~~~~^^^^^^^^^^^^^^^^^^^\nKeyError: 'assertion_match'\n\n----------------------------------------------------------------------\nRan 1 test in 0.178s\n\nFAILED (errors=1)\n",
+  "category": "Unresolved proof coverage",
+  "audit_evidence": "The fixture returns a diagnostic through inspect_packet -> check_key and asserts its text. Publication rejects assertion_match without a typed behavior proof. Pinned-source identity is not the failing guarantee.",
+  "smallest_defensible_followup": "Extend general return/exception dataflow verification before publishing a relationship.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

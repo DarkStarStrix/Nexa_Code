@@ -1,0 +1,45 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":352-358 (anchor 352, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_failure_in_half_open_reopens(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_failure(Exception())\n        assert cb.state == \"open\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 352,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 358,
+        "match_terms": [
+          "circuit",
+          "open"
+        ],
+        "operations": [],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 352,
+        "symbol": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "text": "    def test_failure_in_half_open_reopens(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=0.0)\n        cb.on_failure(Exception())\n        time.sleep(0.01)\n        cb.before_call()\n        cb.on_failure(Exception())\n        assert cb.state == \"open\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

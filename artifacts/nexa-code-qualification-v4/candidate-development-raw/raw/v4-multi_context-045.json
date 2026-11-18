@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/lineage.py\":109-122 (anchor 109, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\ndef track_lineage(\n    source_id: str,\n    source_type: str,\n    target_id: str,\n    target_type: str,\n    relation: str,\n    source_name: str = \"\",\n    target_name: str = \"\",\n) -> None:\n    \"\"\"Record a lineage relationship.\"\"\"\n    _LINEAGE_GRAPH.add_node(source_id, source_type, source_name or source_id)\n    _LINEAGE_GRAPH.add_node(target_id, target_type, target_name or target_id)\n    _LINEAGE_GRAPH.add_edge(source_id, target_id, relation)\n    LOGGER.info(f\"lineage_tracked: {source_id} -> {target_id} ({relation})\")",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 109,
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 122,
+        "match_terms": [
+          "lineage",
+          "node",
+          "record",
+          "relation",
+          "track"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/lineage.py",
+        "role": "implementation",
+        "start_line": 109,
+        "symbol": "track_lineage",
+        "text": "def track_lineage(\n    source_id: str,\n    source_type: str,\n    target_id: str,\n    target_type: str,\n    relation: str,\n    source_name: str = \"\",\n    target_name: str = \"\",\n) -> None:\n    \"\"\"Record a lineage relationship.\"\"\"\n    _LINEAGE_GRAPH.add_node(source_id, source_type, source_name or source_id)\n    _LINEAGE_GRAPH.add_node(target_id, target_type, target_name or target_id)\n    _LINEAGE_GRAPH.add_edge(source_id, target_id, relation)\n    LOGGER.info(f\"lineage_tracked: {source_id} -> {target_id} ({relation})\")"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

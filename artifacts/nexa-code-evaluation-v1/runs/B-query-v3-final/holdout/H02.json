@@ -1,0 +1,110 @@
+{
+  "id": "H02",
+  "question": "Show checkpoint loading rather than checkpoint saving.",
+  "kind": "source",
+  "passed": true,
+  "status": "source_evidence",
+  "matched_gold": [
+    "load_checkpoint"
+  ],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 167.994,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_models/core/checkpoints.py",
+        "blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+        "start_line": 7,
+        "end_line": 81,
+        "text": "def load_model_checkpoint(\n    path: Path,\n    *,\n    model: Any,\n    torch: Any,\n    ignore_mismatched_shapes: bool = False,\n    strict_model_state: bool = False,\n    expected_model_architecture: str | None = None,\n    allowed_missing_prefixes: tuple[str, ...] = (),\n) -> dict[str, Any]:\n    if not path.exists():\n        raise FileNotFoundError(f\"Nexa_Mat checkpoint not found: {path}\")\n    if strict_model_state and ignore_mismatched_shapes:\n        raise ValueError(\"strict_model_state cannot be combined with ignore_mismatched_shapes\")\n    # Security fix (CWE-502): weights_only=True prevents arbitrary code\n    # execution from malicious pickle payloads inside checkpoint files.\n    # Nexa_Mat checkpoints are plain dicts of tensors, so this is safe.\n    payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n    if not isinstance(payload, dict):\n        raise ValueError(f\"Nexa_Mat checkpoint payload must be a mapping: {path}\")\n    if expected_model_architecture is not None:\n        declared_architecture = checkpoint_model_architecture(payload)\n        if declared_architecture is None:\n            raise ValueError(\n                \"Nexa_Mat checkpoint does not declare its model architecture: \"\n                f\"path={path} expected={expected_model_architecture}\"\n            )\n        if declared_architecture != expected_model_architecture:\n            raise ValueError(\n                \"Nexa_Mat checkpoint architecture mismatch: \"\n                f\"path={path} expected={expected_model_architecture} declared={declared_architecture}\"\n            )\n    model_state = payload.get(\"model\") or payload.get(\"model_state\")\n    if not model_state:\n        raise ValueError(f\"Nexa_Mat checkpoint has no model state: {path}\")\n    if ignore_mismatched_shapes:\n        current_state = model.state_dict()\n        skipped_shapes: list[tuple[str, tuple[int, ...], tuple[int, ...]]] = []\n        filtered_state = {}\n        for key, value in model_state.items():\n            current_value = current_state.get(key)\n            if current_value is not None and tuple(current_value.shape) != tuple(value.shape):\n                skipped_shapes.append((key, tuple(value.shape), tuple(current_value.shape)))\n                continue\n            filtered_state[key] = value\n        if skipped_shapes:\n            print(\n                \"[nexa-train][materials] checkpoint_shape_mismatch_ignored=\"\n                + \",\".join(f\"{key}:{old}->{new}\" for key, old, new in skipped_shapes)\n            )\n        model_state = filtered_state\n    state_result = model.load_state_dict(\n        model_state,\n        strict=bool(strict_model_state and not allowed_missing_prefixes),\n    )\n    if strict_model_state and allowed_missing_prefixes:\n        disallowed_missing = [\n            key\n            for key in state_result.missing_keys\n            if not any(\n                key.startswith(prefix) if prefix.endswith(\".\") else key == prefix for prefix in allowed_missing_prefixes\n            )\n        ]\n        if disallowed_missing or state_result.unexpected_keys:\n            raise ValueError(\n                \"Nexa_Mat checkpoint state mismatch outside reviewed initialization allowlist: \"\n                f\"missing={disallowed_missing} unexpected={list(state_result.unexpected_keys)} \"\n                f\"allowed_missing_prefixes={list(allowed_missing_prefixes)}\"\n            )\n    if state_result.missing_keys or state_result.unexpected_keys:\n        print(\n            \"[nexa-train][materials] checkpoint_state_mismatch=\"\n            f\"missing={list(state_result.missing_keys)} unexpected={list(state_result.unexpected_keys)}\"\n        )\n    return payload",
+        "anchor_line": 7,
+        "encoding": "utf-8",
+        "symbol": "load_model_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 1399,
+        "end_line": 1403,
+        "text": "    def load(self) -> Optional[Dict]:\n        if not self.checkpoint_file.exists():\n            return None\n        with open(self.checkpoint_file) as f:\n            return json.load(f)",
+        "anchor_line": 1399,
+        "encoding": "utf-8",
+        "symbol": "CheckpointManager.load",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/pipeline.py",
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "start_line": 574,
+        "end_line": 578,
+        "text": "    def _load_checkpoint_payload(self, checkpoint_path: Path) -> Dict[str, Any]:\n        payload = load_checkpoint(checkpoint_path, map_location=\"cpu\")\n        if not isinstance(payload, dict) or not isinstance(payload.get(\"model_state\"), dict):\n            raise ValueError(f\"Checkpoint missing model_state: {checkpoint_path}\")\n        return payload",
+        "anchor_line": 574,
+        "encoding": "utf-8",
+        "symbol": "TrainingPipeline._load_checkpoint_payload",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/checkpoint.py",
+        "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+        "start_line": 32,
+        "end_line": 40,
+        "text": "def load_checkpoint(path: str | Path, map_location: str | None = None) -> Dict[str, Any]:\n    path = Path(path)\n    if not path.exists():\n        raise FileNotFoundError(f\"Checkpoint not found: {path}\")\n    # Security fix (CWE-502): use weights_only=True to prevent arbitrary code\n    # execution via maliciously crafted checkpoint files.  torch.load with the\n    # default weights_only=False uses pickle under the hood, which can execute\n    # arbitrary Python during deserialization.\n    return torch.load(path, map_location=map_location, weights_only=True)",
+        "anchor_line": 32,
+        "encoding": "utf-8",
+        "symbol": "load_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [
+      "save"
+    ],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.3",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

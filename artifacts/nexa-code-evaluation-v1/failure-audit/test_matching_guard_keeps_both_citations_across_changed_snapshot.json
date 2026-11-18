@@ -1,0 +1,30 @@
+{
+  "test": "test_matching_guard_keeps_both_citations_across_changed_snapshot",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where does the parcel loader reject parcel size changed?",
+      "status": "unlinked_candidates",
+      "reason": "No unique static test-to-implementation link established for these candidates.",
+      "excerpts": [
+        {
+          "path": "p/worker.py",
+          "blob": "b73fbff258a6cd6b0e15b6a1e74a1d729887fefc",
+          "role": "candidate",
+          "anchor_line": 2,
+          "start_line": 1,
+          "end_line": 3,
+          "text": "def load_parcel(parcel):\n    if not parcel:\n        raise ValueError('parcel size changed')\n",
+          "encoding": "utf-8"
+        }
+      ],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "F\n======================================================================\nFAIL: test_matching_guard_keeps_both_citations_across_changed_snapshot (test_nexa_code.SnapshotTests.test_matching_guard_keeps_both_citations_across_changed_snapshot)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 88, in test_matching_guard_keeps_both_citations_across_changed_snapshot\n    self.assertEqual([h[\"path\"] for h in excerpts], [\"p/test_worker.py\", \"p/worker.py\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['p/worker.py'] != ['p/test_worker.py', 'p/worker.py']\n\nFirst differing element 0:\n'p/worker.py'\n'p/test_worker.py'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'p/worker.py'\n\n- ['p/worker.py']\n+ ['p/test_worker.py', 'p/worker.py']\n\n----------------------------------------------------------------------\nRan 1 test in 0.140s\n\nFAILED (failures=1)\n",
+  "category": "Stale automatic-pair expectation",
+  "audit_evidence": "The query asks where the loader rejects a condition, not for a test. The response contains the implementation; the test fails because it requires automatic publication of the test excerpt too.",
+  "smallest_defensible_followup": "Keep a separate source-navigation test and require a proven relationship only for a proof question.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

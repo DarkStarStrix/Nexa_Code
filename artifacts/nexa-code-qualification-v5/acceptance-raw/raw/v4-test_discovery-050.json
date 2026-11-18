@@ -1,0 +1,78 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/security/test_priority_security_controls.py\":112-116 (anchor 112, blob ea6625ad0678107d9f989615a949f6efaea49c4c)\ndef test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")\n\n    assert should_trust_remote_code(\"trusted/model\") is True\n    assert should_trust_remote_code(\"trusted/model-extra\") is False\ntest \"tests/materials/test_benchmark_candidates.py\":126-137 (anchor 126, blob 2262087ecd70e247dd7a6c105c1b7380438bc5d5)\ndef test_candidate_geometry_and_allowed_elements_are_filterable() -> None:\n    candidate = _candidate()\n    metrics = _candidate_geometry_metrics(candidate)\n    allowed = _parse_allowed_atomic_numbers(\"Li,P,S,O\")\n\n    assert metrics[\"min_distance_angstrom\"] > 1.0\n    assert metrics[\"min_distance_violation_rate\"] == 0.0\n    assert _allowed_elements(candidate[\"atomic_numbers\"], allowed) is True\n    assert _passes_filter(_score()) is True\n    assert _passes_filter(_score(allowed_elements=False)) is False\n    assert _passes_filter(_score(charge_neutral=False), require_charge_neutral=True) is False\n    assert _passes_filter(_score(lemat_distance_valid=False), require_lemat_distance=True) is False\ntest \"tests/materials/test_nexamat_v4_progressive_campaign.py\":84-91 (anchor 84, blob 52e755e4e15a33ec317cfb901ad1c40427d87643)\ndef test_mechanism_gate_rejects_post_relax_validity_regression() -> None:\n    baseline = _evidence(mean_group=(0.05, 0.20, 0.40, 0.60) * 4, post_valid=0.90)\n    candidate = _evidence(mean_group=(0.03, 0.06, 0.12, 0.30) * 4, post_valid=0.84)\n\n    result = mechanism_gate(baseline, candidate)\n\n    assert result[\"passed\"] is False\n    assert result[\"checks\"][\"post_relax_validity_non_regression\"] is False",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 112,
+        "blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 116,
+        "match_terms": [
+          "allowlist",
+          "model",
+          "trust"
+        ],
+        "operations": [],
+        "path": "tests/security/test_priority_security_controls.py",
+        "role": "test",
+        "start_line": 112,
+        "symbol": "test_hf_remote_code_helper_requires_exact_allowlist_match",
+        "text": "def test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")\n\n    assert should_trust_remote_code(\"trusted/model\") is True\n    assert should_trust_remote_code(\"trusted/model-extra\") is False"
+      },
+      {
+        "anchor_line": 126,
+        "blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 137,
+        "match_terms": [
+          "allowed"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_benchmark_candidates.py",
+        "role": "test",
+        "start_line": 126,
+        "symbol": "test_candidate_geometry_and_allowed_elements_are_filterable",
+        "text": "def test_candidate_geometry_and_allowed_elements_are_filterable() -> None:\n    candidate = _candidate()\n    metrics = _candidate_geometry_metrics(candidate)\n    allowed = _parse_allowed_atomic_numbers(\"Li,P,S,O\")\n\n    assert metrics[\"min_distance_angstrom\"] > 1.0\n    assert metrics[\"min_distance_violation_rate\"] == 0.0\n    assert _allowed_elements(candidate[\"atomic_numbers\"], allowed) is True\n    assert _passes_filter(_score()) is True\n    assert _passes_filter(_score(allowed_elements=False)) is False\n    assert _passes_filter(_score(charge_neutral=False), require_charge_neutral=True) is False\n    assert _passes_filter(_score(lemat_distance_valid=False), require_lemat_distance=True) is False"
+      },
+      {
+        "anchor_line": 84,
+        "blob": "52e755e4e15a33ec317cfb901ad1c40427d87643",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 91,
+        "match_terms": [
+          "regression"
+        ],
+        "operations": [],
+        "path": "tests/materials/test_nexamat_v4_progressive_campaign.py",
+        "role": "test",
+        "start_line": 84,
+        "symbol": "test_mechanism_gate_rejects_post_relax_validity_regression",
+        "text": "def test_mechanism_gate_rejects_post_relax_validity_regression() -> None:\n    baseline = _evidence(mean_group=(0.05, 0.20, 0.40, 0.60) * 4, post_valid=0.90)\n    candidate = _evidence(mean_group=(0.03, 0.06, 0.12, 0.30) * 4, post_valid=0.84)\n\n    result = mechanism_gate(baseline, candidate)\n\n    assert result[\"passed\"] is False\n    assert result[\"checks\"][\"post_relax_validity_non_regression\"] is False"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "abstention": {
+    "reason": "A supported requested source/test exists at independently verified pinned anchors; empty insufficient_evidence is a recall failure.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-047",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "literal_anchors": [
+              "def test_reranker_filters_by_retention_time_and_metadata():",
+              "reranker = Reranker(rt_tolerance=0.05)",
+              "results = ["
+            ],
+            "path": "tests/inference/test_inference_features.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "29c9da0477fe5b59bbc22b62eecea3084af40844733a0551460751b35d6ea301",
+            "symbols": [
+              {
+                "line_end": 55,
+                "line_start": 43,
+                "symbol": "test_reranker_filters_by_retention_time_and_metadata"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Required discoverable source/test exists at pinned anchors, but none was returned. Covered: No requested source/test returned Missing: Two results, rt_tolerance .05, query1.01 and QTOF filter; single QTOF result asserted.",
+        "source_refs": [
+          {
+            "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+            "line_end": 55,
+            "line_start": 43,
+            "path": "tests/inference/test_inference_features.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Two results, rt_tolerance .05, query1.01 and QTOF filter; single QTOF result asserted."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Response used proof routing or generic implementation source instead of the requested test-source discovery.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "6fb692e550c3729c973b5e76e6dfb83b69e7da6960ad5e869239b59fdc0a24dc",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "1dba688f9bdf0ba5ee1555799217d34f9e3efb1a77ed4bcd2d8fc5e877d20896",
+  "observed_status": "insufficient_evidence",
+  "passages": [],
+  "primary_relevance": {
+    "reason": "Required discoverable source/test exists at pinned anchors, but none was returned.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "65dabfa8b67c078833149d56f54ca7bf0ef0d9de1096f34362a1b81da82901ef",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+        "line_end": 55,
+        "line_start": 43,
+        "path": "tests/inference/test_inference_features.py"
+      }
+    ],
+    "state": "fail"
+  }
+}

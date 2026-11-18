@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/manifests.py\":13-30 (anchor 13, blob fd008c91cb0be381f83fc5180d46038dc305fd21)\nclass RunManifest(BaseModel):\n    \"\"\"V4-compliant run manifest schema.\"\"\"\n\n    run_id: str\n    timestamps: Dict[str, Optional[str]] = Field(\n        default_factory=lambda: {\"start\": datetime.now(timezone.utc).isoformat(), \"end\": None}\n    )\n    monorepo_commit: str = \"unknown\"\n    config_snapshot: Dict[str, Any] = Field(default_factory=dict)\n    dataset_version: Optional[str] = None\n    hardware_specs: Dict[str, Any] = Field(default_factory=dict)\n    shard_list: List[str] = Field(default_factory=list)\n    tokens_processed: int = 0\n    metrics: Dict[str, float] = Field(default_factory=dict)\n    wandb_run_id: Optional[str] = None\n    wandb_url: Optional[str] = None\n    exit_status: str = \"running\"  # running, completed, failed, cancelled\n    resume_info: Optional[Dict[str, Any]] = None\nimplementation \"nexa_compute/clients/local_api.py\":43-52 (anchor 43, blob 2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06)\nclass LocalGenerationResponse:\n    \"\"\"Structured result returned by the local inference client.\"\"\"\n\n    prompt: str\n    output_text: str\n    latency_ms: float\n    tokens: int\n    model_id: str\n    metadata: Optional[Dict[str, object]] = None\n    raw: Dict[str, object] = field(default_factory=dict)\nimplementation \"nexa_inference/serving/capabilities.py\":17-33 (anchor 17, blob bd35dda7519db15c542182cb2a4b2f2851a82224)\nclass ModelCapabilities(BaseModel):\n    \"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"\n\n    model_name: str\n    task: TaskKind = \"embedding\"\n    backend: BackendKind = \"hf_runtime\"\n    framework: str = \"torch\"\n    input_dim: Optional[int] = None\n    output_dim: Optional[int] = None\n    max_batch_size: int = 32\n    timeout_s: int = 30\n    device: Optional[str] = None\n    labels: list[str] = Field(default_factory=list)\n    architecture: Optional[str] = None\n    architecture_kwargs: dict[str, Any] = Field(default_factory=dict)\n    generation_kwargs: dict[str, Any] = Field(default_factory=dict)\n    metadata: dict[str, Any] = Field(default_factory=dict)\nimplementation \"nexa_compute/workflows/contracts.py\":94-113 (anchor 94, blob 9969c992ca21d35382a44d9f73c122026929e4af)\nclass TaskSpec(WorkflowModel):\n    name: str = Field(min_length=2)\n    kind: WorkloadKind\n    entrypoint: str = Field(min_length=1)\n    adapter: str = \"python\"\n    arguments: list[str] = Field(default_factory=list)\n    environment: dict[str, str] = Field(default_factory=dict)\n    depends_on: list[str] = Field(default_factory=list)\n    resources: ResourceSpec = Field(default_factory=ResourceSpec)\n    throughput: ThroughputSpec | None = None\n    image_role: str | None = None\n    executor: ExecutorMode = ExecutorMode.DOCKER\n    inputs: list[str] = Field(default_factory=list)\n    outputs: list[str] = Field(default_factory=list)\n    retry: RetryPolicy = Field(default_factory=RetryPolicy)\n    policy: str | None = None\n    cache: CacheSpec = Field(default_factory=CacheSpec)\n    budget: BudgetSpec = Field(default_factory=BudgetSpec)\n\n    _validate_name = field_validator(\"name\")(_safe_name)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 13,
+        "blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 30,
+        "match_terms": [
+          "field",
+          "manifest"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/manifests.py",
+        "role": "implementation",
+        "start_line": 13,
+        "symbol": "RunManifest",
+        "text": "class RunManifest(BaseModel):\n    \"\"\"V4-compliant run manifest schema.\"\"\"\n\n    run_id: str\n    timestamps: Dict[str, Optional[str]] = Field(\n        default_factory=lambda: {\"start\": datetime.now(timezone.utc).isoformat(), \"end\": None}\n    )\n    monorepo_commit: str = \"unknown\"\n    config_snapshot: Dict[str, Any] = Field(default_factory=dict)\n    dataset_version: Optional[str] = None\n    hardware_specs: Dict[str, Any] = Field(default_factory=dict)\n    shard_list: List[str] = Field(default_factory=list)\n    tokens_processed: int = 0\n    metrics: Dict[str, float] = Field(default_factory=dict)\n    wandb_run_id: Optional[str] = None\n    wandb_url: Optional[str] = None\n    exit_status: str = \"running\"  # running, completed, failed, cancelled\n    resume_info: Optional[Dict[str, Any]] = None"
+      },
+      {
+        "anchor_line": 43,
+        "blob": "2f2dfb8dfb4d5804aa1d13eadb4071144cc92e06",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 52,
+        "match_terms": [
+          "field",
+          "generation"
+        ],
+        "operations": [],
+        "path": "nexa_compute/clients/local_api.py",
+        "role": "implementation",
+        "start_line": 43,
+        "symbol": "LocalGenerationResponse",
+        "text": "class LocalGenerationResponse:\n    \"\"\"Structured result returned by the local inference client.\"\"\"\n\n    prompt: str\n    output_text: str\n    latency_ms: float\n    tokens: int\n    model_id: str\n    metadata: Optional[Dict[str, object]] = None\n    raw: Dict[str, object] = field(default_factory=dict)"
+      },
+      {
+        "anchor_line": 17,
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 33,
+        "match_terms": [
+          "field",
+          "generation",
+          "serving"
+        ],
+        "operations": [],
+        "path": "nexa_inference/serving/capabilities.py",
+        "role": "implementation",
+        "start_line": 17,
+        "symbol": "ModelCapabilities",
+        "text": "class ModelCapabilities(BaseModel):\n    \"\"\"Serving metadata used to select runtime and adapter behavior.\"\"\"\n\n    model_name: str\n    task: TaskKind = \"embedding\"\n    backend: BackendKind = \"hf_runtime\"\n    framework: str = \"torch\"\n    input_dim: Optional[int] = None\n    output_dim: Optional[int] = None\n    max_batch_size: int = 32\n    timeout_s: int = 30\n    device: Optional[str] = None\n    labels: list[str] = Field(default_factory=list)\n    architecture: Optional[str] = None\n    architecture_kwargs: dict[str, Any] = Field(default_factory=dict)\n    generation_kwargs: dict[str, Any] = Field(default_factory=dict)\n    metadata: dict[str, Any] = Field(default_factory=dict)"
+      },
+      {
+        "anchor_line": 94,
+        "blob": "9969c992ca21d35382a44d9f73c122026929e4af",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 113,
+        "match_terms": [
+          "argument",
+          "field"
+        ],
+        "operations": [],
+        "path": "nexa_compute/workflows/contracts.py",
+        "role": "implementation",
+        "start_line": 94,
+        "symbol": "TaskSpec",
+        "text": "class TaskSpec(WorkflowModel):\n    name: str = Field(min_length=2)\n    kind: WorkloadKind\n    entrypoint: str = Field(min_length=1)\n    adapter: str = \"python\"\n    arguments: list[str] = Field(default_factory=list)\n    environment: dict[str, str] = Field(default_factory=dict)\n    depends_on: list[str] = Field(default_factory=list)\n    resources: ResourceSpec = Field(default_factory=ResourceSpec)\n    throughput: ThroughputSpec | None = None\n    image_role: str | None = None\n    executor: ExecutorMode = ExecutorMode.DOCKER\n    inputs: list[str] = Field(default_factory=list)\n    outputs: list[str] = Field(default_factory=list)\n    retry: RetryPolicy = Field(default_factory=RetryPolicy)\n    policy: str | None = None\n    cache: CacheSpec = Field(default_factory=CacheSpec)\n    budget: BudgetSpec = Field(default_factory=BudgetSpec)\n\n    _validate_name = field_validator(\"name\")(_safe_name)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

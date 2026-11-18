@@ -1,0 +1,19 @@
+{
+  "test": "test_factory_method_diagnostic_at_pinned_revision",
+  "failure_reproduced": true,
+  "calls": [
+    {
+      "question": "Where is invalid envelope size rejected and which test verifies the envelope?",
+      "status": "insufficient_evidence",
+      "reason": "No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.",
+      "excerpts": [],
+      "link": null,
+      "behavior_proof": null
+    }
+  ],
+  "test_output": "E\n======================================================================\nERROR: test_factory_method_diagnostic_at_pinned_revision (test_nexa_code.SnapshotTests.test_factory_method_diagnostic_at_pinned_revision)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/allanmurimiwandia/nexa-code/tests/test_nexa_code.py\", line 940, in test_factory_method_diagnostic_at_pinned_revision\n    trace = response[\"assertion_match\"]\n            ~~~~~~~~^^^^^^^^^^^^^^^^^^^\nKeyError: 'assertion_match'\n\n----------------------------------------------------------------------\nRan 1 test in 0.148s\n\nFAILED (errors=1)\n",
+  "category": "Unresolved proof coverage",
+  "audit_evidence": "The factory/annotated receiver route is a candidate, but the current checker cannot establish the requested linked exception assertion. No proof should be manufactured from the annotation.",
+  "smallest_defensible_followup": "Verify factory return and receiver binding with adversarial alternatives.",
+  "resolution": "Audited; original test and failure retained. No safety assertion weakened."
+}

@@ -1,0 +1,11 @@
+--- a/nexa_code/block_candidates.py
++++ b/nexa_code/block_candidates.py
+@@ -51,7 +51,7 @@
+                     if not isinstance(literal, ast.Constant) or not isinstance(literal.value, str):
+                         continue
+                     msg = literal.value
+-                    if not msg or not all(c.isalnum() or c in " _-" for c in msg):
++                    if not msg or not all(c.isalnum() or c in " _-=" for c in msg):
+                         continue
+                 # Require either the expected diagnostic or a specific input in the question.
+                 inputs = {n.value.lower() for n in ast.walk(call) if isinstance(n, ast.Constant)

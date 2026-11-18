@@ -1,0 +1,87 @@
+--- a/nexa_code/evidence.py
++++ b/nexa_code/evidence.py
+@@ -5,6 +5,7 @@
+ from collections import deque
+ import hashlib
+ import json
++import re
+ from io import BytesIO
+ 
+ from .docs_candidates import wants_document
+@@ -72,8 +73,24 @@
+     ranked = rank_revision(revision, question, scope, 8, evidence_only=True,
+                            document=supplements is not None and wants_document(question))
+     hits = ranked["matches"][:2]
++    exact_definition = len(hits) == 1 and hits[0].get("evidence") == "exact class definition"
+     edge = hits[0].get("static_test_call") if len(hits) == 2 else None
+     hop = edge.get("forwarded_guard") if edge else None
++    # Call edges and matched assertion text establish navigation, but do not
++    # establish that the assertion proves the behavior asked about. Keep this
++    # publication boundary conservative until a behavior proof is available.
++    asks_for_test = re.search(r"\b(?:test|tests|regression|assertion|assertions)\b", question, re.I)
++    relationship = edge or ranked.get("assertion_match") or ranked.get("fixture_call")
++    if hits and (asks_for_test or relationship):
++        result = dict(
++            repo=repo, sha=revision.sha, scope=scope,
++            parser_failure_count=len(ranked["parser_failures"]),
++            excerpts=[], status="insufficient_evidence", link=None,
++            reason="Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
++        )
++        if result_size(result) > max_bytes:
++            raise ValueError("Result metadata exceeds max_bytes")
++        return result
+     if edge and (
+         hits[1].get("static_test_call") != edge
+         or [h["path"] for h in hits] != [edge["test_path"], hop["path"] if hop else edge["target_path"]]
+@@ -85,7 +102,7 @@
+         scope=scope,
+         parser_failure_count=len(ranked["parser_failures"]),
+         excerpts=[],
+-        status="static_pair" if edge else "unlinked_candidates",
++        status="definition" if exact_definition else "static_pair" if edge else "unlinked_candidates",
+         link=edge,
+     )
+     if edge:
+@@ -116,6 +133,8 @@
+         ]:
+             raise ValueError("Inconsistent fixture call citation")
+         result.update(fixture_call=call, reason="The test calls this candidate method. No related assertion was established.")
++    elif exact_definition:
++        result["reason"] = "The exact class definition is present in the selected snapshot and scope."
+     elif not edge:
+         if ranked.get("candidate_reason"):
+             result["candidate_selection"] = "traced"
+@@ -154,7 +173,7 @@
+                 last_oid = entry.oid
+             if verified is not None:
+                 verified[entry.path] = (entry, data)
+-            role = ("test", "implementation")[i] if edge else "candidate"
++            role = "implementation" if exact_definition else ("test", "implementation")[i] if edge else "candidate"
+             anchor = edge["call_line"] if edge and i == 0 else hit["start_line"]
+             lo, lines = git_window(data, hit, anchor)
+             windows.append((hit, role, anchor, lo, lines))
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -434,6 +434,22 @@
+         raise ValueError("Question contains no searchable terms")
+     match = " OR ".join(f'"{term}"' for term in terms)
+     with revision_snapshot(revision, scope, limit) as (db, params, result):
++        # An exact class location is a symbol query, so avoid prose ranking.
++        named_class = re.search(r"\bclass\s+([A-Za-z_]\w*)\b|\b([A-Z]\w*)\s+class\b", query)
++        if evidence_only and named_class and re.search(r"\b(?:defined|definition|located)\b", query, re.I):
++            name = next(value for value in named_class.groups() if value)
++            definitions = db.execute(
++                f"""SELECT v.path,v.oid,s.name,s.start,s.end,s.body FROM variants v {MEMBERS}
++                    JOIN spans s ON s.key=v.key WHERE {SCOPE} AND s.kind='definition'
++                    AND s.name=? ORDER BY v.path,s.start LIMIT 3""",
++                (*params, name),
++            ).fetchall()
++            definitions = [row for row in definitions if re.match(r"\s*class\s+" + re.escape(name) + r"\b", row[5])]
++            hits = [dict(path=os.fsdecode(path), blob=oid, symbol=symbol, start_line=start,
++                         end_line=end, evidence="exact class definition", preview=body[:600])
++                    for path, oid, symbol, start, end, body in definitions]
++            return dict(result, matches=hits if len(hits) == 1 else [], truncated=False,
++                        reason="Exact class definition." if len(hits) == 1 else "Class definition is absent or ambiguous in scope.")
+         pair = None
+         assertion = None
+         route_reason = None

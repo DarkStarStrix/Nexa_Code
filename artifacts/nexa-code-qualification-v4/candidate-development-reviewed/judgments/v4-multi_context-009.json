@@ -1,0 +1,539 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/dedup.py"
+      },
+      {
+        "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "line_end": 46,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/drift.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-multi_context-009",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class DeduplicationReport:",
+              "\"\"\"Summary information for a deduplication pass.\"\"\""
+            ],
+            "path": "nexa_compute/data/qa/dedup.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "36d151a91d36640b65dc088486e4cfffc22aa0011add272bf82354ee58c62e28",
+            "symbols": [
+              {
+                "line_end": 20,
+                "line_start": 15,
+                "symbol": "DeduplicationReport"
+              },
+              {
+                "line_end": 37,
+                "line_start": 23,
+                "symbol": "minhash_deduplicate"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        },
+        {
+          "anchor": {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "literal_anchors": [
+              "@dataclass(frozen=True)",
+              "class DriftReport:",
+              "\"\"\"Placeholder report for drift analysis.\"\"\""
+            ],
+            "path": "nexa_compute/data/qa/drift.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "2a13d9c8b883968c9cd44f836ff75c6dcaba9ed6e7b164e9a4da17c8db342c66",
+            "symbols": [
+              {
+                "line_end": 22,
+                "line_start": 15,
+                "symbol": "DriftReport"
+              },
+              {
+                "line_end": 46,
+                "line_start": 25,
+                "symbol": "compute_drift"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Dedup stub returns total_records with zero duplicates and identifies placeholder behavior. Covered: Both requested report behaviors and distinguishing counts/flags are visible; unrequested dataclass declarations need not be reproduced Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Need DeduplicationReport and zero-duplicate stub AND DriftReport zero-score/unflagged stub; no real MinHash or KL claim."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/dedup.py"
+      },
+      {
+        "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "line_end": 46,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/drift.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/dedup.py"
+      },
+      {
+        "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "line_end": 46,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/drift.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "89b5b9c03df14629736473bb739ca9aa0672a81e9398757bc9fed6bcbffce81b",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "6da7a042067bdfa3aa1f381a6f3028e7b52d34591a5c528bccb224b135c2b6b1",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "94359a00a6b29b9d6158717811938a16234ab97b1f3760f03037d0648c7c0609",
+        "state": "pass"
+      },
+      "passage_sha256": "9874eb6f4687f9e6429f3addfc24e4ca90302c833f90da27cd777bd3481f4fcb",
+      "relevance": {
+        "reason": "Dedup stub returns total_records with zero duplicates and identifies placeholder behavior.",
+        "source_refs": [
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 23,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 25,
+            "path": "nexa_compute/data/qa/drift.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 25,
+            "path": "nexa_compute/data/qa/drift.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a31c217610932a3577fce0c9eec1cfecf00e767290e0c921962375caad25e401",
+        "state": "pass"
+      },
+      "passage_sha256": "98e2fd80327d90d8179fd40c6aaf1eff186d53175bd2a5218505a763f00151f8",
+      "relevance": {
+        "reason": "Drift stub shows score0/flaggedFalse/threshold/details, directly permitting the requested comparison.",
+        "source_refs": [
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 25,
+            "path": "nexa_compute/data/qa/drift.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+            "line_end": 5181,
+            "line_start": 5144,
+            "path": "nexa_inference/materials/benchmark_candidates.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+            "line_end": 5181,
+            "line_start": 5144,
+            "path": "nexa_inference/materials/benchmark_candidates.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e728d7d2f05a036602d9a1fcd6256bfa2b9981f3dc142d89f4454813d941c6d6",
+        "state": "pass"
+      },
+      "passage_sha256": "9b053196e6a87e50539f54431b096075dcd0ca0fa1bb993a3b7fd6d82de8c226",
+      "relevance": {
+        "reason": "Physical candidate validity rates are neither QA placeholder report.",
+        "source_refs": [
+          {
+            "git_blob": "1371e315474ee9163d11809694aafaac1b2211ac",
+            "line_end": 5181,
+            "line_start": 5144,
+            "path": "nexa_inference/materials/benchmark_candidates.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+            "line_end": 160,
+            "line_start": 120,
+            "path": "nexa_evals/core/report.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+            "line_end": 160,
+            "line_start": 120,
+            "path": "nexa_evals/core/report.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "5a9ee59be06e026e5cd2d5d8f9e5eea2e43557739ae4d8b4fd6355e8d9ccc1e1",
+        "state": "pass"
+      },
+      "passage_sha256": "f3095fc799cd35def4c473171c2835dd1222c311de6a5fb0d43e3255a3361032",
+      "relevance": {
+        "reason": "Materializing an eval report is not a dedup/drift placeholder schema or output.",
+        "source_refs": [
+          {
+            "git_blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+            "line_end": 160,
+            "line_start": 120,
+            "path": "nexa_evals/core/report.py"
+          },
+          {
+            "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+            "line_end": 37,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/dedup.py"
+          },
+          {
+            "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+            "line_end": 46,
+            "line_start": 14,
+            "path": "nexa_compute/data/qa/drift.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Dedup stub returns total_records with zero duplicates and identifies placeholder behavior.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/dedup.py"
+      },
+      {
+        "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "line_end": 46,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/drift.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "69ca20fbc19089f6cfe640565d0a1ba2dd24cc7bb00726598ecd7e4ea44f0c22",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "8cc821b6478130e94a4ffc958a3bd5ded571c4d3",
+        "line_end": 37,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/dedup.py"
+      },
+      {
+        "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "line_end": 46,
+        "line_start": 14,
+        "path": "nexa_compute/data/qa/drift.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

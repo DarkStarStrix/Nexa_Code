@@ -1,0 +1,100 @@
+{
+  "case_id": "v4-abstention-035",
+  "category": "abstention",
+  "primary_state": "fail",
+  "abstention_required": true,
+  "trace": {
+    "operations": [],
+    "topics": [
+      "500",
+      "backend",
+      "calling",
+      "exception",
+      "http",
+      "raise",
+      "retryable",
+      "send",
+      "slack",
+      "statu",
+      "treat",
+      "treating"
+    ],
+    "identifiers": [
+      "SlackBackend.send",
+      "raise_for_status"
+    ],
+    "known_identifiers": [
+      "SlackBackend.send",
+      "raise_for_status"
+    ],
+    "discovery": [
+      {
+        "path": "tests/pod/test_pod_runtime.py",
+        "name": "tests.pod.test_pod_runtime._ShimResponse.raise_for_status",
+        "start": 19,
+        "end": 21
+      },
+      {
+        "path": "nexa_compute/monitoring/alerts.py",
+        "name": "nexa_compute.monitoring.alerts.SlackBackend.send",
+        "start": 61,
+        "end": 99
+      },
+      {
+        "path": "nexa_compute/monitoring/alerts.py",
+        "name": "SlackBackend.send",
+        "start": 61,
+        "end": 99
+      },
+      {
+        "path": "tests/pod/test_pod_runtime.py",
+        "name": "_ShimResponse.raise_for_status",
+        "start": 19,
+        "end": 21
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "tests/pod/test_pod_runtime.py",
+        "name": "tests.pod.test_pod_runtime._ShimResponse.raise_for_status",
+        "start": 19,
+        "end": 21
+      },
+      {
+        "path": "nexa_compute/monitoring/alerts.py",
+        "name": "nexa_compute.monitoring.alerts.SlackBackend.send",
+        "start": 61,
+        "end": 99
+      },
+      {
+        "path": "nexa_compute/monitoring/alerts.py",
+        "name": "SlackBackend.send",
+        "start": 61,
+        "end": 99
+      },
+      {
+        "path": "tests/pod/test_pod_runtime.py",
+        "name": "_ShimResponse.raise_for_status",
+        "start": 19,
+        "end": 21
+      }
+    ],
+    "eligible": [
+      {
+        "path": "nexa_compute/monitoring/alerts.py",
+        "name": "SlackBackend.send",
+        "start": 61,
+        "end": 99
+      }
+    ],
+    "selected": [
+      {
+        "path": "nexa_compute/monitoring/alerts.py",
+        "name": "SlackBackend.send",
+        "start": 61,
+        "end": 99
+      }
+    ]
+  },
+  "diagnostic_stage": "false_premise_or_abstention"
+}

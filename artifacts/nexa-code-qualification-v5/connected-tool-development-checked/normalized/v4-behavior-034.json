@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 497,
+      "line_start": 492,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _checkpoint_model_config(payload: dict[str, Any]) -> dict[str, Any]:\n    metadata = payload.get(\"metadata\")\n    if isinstance(metadata, dict) and isinstance(metadata.get(\"model_config\"), dict):\n        return dict(metadata[\"model_config\"])\n    config = payload.get(\"model_config\")\n    return dict(config) if isinstance(config, dict) else {}"
+    },
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 640,
+      "line_start": 588,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _foundation_residual_checkpoint_config(args: argparse.Namespace, *, torch: Any) -> dict[str, Any]:\n    \"\"\"Restore the exact residual decoder and frozen foundation contract.\"\"\"\n\n    checkpoint = args.diffusion_checkpoint.expanduser().resolve()\n    payload = torch.load(checkpoint, map_location=\"cpu\", weights_only=True)\n    config = _checkpoint_model_config(payload)\n    state = payload.get(\"model\", payload)\n    if not isinstance(state, dict):\n        raise ValueError(\"foundation residual checkpoint has no model state\")\n    architecture = str(config.get(\"architecture\") or \"\")\n    if architecture != \"metastable_manifold_foundation_residual_v1\":\n        raise ValueError(f\"expected foundation residual checkpoint metadata, found {architecture!r}\")\n    required_config = (\n        \"implementation_architecture\",\n        \"hidden_dim\",\n        \"latent_dim\",\n        \"graph_layers\",\n        \"radial_basis\",\n        \"cutoff_angstrom\",\n        \"max_neighbors\",\n        \"coord_noise_min\",\n        \"coord_noise_max\",\n        \"lattice_noise_min\",\n        \"lattice_noise_max\",\n        \"force_rms\",\n        \"stress_rms\",\n        \"max_cartesian_step\",\n        \"max_strain_eigenvalue\",\n        \"basin_coord_step_scale\",\n        \"basin_lattice_step_scale\",\n        \"force_foundation_channels\",\n        \"force_foundation_triplet_neighbors\",\n        \"physical_foundation_id\",\n        \"physical_foundation_parameter_hash\",\n        \"residual_scale_limit\",\n    )\n    missing = [key for key in required_config if config.get(key) is None]\n    required_state = (\n        \"residual_scale_logit\",\n        \"residual_model.atom_embedding.weight\",\n        \"residual_model.latent_mlp.0.weight\",\n    )\n    missing.extend(key for key in required_state if key not in state)\n    foundation_id = str(config.get(\"physical_foundation_id\") or \"\")\n    if not foundation_id.startswith(\"mace:\") or len(foundation_id) <= len(\"mace:\"):\n        missing.append(\"physical_foundation_id[mace:<model>]\")\n    if missing:\n        raise ValueError(f\"foundation residual checkpoint is incomplete: {sorted(set(missing))}\")\n    restored = {key: config[key] for key in required_config}\n    restored[\"foundation_model\"] = foundation_id.split(\":\", 1)[1]\n    restored[\"max_atomic_number\"] = int(state[\"residual_model.atom_embedding.weight\"].shape[0])\n    restored[\"noise_scale_conditioning\"] = bool(config.get(\"noise_scale_conditioning\", True))\n    return restored"
+    },
+    {
+      "git_blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+      "line_end": 118,
+      "line_start": 108,
+      "path": "nexa_compute/config/loader.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def load_config(path: str | Path, overrides: Optional[Iterable[str]] = None) -> TrainingConfig:\n    path = Path(path)\n    if not path.exists():\n        raise FileNotFoundError(f\"Config file not found: {path}\")\n    payload = load_mapping(path)\n    if overrides:\n        for override in overrides:\n            payload = _merge_dict(payload, _parse_override(override))\n\n    config = TrainingConfig.model_validate(payload)\n    return config"
+    },
+    {
+      "git_blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+      "line_end": 134,
+      "line_start": 121,
+      "path": "nexa_compute/config/loader.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def save_run_config(config: TrainingConfig, output_dir: str | Path, *, filename: str = \"config_resolved.toml\") -> Path:\n    output_dir = Path(output_dir)\n    output_dir.mkdir(parents=True, exist_ok=True)\n    path = output_dir / filename\n    serializable = config.model_dump(mode=\"json\", exclude_none=True)\n    path.write_text(tomli_w.dumps(serializable), encoding=\"utf-8\")\n    metadata = {\n        \"saved_at\": dt.datetime.now(dt.UTC).isoformat().replace(\"+00:00\", \"Z\"),\n        \"output_dir\": str(output_dir),\n        \"resolved_config\": str(path),\n    }\n    with (output_dir / \"run_metadata.json\").open(\"w\", encoding=\"utf-8\") as handle:\n        json.dump(metadata, handle, indent=2)\n    return path"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

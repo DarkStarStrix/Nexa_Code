@@ -1,0 +1,68 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":52-55 (anchor 52, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_unknown_metric_lists_available(self) -> None:\n        registry = MetricRegistry({\"a\": lambda: 1.0})\n        with pytest.raises(KeyError, match=\"Available: a\"):\n            registry.compute([\"missing\"])\ntest \"tests/config/test_config_units.py\":67-69 (anchor 67, blob 1175c598037746f2796ddb6336eb946e6330c6ad)\ndef test_optimizer_name_default():\n    opt = OptimizerConfig()\n    assert opt.name == \"adam\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/evals/test_evals_core.py",
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "start_line": 52,
+        "end_line": 55,
+        "text": "    def test_unknown_metric_lists_available(self) -> None:\n        registry = MetricRegistry({\"a\": lambda: 1.0})\n        with pytest.raises(KeyError, match=\"Available: a\"):\n            registry.compute([\"missing\"])",
+        "anchor_line": 52,
+        "encoding": "utf-8",
+        "symbol": "TestMetricRegistry.test_unknown_metric_lists_available",
+        "match_terms": [
+          "available",
+          "metric",
+          "unknown"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/config/test_config_units.py",
+        "blob": "1175c598037746f2796ddb6336eb946e6330c6ad",
+        "start_line": 67,
+        "end_line": 69,
+        "text": "def test_optimizer_name_default():\n    opt = OptimizerConfig()\n    assert opt.name == \"adam\"",
+        "anchor_line": 67,
+        "encoding": "utf-8",
+        "symbol": "test_optimizer_name_default",
+        "match_terms": [
+          "name"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

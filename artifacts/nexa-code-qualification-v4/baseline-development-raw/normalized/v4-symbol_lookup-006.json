@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+      "line_end": 40,
+      "line_start": 29,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1"
+    },
+    {
+      "git_blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+      "line_end": 66,
+      "line_start": 65,
+      "path": "nexa_compute/core/circuit_breaker.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def state(self) -> str:\n        return self._state"
+    },
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 25,
+      "line_start": 25,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "    def before_call(self) -> None: ..."
+    },
+    {
+      "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+      "line_end": 29,
+      "line_start": 29,
+      "path": "nexa_compute/core/retry.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "    def on_failure(self, exc: BaseException) -> None: ..."
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

@@ -1,0 +1,111 @@
+{
+  "id": "D07",
+  "question": "Where does the training pipeline reject a missing required resume checkpoint?",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 354.564,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 454,
+        "end_line": 471,
+        "text": "        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(",
+        "anchor_line": 454,
+        "encoding": "utf-8",
+        "symbol": "restore_training_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "training"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 229,
+        "end_line": 236,
+        "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+        "anchor_line": 229,
+        "encoding": "utf-8",
+        "symbol": "TrainingContext.restore_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 336,
+        "end_line": 366,
+        "text": "    def resume_from_checkpoint(self, model: nn.Module, payload: Dict[str, Any], *, strict: bool = True) -> None:\n        \"\"\"Restore model weights and trainer state from checkpoint payload.\n\n        By default (`reset_optimizer_on_resume=True`) the optimizer and\n        scheduler are NOT restored \u2014 each resume starts with a fresh optimizer.\n        This is the designed behaviour for the foundational and refinement\n        training phases: a clean momentum state forces the model to prove its\n        representations are robust without relying on accumulated gradients.\n\n        Set `reset_optimizer_on_resume=False` in CheckpointConfig for the\n        polish phase, where the model is already settled and continuity of the\n        optimisation trajectory is preferable over the hard-reset pressure.\n        \"\"\"\n        state_dict = payload.get(\"model_state\")\n        if state_dict is not None:\n            model.load_state_dict(state_dict, strict=strict)\n        trainer_state = payload.get(\"trainer_state\") or {}\n        last_epoch = trainer_state.get(\"epoch\", -1)\n        self.state.epoch = max(0, last_epoch + 1)\n        self.state.global_step = trainer_state.get(\"global_step\", 0)\n        self.state.best_metric = trainer_state.get(\"best_metric\")\n        self.state.should_stop = False\n        rng_state = payload.get(\"rng_state\")\n        if rng_state is not None:\n            torch.set_rng_state(rng_state)\n        cuda_rng_state = payload.get(\"cuda_rng_state\")\n        if cuda_rng_state is not None and torch.cuda.is_available():\n            torch.cuda.set_rng_state_all(cuda_rng_state)\n        if not self.config.training.checkpoint.reset_optimizer_on_resume:\n            self._stashed_optimizer_state = payload.get(\"optimizer_state\")\n            self._stashed_scheduler_state = payload.get(\"scheduler_state\")",
+        "anchor_line": 336,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.resume_from_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "training"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/materials/train_nexamat_v28_physical_field.py",
+        "blob": "26bdc12fe74644a8ff333a4a9af650f262a0d0bf",
+        "start_line": 736,
+        "end_line": 764,
+        "text": "def _validate_v28_resume_payload(\n    payload: dict[str, Any],\n    *,\n    architecture: str,\n    normalization: dict[str, Any],\n) -> dict[str, Any]:\n    \"\"\"Validate immutable physical-field state before restoring a phase.\"\"\"\n\n    if str(payload.get(\"phase\") or \"\") != \"physical_field\":\n        raise ValueError(\"V28 resume checkpoint must be from the physical_field phase\")\n    config = dict(payload.get(\"model_config\") or {})\n    if config.get(\"architecture\") != architecture:\n        raise ValueError(f\"V28 resume architecture mismatch: {config.get('architecture')!r} != {architecture!r}\")\n    for key in (\"force_rms\", \"stress_rms\"):\n        observed = float(config.get(key, math.nan))\n        expected = float(normalization[key])\n        if not math.isclose(observed, expected, rel_tol=1e-6, abs_tol=1e-8):\n            raise ValueError(f\"V28 resume {key} mismatch: {observed} != {expected}\")\n    if not isinstance(payload.get(\"model\"), dict) or not isinstance(payload.get(\"optimizer\"), dict):\n        raise ValueError(\"V28 resume checkpoint is missing model or optimizer state\")\n    if not isinstance(payload.get(\"stream\"), dict):\n        raise ValueError(\"V28 resume checkpoint is missing stream state\")\n    return {\n        \"step\": int(payload.get(\"step\") or 0),\n        \"phase\": \"physical_field\",\n        \"architecture\": architecture,\n        \"force_rms\": float(config[\"force_rms\"]),\n        \"stress_rms\": float(config[\"stress_rms\"]),\n    }",
+        "anchor_line": 736,
+        "encoding": "utf-8",
+        "symbol": "_validate_v28_resume_payload",
+        "match_terms": [
+          "checkpoint",
+          "missing"
+        ],
+        "operations": [
+          "load",
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

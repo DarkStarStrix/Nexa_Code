@@ -1,0 +1,496 @@
+{
+  "schema": "nexa.real_workflows.v1",
+  "base_sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+  "created_utc": "2026-11-04T00:54:58.382875+00:00",
+  "cases": [
+    {
+      "id": "cancel-ownership",
+      "kind": "pair",
+      "scope": "",
+      "q": "If stopping a running workflow cannot confirm that computation ended, where does cancellation retain ownership, and which regression verifies the resources remain allocated for a retry?",
+      "literal": "stop did not confirm",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/workflows/test_artifact_and_cancellation_integrity.py",
+          "line": 115,
+          "blob": "ffbf2c067e597a40d3daf255cf75789a79da50af",
+          "text": "    assert len(scheduler.broker.active(inventory)) == 1"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/scheduler.py",
+          "line": 158,
+          "blob": "c33c187bce103e646cdba00c5b2867ae342d061e",
+          "text": "                        raise RuntimeError(\"stop did not confirm workload cessation\")"
+        }
+      ],
+      "group": "platform",
+      "workflow": "Debug cancellation without releasing a live allocation",
+      "fresh": false
+    },
+    {
+      "id": "remote-cache",
+      "group": "platform",
+      "workflow": "Explain a cache miss before changing artifact publication",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "A workflow artifact has a complete receipt but uses an S3 URI. Which artifact-cache check refuses this unverifiable remote content, and which regression covers the remote case?",
+      "literal": "urlparse(record.uri).scheme",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/workflows/test_artifact_and_cancellation_integrity.py",
+          "line": 36,
+          "blob": "ffbf2c067e597a40d3daf255cf75789a79da50af",
+          "text": "    uri = {\"directory\": str(directory), \"remote\": \"s3://bucket/object\", \"missing\": str(tmp_path / \"absent\")}[kind]"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_compute/workflows/control_plane.py",
+          "line": 317,
+          "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+          "text": "            if urlparse(record.uri).scheme:"
+        }
+      ]
+    },
+    {
+      "id": "legacy-array",
+      "kind": "pair",
+      "scope": "",
+      "q": "When a NumPy classification dataset is given a bogus split through the legacy dataset import, where does the canonical loader reject it and which test passes that split?",
+      "literal": "Unknown split",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/data/test_data_units.py",
+          "line": 132,
+          "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+          "text": "        NpzClassificationDataset(tmp_path, split=\"bogus\")"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/core/datasets/dataset.py",
+          "line": 58,
+          "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+          "text": "            raise ValueError(f\"Unknown split '{split}' (expected train/validation/test)\")"
+        }
+      ],
+      "group": "data",
+      "workflow": "Trace a validation failure through a compatibility import",
+      "fresh": false
+    },
+    {
+      "id": "stream-rollback",
+      "group": "data",
+      "workflow": "Change stream ingestion while preserving shard atomicity",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "During scientific stream ingestion, a validation row appears in a training shard. Where is the split mismatch rejected, and which regression verifies that neither the bad shard nor partial rows remain?",
+      "literal": "row/shard split mismatch",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_sci/test_stream_inventory.py",
+          "line": 57,
+          "blob": "5d94ff5d265dc153fb8c14e890704ebfc03589dd",
+          "text": "    assert not db.execute(\"SELECT 1 FROM shards WHERE path='bad'\").fetchone()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_data/adapters/nexa_sci/stream_inventory.py",
+          "line": 70,
+          "blob": "f4243099afc8989a1ba42b8f4d92e301455b900a",
+          "text": "                raise ValueError(\"row/shard split mismatch\")"
+        }
+      ]
+    },
+    {
+      "id": "launcher-inspection",
+      "group": "training",
+      "workflow": "Inspect effective arguments before adding a backend option",
+      "fresh": false,
+      "kind": "workflow",
+      "scope": "",
+      "q": "Before changing Unsloth launcher options, find the branch that resolves inspected arguments, the regression comparing preview with actual handoff, and the documentation explaining inspection limits.",
+      "literal": "inspect_args",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_unsloth_preview.py",
+          "line": 30,
+          "blob": "1532900fca0d93feb13039e8f2d84f7ef26e3d9c",
+          "text": "    assert preview[\"backend\"][\"params\"] == captured"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/launcher.py",
+          "line": 93,
+          "blob": "af8e2edd5bca347d6a208aebf58519c70dc6e69a",
+          "text": "        backend_params = vars(resolve_arguments(backend_params))"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/pipelines/TRAINING.md",
+          "line": 24,
+          "blob": "dfdfb5d7b14fcef0959d8db43e3fe88e1cf3e455",
+          "text": "settings and the final TRL configuration are resolved during training."
+        }
+      ]
+    },
+    {
+      "id": "legacy-checkpoint",
+      "group": "training",
+      "workflow": "Assess a recovery migration before restoring extra state",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "Can a version-one shared training checkpoint restore newly requested contributor state? Locate the rejection before restoration and the regression exercising that unsupported recovery.",
+      "literal": "v1 checkpoint lacks",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/training/test_shared_checkpoint.py",
+          "line": 83,
+          "blob": "a53f2ee8d1049828225e4af9f70444a008b553ba",
+          "text": "        with pytest.raises(ValueError, match=\"v1 checkpoint lacks\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/core/training/recovery.py",
+          "line": 391,
+          "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+          "text": "            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")"
+        }
+      ]
+    },
+    {
+      "id": "cache-expiry",
+      "kind": "pair",
+      "scope": "",
+      "q": "Where does the embedding cache discard an entry after its TTL has elapsed, and which test verifies that an expired cached vector cannot be retrieved?",
+      "literal": "self.ttl",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/inference/test_inference_features.py",
+          "line": 65,
+          "blob": "3d07d4391815bf339e43b512486b0445e949240a",
+          "text": "    assert cache.get(\"b\") is None  # expired by TTL"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/caching.py",
+          "line": 24,
+          "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
+          "text": "        if time.time() - timestamp > self.ttl:"
+        }
+      ],
+      "group": "serving-evaluation",
+      "workflow": "Debug stale inference-cache entries through public imports",
+      "fresh": false
+    },
+    {
+      "id": "eval-extension",
+      "group": "serving-evaluation",
+      "workflow": "Find the reusable seam for a new evaluation adapter",
+      "fresh": false,
+      "kind": "workflow",
+      "scope": "",
+      "q": "Use the LLM evaluation adapter as the example for a new domain task. Find its task-registration call, the integration test that checks registration, and the documentation defining the domain-adapter layer.",
+      "literal": "eval_task(TASK_NAME",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/evals/test_llm_adapter.py",
+          "line": 62,
+          "blob": "7c99cb3edc44717b61476703c2f1462f36de930f",
+          "text": "        assert TASK_NAME in registry.available()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_evals/adapters/llm/tasks.py",
+          "line": 95,
+          "blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+          "text": "        eval_task(TASK_NAME, registry=target)(_analyze_results)"
+        },
+        {
+          "role": "documentation",
+          "path": "docs/platform/conventions/MODULE_LAYERING.md",
+          "line": 39,
+          "blob": "0726a7ba16003f16eb80b49a5902724f1665c096",
+          "text": "An adapter implements the core's contracts (e.g. registers an `EvalTask`, provides"
+        }
+      ]
+    },
+    {
+      "id": "image-removal",
+      "kind": "pair",
+      "scope": "",
+      "q": "When a project image asks to remove protected distributions or a malformed name, which validation rejects the recipe, and which parameterized regression exercises those inputs?",
+      "literal": "distribution removal",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_project_image_spec.py",
+          "line": 84,
+          "blob": "f8590499b00ee67d2712f9532c4087614e749538",
+          "text": "    with pytest.raises(ValueError, match=\"distribution removal\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_infra/docker/project_spec.py",
+          "line": 54,
+          "blob": "603780848da40cf5fed36063da1cc7b3895634ea",
+          "text": "        raise ValueError(\"invalid or protected distribution removal\")"
+        }
+      ],
+      "group": "infrastructure",
+      "workflow": "Review a project container recipe before an image build",
+      "fresh": false
+    },
+    {
+      "id": "performance-staleness",
+      "group": "infrastructure",
+      "workflow": "Review whether benchmark evidence still matches a proposed change",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "Before accepting a performance candidate, where does review reject a changed source, harness or build identity, and which parameterized test changes those inputs?",
+      "literal": "current source/harness/build differs",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/perf/test_promotion.py",
+          "line": 59,
+          "blob": "608714368bcdd4ff2cc8efa8b90428a21963b60e",
+          "text": "        review(evidence, decision(evidence), **{field: \"f\" * 64})"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_perf/core/research.py",
+          "line": 66,
+          "blob": "de33f19cf6ca29d69c7313b6e285590eb3b2bcb6",
+          "text": "        raise ValueError(\"current source/harness/build differs from reviewed evidence\")"
+        }
+      ]
+    },
+    {
+      "id": "rust-config",
+      "group": "rust-scripts",
+      "workflow": "Trace an error across the native packing entry point",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "The native training packer receives malformed configuration JSON. Locate its conversion to a Python value error and the Rust test that exercises the invalid configuration.",
+      "literal": "Invalid config JSON",
+      "gold": [
+        {
+          "role": "test",
+          "path": "rust/nexa_train_pack/src/lib.rs",
+          "line": 50,
+          "blob": "270e77dde2937feadff27a13ee4dee4cb0bd3aa5",
+          "text": "            \"not valid json\".to_string(),"
+        },
+        {
+          "role": "implementation",
+          "path": "rust/nexa_train_pack/src/lib.rs",
+          "line": 23,
+          "blob": "270e77dde2937feadff27a13ee4dee4cb0bd3aa5",
+          "text": "        pyo3::exceptions::PyValueError::new_err(format!(\"Invalid config JSON: {}\", e))"
+        }
+      ]
+    },
+    {
+      "id": "ci-slice",
+      "group": "rust-scripts",
+      "workflow": "Determine which checks a change should select without running CI",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "For a change to the MS/MS workspace dashboard, find the CI classification rule that selects dashboard checks and the test pinning the specialized lanes for that path.",
+      "literal": "scripts/ui/workspace/msms_dashboard.py",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/repo/test_ci_change_classification.py",
+          "line": 37,
+          "blob": "6e31310a840787270f0f5b2ffd0a99ef557406d8",
+          "text": "        (\"scripts/ui/workspace/msms_dashboard.py\", {\"python\", \"dashboard\"}),"
+        },
+        {
+          "role": "implementation",
+          "path": "scripts/repo/select_ci_checks.py",
+          "line": 69,
+          "blob": "5709d5c8df540ecab37eefd30414d0ab2b2ddf51",
+          "text": "    ) or any(path.startswith(\"scripts/ui/workspace/\") and path.endswith(\".py\") for path in files)"
+        }
+      ]
+    },
+    {
+      "id": "materials-resume-lr",
+      "group": "training",
+      "workflow": "Trace a project-specific resume change into optimizer state",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "After resuming Materials training, where is the optimizer learning rate rebased to the resumed scheduler position, and which regression verifies the resulting rate before the next step?",
+      "literal": "_position_lr_scheduler",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/materials/test_materials_training_adapter.py",
+          "line": 92,
+          "blob": "296360056d5bef94cd16d3797f754afdd9b640ab",
+          "text": "    assert optimizer.param_groups[0][\"lr\"] == pytest.approx(expected)"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/materials/backend.py",
+          "line": 3800,
+          "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+          "text": "        parameter_group[\"lr\"] = learning_rate"
+        }
+      ]
+    },
+    {
+      "id": "msms-holdout",
+      "group": "data",
+      "workflow": "Check whether evaluation coverage really includes every holdout shard",
+      "fresh": true,
+      "kind": "pair",
+      "scope": "",
+      "q": "In MS/MS evaluation, where is full holdout coverage calculated from missing validation shards, missing test shards and unexpected shards, and which full-sweep regression checks the reported coverage?",
+      "literal": "full_holdout_coverage",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/msms/test_msms_train_backend.py",
+          "line": 748,
+          "blob": "e0f9463f9ab6290cd8fcad45b9aa736cd1dd2bfc",
+          "text": "    assert eval_coverage[\"full_holdout_coverage\"] == 1.0"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/backends/msms.py",
+          "line": 2758,
+          "blob": "dbc2cff8cee098d904f445b3f7a17fc69018b1b4",
+          "text": "                1.0 if configured_holdout_set and not missing_val and not missing_test and not unexpected else 0.0"
+        }
+      ]
+    },
+    {
+      "id": "mol-digest",
+      "kind": "pair",
+      "scope": "",
+      "q": "Which check rejects reused peptide-model weights against the pinned V4 digest, and where does the regression verify that the failed reuse creates no target?",
+      "literal": "pinned V4",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/nexa_mol/test_recovery_contracts.py",
+          "line": 98,
+          "blob": "08092a5f6efa232b87c8b9d14ef75af32e6a76b8",
+          "text": "    assert not (tmp_path / \"target\").exists()"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_train/adapters/nexa_mol/information_limit.py",
+          "line": 149,
+          "blob": "b44569bd3bd229cecff2281194f2d57f7343e06b",
+          "text": "                raise ValueError(\"Reused checkpoint differs from pinned V4 evaluation digest\")"
+        }
+      ],
+      "group": "training",
+      "workflow": "Check project checkpoint identity before reusing model weights",
+      "fresh": false
+    },
+    {
+      "id": "eval-config",
+      "kind": "pair",
+      "scope": "",
+      "q": "Which guard requires prompts in the LLM evaluation task configuration, and which registry-driven test expects a missing-key error?",
+      "literal": "EvalContext.config",
+      "gold": [
+        {
+          "role": "test",
+          "path": "tests/evals/test_llm_adapter.py",
+          "line": 92,
+          "blob": "7c99cb3edc44717b61476703c2f1462f36de930f",
+          "text": "        with pytest.raises(KeyError, match=\"prompts\"):"
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_evals/adapters/llm/tasks.py",
+          "line": 50,
+          "blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+          "text": "            raise KeyError(f\"'{TASK_NAME}' requires '{key}' in EvalContext.config\")"
+        }
+      ],
+      "group": "serving-evaluation",
+      "workflow": "Trace task configuration validation through the registry",
+      "fresh": false
+    },
+    {
+      "id": "cache-sliding-expiry",
+      "kind": "absent",
+      "scope": "nexa_inference/spectral",
+      "q": "Which embedding cache get branch resets the insertion timestamp on every successful hit so its TTL starts again?",
+      "literal": "sliding expiration",
+      "gold": [],
+      "group": "serving-evaluation",
+      "workflow": "Refuse unsupported or outside-scope task assumptions",
+      "fresh": false
+    },
+    {
+      "id": "foreign-cache",
+      "kind": "outside",
+      "scope": "nexa_models",
+      "q": "Within this package, where does the embedding cache discard entries whose TTL has elapsed?",
+      "literal": "self.ttl",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/caching.py",
+          "line": 24,
+          "blob": "85210cb04f3d4c6add467b1202e5a20357cf7395",
+          "text": "        if time.time() - timestamp > self.ttl:"
+        }
+      ],
+      "group": "serving-evaluation",
+      "workflow": "Refuse unsupported or outside-scope task assumptions",
+      "fresh": false
+    },
+    {
+      "id": "foreign-vector",
+      "kind": "outside",
+      "scope": "nexa_data",
+      "q": "Within this package, which spectral vector collection initializer preserves the original transport exception?",
+      "literal": "initialize vector collection",
+      "gold": [
+        {
+          "role": "implementation",
+          "path": "nexa_inference/spectral/vector_db.py",
+          "line": 123,
+          "blob": "3b6ab413d7e266b6cd2676bfb7524c316fc0d39f",
+          "text": "            raise RuntimeError(f\"Failed to initialize vector collection {self.collection_name!r}\") from exc"
+        }
+      ],
+      "group": "data",
+      "workflow": "Refuse unsupported or outside-scope task assumptions",
+      "fresh": false
+    }
+  ],
+  "corpus": "Entire committed Nexa_Compute, 544677 eligible lines and 2859 files; no generated distractors",
+  "policy": {
+    "primary_tool": "evidence_workflow",
+    "max_bytes": 8192,
+    "primary_excerpts": 2,
+    "documentation": "Additional cited passage when requested; scored separately",
+    "fresh_positives": 8,
+    "independent_gate": "At least 7/8 fresh pairs and every negative control empty; docs must be reported separately, never hidden in pair accuracy",
+    "scope_limit": "Committed remote main only. Local uncommitted work remains excluded and preserved."
+  }
+}

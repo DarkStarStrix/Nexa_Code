@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+      "line_end": 84,
+      "line_start": 41,
+      "path": "nexa_compute/data/versioning.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def commit(\n        self,\n        name: str,\n        source_dir: Path,\n        metadata: Optional[Dict[str, Any]] = None,\n        parent: Optional[str] = None,\n    ) -> DatasetVersion:\n        \"\"\"Create a new version from a directory.\"\"\"\n        source_dir = source_dir.resolve()\n        if not source_dir.exists():\n            raise FileNotFoundError(f\"Source directory not found: {source_dir}\")\n\n        file_map = {}\n        for root, _, files in os.walk(source_dir):\n            for file in files:\n                file_path = Path(root) / file\n                rel_path = file_path.relative_to(source_dir)\n                file_hash = self._store_blob(file_path)\n                file_map[str(rel_path)] = file_hash\n\n        # Compute version hash\n        version_payload = {\n            \"name\": name,\n            \"files\": file_map,\n            \"metadata\": metadata or {},\n            \"parent\": parent,\n        }\n        version_hash = hashlib.sha256(json.dumps(version_payload, sort_keys=True).encode()).hexdigest()\n\n        from datetime import datetime, timezone\n\n        version = DatasetVersion(\n            name=name,\n            version=version_hash,\n            files=file_map,\n            metadata=metadata or {},\n            created_at=datetime.now(timezone.utc).isoformat(),\n            created_by=os.getenv(\"USER\", \"unknown\"),\n            parent_version=parent,\n        )\n\n        self._save_version_meta(version)\n        LOGGER.info(\"dataset_committed\", extra={\"dataset_name\": name, \"version\": version_hash})\n        return version"
+    },
+    {
+      "git_blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+      "line_end": 91,
+      "line_start": 89,
+      "path": "nexa_compute/data/lineage.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def save(self, path: str) -> None:\n        with open(path, \"w\") as f:\n            f.write(self.to_json())"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

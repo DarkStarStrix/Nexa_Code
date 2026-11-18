@@ -1,0 +1,316 @@
+{
+  "abstention": {
+    "reason": "Compare explicit non-abstention status against frozen expectation",
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-symbol_lookup-023",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "literal_anchors": [
+              "def protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:",
+              "return Protocol(",
+              "claim=str(payload[\"claim\"]),"
+            ],
+            "path": "nexa_evals/core/protocol.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "bafdac4b2ca65ec2ddc6fd29d04ca5cd5456472aabd80307fe1a815a9be9d735",
+            "symbols": [
+              {
+                "line_end": 86,
+                "line_start": 74,
+                "symbol": "protocol_from_mapping"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "protocol_from_mapping normalizes mappings, tuples, inputs and version/code identity."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full raw source-only response, verification flags and preserved reason inspected; no positive test/runtime/behavior-proof claim is emitted.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 86,
+        "line_start": 74,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Fresh requested source/proof/ambiguous-owner intent checked; protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 86,
+        "line_start": 74,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "c386a3a7fec052b9d310b99757b504a724775901625eee27e09c357323a14aca",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "d4ded77a7696b185a8cbd2ca1a608e9de094d8c5a76e9b4179c95717d276bde0",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "bafdac4b2ca65ec2ddc6fd29d04ca5cd5456472aabd80307fe1a815a9be9d735",
+        "state": "pass"
+      },
+      "passage_sha256": "988da29c599c066b026d99d32e3042d4285cd101805a0f0416bb1db9526caf51",
+      "relevance": {
+        "reason": "protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause. Passage 0 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+            "line_end": 128,
+            "line_start": 125,
+            "path": "nexa_compute/core/policies.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+            "line_end": 128,
+            "line_start": 125,
+            "path": "nexa_compute/core/policies.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "628c8f6ef643767c89e277275068e66965a02f38cf7dd6c2f963c1bbd9fe13c0",
+        "state": "pass"
+      },
+      "passage_sha256": "b27b9d3f11c4c493231f38e56cd5d48c692e467050afa50d966304c5ed286221",
+      "relevance": {
+        "reason": "protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause. Passage 1 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "d0d2a1fece673709cace8798cf351df36f157363",
+            "line_end": 128,
+            "line_start": 125,
+            "path": "nexa_compute/core/policies.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Explicit operation/fixture exclusions checked; protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause.",
+        "source_refs": [
+          {
+            "git_blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+            "line_end": 67,
+            "line_start": 41,
+            "path": "nexa_data/tool_protocol/mix_datasets.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Returned path remains within any explicitly named question-file scope; operation matching is separately judged.",
+        "source_refs": [
+          {
+            "git_blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+            "line_end": 67,
+            "line_start": 41,
+            "path": "nexa_data/tool_protocol/mix_datasets.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "9e8a2daf11c4306b990da98fcd2ea552698e11e601ce9c5d45399b208ff165e8",
+        "state": "pass"
+      },
+      "passage_sha256": "997bb797f5b6c8928323a568d1cf08090a019f80b8573c1dc62f513dfd9bfb97",
+      "relevance": {
+        "reason": "protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause. Passage 2 independently inspected.",
+        "source_refs": [
+          {
+            "git_blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+            "line_end": 67,
+            "line_start": 41,
+            "path": "nexa_data/tool_protocol/mix_datasets.py"
+          },
+          {
+            "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "line_end": 86,
+            "line_start": 74,
+            "path": "nexa_evals/core/protocol.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "protocol_from_mapping directly builds Protocol from a mapping. Generic _as_mapping and conversion of SFT records neither construct Protocol nor resolve a missing requested constructor clause.",
+    "source_refs": [
+      {
+        "git_blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "line_end": 86,
+        "line_start": 74,
+        "path": "nexa_evals/core/protocol.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "ad9888535502d10efd252a3b690fa90ed89c7010ddc10f996a70f892b27b2e6c",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

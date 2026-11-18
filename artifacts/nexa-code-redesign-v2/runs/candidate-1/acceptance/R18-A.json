@@ -1,0 +1,78 @@
+{
+  "id": "R18",
+  "approach": "A",
+  "question": "Find ResourceBroker.release removing only the requested lease while holding the resource lock.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 775.2192079969973,
+  "warm_ms": [
+    828.0784580019827,
+    803.2497909989615
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 264,
+        "end_line": 266,
+        "text": "    def release(self, inventory: HostInventory, lease_id: str) -> None:\n        with self._locked(inventory) as path:\n            self._save(path, [lease for lease in self._load(path) if lease.allocation.lease_id != lease_id])",
+        "anchor_line": 264,
+        "encoding": "utf-8",
+        "symbol": "ResourceBroker.release",
+        "match_terms": [
+          "broker",
+          "lease",
+          "resource"
+        ],
+        "operations": [
+          "release"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 264,
+        "end_line": 266,
+        "text": "    def release(self, inventory: HostInventory, lease_id: str) -> None:\n        with self._locked(inventory) as path:\n            self._save(path, [lease for lease in self._load(path) if lease.allocation.lease_id != lease_id])",
+        "anchor_line": 264,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.workflows.control_plane.ResourceBroker.release",
+        "match_terms": [
+          "broker",
+          "lease",
+          "resource"
+        ],
+        "operations": [
+          "release"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "delete",
+      "release"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

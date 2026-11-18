@@ -1,0 +1,395 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 72,
+        "line_start": 68,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-045",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "literal_anchors": [
+              "def test_run_ids_are_unique_inside_same_second(self) -> None:",
+              "run_ids = {_make_run_id(\"unit_project\", \"eval\") for _ in range(25)}",
+              "assert len(run_ids) == 25"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "6fa682835ceddd3065c43748210d5e2174c0920d86abd6407c900419240d9a80",
+            "symbols": [
+              {
+                "line_end": 145,
+                "line_start": 67,
+                "symbol": "TestRunEval"
+              },
+              {
+                "line_end": 72,
+                "line_start": 68,
+                "symbol": "test_run_ids_are_unique_inside_same_second"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The first test creates25 evaluation IDs and asserts uniqueness. Default generic prefix, data-quality duplicate IDs and generic storage run IDs do not establish evaluation-run ID uniqueness and add no required context.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Generates25 IDs in set and asserts25 plus unit_project_eval_ prefix."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 72,
+        "line_start": 68,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 72,
+        "line_start": 68,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "f498d3cabf0aed148cc97409e64f511825d4bc9e9c482e3c060ae066db601b76",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "45c01f0cfe7edb81db9595f65a4e56912d56615bbd48a236d5b5f517305c2ce8",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "6fa682835ceddd3065c43748210d5e2174c0920d86abd6407c900419240d9a80",
+        "state": "pass"
+      },
+      "passage_sha256": "8f392eb892572bdf992bcff4aa1cc70c27c593fcd039da505943254315bbe03c",
+      "relevance": {
+        "reason": "The first test creates25 evaluation IDs and asserts uniqueness. Default generic prefix, data-quality duplicate IDs and generic storage run IDs do not establish evaluation-run ID uniqueness and add no required context. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 398,
+            "line_start": 396,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 398,
+            "line_start": 396,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "385b31b1d50a0558705fdf0a1be8586aeb32c1f4b2936cfdae0e28b568182234",
+        "state": "pass"
+      },
+      "passage_sha256": "038f71f4d8b54b1dd9cd538496bb0e5db2a833e2b416f62fb44057d27b553660",
+      "relevance": {
+        "reason": "The first test creates25 evaluation IDs and asserts uniqueness. Default generic prefix, data-quality duplicate IDs and generic storage run IDs do not establish evaluation-run ID uniqueness and add no required context. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 398,
+            "line_start": 396,
+            "path": "tests/core/test_core_units.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+            "line_end": 497,
+            "line_start": 492,
+            "path": "tests/coverage/test_coverage_boost_a.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+            "line_end": 497,
+            "line_start": 492,
+            "path": "tests/coverage/test_coverage_boost_a.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3ffc3513c7770c97671f3745fba13dc621c0a55aec3e254a6b44e29e088b8457",
+        "state": "pass"
+      },
+      "passage_sha256": "ee0dc4289128a05fcdaf80dc7c345ae75dcdb32ec4f6acc1be7bd473d8d68f3c",
+      "relevance": {
+        "reason": "The first test creates25 evaluation IDs and asserts uniqueness. Default generic prefix, data-quality duplicate IDs and generic storage run IDs do not establish evaluation-run ID uniqueness and add no required context. Returned passage 2 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "aa46c915bcb021462afa6d3ca2d05b073dccbc75",
+            "line_end": 497,
+            "line_start": 492,
+            "path": "tests/coverage/test_coverage_boost_a.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "0fabac447c7fd11cebe83bd37f1339b231fec434",
+            "line_end": 65,
+            "line_start": 60,
+            "path": "tests/orchestration/test_orchestration_monitoring_vllm.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "0fabac447c7fd11cebe83bd37f1339b231fec434",
+            "line_end": 65,
+            "line_start": 60,
+            "path": "tests/orchestration/test_orchestration_monitoring_vllm.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "0fabac447c7fd11cebe83bd37f1339b231fec434",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "7e2653043485a2647cf1d2e84b7839972df82a451015ce830ebfd6aaf84893ba",
+        "state": "pass"
+      },
+      "passage_sha256": "e08e425b115d07550f1f48f43ee3ec6592a4955a8733dafff786f15ba2bbd032",
+      "relevance": {
+        "reason": "The first test creates25 evaluation IDs and asserts uniqueness. Default generic prefix, data-quality duplicate IDs and generic storage run IDs do not establish evaluation-run ID uniqueness and add no required context. Returned passage 3 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "0fabac447c7fd11cebe83bd37f1339b231fec434",
+            "line_end": 65,
+            "line_start": 60,
+            "path": "tests/orchestration/test_orchestration_monitoring_vllm.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 72,
+            "line_start": 68,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The first test creates25 evaluation IDs and asserts uniqueness. Default generic prefix, data-quality duplicate IDs and generic storage run IDs do not establish evaluation-run ID uniqueness and add no required context.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 72,
+        "line_start": 68,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "f1e399b9ba20833e31be3efccd9a256c0f571cfe8923f3fff54ffecf1c795980",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

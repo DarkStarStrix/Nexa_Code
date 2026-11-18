@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":66-74 (anchor 66, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\ndef _compute_delay(policy: RetryPolicy, attempt: int, retry_after: Optional[float] = None) -> float:\n    \"\"\"Compute exponential backoff delay with optional jitter.\"\"\"\n    delay = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)\n    if retry_after is not None:\n        delay = max(delay, retry_after)\n    if policy.jitter:\n        jitter_amount = delay * policy.jitter\n        delay = delay - jitter_amount + random.uniform(0, jitter_amount * 2)\n    return float(max(delay, 0.0))\nimplementation \"nexa_compute/core/retry.py\":135-166 (anchor 135, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\nasync def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)\nimplementation \"nexa_compute/core/storage.py\":204-231 (anchor 204, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\ndef _copy_directory_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy an entire directory with retry support.\"\"\"\n\n    def _copy_dir() -> None:\n        # Copy to a temp sibling first so we never leave destination partially destroyed.\n        tmp_dest = destination.with_name(f\".tmp_{destination.name}\")\n        if tmp_dest.exists():\n            shutil.rmtree(tmp_dest)\n        shutil.copytree(source, tmp_dest)\n        if destination.exists():\n            shutil.rmtree(destination)\n        tmp_dest.rename(destination)\n\n    retry_call(\n        _copy_dir,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_dir_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )\nimplementation \"nexa_compute/core/storage.py\":181-201 (anchor 181, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\ndef _copy_file_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy ``source`` to ``destination`` with retry semantics.\"\"\"\n\n    def _copy() -> None:\n        shutil.copy2(source, destination)\n\n    retry_call(\n        _copy,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 66,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 74,
+        "match_terms": [
+          "delay",
+          "jitter",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 66,
+        "symbol": "_compute_delay",
+        "text": "def _compute_delay(policy: RetryPolicy, attempt: int, retry_after: Optional[float] = None) -> float:\n    \"\"\"Compute exponential backoff delay with optional jitter.\"\"\"\n    delay = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)\n    if retry_after is not None:\n        delay = max(delay, retry_after)\n    if policy.jitter:\n        jitter_amount = delay * policy.jitter\n        delay = delay - jitter_amount + random.uniform(0, jitter_amount * 2)\n    return float(max(delay, 0.0))"
+      },
+      {
+        "anchor_line": 135,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 166,
+        "match_terms": [
+          "delay",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 135,
+        "symbol": "async_retry_call",
+        "text": "async def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)"
+      },
+      {
+        "anchor_line": 204,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 231,
+        "match_terms": [
+          "delay",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 204,
+        "symbol": "_copy_directory_with_retry",
+        "text": "def _copy_directory_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy an entire directory with retry support.\"\"\"\n\n    def _copy_dir() -> None:\n        # Copy to a temp sibling first so we never leave destination partially destroyed.\n        tmp_dest = destination.with_name(f\".tmp_{destination.name}\")\n        if tmp_dest.exists():\n            shutil.rmtree(tmp_dest)\n        shutil.copytree(source, tmp_dest)\n        if destination.exists():\n            shutil.rmtree(destination)\n        tmp_dest.rename(destination)\n\n    retry_call(\n        _copy_dir,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_dir_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )"
+      },
+      {
+        "anchor_line": 181,
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 201,
+        "match_terms": [
+          "delay",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/storage.py",
+        "role": "implementation",
+        "start_line": 181,
+        "symbol": "_copy_file_with_retry",
+        "text": "def _copy_file_with_retry(source: Path, destination: Path) -> None:\n    \"\"\"Copy ``source`` to ``destination`` with retry semantics.\"\"\"\n\n    def _copy() -> None:\n        shutil.copy2(source, destination)\n\n    retry_call(\n        _copy,\n        policy=_COPY_POLICY,\n        on_retry=lambda attempt, exc, delay: LOGGER.warning(\n            \"storage_copy_retry\",\n            extra={\n                \"extra_context\": {\n                    \"path\": str(source),\n                    \"attempt\": attempt,\n                    \"delay_s\": round(delay, 3),\n                    \"error\": repr(exc),\n                }\n            },\n        ),\n    )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev2",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

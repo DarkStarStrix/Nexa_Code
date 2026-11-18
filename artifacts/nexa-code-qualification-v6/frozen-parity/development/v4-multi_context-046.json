@@ -1,0 +1,82 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/lineage.py\":35-37 (anchor 35, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def add_node(self, node_id: str, type: str, name: str, metadata: Optional[Dict] = None) -> None:\n        if node_id not in self.nodes:\n            self.nodes[node_id] = LineageNode(node_id, type, name, metadata or {})\nimplementation \"nexa_compute/data/lineage.py\":80-87 (anchor 80, blob e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602)\n    def to_json(self) -> str:\n        return json.dumps(\n            {\n                \"nodes\": [node.__dict__ for node in self.nodes.values()],\n                \"edges\": [edge.__dict__ for edge in self.edges],\n            },\n            indent=2,\n        )\nimplementation \"nexa_train/materials/backend.py\":1657-1684 (anchor 1657, blob ddafbfa51c78873a258808467394d8282c8c3415)\n    run_data_receipt = _write_run_data_receipt(\n        output_dir / \"run_data_receipt.json\",\n        dataset_root=dataset_root,\n        train_dataset=train_dataset,\n        val_dataset=val_dataset,\n        manifest=run_manifest,\n    )\n    run_manifest[\"run_data_receipt\"] = run_data_receipt\n    (output_dir / \"run_manifest.json\").write_text(json.dumps(run_manifest, indent=2, sort_keys=True) + \"\\n\")\n    wandb_run = _init_wandb(args=args, output_dir=output_dir, run_manifest=run_manifest)\n\n    if args.materials_dry_run:\n        first_batch = _move_batch(next(iter(train_loader)), device)\n        with torch.no_grad():\n            dry_outputs = model(first_batch)\n            _, dry_parts = material_vae_reconstruction_loss(\n                dry_outputs,\n                first_batch,\n                atom_weight=getattr(args, \"materials_vae_atom_weight\", 1.0),\n                coord_weight=getattr(args, \"materials_vae_coord_weight\", 5.0),\n                lattice_weight=getattr(args, \"materials_vae_lattice_weight\", 1.0),\n                kl_weight=getattr(args, \"materials_vae_kl_weight\", 1e-4),\n                F=F,\n            )\n        summary = {**_batch_summary(first_batch), **dry_parts, \"encoder_checkpoint_step\": checkpoint_step}\n        (output_dir / \"dry_run_vae_summary.json\").write_text(json.dumps(summary, indent=2, sort_keys=True) + \"\\n\")\n        print(f\"[nexa-train][materials] vae_dry_run_ok {json.dumps(summary, sort_keys=True)}\")\n        return"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/lineage.py",
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "start_line": 35,
+        "end_line": 37,
+        "text": "    def add_node(self, node_id: str, type: str, name: str, metadata: Optional[Dict] = None) -> None:\n        if node_id not in self.nodes:\n            self.nodes[node_id] = LineageNode(node_id, type, name, metadata or {})",
+        "anchor_line": 35,
+        "encoding": "utf-8",
+        "symbol": "LineageGraph.add_node",
+        "match_terms": [
+          "lineage",
+          "metadata",
+          "node"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/lineage.py",
+        "blob": "e196afa2aa2cacdd4ddd1300fde1bf6e9ebc3602",
+        "start_line": 80,
+        "end_line": 87,
+        "text": "    def to_json(self) -> str:\n        return json.dumps(\n            {\n                \"nodes\": [node.__dict__ for node in self.nodes.values()],\n                \"edges\": [edge.__dict__ for edge in self.edges],\n            },\n            indent=2,\n        )",
+        "anchor_line": 80,
+        "encoding": "utf-8",
+        "symbol": "LineageGraph.to_json",
+        "match_terms": [
+          "json",
+          "lineage",
+          "node"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/backend.py",
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "start_line": 1657,
+        "end_line": 1684,
+        "text": "    run_data_receipt = _write_run_data_receipt(\n        output_dir / \"run_data_receipt.json\",\n        dataset_root=dataset_root,\n        train_dataset=train_dataset,\n        val_dataset=val_dataset,\n        manifest=run_manifest,\n    )\n    run_manifest[\"run_data_receipt\"] = run_data_receipt\n    (output_dir / \"run_manifest.json\").write_text(json.dumps(run_manifest, indent=2, sort_keys=True) + \"\\n\")\n    wandb_run = _init_wandb(args=args, output_dir=output_dir, run_manifest=run_manifest)\n\n    if args.materials_dry_run:\n        first_batch = _move_batch(next(iter(train_loader)), device)\n        with torch.no_grad():\n            dry_outputs = model(first_batch)\n            _, dry_parts = material_vae_reconstruction_loss(\n                dry_outputs,\n                first_batch,\n                atom_weight=getattr(args, \"materials_vae_atom_weight\", 1.0),\n                coord_weight=getattr(args, \"materials_vae_coord_weight\", 5.0),\n                lattice_weight=getattr(args, \"materials_vae_lattice_weight\", 1.0),\n                kl_weight=getattr(args, \"materials_vae_kl_weight\", 1e-4),\n                F=F,\n            )\n        summary = {**_batch_summary(first_batch), **dry_parts, \"encoder_checkpoint_step\": checkpoint_step}\n        (output_dir / \"dry_run_vae_summary.json\").write_text(json.dumps(summary, indent=2, sort_keys=True) + \"\\n\")\n        print(f\"[nexa-train][materials] vae_dry_run_ok {json.dumps(summary, sort_keys=True)}\")\n        return",
+        "anchor_line": 1657,
+        "encoding": "utf-8",
+        "symbol": "_run_materials_vae_reconstruction_phase",
+        "match_terms": [
+          "json",
+          "metadata",
+          "reconstruction"
+        ],
+        "operations": [],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

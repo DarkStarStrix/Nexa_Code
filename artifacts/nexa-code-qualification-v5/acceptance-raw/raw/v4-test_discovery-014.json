@@ -1,0 +1,69 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":330-334 (anchor 330, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()\ntest \"tests/infra/test_rclone_readback.py\":54-64 (anchor 54, blob cfb96d8b8b882783fb19b0b84ecc1beafdd21c9d)\ndef test_hash_corruption_is_not_published_as_verified_and_remains_recoverable(tmp_path, monkeypatch):\n    source, payload, calls, reads, transport = transport_fixture(tmp_path, monkeypatch, \"corrupt\")\n    outbox = SyncOutbox(tmp_path / \"sync/outbox.jsonl\")\n    identity = outbox.enqueue(source, \"wasabi:fixture/checkpoint\", required=True)\n    result = outbox.process(transport, base_delay_seconds=0)\n    assert result[\"pending\"] == 1 and len(reads) == 2\n    assert outbox.state()[identity][\"event\"] == \"retry\"\n    assert not outbox.required_verification(tmp_path, [\"outputs/checkpoint.pt\"])[\"passed\"]\n    assert not any(command[1] == \"rcat\" for command in calls)\n    assert source.read_bytes() == payload\n    assert list((tmp_path / \"cache/verify\").iterdir()) == []",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 330,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 334,
+        "match_terms": [
+          "call",
+          "circuit",
+          "open"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 330,
+        "symbol": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "text": "    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()"
+      },
+      {
+        "anchor_line": 54,
+        "blob": "cfb96d8b8b882783fb19b0b84ecc1beafdd21c9d",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 64,
+        "match_terms": [
+          "call",
+          "remain"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/infra/test_rclone_readback.py",
+        "role": "test",
+        "start_line": 54,
+        "symbol": "test_hash_corruption_is_not_published_as_verified_and_remains_recoverable",
+        "text": "def test_hash_corruption_is_not_published_as_verified_and_remains_recoverable(tmp_path, monkeypatch):\n    source, payload, calls, reads, transport = transport_fixture(tmp_path, monkeypatch, \"corrupt\")\n    outbox = SyncOutbox(tmp_path / \"sync/outbox.jsonl\")\n    identity = outbox.enqueue(source, \"wasabi:fixture/checkpoint\", required=True)\n    result = outbox.process(transport, base_delay_seconds=0)\n    assert result[\"pending\"] == 1 and len(reads) == 2\n    assert outbox.state()[identity][\"event\"] == \"retry\"\n    assert not outbox.required_verification(tmp_path, [\"outputs/checkpoint.pt\"])[\"passed\"]\n    assert not any(command[1] == \"rcat\" for command in calls)\n    assert source.read_bytes() == payload\n    assert list((tmp_path / \"cache/verify\").iterdir()) == []"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

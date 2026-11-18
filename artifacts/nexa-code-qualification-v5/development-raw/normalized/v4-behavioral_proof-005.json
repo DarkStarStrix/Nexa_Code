@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+      "line_end": 343,
+      "line_start": 318,
+      "path": "tests/materials/test_nexamat_metastability_first.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_metastability_causal_gate_and_checkpoint_key_are_evidence_first() -> None:\n    passing = {\n        \"frozen_critic_hash_unchanged\": True,\n        \"frozen_critic_gradient_parameters\": 0,\n        \"coordinate_rms_from_baseline\": 0.01,\n        \"mean_preference_delta\": 0.02,\n        \"coordinate_contraction\": 0.1,\n        \"lattice_contraction\": 0.1,\n        \"pair_distance_contraction\": 0.1,\n    }\n    assert metastability_causal_gate(passing)[\"passed\"] is True\n\n    external_winner = {\n        \"external_evidence_available\": True,\n        \"external_msun_count\": 1,\n        \"external_near_hull_count\": 1,\n        \"external_metastable_count\": 1,\n        \"external_mean_e_above_hull\": 0.2,\n        \"val_loss\": 100.0,\n    }\n    proxy_winner = {\n        \"external_evidence_available\": False,\n        \"frozen_critic_enrichment\": 1.0,\n        \"val_loss\": 0.0,\n    }\n    assert metastability_checkpoint_key(external_winner) > metastability_checkpoint_key(proxy_winner)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

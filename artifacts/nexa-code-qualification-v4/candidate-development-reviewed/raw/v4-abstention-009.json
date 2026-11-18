@@ -1,0 +1,46 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/qa/drift.py\":25-46 (anchor 25, blob a3d411ff8341de7eef5f47320a5b2a06a5f8cce9)\ndef compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 25,
+        "blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 46,
+        "match_terms": [
+          "data",
+          "drift",
+          "qa"
+        ],
+        "operations": [],
+        "path": "nexa_compute/data/qa/drift.py",
+        "role": "implementation",
+        "start_line": 25,
+        "symbol": "compute_drift",
+        "text": "def compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

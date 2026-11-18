@@ -1,0 +1,1592 @@
+{
+  "A": {
+    "total_process_ms_including_startup": 1734.0267500003392,
+    "server_version": "0.4.1",
+    "tools": [
+      "read_evidence"
+    ],
+    "calls": [
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 371,
+            "end_line": 496,
+            "text": "def restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")",
+            "anchor_line": 371,
+            "encoding": "utf-8",
+            "symbol": "restore_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 229,
+            "end_line": 236,
+            "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+            "anchor_line": 229,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.restore_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_data/materials/production.py",
+            "blob": "2205e77b63cbd303f788184fb423f2941ba0b39c",
+            "start_line": 117,
+            "end_line": 120,
+            "text": "def load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))",
+            "anchor_line": 117,
+            "encoding": "utf-8",
+            "symbol": "load_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "load"
+        ],
+        "excluded_operations": [],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.4.1",
+        "retrieval_route": "source_search_v1",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "parser_failure_count": 0,
+        "excerpts": [],
+        "status": "insufficient_evidence",
+        "link": null,
+        "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+        "server_version": "0.4.1",
+        "retrieval_route": "strict_relationship",
+        "source_mode": "committed_snapshot"
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "nexa_train/core/training",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 297,
+            "end_line": 368,
+            "text": "def save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)",
+            "anchor_line": 297,
+            "encoding": "utf-8",
+            "symbol": "save_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 211,
+            "end_line": 227,
+            "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+            "anchor_line": 211,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "save"
+        ],
+        "excluded_operations": [
+          "load"
+        ],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.4.1",
+        "retrieval_route": "source_search_v1",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "nexa_train",
+        "status": "insufficient_evidence",
+        "reason": "No eligible source function matches the requested subject and operation.",
+        "excerpts": [],
+        "link": null,
+        "server_version": "0.4.1",
+        "retrieval_route": "source_search_v1",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    ],
+    "responses": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {
+              "listChanged": false
+            }
+          },
+          "serverInfo": {
+            "name": "Nexa_Code",
+            "version": "0.4.1"
+          },
+          "instructions": "Use read_evidence for code questions. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior."
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "tools": [
+            {
+              "name": "read_evidence",
+              "description": "Search the codebase with a natural-language question. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the configured default repository and its current HEAD unless repo or a full commit sha is supplied. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "repo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Optional registered repository name"
+                  },
+                  "sha": {
+                    "type": "string",
+                    "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$",
+                    "description": "Optional full commit SHA; defaults to HEAD resolved once per call"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "description": "Optional repository-relative directory"
+                  },
+                  "max_bytes": {
+                    "type": "integer",
+                    "minimum": 1024,
+                    "maximum": 65536
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/recovery.py\":371-496 (anchor 371, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\ndef restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")\nimplementation \"nexa_train/core/training/session.py\":229-236 (anchor 229, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )\nimplementation \"nexa_data/materials/production.py\":117-120 (anchor 117, blob 2205e77b63cbd303f788184fb423f2941ba0b39c)\ndef load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "",
+            "status": "source_evidence",
+            "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+            "excerpts": [
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/recovery.py",
+                "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+                "start_line": 371,
+                "end_line": 496,
+                "text": "def restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")",
+                "anchor_line": 371,
+                "encoding": "utf-8",
+                "symbol": "restore_training_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 229,
+                "end_line": 236,
+                "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+                "anchor_line": 229,
+                "encoding": "utf-8",
+                "symbol": "TrainingContext.restore_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_data/materials/production.py",
+                "blob": "2205e77b63cbd303f788184fb423f2941ba0b39c",
+                "start_line": 117,
+                "end_line": 120,
+                "text": "def load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))",
+                "anchor_line": 117,
+                "encoding": "utf-8",
+                "symbol": "load_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              }
+            ],
+            "requested_operations": [
+              "load"
+            ],
+            "excluded_operations": [],
+            "unmatched_terms": [],
+            "link": null,
+            "server_version": "0.4.1",
+            "retrieval_route": "source_search_v1",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+            "server_version": "0.4.1",
+            "retrieval_route": "strict_relationship",
+            "source_mode": "committed_snapshot"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence | scope \"nexa_train/core/training\"\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/checkpoint.py\":15-29 (anchor 15, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\ndef save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\nimplementation \"nexa_train/core/training/checkpoint.py\":15-29 (anchor 15, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\ndef save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\nimplementation \"nexa_train/core/training/recovery.py\":297-368 (anchor 297, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\ndef save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)\nimplementation \"nexa_train/core/training/session.py\":211-227 (anchor 211, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "nexa_train/core/training",
+            "status": "source_evidence",
+            "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+            "excerpts": [
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "start_line": 15,
+                "end_line": 29,
+                "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+                "anchor_line": 15,
+                "encoding": "utf-8",
+                "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "start_line": 15,
+                "end_line": 29,
+                "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+                "anchor_line": 15,
+                "encoding": "utf-8",
+                "symbol": "save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/recovery.py",
+                "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+                "start_line": 297,
+                "end_line": 368,
+                "text": "def save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)",
+                "anchor_line": 297,
+                "encoding": "utf-8",
+                "symbol": "save_training_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 211,
+                "end_line": 227,
+                "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+                "anchor_line": 211,
+                "encoding": "utf-8",
+                "symbol": "TrainingContext.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              }
+            ],
+            "requested_operations": [
+              "save"
+            ],
+            "excluded_operations": [
+              "load"
+            ],
+            "unmatched_terms": [],
+            "link": null,
+            "server_version": "0.4.1",
+            "retrieval_route": "source_search_v1",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence | scope \"nexa_train\"\nNo eligible source function matches the requested subject and operation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "nexa_train",
+            "status": "insufficient_evidence",
+            "reason": "No eligible source function matches the requested subject and operation.",
+            "excerpts": [],
+            "link": null,
+            "server_version": "0.4.1",
+            "retrieval_route": "source_search_v1",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "error": {
+          "code": -32602,
+          "message": "Unknown tool; use read_evidence"
+        }
+      }
+    ]
+  },
+  "B": {
+    "total_process_ms_including_startup": 721.0882090002997,
+    "server_version": "0.5.0",
+    "tools": [
+      "read_evidence"
+    ],
+    "calls": [
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 371,
+            "end_line": 496,
+            "text": "def restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")",
+            "anchor_line": 371,
+            "encoding": "utf-8",
+            "symbol": "restore_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 229,
+            "end_line": 236,
+            "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+            "anchor_line": 229,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.restore_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_data/materials/production.py",
+            "blob": "2205e77b63cbd303f788184fb423f2941ba0b39c",
+            "start_line": 117,
+            "end_line": 120,
+            "text": "def load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))",
+            "anchor_line": 117,
+            "encoding": "utf-8",
+            "symbol": "load_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "load"
+        ],
+        "excluded_operations": [],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.5.0",
+        "retrieval_route": "source_search_v2_structural",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "parser_failure_count": 0,
+        "excerpts": [],
+        "status": "insufficient_evidence",
+        "link": null,
+        "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+        "server_version": "0.5.0",
+        "retrieval_route": "strict_relationship",
+        "source_mode": "committed_snapshot"
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "nexa_train/core/training",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 297,
+            "end_line": 368,
+            "text": "def save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)",
+            "anchor_line": 297,
+            "encoding": "utf-8",
+            "symbol": "save_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 211,
+            "end_line": 227,
+            "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+            "anchor_line": 211,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "save"
+        ],
+        "excluded_operations": [
+          "load"
+        ],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.5.0",
+        "retrieval_route": "source_search_v2_structural",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "nexa_train",
+        "status": "insufficient_evidence",
+        "reason": "No eligible source function matches the requested subject and operation.",
+        "excerpts": [],
+        "link": null,
+        "server_version": "0.5.0",
+        "retrieval_route": "source_search_v2_structural",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    ],
+    "responses": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {
+              "listChanged": false
+            }
+          },
+          "serverInfo": {
+            "name": "Nexa_Code",
+            "version": "0.5.0"
+          },
+          "instructions": "Use read_evidence for code questions. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior."
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "tools": [
+            {
+              "name": "read_evidence",
+              "description": "Search the codebase with a natural-language question. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the configured default repository and its current HEAD unless repo or a full commit sha is supplied. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "repo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Optional registered repository name"
+                  },
+                  "sha": {
+                    "type": "string",
+                    "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$",
+                    "description": "Optional full commit SHA; defaults to HEAD resolved once per call"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "description": "Optional repository-relative directory"
+                  },
+                  "max_bytes": {
+                    "type": "integer",
+                    "minimum": 1024,
+                    "maximum": 65536
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/recovery.py\":371-496 (anchor 371, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\ndef restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")\nimplementation \"nexa_train/core/training/session.py\":229-236 (anchor 229, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )\nimplementation \"nexa_data/materials/production.py\":117-120 (anchor 117, blob 2205e77b63cbd303f788184fb423f2941ba0b39c)\ndef load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "",
+            "status": "source_evidence",
+            "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+            "excerpts": [
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/recovery.py",
+                "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+                "start_line": 371,
+                "end_line": 496,
+                "text": "def restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")",
+                "anchor_line": 371,
+                "encoding": "utf-8",
+                "symbol": "restore_training_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 229,
+                "end_line": 236,
+                "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+                "anchor_line": 229,
+                "encoding": "utf-8",
+                "symbol": "TrainingContext.restore_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_data/materials/production.py",
+                "blob": "2205e77b63cbd303f788184fb423f2941ba0b39c",
+                "start_line": 117,
+                "end_line": 120,
+                "text": "def load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))",
+                "anchor_line": 117,
+                "encoding": "utf-8",
+                "symbol": "load_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              }
+            ],
+            "requested_operations": [
+              "load"
+            ],
+            "excluded_operations": [],
+            "unmatched_terms": [],
+            "link": null,
+            "server_version": "0.5.0",
+            "retrieval_route": "source_search_v2_structural",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+            "server_version": "0.5.0",
+            "retrieval_route": "strict_relationship",
+            "source_mode": "committed_snapshot"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence | scope \"nexa_train/core/training\"\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/checkpoint.py\":15-29 (anchor 15, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\ndef save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\nimplementation \"nexa_train/core/training/checkpoint.py\":15-29 (anchor 15, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\ndef save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\nimplementation \"nexa_train/core/training/recovery.py\":297-368 (anchor 297, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\ndef save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)\nimplementation \"nexa_train/core/training/session.py\":211-227 (anchor 211, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "nexa_train/core/training",
+            "status": "source_evidence",
+            "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+            "excerpts": [
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "start_line": 15,
+                "end_line": 29,
+                "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+                "anchor_line": 15,
+                "encoding": "utf-8",
+                "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "start_line": 15,
+                "end_line": 29,
+                "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+                "anchor_line": 15,
+                "encoding": "utf-8",
+                "symbol": "save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/recovery.py",
+                "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+                "start_line": 297,
+                "end_line": 368,
+                "text": "def save_training_checkpoint(\n    context,\n    path,\n    model,\n    optimizer,\n    *,\n    step,\n    cursor,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n):\n    if (\n        type(step) is not int\n        or step < 0\n        or not isinstance(cursor, dict)\n        or not isinstance(identity, dict)\n        or not identity\n    ):\n        raise ValueError(\"explicit progress, cursor and experimental identity required\")\n    execution_policy = _execution_policy(context, model)\n    model, state = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    declaration = dict(\n        step=step,\n        cursor=_json_value(cursor),\n        identity=_json_value(identity),\n        policy=context.policy.recovery_identity(),\n        execution_policy=execution_policy,\n    )\n    consensus = {\n        **declaration,\n        \"path\": str(Path(path).absolute()),\n        \"strategy\": strategy.name,\n        \"scheduler\": scheduler is not None,\n        \"scaler\": scaler is not None,\n        \"contributors\": sorted(contributors),\n    }\n    if any(row != consensus for row in _gather(context, consensus)):\n        raise ValueError(\"ranks disagree on checkpoint progress or identity\")\n    optimizer_state = strategy.snapshot(optimizer, context)\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if context.primary and validate_optimizer is not None:\n        validate_optimizer(optimizer, optimizer_state)\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(state)\n    buffers = _gather(context, {key: _cpu_tree(state[key]) for key in sorted(buffer_names)})\n    extra = _gather(context, {key: _cpu_tree(value.state_dict()) for key, value in contributors.items()})\n    scales = _gather(context, _cpu_tree(scaler.state_dict()) if scaler is not None else None)\n    rngs = _gather(context, _rng(context))\n    artifact = None\n    if context.primary:\n        _commit(\n            path,\n            {\n                \"schema\": SCHEMA,\n                **declaration,\n                \"model\": _cpu_tree(state),\n                \"optimizer\": _cpu_tree(optimizer_state),\n                \"optimizer_strategy\": strategy.name,\n                \"scheduler\": _cpu_tree(scheduler.state_dict()) if scheduler is not None else None,\n                \"rng_by_rank\": rngs,\n                \"buffers_by_rank\": buffers,\n                \"contributors_by_rank\": extra,\n                \"scaler_by_rank\": scales,\n            },\n        )\n        path = Path(path)\n        artifact = CommittedCheckpoint(str(path), digest_file(path), path.stat().st_size, step)\n    return next(row for row in _gather(context, artifact) if row is not None)",
+                "anchor_line": 297,
+                "encoding": "utf-8",
+                "symbol": "save_training_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 211,
+                "end_line": 227,
+                "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+                "anchor_line": 211,
+                "encoding": "utf-8",
+                "symbol": "TrainingContext.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              }
+            ],
+            "requested_operations": [
+              "save"
+            ],
+            "excluded_operations": [
+              "load"
+            ],
+            "unmatched_terms": [],
+            "link": null,
+            "server_version": "0.5.0",
+            "retrieval_route": "source_search_v2_structural",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence | scope \"nexa_train\"\nNo eligible source function matches the requested subject and operation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "nexa_train",
+            "status": "insufficient_evidence",
+            "reason": "No eligible source function matches the requested subject and operation.",
+            "excerpts": [],
+            "link": null,
+            "server_version": "0.5.0",
+            "retrieval_route": "source_search_v2_structural",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "error": {
+          "code": -32602,
+          "message": "Unknown tool; use read_evidence"
+        }
+      }
+    ]
+  },
+  "C": {
+    "total_process_ms_including_startup": 10157.272374999593,
+    "server_version": "0.5.0",
+    "tools": [
+      "read_evidence"
+    ],
+    "calls": [
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/recovery.py",
+            "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+            "start_line": 371,
+            "end_line": 496,
+            "text": "def restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")",
+            "anchor_line": 371,
+            "encoding": "utf-8",
+            "symbol": "restore_training_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 229,
+            "end_line": 236,
+            "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+            "anchor_line": 229,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.restore_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_data/msms/utils.py",
+            "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+            "start_line": 1399,
+            "end_line": 1403,
+            "text": "    def load(self) -> Optional[Dict]:\n        if not self.checkpoint_file.exists():\n            return None\n        with open(self.checkpoint_file) as f:\n            return json.load(f)",
+            "anchor_line": 1399,
+            "encoding": "utf-8",
+            "symbol": "CheckpointManager.load",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "load"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "load"
+        ],
+        "excluded_operations": [],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.5.0",
+        "retrieval_route": "source_search_v2_hybrid",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "parser_failure_count": 0,
+        "excerpts": [],
+        "status": "insufficient_evidence",
+        "link": null,
+        "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+        "server_version": "0.5.0",
+        "retrieval_route": "strict_relationship",
+        "source_mode": "committed_snapshot"
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "nexa_train/core/training",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/checkpoint.py",
+            "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+            "start_line": 15,
+            "end_line": 29,
+            "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+            "anchor_line": 15,
+            "encoding": "utf-8",
+            "symbol": "save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 211,
+            "end_line": 227,
+            "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+            "anchor_line": 211,
+            "encoding": "utf-8",
+            "symbol": "TrainingContext.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_train/core/training/session.py",
+            "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+            "start_line": 211,
+            "end_line": 227,
+            "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+            "anchor_line": 211,
+            "encoding": "utf-8",
+            "symbol": "nexa_train.core.training.session.TrainingContext.save_checkpoint",
+            "match_terms": [
+              "checkpoint"
+            ],
+            "operations": [
+              "save"
+            ],
+            "context_truncated": false
+          }
+        ],
+        "requested_operations": [
+          "save"
+        ],
+        "excluded_operations": [
+          "load"
+        ],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.5.0",
+        "retrieval_route": "source_search_v2_hybrid",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      },
+      {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "nexa_train",
+        "status": "insufficient_evidence",
+        "reason": "No eligible source function matches the requested subject and operation.",
+        "excerpts": [],
+        "link": null,
+        "server_version": "0.5.0",
+        "retrieval_route": "source_search_v2_hybrid",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    ],
+    "responses": [
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {
+              "listChanged": false
+            }
+          },
+          "serverInfo": {
+            "name": "Nexa_Code",
+            "version": "0.5.0"
+          },
+          "instructions": "Use read_evidence for code questions. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior."
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "tools": [
+            {
+              "name": "read_evidence",
+              "description": "Search the codebase with a natural-language question. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the configured default repository and its current HEAD unless repo or a full commit sha is supplied. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "repo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Optional registered repository name"
+                  },
+                  "sha": {
+                    "type": "string",
+                    "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$",
+                    "description": "Optional full commit SHA; defaults to HEAD resolved once per call"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "description": "Optional repository-relative directory"
+                  },
+                  "max_bytes": {
+                    "type": "integer",
+                    "minimum": 1024,
+                    "maximum": 65536
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/recovery.py\":371-496 (anchor 371, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\ndef restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")\nimplementation \"nexa_train/core/training/session.py\":229-236 (anchor 229, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )\nimplementation \"nexa_data/msms/utils.py\":1399-1403 (anchor 1399, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    def load(self) -> Optional[Dict]:\n        if not self.checkpoint_file.exists():\n            return None\n        with open(self.checkpoint_file) as f:\n            return json.load(f)"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "",
+            "status": "source_evidence",
+            "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+            "excerpts": [
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/recovery.py",
+                "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+                "start_line": 371,
+                "end_line": 496,
+                "text": "def restore_training_checkpoint(\n    context,\n    artifact,\n    model,\n    optimizer,\n    *,\n    identity,\n    scheduler=None,\n    strategy=None,\n    scaler=None,\n    contributors=None,\n    parent_identity=None,\n):\n    state = read_checkpoint_state(artifact)\n    execution_policy = _execution_policy(context, model)\n    model, target = _model_state(model)\n    contributors = _contributors(contributors)\n    strategy = strategy or NativeOptimizerState()\n    if isinstance(state, dict) and state.get(\"schema\") == SCHEMA_V1:\n        if contributors or scaler is not None or list(model.buffers()):\n            raise ValueError(\"v1 checkpoint lacks required contributor/scaler/per-rank buffer state\")\n        return _restore_v1(\n            context, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy\n        )\n    required = {\n        \"schema\",\n        \"step\",\n        \"cursor\",\n        \"identity\",\n        \"policy\",\n        \"model\",\n        \"optimizer\",\n        \"optimizer_strategy\",\n        \"scheduler\",\n        \"rng_by_rank\",\n        \"buffers_by_rank\",\n        \"contributors_by_rank\",\n        \"scaler_by_rank\",\n        \"execution_policy\",\n    }\n    if not isinstance(state, dict) or set(state) != required or state[\"schema\"] != SCHEMA:\n        raise ValueError(\"unknown or incomplete checkpoint schema\")\n    if not isinstance(state[\"policy\"], dict) or state[\"policy\"].get(\"resume_mode\") not in (\n        \"exact\",\n        \"weights_only_fork\",\n    ):\n        raise ValueError(\"invalid checkpoint continuation policy\")\n    expected_identity = (\n        parent_identity\n        if context.policy.resume_mode == \"weights_only_fork\" and parent_identity is not None\n        else identity\n    )\n    if (\n        state[\"identity\"] != _json_value(expected_identity)\n        or type(state[\"step\"]) is not int\n        or state[\"step\"] != artifact.step\n    ):\n        raise ValueError(\"checkpoint experiment or progress identity differs\")\n    if (\n        not isinstance(state[\"model\"], dict)\n        or set(state[\"model\"]) != set(target)\n        or any(\n            not isinstance(state[\"model\"][key], torch.Tensor)\n            or state[\"model\"][key].shape != value.shape\n            or state[\"model\"][key].dtype != value.dtype\n            for key, value in target.items()\n        )\n    ):\n        raise ValueError(\"checkpoint model layout differs\")\n    if context.policy.resume_mode == \"weights_only_fork\":\n        if state[\"policy\"].get(\"world_size\") != context.world_size:\n            raise ValueError(\"this release qualifies only fixed-world-size forks\")\n        if not strategy.is_fresh(optimizer):\n            raise ValueError(\"weights-only fork requires a fresh optimizer\")\n        model.load_state_dict(state[\"model\"], strict=True)\n        return dict(step=0, cursor={}, mode=\"weights_only_fork\", parent_step=state[\"step\"])\n    if (\n        {key: value for key, value in state[\"policy\"].items() if key != \"resume_mode\"}\n        != {key: value for key, value in context.policy.recovery_identity().items() if key != \"resume_mode\"}\n        or state[\"execution_policy\"] != execution_policy\n        or state[\"optimizer_strategy\"] != strategy.name\n        or not isinstance(state[\"optimizer\"], dict)\n        or not {\"state\", \"param_groups\"}.issubset(state[\"optimizer\"])\n        or (state[\"scheduler\"] is None) != (scheduler is None)\n        or not isinstance(state[\"cursor\"], dict)\n    ):\n        raise ValueError(\"checkpoint recovery policy, optimizer, scheduler or rank state differs\")\n    for key in (\"rng_by_rank\", \"buffers_by_rank\", \"contributors_by_rank\", \"scaler_by_rank\"):\n        if not isinstance(state[key], list) or len(state[key]) != context.world_size:\n            raise ValueError(\"checkpoint rank state differs\")\n    for row in state[\"contributors_by_rank\"]:\n        if not isinstance(row, dict) or set(row) != set(contributors):\n            raise ValueError(\"checkpoint contributors differ\")\n    if any((row is None) != (scaler is None) for row in state[\"scaler_by_rank\"]):\n        raise ValueError(\"checkpoint scaler state differs\")\n    buffer_names = set(dict(model.named_buffers(remove_duplicate=False))) & set(target)\n    for row in state[\"buffers_by_rank\"]:\n        if (\n            not isinstance(row, dict)\n            or set(row) != buffer_names\n            or any(\n                not isinstance(value, torch.Tensor)\n                or value.shape != target[key].shape\n                or value.dtype != target[key].dtype\n                for key, value in row.items()\n            )\n        ):\n            raise ValueError(\"checkpoint per-rank buffer layout differs\")\n    local_extra = state[\"contributors_by_rank\"][context.rank]\n    validate_optimizer = getattr(strategy, \"validate\", None)\n    if validate_optimizer is not None:\n        validate_optimizer(optimizer, state[\"optimizer\"])\n    for name, value in contributors.items():\n        validate = getattr(value, \"validate_state_dict\", None)\n        if validate is not None:\n            validate(local_extra[name])\n    model.load_state_dict({**state[\"model\"], **state[\"buffers_by_rank\"][context.rank]}, strict=True)\n    strategy.restore(optimizer, state[\"optimizer\"])\n    if scheduler is not None:\n        scheduler.load_state_dict(state[\"scheduler\"])\n    if scaler is not None:\n        scaler.load_state_dict(state[\"scaler_by_rank\"][context.rank])\n    for name, value in contributors.items():\n        value.load_state_dict(local_extra[name])\n    _restore_rng(context, state[\"rng_by_rank\"][context.rank])\n    return dict(step=state[\"step\"], cursor=state[\"cursor\"], mode=\"exact\")",
+                "anchor_line": 371,
+                "encoding": "utf-8",
+                "symbol": "restore_training_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 229,
+                "end_line": 236,
+                "text": "    def restore_checkpoint(\n        self, artifact, model, optimizer, *, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import restore_training_checkpoint\n\n        return restore_training_checkpoint(\n            self, artifact, model, optimizer, identity=identity, scheduler=scheduler, strategy=strategy, **state_options\n        )",
+                "anchor_line": 229,
+                "encoding": "utf-8",
+                "symbol": "TrainingContext.restore_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_data/msms/utils.py",
+                "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+                "start_line": 1399,
+                "end_line": 1403,
+                "text": "    def load(self) -> Optional[Dict]:\n        if not self.checkpoint_file.exists():\n            return None\n        with open(self.checkpoint_file) as f:\n            return json.load(f)",
+                "anchor_line": 1399,
+                "encoding": "utf-8",
+                "symbol": "CheckpointManager.load",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "load"
+                ],
+                "context_truncated": false
+              }
+            ],
+            "requested_operations": [
+              "load"
+            ],
+            "excluded_operations": [],
+            "unmatched_terms": [],
+            "link": null,
+            "server_version": "0.5.0",
+            "retrieval_route": "source_search_v2_hybrid",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence\nCandidates were found, but the requested behavior is not proven by a test assertion linked to the implementation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [],
+            "status": "insufficient_evidence",
+            "link": null,
+            "reason": "Candidates were found, but the requested behavior is not proven by a test assertion linked to the implementation.",
+            "server_version": "0.5.0",
+            "retrieval_route": "strict_relationship",
+            "source_mode": "committed_snapshot"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence | scope \"nexa_train/core/training\"\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/checkpoint.py\":15-29 (anchor 15, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\ndef save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\nimplementation \"nexa_train/core/training/checkpoint.py\":15-29 (anchor 15, blob b50c33795e5b3a67a9ca019df350629b04b6d039)\ndef save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path\nimplementation \"nexa_train/core/training/session.py\":211-227 (anchor 211, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )\nimplementation \"nexa_train/core/training/session.py\":211-227 (anchor 211, blob 085546ad48e4f08ae4bd7af34f9aaba796831a5b)\n    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "nexa_train/core/training",
+            "status": "source_evidence",
+            "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+            "excerpts": [
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "start_line": 15,
+                "end_line": 29,
+                "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+                "anchor_line": 15,
+                "encoding": "utf-8",
+                "symbol": "nexa_train.core.training.checkpoint.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/checkpoint.py",
+                "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+                "start_line": 15,
+                "end_line": 29,
+                "text": "def save_checkpoint(state: Dict[str, Any], checkpoint_dir: str | Path, *, filename: str = \"model.pt\") -> Path:\n    checkpoint_dir = Path(checkpoint_dir)\n    checkpoint_dir.mkdir(parents=True, exist_ok=True)\n    path = checkpoint_dir / filename\n    handle = NamedTemporaryFile(dir=path.parent, prefix=f\".{path.name}.\", delete=False)\n    staged = Path(handle.name)\n    try:\n        with handle:\n            torch.save(state, handle)\n            handle.flush()\n            os.fsync(handle.fileno())\n        staged.replace(path)\n    finally:\n        staged.unlink(missing_ok=True)\n    return path",
+                "anchor_line": 15,
+                "encoding": "utf-8",
+                "symbol": "save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 211,
+                "end_line": 227,
+                "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+                "anchor_line": 211,
+                "encoding": "utf-8",
+                "symbol": "TrainingContext.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              },
+              {
+                "role": "implementation",
+                "path": "nexa_train/core/training/session.py",
+                "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+                "start_line": 211,
+                "end_line": 227,
+                "text": "    def save_checkpoint(\n        self, path, model, optimizer, *, step, cursor, identity, scheduler=None, strategy=None, **state_options\n    ):\n        from .recovery import save_training_checkpoint\n\n        return save_training_checkpoint(\n            self,\n            path,\n            model,\n            optimizer,\n            step=step,\n            cursor=cursor,\n            identity=identity,\n            scheduler=scheduler,\n            strategy=strategy,\n            **state_options,\n        )",
+                "anchor_line": 211,
+                "encoding": "utf-8",
+                "symbol": "nexa_train.core.training.session.TrainingContext.save_checkpoint",
+                "match_terms": [
+                  "checkpoint"
+                ],
+                "operations": [
+                  "save"
+                ],
+                "context_truncated": false
+              }
+            ],
+            "requested_operations": [
+              "save"
+            ],
+            "excluded_operations": [
+              "load"
+            ],
+            "unmatched_terms": [],
+            "link": null,
+            "server_version": "0.5.0",
+            "retrieval_route": "source_search_v2_hybrid",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence | scope \"nexa_train\"\nNo eligible source function matches the requested subject and operation."
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "scope": "nexa_train",
+            "status": "insufficient_evidence",
+            "reason": "No eligible source function matches the requested subject and operation.",
+            "excerpts": [],
+            "link": null,
+            "server_version": "0.5.0",
+            "retrieval_route": "source_search_v2_hybrid",
+            "source_mode": "committed_snapshot",
+            "runtime_verified": false,
+            "test_relationship_verified": false,
+            "coverage_complete": false
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "error": {
+          "code": -32602,
+          "message": "Unknown tool; use read_evidence"
+        }
+      }
+    ]
+  }
+}

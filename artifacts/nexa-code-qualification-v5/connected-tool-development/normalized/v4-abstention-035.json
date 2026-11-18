@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 99,
+      "line_start": 61,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def send(self, alert: Alert) -> None:\n        color_map = {\n            AlertSeverity.INFO: \"#36a64f\",\n            AlertSeverity.WARNING: \"#ffcc00\",\n            AlertSeverity.ERROR: \"#ff0000\",\n            AlertSeverity.CRITICAL: \"#7b00ff\",\n        }\n\n        payload = {\n            \"text\": f\"*{alert.severity.value}*: {alert.title}\",\n            \"attachments\": [\n                {\n                    \"color\": color_map.get(alert.severity, \"#cccccc\"),\n                    \"fields\": [\n                        {\"title\": \"Source\", \"value\": alert.source, \"short\": True},\n                        {\"title\": \"Time\", \"value\": alert.timestamp, \"short\": True},\n                        {\"title\": \"Message\", \"value\": alert.message, \"short\": False},\n                    ],\n                    \"footer\": \"NexaCompute Alert System\",\n                }\n            ],\n        }\n\n        # Add metadata as fields if present\n        if alert.metadata:\n            fields = payload[\"attachments\"][0][\"fields\"]  # type: ignore\n            for k, v in alert.metadata.items():\n                fields.append({\"title\": k, \"value\": str(v), \"short\": True})\n\n        try:\n            retry_call(\n                requests.post,\n                self.webhook_url,\n                json=payload,\n                policy=self._retry_policy,\n                timeout=10,\n            )\n        except Exception as exc:\n            LOGGER.error(\"failed_to_send_slack_alert\", extra={\"error\": str(exc)})"
+    },
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 99,
+      "line_start": 61,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def send(self, alert: Alert) -> None:\n        color_map = {\n            AlertSeverity.INFO: \"#36a64f\",\n            AlertSeverity.WARNING: \"#ffcc00\",\n            AlertSeverity.ERROR: \"#ff0000\",\n            AlertSeverity.CRITICAL: \"#7b00ff\",\n        }\n\n        payload = {\n            \"text\": f\"*{alert.severity.value}*: {alert.title}\",\n            \"attachments\": [\n                {\n                    \"color\": color_map.get(alert.severity, \"#cccccc\"),\n                    \"fields\": [\n                        {\"title\": \"Source\", \"value\": alert.source, \"short\": True},\n                        {\"title\": \"Time\", \"value\": alert.timestamp, \"short\": True},\n                        {\"title\": \"Message\", \"value\": alert.message, \"short\": False},\n                    ],\n                    \"footer\": \"NexaCompute Alert System\",\n                }\n            ],\n        }\n\n        # Add metadata as fields if present\n        if alert.metadata:\n            fields = payload[\"attachments\"][0][\"fields\"]  # type: ignore\n            for k, v in alert.metadata.items():\n                fields.append({\"title\": k, \"value\": str(v), \"short\": True})\n\n        try:\n            retry_call(\n                requests.post,\n                self.webhook_url,\n                json=payload,\n                policy=self._retry_policy,\n                timeout=10,\n            )\n        except Exception as exc:\n            LOGGER.error(\"failed_to_send_slack_alert\", extra={\"error\": str(exc)})"
+    },
+    {
+      "git_blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+      "line_end": 251,
+      "line_start": 230,
+      "path": "nexa_compute/clients/openrouter.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _raise_for_status(self, response: requests.Response) -> None:\n        retry_after = response.headers.get(\"Retry-After\")\n        retry_after_value: Optional[float] = None\n        if retry_after is not None:\n            try:\n                retry_after_value = float(retry_after)\n            except ValueError:\n                retry_after_value = None\n\n        status = response.status_code\n        body = response.text\n\n        if status == 429 or 500 <= status < 600:\n            raise OpenRouterTransientError(\n                f\"OpenRouter transient failure {status}: {body}\",\n                retry_after=retry_after_value,\n            )\n\n        if 400 <= status < 500:\n            raise OpenRouterFatalError(f\"OpenRouter request failed {status}: {body}\")\n\n        response.raise_for_status()"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

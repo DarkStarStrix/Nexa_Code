@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+      "line_end": 74,
+      "line_start": 41,
+      "path": "nexa_data/distill/utils/texttools.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def chunk_text(\n    text: str,\n    *,\n    max_tokens: int,\n    overlap_tokens: int = 0,\n    model: str = DEFAULT_MODEL,\n) -> List[str]:\n    \"\"\"Split ``text`` into approximate token chunks for teacher prompts.\"\"\"\n\n    if max_tokens <= 0:\n        raise ValueError(\"max_tokens must be positive\")\n    if overlap_tokens < 0:\n        raise ValueError(\"overlap_tokens must be non-negative\")\n\n    normalized = normalize_whitespace(text)\n    if not normalized:\n        return []\n\n    if tiktoken is None:\n        approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR\n        stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)\n        return [normalized[i : i + approx_chunk_chars] for i in range(0, len(normalized), stride)]\n\n    encoding = tiktoken.get_encoding(\"cl100k_base\")\n    tokens = encoding.encode(normalized)\n    chunks: List[str] = []\n    start = 0\n    stride = max(1, max_tokens - overlap_tokens)\n    while start < len(tokens):\n        end = min(len(tokens), start + max_tokens)\n        chunk = encoding.decode(tokens[start:end])\n        chunks.append(chunk)\n        start += stride\n    return chunks"
+    },
+    {
+      "git_blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+      "line_end": 113,
+      "line_start": 48,
+      "path": "nexa_train/adapters/llm/data.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "        capsule = json.loads(capsule_path.read_text()) if capsule_path.exists() else {}\n        creation_parent = capsule.get(\"scientific_metadata\", {}).get(\"prepared_creation_parent_sha256\")\n        if creation_parent:\n            creation = self._checked_ready(run_root / \"receipts/prepared_creation\", \"nexa.prepared_creation.v1\")\n            parent_path = run_root / \"inputs/parent_prepared_manifest.json\"\n            parent = json.loads(parent_path.read_text())\n            parent_train = next(row for row in parent[\"files\"] if row[\"path\"] == \"train.tokens.u32\")\n            if (\n                creation.get(\"capsule_sha256\") != self._checked_digest(capsule_path)\n                or creation.get(\"environment_sha256\")\n                != self._checked_digest(run_root / \"receipts/environment/manifest.json\")\n                or creation.get(\"prepared_manifest_sha256\") != self._checked_digest(root / \"manifest.json\")\n                or creation.get(\"raw_manifest_sha256\") != manifest.get(\"raw_sha256\")\n                or creation.get(\"raw_manifest_sha256\") != self._checked_digest(run_root / \"verified-inputs.json\")\n                or creation.get(\"parent_prepared_manifest_sha256\") != creation_parent\n                or self._checked_digest(parent_path) != creation_parent\n                or creation.get(\"verified_prefix_sha256\") != parent_train[\"sha256\"]\n                or creation.get(\"durable_payloads_verified\") is not True\n                or creation.get(\"prepared_root\") != str(root.resolve())\n            ):\n                raise ValueError(\"created prepared lineage does not match this capsule/environment/parent\")\n            self._checked_ready(run_root / \"receipts/environment\", \"nexa.environment.v1\")\n        elif (recovery_root / \".phase_ready\").exists():\n            capsule = json.loads((run_root / \"capsule/experiment.json\").read_text())\n            attestation = self._checked_ready(recovery_root, \"nexa.prepared_recovery.v1\")\n            parent_sha = capsule.get(\"scientific_metadata\", {}).get(\"durable_recovery_parent_sha256\")\n            if (\n                not parent_sha\n                or root.resolve() != (run_root / \"inputs/prepared\").resolve()\n                or attestation[\"parent_sha256\"] != parent_sha\n                or attestation[\"prepared_manifest_sha256\"] != self._checked_digest(root / \"manifest.json\")\n                or attestation[\"historical_raw_sha256\"] != manifest[\"raw_sha256\"]\n                or attestation[\"environment_sha256\"]\n                != self._checked_digest(run_root / \"receipts/environment/manifest.json\")\n            ):\n                raise ValueError(\"recovered prepared lineage does not match this capsule\")\n            self._checked_ready(run_root / \"receipts/environment\", \"nexa.environment.v1\")\n        else:\n            raw_source = manifest.get(\"raw_source_run\")\n            if raw_source:\n                capsule = json.loads((run_root / \"capsule/experiment.json\").read_text())\n                source_run = Path(raw_source).resolve()\n                source_run.relative_to(Path(capsule[\"persistent_root\"]).resolve())\n                if str(source_run / \"inputs\") not in capsule.get(\"read_only_roots\", []):\n                    raise ValueError(\"pilot raw inputs require an explicit read-only mount\")\n                references = [\n                    entry\n                    for entry in capsule.get(\"inputs\", [])\n                    if entry.get(\"role\") == \"raw_manifest\"\n                    and entry.get(\"uri\") == \"file://\" + str(source_run / \"inputs/raw/manifest.json\")\n                    and entry.get(\"sha256\") == manifest[\"raw_sha256\"]\n                ]\n                if len(references) != 1:\n                    raise ValueError(\"pilot raw inputs require one pinned capsule manifest\")\n            raw = self._checked_ready(source_run / \"inputs/raw\", \"nexa.raw_inputs.v1\")\n            self._checked_ready(source_run / \"receipts/environment\", \"nexa.environment.v1\")\n            if source_run != run_root:\n                self._checked_ready(run_root / \"receipts/environment\", \"nexa.environment.v1\")\n            if manifest[\"raw_sha256\"] != self._checked_digest(source_run / \"inputs/raw/manifest.json\") or raw[\n                \"environment_sha256\"\n            ] != self._checked_digest(source_run / \"receipts/environment/manifest.json\"):\n                raise ValueError(\"prepared inputs have stale raw/environment lineage\")\n        if manifest[\"tokenizer\"][\"vocab_size\"] != vocab_size:\n            raise ValueError(\"prepared tokenizer vocabulary does not match model\")\n        if manifest[\"packing\"] != \"uint32_little_endian_contiguous_next_token_with_one_token_overlap\":\n            raise ValueError(\"unsupported prepared packing contract\")"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

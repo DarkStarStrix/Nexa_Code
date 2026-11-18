@@ -1,0 +1,11 @@
+# Bounded owner-pool selection trials: rejected
+
+Neither trial improves V5 complete coverage beyond 4/8; all three V5 controls still abstain. The accepted isolated development baseline remains the real-mapping candidate, not either source version here. Installed source is unchanged.
+
+Trial one chooses the first test and first source from the first six lexical passages instead of requiring them to occupy the first two positions. It preserves the common-directory constraint and existing anchor scorer. It recovers the citation test but picks the citation-marker detector at lines 51-62 rather than the actual filtering decision at line 77. The 81-observation regression preserves earlier hits, but the 76-observation whole/stress replay loses old-manifest-direct. Reject this trial.
+
+Trial two compares only pairs whose shared directory is explicitly named by a question-word prefix, requires a unique best score from test-name and source-body overlap, and retains the old leading-two fallback. It still produces 4/8, 3/3 controls and one wrong static pair on V5. No broad regression replay was performed because there was no quality gain. This is not adopted either. The prefix and overlap heuristics do not establish semantic relationships; they are insufficient grounds for source promotion.
+
+V5 trial p95 was 87.6 ms for trial one and 88.8 ms for trial two. These are separately timed development trials, not controlled speedups. The original independent qualification is preserved separately as 1/8. Candidate sources were kept separate from the live installation. Corpus SHA 0671b821283ee2303c9cfcb250e1c27a05a61495; real 544,677-line corpus only. No synthetic fixtures, index rebuild, workloads, CI or PR.
+
+Next work should strengthen actual test-to-source connections for compatibility imports and assertion fields, rather than expanding a directory-coincidence heuristic. Trace the test-local build_record import through nexa_workspace.distill.to_sft to the canonical module, and bind the asserted metadata field to its returned dictionary expression. For citation filtering, trace apply_filters to basic_filters and the no_citations decision instead of choosing the closest detector. Both trials and their failures remain preserved. Goal remains active and incomplete.

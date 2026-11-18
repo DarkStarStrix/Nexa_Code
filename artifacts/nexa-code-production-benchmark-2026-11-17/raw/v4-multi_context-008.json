@@ -1,0 +1,65 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/classification_metrics.py\":79-80 (anchor 79, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef compute_metrics(names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n    return DEFAULT_REGISTRY.compute(names, outputs, targets)\nimplementation \"nexa_evals/llm/analyze_results.py\":67-89 (anchor 67, blob 8d6c02f3bb910a468246f1bba1be59487def212b)\ndef compute_metrics(merged: pd.DataFrame) -> Dict[str, object]:\n    per_model = merged.groupby(\"model_id\")[METRIC_COLUMNS + [\"overall_score\"]].mean().reset_index()\n    per_domain = merged.groupby([\"model_id\", \"domain\"])[METRIC_COLUMNS].mean().reset_index()\n    per_task = merged.groupby([\"model_id\", \"task_type\"])[METRIC_COLUMNS].mean().reset_index()\n    counts = merged.groupby(\"model_id\")[\"id\"].count().reset_index(name=\"prompt_count\")\n\n    truncation_stats = {}\n    if \"is_truncated\" in merged.columns:\n        truncation_by_model = merged.groupby(\"model_id\")[\"is_truncated\"].agg([\"sum\", \"count\"]).reset_index()\n        truncation_by_model[\"truncation_rate\"] = (\n            truncation_by_model[\"sum\"] / truncation_by_model[\"count\"] * 100\n        ).round(1)\n        truncation_stats = truncation_by_model.rename(\n            columns={\"sum\": \"truncated_count\", \"count\": \"total_count\"}\n        ).to_dict(orient=\"records\")\n\n    return {\n        \"per_model\": per_model.to_dict(orient=\"records\"),\n        \"per_domain\": per_domain.to_dict(orient=\"records\"),\n        \"per_task_type\": per_task.to_dict(orient=\"records\"),\n        \"counts\": counts.to_dict(orient=\"records\"),\n        \"truncation_stats\": truncation_stats,\n    }"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 79,
+        "end_line": 80,
+        "text": "def compute_metrics(names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n    return DEFAULT_REGISTRY.compute(names, outputs, targets)",
+        "anchor_line": 79,
+        "encoding": "utf-8",
+        "symbol": "compute_metrics",
+        "match_terms": [
+          "classification",
+          "default",
+          "metric",
+          "name",
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/analyze_results.py",
+        "blob": "8d6c02f3bb910a468246f1bba1be59487def212b",
+        "start_line": 67,
+        "end_line": 89,
+        "text": "def compute_metrics(merged: pd.DataFrame) -> Dict[str, object]:\n    per_model = merged.groupby(\"model_id\")[METRIC_COLUMNS + [\"overall_score\"]].mean().reset_index()\n    per_domain = merged.groupby([\"model_id\", \"domain\"])[METRIC_COLUMNS].mean().reset_index()\n    per_task = merged.groupby([\"model_id\", \"task_type\"])[METRIC_COLUMNS].mean().reset_index()\n    counts = merged.groupby(\"model_id\")[\"id\"].count().reset_index(name=\"prompt_count\")\n\n    truncation_stats = {}\n    if \"is_truncated\" in merged.columns:\n        truncation_by_model = merged.groupby(\"model_id\")[\"is_truncated\"].agg([\"sum\", \"count\"]).reset_index()\n        truncation_by_model[\"truncation_rate\"] = (\n            truncation_by_model[\"sum\"] / truncation_by_model[\"count\"] * 100\n        ).round(1)\n        truncation_stats = truncation_by_model.rename(\n            columns={\"sum\": \"truncated_count\", \"count\": \"total_count\"}\n        ).to_dict(orient=\"records\")\n\n    return {\n        \"per_model\": per_model.to_dict(orient=\"records\"),\n        \"per_domain\": per_domain.to_dict(orient=\"records\"),\n        \"per_task_type\": per_task.to_dict(orient=\"records\"),\n        \"counts\": counts.to_dict(orient=\"records\"),\n        \"truncation_stats\": truncation_stats,\n    }",
+        "anchor_line": 67,
+        "encoding": "utf-8",
+        "symbol": "compute_metrics",
+        "match_terms": [
+          "metric",
+          "name"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

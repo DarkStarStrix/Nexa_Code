@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/metrics.py\":62-65 (anchor 62, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)\nimplementation \"nexa_evals/core/runner.py\":216-235 (anchor 216, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\ndef run_protocol(\n    spec: EvalProtocolRunSpec, task: Any, scorer: Any, *, config: Mapping[str, Any] | None = None\n) -> EvaluationResult:\n    \"\"\"Run acquisition, assessment, declared aggregation, and sealing.\"\"\"\n    acquired = acquire_protocol(spec, task, config=config)\n    assessed = assess_protocol(spec, acquired, scorer, config=config)\n    estimates: dict[str, Any] = {}\n    for declaration in spec.protocol.protocol.metrics:\n        name = str(declaration[\"name\"])\n        metric = MetricDefinition(\n            name,\n            str(declaration.get(\"quantity\", name)),\n            str(declaration.get(\"reduction\", \"mean\")),\n            units=declaration.get(\"units\"),\n            statistical_unit=str(declaration.get(\"statistical_unit\", \"observation\")),\n        )\n        estimates[name] = aggregate(metric, assessed.measurements).__dict__\n    return seal_protocol_result(\n        spec, assessed, estimates, population_id=str(spec.protocol.protocol.population.get(\"id\", \"unknown\"))\n    )\nimplementation \"nexa_compute/core/classification_metrics.py\":79-80 (anchor 79, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef compute_metrics(names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n    return DEFAULT_REGISTRY.compute(names, outputs, targets)\nimplementation \"nexa_train/materials/backend.py\":3838-3872 (anchor 3838, blob ddafbfa51c78873a258808467394d8282c8c3415)\ndef _loss_group_gradient_metrics(\n    loss_groups: dict[str, Any],\n    parameters: list[Any],\n    *,\n    torch: Any,\n) -> dict[str, float]:\n    \"\"\"Measure objective-group gradients without mutating accumulated parameter gradients.\"\"\"\n\n    norms: dict[str, float] = {}\n    for name in (\"generator\", \"critic\", \"static_guardrail\", \"rollout\"):\n        group_loss = loss_groups.get(name)\n        if group_loss is None or not bool(getattr(group_loss, \"requires_grad\", False)):\n            norms[name] = 0.0\n            continue\n        gradients = torch.autograd.grad(\n            group_loss,\n            parameters,\n            retain_graph=True,\n            allow_unused=True,\n        )\n        squared_norm = sum(\n            float(gradient.detach().float().pow(2).sum().cpu()) for gradient in gradients if gradient is not None\n        )\n        norms[name] = squared_norm**0.5\n    denominator = max(sum(norms.values()), 1e-12)\n    return {\n        \"diff_generator_gradient_norm\": norms[\"generator\"],\n        \"diff_critic_gradient_norm\": norms[\"critic\"],\n        \"diff_static_guardrail_gradient_norm\": norms[\"static_guardrail\"],\n        \"diff_rollout_gradient_norm\": norms[\"rollout\"],\n        \"diff_generator_gradient_fraction\": norms[\"generator\"] / denominator,\n        \"diff_critic_gradient_fraction\": norms[\"critic\"] / denominator,\n        \"diff_static_guardrail_gradient_fraction\": norms[\"static_guardrail\"] / denominator,\n        \"diff_rollout_gradient_fraction\": norms[\"rollout\"] / denominator,\n    }"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 62,
+        "end_line": 65,
+        "text": "    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)",
+        "anchor_line": 62,
+        "encoding": "utf-8",
+        "symbol": "ProtocolMetricRegistry.__init__",
+        "match_terms": [
+          "metric",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/runner.py",
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "start_line": 216,
+        "end_line": 235,
+        "text": "def run_protocol(\n    spec: EvalProtocolRunSpec, task: Any, scorer: Any, *, config: Mapping[str, Any] | None = None\n) -> EvaluationResult:\n    \"\"\"Run acquisition, assessment, declared aggregation, and sealing.\"\"\"\n    acquired = acquire_protocol(spec, task, config=config)\n    assessed = assess_protocol(spec, acquired, scorer, config=config)\n    estimates: dict[str, Any] = {}\n    for declaration in spec.protocol.protocol.metrics:\n        name = str(declaration[\"name\"])\n        metric = MetricDefinition(\n            name,\n            str(declaration.get(\"quantity\", name)),\n            str(declaration.get(\"reduction\", \"mean\")),\n            units=declaration.get(\"units\"),\n            statistical_unit=str(declaration.get(\"statistical_unit\", \"observation\")),\n        )\n        estimates[name] = aggregate(metric, assessed.measurements).__dict__\n    return seal_protocol_result(\n        spec, assessed, estimates, population_id=str(spec.protocol.protocol.population.get(\"id\", \"unknown\"))\n    )",
+        "anchor_line": 216,
+        "encoding": "utf-8",
+        "symbol": "run_protocol",
+        "match_terms": [
+          "declaration",
+          "metric",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 79,
+        "end_line": 80,
+        "text": "def compute_metrics(names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n    return DEFAULT_REGISTRY.compute(names, outputs, targets)",
+        "anchor_line": 79,
+        "encoding": "utf-8",
+        "symbol": "compute_metrics",
+        "match_terms": [
+          "default",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/backend.py",
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "start_line": 3838,
+        "end_line": 3872,
+        "text": "def _loss_group_gradient_metrics(\n    loss_groups: dict[str, Any],\n    parameters: list[Any],\n    *,\n    torch: Any,\n) -> dict[str, float]:\n    \"\"\"Measure objective-group gradients without mutating accumulated parameter gradients.\"\"\"\n\n    norms: dict[str, float] = {}\n    for name in (\"generator\", \"critic\", \"static_guardrail\", \"rollout\"):\n        group_loss = loss_groups.get(name)\n        if group_loss is None or not bool(getattr(group_loss, \"requires_grad\", False)):\n            norms[name] = 0.0\n            continue\n        gradients = torch.autograd.grad(\n            group_loss,\n            parameters,\n            retain_graph=True,\n            allow_unused=True,\n        )\n        squared_norm = sum(\n            float(gradient.detach().float().pow(2).sum().cpu()) for gradient in gradients if gradient is not None\n        )\n        norms[name] = squared_norm**0.5\n    denominator = max(sum(norms.values()), 1e-12)\n    return {\n        \"diff_generator_gradient_norm\": norms[\"generator\"],\n        \"diff_critic_gradient_norm\": norms[\"critic\"],\n        \"diff_static_guardrail_gradient_norm\": norms[\"static_guardrail\"],\n        \"diff_rollout_gradient_norm\": norms[\"rollout\"],\n        \"diff_generator_gradient_fraction\": norms[\"generator\"] / denominator,\n        \"diff_critic_gradient_fraction\": norms[\"critic\"] / denominator,\n        \"diff_static_guardrail_gradient_fraction\": norms[\"static_guardrail\"] / denominator,\n        \"diff_rollout_gradient_fraction\": norms[\"rollout\"] / denominator,\n    }",
+        "anchor_line": 3838,
+        "encoding": "utf-8",
+        "symbol": "_loss_group_gradient_metrics",
+        "match_terms": [
+          "denominator",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

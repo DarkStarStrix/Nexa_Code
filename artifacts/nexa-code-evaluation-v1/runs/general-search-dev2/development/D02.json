@@ -1,0 +1,104 @@
+{
+  "id": "D02",
+  "question": "How does checkpoint restoration work?",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 2096.202,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_models/core/checkpoints.py",
+        "blob": "485692c509a6fbdb3e5754327aea0fc5561dd5ad",
+        "start_line": 21,
+        "end_line": 38,
+        "text": "    # Security fix (CWE-502): weights_only=True prevents arbitrary code\n    # execution from malicious pickle payloads inside checkpoint files.\n    # Nexa_Mat checkpoints are plain dicts of tensors, so this is safe.\n    payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n    if not isinstance(payload, dict):\n        raise ValueError(f\"Nexa_Mat checkpoint payload must be a mapping: {path}\")\n    if expected_model_architecture is not None:\n        declared_architecture = checkpoint_model_architecture(payload)\n        if declared_architecture is None:\n            raise ValueError(\n                \"Nexa_Mat checkpoint does not declare its model architecture: \"\n                f\"path={path} expected={expected_model_architecture}\"\n            )\n        if declared_architecture != expected_model_architecture:\n            raise ValueError(\n                \"Nexa_Mat checkpoint architecture mismatch: \"\n                f\"path={path} expected={expected_model_architecture} declared={declared_architecture}\"\n            )",
+        "anchor_line": 21,
+        "encoding": "utf-8",
+        "symbol": "load_model_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/production.py",
+        "blob": "2205e77b63cbd303f788184fb423f2941ba0b39c",
+        "start_line": 117,
+        "end_line": 120,
+        "text": "def load_checkpoint(path: Path) -> dict[str, Any] | None:\n    if not path.exists():\n        return None\n    return json.loads(path.read_text(encoding=\"utf-8\"))",
+        "anchor_line": 117,
+        "encoding": "utf-8",
+        "symbol": "load_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/serving/capabilities.py",
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "start_line": 92,
+        "end_line": 103,
+        "text": "def _load_checkpoint_metadata(checkpoint_path: Path) -> dict[str, Any]:\n    # Security fix (CWE-502): use weights_only=True to prevent arbitrary code\n    # execution via malicious pickle payloads embedded in checkpoint files.\n    # This function only reads metadata (plain dicts), so weights_only=True is\n    # safe and sufficient here.\n    try:\n        payload = torch.load(checkpoint_path, map_location=\"cpu\", weights_only=True)\n    except Exception:\n        return {}\n    if isinstance(payload, dict):\n        return payload\n    return {}",
+        "anchor_line": 92,
+        "encoding": "utf-8",
+        "symbol": "_load_checkpoint_metadata",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/pipeline.py",
+        "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+        "start_line": 550,
+        "end_line": 572,
+        "text": "    def _resolve_resume_checkpoint(\n        self,\n        resume_flag: bool | str | Path | None,\n        run_dir: Path,\n    ) -> Optional[Path]:\n        configured = self.config.training.checkpoint.resume_from\n        if resume_flag is False and configured:\n            raise ValueError(\"explicit fresh training conflicts with configured required resume\")\n        if resume_flag is None:\n            resume_flag = configured\n        if not resume_flag:\n            return None\n        path: Optional[Path]\n        if resume_flag is True:\n            path = self._latest_checkpoint()\n        else:\n            candidate = Path(resume_flag)\n            if not candidate.is_absolute():\n                candidate = (run_dir / candidate).resolve()\n            path = candidate\n        if path is None or not path.is_file():\n            raise FileNotFoundError(f\"required resume checkpoint missing: {path}\")\n        return path",
+        "anchor_line": 550,
+        "encoding": "utf-8",
+        "symbol": "TrainingPipeline._resolve_resume_checkpoint",
+        "match_terms": [
+          "checkpoint"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

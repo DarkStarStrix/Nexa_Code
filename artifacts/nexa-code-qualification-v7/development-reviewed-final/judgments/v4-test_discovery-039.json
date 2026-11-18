@@ -1,0 +1,190 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 48,
+        "line_start": 43,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-039",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 43,
+            "literal_anchors": [
+              "@pytest.mark.parametrize(\"reduction\", [\"rate\", \"weighted_mean\"])",
+              "@pytest.mark.parametrize(\"unit\", [\"observation\", \"group\"])",
+              "def test_zero_weight_units_cannot_make_a_valid_rate_bootstrap_fail(reduction, unit):"
+            ],
+            "path": "tests/evals/test_bootstrap_estimators.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "e669d381ccdb0ea539c5d32983225e982937769a31b1cc7dcbe6b69ccceb3854",
+            "symbols": [
+              {
+                "line_end": 48,
+                "line_start": 45,
+                "symbol": "test_zero_weight_units_cannot_make_a_valid_rate_bootstrap_fail"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "The body identifies the zero-weight regression and constant result, but both parametrization decorators are omitted, leaving rate/weighted_mean and observation/group coverage unspecified.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 43,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "Two parametrizations and result(value,lower,upper)==(2,2,2)."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 48,
+        "line_start": 43,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 48,
+        "line_start": 43,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "35c6c0ca3f59819bf68c2fca03e1c8e8a097d1cd2b6ed3dec6e3b74775e3c8bd",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "ef341828eb641f3ed2bf31ad37c134fd2df1b4fc9713cfbe1128df3bef7f68a2",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 45,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 43,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 45,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 43,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e8618804008c3e2d21ffcf18a5048953d88130ed72452a6a6dc78e70ad872ba8",
+        "state": "pass"
+      },
+      "passage_sha256": "261261f7bdf2f5bd5a5fa44e343c2bcc8176058650d73e7ba6e463061f9f6fa0",
+      "relevance": {
+        "reason": "The body identifies the zero-weight regression and constant result, but both parametrization decorators are omitted, leaving rate/weighted_mean and observation/group coverage unspecified. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 45,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          },
+          {
+            "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+            "line_end": 48,
+            "line_start": 43,
+            "path": "tests/evals/test_bootstrap_estimators.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "The body identifies the zero-weight regression and constant result, but both parametrization decorators are omitted, leaving rate/weighted_mean and observation/group coverage unspecified.",
+    "source_refs": [
+      {
+        "git_blob": "ebc87b78e17ee4f4eac1c9131e2bc4e6977a26f8",
+        "line_end": 48,
+        "line_start": 43,
+        "path": "tests/evals/test_bootstrap_estimators.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "b21472afa39e2035aead1e2cad7229cb1d9f83ffd2163db9b66a5603aab7022e",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

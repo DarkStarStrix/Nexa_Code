@@ -1,0 +1,1071 @@
+{
+  "case_id": "v4-behavior-008",
+  "category": "behavior",
+  "primary_state": "pass",
+  "abstention_required": false,
+  "trace": {
+    "operations": [],
+    "topics": [
+      "call",
+      "elapse",
+      "half",
+      "limit",
+      "number",
+      "once",
+      "open",
+      "timeout",
+      "trial"
+    ],
+    "identifiers": [
+      "recovery_timeout"
+    ],
+    "known_identifiers": [],
+    "discovery": [
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker",
+        "start": 15,
+        "end": 18
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "start": 331,
+        "end": 334
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 126,
+        "end": 131
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "start": 345,
+        "end": 350
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "start": 353,
+        "end": 358
+      },
+      {
+        "path": "tests/test_resilience.py",
+        "name": "test_circuit_breaker_transitions",
+        "start": 32,
+        "end": 39
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "start": 337,
+        "end": 342
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 31,
+        "end": 38
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_half_open_trial_limit",
+        "start": 369,
+        "end": 374
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_half_open_trial_limit",
+        "start": 368,
+        "end": 374
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 31,
+        "end": 38
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_half_open_max_calls",
+        "start": 320,
+        "end": 322
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 126,
+        "end": 131
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request._call",
+        "start": 162,
+        "end": 206
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker",
+        "start": 15,
+        "end": 18
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "start": 330,
+        "end": 334
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.__post_init__",
+        "start": 20,
+        "end": 27
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "start": 336,
+        "end": 342
+      },
+      {
+        "path": "scripts/ssb/run_ssb_tuning_pilot.py",
+        "name": "run_trial",
+        "start": 624,
+        "end": 631
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "start": 344,
+        "end": 350
+      },
+      {
+        "path": "nexa_compute/core/timeout.py",
+        "name": "execution_timeout",
+        "start": 34,
+        "end": 39
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "start": 352,
+        "end": 358
+      },
+      {
+        "path": "nexa_inference/core/bridge_benchmark.py",
+        "name": "chat_request",
+        "start": 98,
+        "end": 105
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once",
+        "start": 193,
+        "end": 227
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_allowed_only_batch",
+        "start": 2214,
+        "end": 2221
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection",
+        "start": 196,
+        "end": 219
+      },
+      {
+        "path": "nexa_infra/pod/protocol/job.py",
+        "name": "JobDescriptor.timeout",
+        "start": 91,
+        "end": 93
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.__init__",
+        "start": 199,
+        "end": 202
+      },
+      {
+        "path": "scripts/ssb/run_ssb_tuning_pilot.py",
+        "name": "main",
+        "start": 780,
+        "end": 787
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.request",
+        "start": 204,
+        "end": 206
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig",
+        "start": 50,
+        "end": 55
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.getresponse",
+        "start": 208,
+        "end": 209
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker._trip",
+        "start": 59,
+        "end": 62
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.read",
+        "start": 211,
+        "end": 216
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/infra/workers/registry.py",
+        "name": "WorkerRegistry._is_alive",
+        "start": 168,
+        "end": 169
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.close",
+        "start": 218,
+        "end": 219
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_success",
+        "start": 44,
+        "end": 46
+      },
+      {
+        "path": "nexa_compute/core/timeout.py",
+        "name": "ExecutionTimeoutError",
+        "start": 11,
+        "end": 12
+      },
+      {
+        "path": "nexa_data/scripts/build_nexasci_pmc_oa_source.py",
+        "name": "open_url",
+        "start": 76,
+        "end": 77
+      },
+      {
+        "path": "scripts/repo/audit_rings.py",
+        "name": "_is_write_open",
+        "start": 231,
+        "end": 235
+      },
+      {
+        "path": "nexa_compute/core/timeout.py",
+        "name": "execution_timeout._handler",
+        "start": 24,
+        "end": 25
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "ResearchState.remaining_seconds",
+        "start": 254,
+        "end": 261
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterError",
+        "start": 22,
+        "end": 23
+      },
+      {
+        "path": "nexa_evals/adapters/llm/tasks.py",
+        "name": "register_tasks",
+        "start": 90,
+        "end": 100
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError",
+        "start": 26,
+        "end": 31
+      },
+      {
+        "path": "nexa_evals/adapters/materials/tasks.py",
+        "name": "register_tasks",
+        "start": 449,
+        "end": 456
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError.__init__",
+        "start": 29,
+        "end": 31
+      },
+      {
+        "path": "nexa_evals/adapters/msms/tasks.py",
+        "name": "register_tasks",
+        "start": 312,
+        "end": 317
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterFatalError",
+        "start": 34,
+        "end": 35
+      },
+      {
+        "path": "nexa_inference/control/controller.py",
+        "name": "LocalToolClient.call",
+        "start": 63,
+        "end": 70
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.__post_init__",
+        "start": 56,
+        "end": 57
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreakerOpenError",
+        "start": 9,
+        "end": 10
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.resolved_api_key",
+        "start": 59,
+        "end": 67
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "ResearchState.admit",
+        "start": 215,
+        "end": 219
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterRequest",
+        "start": 71,
+        "end": 78
+      },
+      {
+        "path": "projects/nexa_mol/run_information_limit.py",
+        "name": "main.execute",
+        "start": 147,
+        "end": 152
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterUsage",
+        "start": 82,
+        "end": 90
+      },
+      {
+        "path": "nexa_compute/research/services/openrouter_client.py",
+        "name": "OpenRouterClient.chat",
+        "start": 95,
+        "end": 102
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterUsage.total_tokens",
+        "start": 89,
+        "end": 90
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "ResearchState.complete",
+        "start": 222,
+        "end": 225
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterResponse",
+        "start": 94,
+        "end": 103
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_failure",
+        "start": 50,
+        "end": 56
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient",
+        "start": 106,
+        "end": 267
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_lemat_assignment_score_adjustment",
+        "start": 3358,
+        "end": 3365
+      },
+      {
+        "path": "nexa_inference/core/bridge_benchmark.py",
+        "name": "main",
+        "start": 164,
+        "end": 171
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.close",
+        "start": 133,
+        "end": 136
+      },
+      {
+        "path": "nexa_data/tool_protocol/generate_episodes.py",
+        "name": "EpisodeGenerator._build_python_error_repair",
+        "start": 558,
+        "end": 565
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.generate",
+        "start": 138,
+        "end": 151
+      },
+      {
+        "path": "nexa_data/materials/vm_pipeline.py",
+        "name": "_retryable_rclone_error",
+        "start": 60,
+        "end": 67
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request",
+        "start": 153,
+        "end": 216
+      },
+      {
+        "path": "scripts/msms/render_nexamass_rich_3d_sample.py",
+        "name": "main",
+        "start": 371,
+        "end": 378
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._log_retry_attempt",
+        "start": 218,
+        "end": 228
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "Campaign",
+        "start": 134,
+        "end": 141
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._raise_for_status",
+        "start": 230,
+        "end": 251
+      },
+      {
+        "path": "scripts/ssb/ssb_fastapi_server.py",
+        "name": "_run_status",
+        "start": 164,
+        "end": 171
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._build_payload",
+        "start": 253,
+        "end": 267
+      },
+      {
+        "path": "scripts/repo/audit_rings.py",
+        "name": "_is_write_call",
+        "start": 226,
+        "end": 228
+      },
+      {
+        "path": "scripts/materials/build_nexamat_real_trajectory_pairs.py",
+        "name": "_within_atom_limit",
+        "start": 234,
+        "end": 236
+      },
+      {
+        "path": "nexa_infra/experiments/setup.py",
+        "name": "render_catalog",
+        "start": 110,
+        "end": 117
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.before_call",
+        "start": 25,
+        "end": 25
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_fast_greedy_global_charge_assignment",
+        "start": 2489,
+        "end": 2496
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 103,
+        "end": 132
+      },
+      {
+        "path": "nexa_train/scripts/hyperparameter_search.py",
+        "name": "random_search",
+        "start": 29,
+        "end": 36
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 135,
+        "end": 166
+      },
+      {
+        "path": "nexa_inference/materials/global_validity_contract.py",
+        "name": "plan_global_charge_neutral_composition",
+        "start": 178,
+        "end": 185
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchStageTimeoutError",
+        "start": 320,
+        "end": 321
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "Campaign.record",
+        "start": 160,
+        "end": 167
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchAgent._await_with_timeout",
+        "start": 1194,
+        "end": 1200
+      },
+      {
+        "path": "nexa_data/materials/scale_runner.py",
+        "name": "_elapsed",
+        "start": 38,
+        "end": 39
+      }
+    ],
+    "verification_pool": [
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker",
+        "start": 15,
+        "end": 18
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "start": 331,
+        "end": 334
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 126,
+        "end": 131
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_success_in_half_open_closes_breaker",
+        "start": 345,
+        "end": 350
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_failure_in_half_open_reopens",
+        "start": 353,
+        "end": 358
+      },
+      {
+        "path": "tests/test_resilience.py",
+        "name": "test_circuit_breaker_transitions",
+        "start": 32,
+        "end": 39
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_transitions_to_half_open_after_recovery",
+        "start": 337,
+        "end": 342
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 31,
+        "end": 38
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_half_open_trial_limit",
+        "start": 369,
+        "end": 374
+      },
+      {
+        "path": "tests/core/test_core_units.py",
+        "name": "TestCircuitBreaker.test_invalid_half_open_max_calls",
+        "start": 320,
+        "end": 322
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request._call",
+        "start": 162,
+        "end": 206
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.__post_init__",
+        "start": 20,
+        "end": 27
+      },
+      {
+        "path": "scripts/ssb/run_ssb_tuning_pilot.py",
+        "name": "run_trial",
+        "start": 624,
+        "end": 631
+      },
+      {
+        "path": "nexa_compute/core/timeout.py",
+        "name": "execution_timeout",
+        "start": 34,
+        "end": 39
+      },
+      {
+        "path": "nexa_inference/core/bridge_benchmark.py",
+        "name": "chat_request",
+        "start": 98,
+        "end": 105
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once",
+        "start": 193,
+        "end": 227
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_sample_atom_logits_allowed_only_batch",
+        "start": 2214,
+        "end": 2221
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection",
+        "start": 196,
+        "end": 219
+      },
+      {
+        "path": "nexa_infra/pod/protocol/job.py",
+        "name": "JobDescriptor.timeout",
+        "start": 91,
+        "end": 93
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.__init__",
+        "start": 199,
+        "end": 202
+      },
+      {
+        "path": "scripts/ssb/run_ssb_tuning_pilot.py",
+        "name": "main",
+        "start": 780,
+        "end": 787
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.request",
+        "start": 204,
+        "end": 206
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig",
+        "start": 50,
+        "end": 55
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.getresponse",
+        "start": 208,
+        "end": 209
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker._trip",
+        "start": 59,
+        "end": 62
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.read",
+        "start": 211,
+        "end": 216
+      },
+      {
+        "path": "nexa_compute/compat/legacy_modules/infra/workers/registry.py",
+        "name": "WorkerRegistry._is_alive",
+        "start": 168,
+        "end": 169
+      },
+      {
+        "path": "tests/nexa_sci/test_source_alignment.py",
+        "name": "test_original_read_timeout_and_partial_body_retry_once.Connection.close",
+        "start": 218,
+        "end": 219
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_success",
+        "start": 44,
+        "end": 46
+      },
+      {
+        "path": "nexa_compute/core/timeout.py",
+        "name": "ExecutionTimeoutError",
+        "start": 11,
+        "end": 12
+      },
+      {
+        "path": "nexa_data/scripts/build_nexasci_pmc_oa_source.py",
+        "name": "open_url",
+        "start": 76,
+        "end": 77
+      },
+      {
+        "path": "scripts/repo/audit_rings.py",
+        "name": "_is_write_open",
+        "start": 231,
+        "end": 235
+      },
+      {
+        "path": "nexa_compute/core/timeout.py",
+        "name": "execution_timeout._handler",
+        "start": 24,
+        "end": 25
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "ResearchState.remaining_seconds",
+        "start": 254,
+        "end": 261
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterError",
+        "start": 22,
+        "end": 23
+      },
+      {
+        "path": "nexa_evals/adapters/llm/tasks.py",
+        "name": "register_tasks",
+        "start": 90,
+        "end": 100
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError",
+        "start": 26,
+        "end": 31
+      },
+      {
+        "path": "nexa_evals/adapters/materials/tasks.py",
+        "name": "register_tasks",
+        "start": 449,
+        "end": 456
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterTransientError.__init__",
+        "start": 29,
+        "end": 31
+      },
+      {
+        "path": "nexa_evals/adapters/msms/tasks.py",
+        "name": "register_tasks",
+        "start": 312,
+        "end": 317
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterFatalError",
+        "start": 34,
+        "end": 35
+      },
+      {
+        "path": "nexa_inference/control/controller.py",
+        "name": "LocalToolClient.call",
+        "start": 63,
+        "end": 70
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.__post_init__",
+        "start": 56,
+        "end": 57
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreakerOpenError",
+        "start": 9,
+        "end": 10
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterConfig.resolved_api_key",
+        "start": 59,
+        "end": 67
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "ResearchState.admit",
+        "start": 215,
+        "end": 219
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterRequest",
+        "start": 71,
+        "end": 78
+      },
+      {
+        "path": "projects/nexa_mol/run_information_limit.py",
+        "name": "main.execute",
+        "start": 147,
+        "end": 152
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterUsage",
+        "start": 82,
+        "end": 90
+      },
+      {
+        "path": "nexa_compute/research/services/openrouter_client.py",
+        "name": "OpenRouterClient.chat",
+        "start": 95,
+        "end": 102
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterUsage.total_tokens",
+        "start": 89,
+        "end": 90
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "ResearchState.complete",
+        "start": 222,
+        "end": 225
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterResponse",
+        "start": 94,
+        "end": 103
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.on_failure",
+        "start": 50,
+        "end": 56
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient",
+        "start": 106,
+        "end": 267
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_lemat_assignment_score_adjustment",
+        "start": 3358,
+        "end": 3365
+      },
+      {
+        "path": "nexa_inference/core/bridge_benchmark.py",
+        "name": "main",
+        "start": 164,
+        "end": 171
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.close",
+        "start": 133,
+        "end": 136
+      },
+      {
+        "path": "nexa_data/tool_protocol/generate_episodes.py",
+        "name": "EpisodeGenerator._build_python_error_repair",
+        "start": 558,
+        "end": 565
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.generate",
+        "start": 138,
+        "end": 151
+      },
+      {
+        "path": "nexa_data/materials/vm_pipeline.py",
+        "name": "_retryable_rclone_error",
+        "start": 60,
+        "end": 67
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._execute_request",
+        "start": 153,
+        "end": 216
+      },
+      {
+        "path": "scripts/msms/render_nexamass_rich_3d_sample.py",
+        "name": "main",
+        "start": 371,
+        "end": 378
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._log_retry_attempt",
+        "start": 218,
+        "end": 228
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "Campaign",
+        "start": 134,
+        "end": 141
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._raise_for_status",
+        "start": 230,
+        "end": 251
+      },
+      {
+        "path": "scripts/ssb/ssb_fastapi_server.py",
+        "name": "_run_status",
+        "start": 164,
+        "end": 171
+      },
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient._build_payload",
+        "start": 253,
+        "end": 267
+      },
+      {
+        "path": "scripts/repo/audit_rings.py",
+        "name": "_is_write_call",
+        "start": 226,
+        "end": 228
+      },
+      {
+        "path": "scripts/materials/build_nexamat_real_trajectory_pairs.py",
+        "name": "_within_atom_limit",
+        "start": 234,
+        "end": 236
+      },
+      {
+        "path": "nexa_infra/experiments/setup.py",
+        "name": "render_catalog",
+        "start": 110,
+        "end": 117
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "CircuitBreakerLike.before_call",
+        "start": 25,
+        "end": 25
+      },
+      {
+        "path": "nexa_inference/materials/benchmark_candidates.py",
+        "name": "_fast_greedy_global_charge_assignment",
+        "start": 2489,
+        "end": 2496
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "retry_call",
+        "start": 103,
+        "end": 132
+      },
+      {
+        "path": "nexa_train/scripts/hyperparameter_search.py",
+        "name": "random_search",
+        "start": 29,
+        "end": 36
+      },
+      {
+        "path": "nexa_compute/core/retry.py",
+        "name": "async_retry_call",
+        "start": 135,
+        "end": 166
+      },
+      {
+        "path": "nexa_inference/materials/global_validity_contract.py",
+        "name": "plan_global_charge_neutral_composition",
+        "start": 178,
+        "end": 185
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchStageTimeoutError",
+        "start": 320,
+        "end": 321
+      },
+      {
+        "path": "nexa_perf/core/research.py",
+        "name": "Campaign.record",
+        "start": 160,
+        "end": 167
+      },
+      {
+        "path": "nexa_compute/research/core/agent.py",
+        "name": "ResearchAgent._await_with_timeout",
+        "start": 1194,
+        "end": 1200
+      }
+    ],
+    "eligible": [
+      {
+        "path": "nexa_compute/clients/openrouter.py",
+        "name": "OpenRouterClient.__init__",
+        "start": 109,
+        "end": 131
+      },
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 29,
+        "end": 40
+      }
+    ],
+    "selected": [
+      {
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "name": "CircuitBreaker.before_call",
+        "start": 29,
+        "end": 40
+      }
+    ]
+  },
+  "declared_anchor_reachability": {
+    "discovery": true,
+    "verification_pool": true,
+    "eligible": true,
+    "selected": true
+  },
+  "diagnostic_stage": "declared_anchor_selected_semantics_still_require_review"
+}

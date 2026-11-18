@@ -1,0 +1,70 @@
+{
+  "id": "D11",
+  "question": "How does the artifact cache load and verify cached content?",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 1858.072,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "scripts/repo/validate_repo_structure.py",
+        "blob": "255ad95316340ef900642b73bd527027a10cd1ef",
+        "start_line": 112,
+        "end_line": 126,
+        "text": "def _validate_no_python_cache_artifacts() -> None:\n    import subprocess\n\n    cp = subprocess.run(\n        [\"git\", \"ls-files\", \"*.pyc\", \"__pycache__\"],\n        cwd=REPO_ROOT,\n        text=True,\n        capture_output=True,\n        check=False,\n    )\n    if cp.returncode not in (0, 1):\n        _fail(cp.stderr or \"git ls-files failed while checking for Python cache artifacts\")\n    offenders = sorted(line.strip() for line in cp.stdout.splitlines() if line.strip())\n    if offenders:\n        _fail(\"Found forbidden tracked Python cache artifacts:\\n- \" + \"\\n- \".join(offenders))",
+        "anchor_line": 112,
+        "encoding": "utf-8",
+        "symbol": "_validate_no_python_cache_artifacts",
+        "match_terms": [
+          "artifact",
+          "cache"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/nexa_mol/graphs.py",
+        "blob": "8b46a9c66f001274d39e2ed4679f7ec2af67e514",
+        "start_line": 48,
+        "end_line": 73,
+        "text": "def build_cache(sequences: set[str], path: Path) -> tuple[dict[str, dict[str, list]], list[str]]:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    cache = {}\n    updated = not path.exists()\n    if path.exists():\n        payload = json.loads(path.read_text(encoding=\"utf-8\"))\n        if payload.get(\"builder_version\") == BUILDER_VERSION:\n            cache = payload[\"graphs\"]\n    failed = []\n    for sequence in sorted(sequences):\n        key = hashlib.sha256(sequence.encode()).hexdigest()\n        if key not in cache:\n            try:\n                cache[key] = graph_for_sequence(sequence)\n                updated = True\n            except ValueError:\n                failed.append(sequence)\n    if updated:\n        if path.is_symlink():\n            raise ValueError(\"Hydrated graph cache is incomplete; refusing to modify an immutable input\")\n        path.write_text(json.dumps({\"builder_version\": BUILDER_VERSION, \"graphs\": cache}) + \"\\n\", encoding=\"utf-8\")\n    return {\n        sequence: cache[hashlib.sha256(sequence.encode()).hexdigest()]\n        for sequence in sequences\n        if sequence not in failed\n    }, failed",
+        "anchor_line": 48,
+        "encoding": "utf-8",
+        "symbol": "build_cache",
+        "match_terms": [
+          "cache"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

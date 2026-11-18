@@ -1,0 +1,86 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/data/test_data_units.py\":187-198 (anchor 187, blob ad298f03e02d8918fc6603ea586f7d112cd64126)\ndef test_dvc_commit_returns_version_object(tmp_path):\n    storage = tmp_path / \"store\"\n    source = tmp_path / \"source\"\n    source.mkdir()\n    (source / \"file.txt\").write_text(\"content\")\n\n    dvc = DataVersionControl(storage)\n    version = dvc.commit(\"ds\", source)\n\n    assert version.name == \"ds\"\n    assert isinstance(version.version, str) and len(version.version) == 64  # sha256 hex\n    assert \"file.txt\" in version.files\ntest \"tests/evals/test_evals_core.py\":177-193 (anchor 177, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_hash_excludes_meta_json_and_complete_marker(self, tmp_path: Path) -> None:\n        registry = _registry_with_task(metrics={\"accuracy\": 0.9})\n        report = run_eval(\n            EvalRunSpec(project_slug=\"hash_project_c\", task=\"toy\", artifacts_root=tmp_path),\n            registry=registry,\n        )\n        run_dir = tmp_path / \"hash_project_c\" / \"eval\" / report.run_id\n        meta = json.loads((run_dir / \"meta.json\").read_text(encoding=\"utf-8\"))\n\n        from nexa_evals.core.report import _hash_tree\n\n        # Recomputing over the promoted directory while excluding meta.json\n        # and COMPLETE (which did not exist yet when the hash was computed)\n        # must reproduce the stored hash.\n        digest, total_bytes = _hash_tree(run_dir, exclude=frozenset({\"meta.json\", \"COMPLETE\"}))\n        assert meta[\"hash\"] == f\"sha256:{digest}\"\n        assert meta[\"bytes\"] == total_bytes\ntest \"tests/core/test_core_units.py\":519-522 (anchor 519, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_dataset_path_with_version(self, tmp_path):\n        sp = StoragePaths(scratch_root=tmp_path / \"s\", durable_root=tmp_path / \"d\", shared_root=tmp_path / \"sh\")\n        p = sp.dataset_path(\"myds\", \"2\")\n        assert p.name == \"myds_v2.parquet\"",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 187,
+        "blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 198,
+        "match_terms": [
+          "64",
+          "version"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/data/test_data_units.py",
+        "role": "test",
+        "start_line": 187,
+        "symbol": "test_dvc_commit_returns_version_object",
+        "text": "def test_dvc_commit_returns_version_object(tmp_path):\n    storage = tmp_path / \"store\"\n    source = tmp_path / \"source\"\n    source.mkdir()\n    (source / \"file.txt\").write_text(\"content\")\n\n    dvc = DataVersionControl(storage)\n    version = dvc.commit(\"ds\", source)\n\n    assert version.name == \"ds\"\n    assert isinstance(version.version, str) and len(version.version) == 64  # sha256 hex\n    assert \"file.txt\" in version.files"
+      },
+      {
+        "anchor_line": 177,
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 193,
+        "match_terms": [
+          "hash"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/evals/test_evals_core.py",
+        "role": "test",
+        "start_line": 177,
+        "symbol": "TestArtifactIntegrity.test_hash_excludes_meta_json_and_complete_marker",
+        "text": "    def test_hash_excludes_meta_json_and_complete_marker(self, tmp_path: Path) -> None:\n        registry = _registry_with_task(metrics={\"accuracy\": 0.9})\n        report = run_eval(\n            EvalRunSpec(project_slug=\"hash_project_c\", task=\"toy\", artifacts_root=tmp_path),\n            registry=registry,\n        )\n        run_dir = tmp_path / \"hash_project_c\" / \"eval\" / report.run_id\n        meta = json.loads((run_dir / \"meta.json\").read_text(encoding=\"utf-8\"))\n\n        from nexa_evals.core.report import _hash_tree\n\n        # Recomputing over the promoted directory while excluding meta.json\n        # and COMPLETE (which did not exist yet when the hash was computed)\n        # must reproduce the stored hash.\n        digest, total_bytes = _hash_tree(run_dir, exclude=frozenset({\"meta.json\", \"COMPLETE\"}))\n        assert meta[\"hash\"] == f\"sha256:{digest}\"\n        assert meta[\"bytes\"] == total_bytes"
+      },
+      {
+        "anchor_line": 519,
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 522,
+        "match_terms": [
+          "dataset",
+          "version"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "path": "tests/core/test_core_units.py",
+        "role": "test",
+        "start_line": 519,
+        "symbol": "TestStoragePaths.test_dataset_path_with_version",
+        "text": "    def test_dataset_path_with_version(self, tmp_path):\n        sp = StoragePaths(scratch_root=tmp_path / \"s\", durable_root=tmp_path / \"d\", shared_root=tmp_path / \"sh\")\n        p = sp.dataset_path(\"myds\", \"2\")\n        assert p.name == \"myds_v2.parquet\""
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [
+      "validate"
+    ],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "test_source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "R21",
+  "approach": "B",
+  "question": "Locate retry _compute_delay exponential backoff, maximum delay and Retry-After handling.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 142.53733399891644,
+  "warm_ms": [
+    120.11791700206231,
+    149.85400000296067
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 66,
+        "end_line": 74,
+        "text": "def _compute_delay(policy: RetryPolicy, attempt: int, retry_after: Optional[float] = None) -> float:\n    \"\"\"Compute exponential backoff delay with optional jitter.\"\"\"\n    delay = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)\n    if retry_after is not None:\n        delay = max(delay, retry_after)\n    if policy.jitter:\n        jitter_amount = delay * policy.jitter\n        delay = delay - jitter_amount + random.uniform(0, jitter_amount * 2)\n    return float(max(delay, 0.0))",
+        "anchor_line": 66,
+        "encoding": "utf-8",
+        "symbol": "_compute_delay",
+        "match_terms": [
+          "backoff",
+          "delay",
+          "exponential",
+          "retry"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 135,
+        "end_line": 166,
+        "text": "async def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)",
+        "anchor_line": 135,
+        "encoding": "utf-8",
+        "symbol": "async_retry_call",
+        "match_terms": [
+          "delay",
+          "retry"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

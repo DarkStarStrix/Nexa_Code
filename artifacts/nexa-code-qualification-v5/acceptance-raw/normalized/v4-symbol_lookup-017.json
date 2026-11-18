@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 22,
+      "line_start": 18,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class SchemaCheckResult:\n    \"\"\"Outcome of a schema validation.\"\"\"\n\n    passed: bool\n    messages: Sequence[str] = field(default_factory=tuple)"
+    },
+    {
+      "git_blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+      "line_end": 36,
+      "line_start": 26,
+      "path": "nexa_evals/core/report.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class EvaluationResult:\n    \"\"\"Sealed, claim-level result produced by the protocol path.\"\"\"\n\n    result_id: str\n    protocol_id: str\n    population_id: str\n    evidence_id: str\n    estimates: Dict[str, Any]\n    status: str = \"sealed\"\n    validation: Dict[str, Any] = field(default_factory=dict)\n    acceptance: str = \"not_evaluated\""
+    },
+    {
+      "git_blob": "e11a2f44aadc23a96f0f844ba26c45a6e374faf3",
+      "line_end": 38,
+      "line_start": 33,
+      "path": "nexa_perf/core/contracts.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "class Protocol(Record):\n    warmup: Annotated[int, Field(ge=0)]\n    repeats: Annotated[int, Field(ge=3)]\n    aggregation: Literal[\"mean_case_medians\"] = \"mean_case_medians\"\n    timing: Literal[\"steady_state\"] = \"steady_state\"\n    unit: Literal[\"seconds\"] = \"seconds\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

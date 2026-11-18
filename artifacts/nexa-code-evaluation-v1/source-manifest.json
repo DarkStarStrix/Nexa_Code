@@ -1,0 +1,584 @@
+{
+  "nexa_compute/workflows/control_plane.py": {
+    "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+    "sha256": "87a6b1343ed701a830551520422002884668938dd828c6b0f26dfc5177d18944",
+    "definitions": {
+      "ControlModel": [
+        32,
+        33
+      ],
+      "_now": [
+        36,
+        37
+      ],
+      "_digest": [
+        40,
+        45
+      ],
+      "memory_bytes": [
+        51,
+        59
+      ],
+      "PolicyDecision": [
+        62,
+        67
+      ],
+      "_policy": [
+        70,
+        74
+      ],
+      "_rate_card": [
+        77,
+        83
+      ],
+      "estimate_cost": [
+        86,
+        100
+      ],
+      "evaluate_policy": [
+        103,
+        152
+      ],
+      "HostInventory": [
+        155,
+        175
+      ],
+      "HostInventory.from_machine": [
+        164,
+        175
+      ],
+      "AllocationLease": [
+        178,
+        184
+      ],
+      "ResourceBroker": [
+        187,
+        272
+      ],
+      "ResourceBroker.__init__": [
+        190,
+        191
+      ],
+      "ResourceBroker._path": [
+        193,
+        194
+      ],
+      "ResourceBroker._locked": [
+        197,
+        208
+      ],
+      "ResourceBroker._load": [
+        211,
+        215
+      ],
+      "ResourceBroker._save": [
+        218,
+        221
+      ],
+      "ResourceBroker.allocate": [
+        223,
+        262
+      ],
+      "ResourceBroker.release": [
+        264,
+        266
+      ],
+      "ResourceBroker.active": [
+        268,
+        272
+      ],
+      "ArtifactStore": [
+        275,
+        289
+      ],
+      "ArtifactStore.__init__": [
+        276,
+        277
+      ],
+      "ArtifactStore.publish": [
+        279,
+        289
+      ],
+      "ArtifactCache": [
+        292,
+        340
+      ],
+      "ArtifactCache.__init__": [
+        293,
+        294
+      ],
+      "ArtifactCache.key": [
+        296,
+        304
+      ],
+      "ArtifactCache.path": [
+        306,
+        307
+      ],
+      "ArtifactCache.load": [
+        309,
+        329
+      ],
+      "ArtifactCache.publish": [
+        331,
+        340
+      ],
+      "EnvironmentSecretBroker": [
+        343,
+        355
+      ],
+      "EnvironmentSecretBroker.resolve": [
+        346,
+        355
+      ]
+    }
+  },
+  "nexa_train/core/training/trainer.py": {
+    "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+    "sha256": "b5430cc0efdf8ab2e014782f592bb9fd11fd98ecc77139d6b5f0d50626eb1058",
+    "definitions": {
+      "TorchTrainer": [
+        28,
+        506
+      ],
+      "TorchTrainer.__init__": [
+        31,
+        81
+      ],
+      "TorchTrainer.fit": [
+        83,
+        277
+      ],
+      "TorchTrainer._apply_optimizer_update": [
+        279,
+        334
+      ],
+      "TorchTrainer.resume_from_checkpoint": [
+        336,
+        366
+      ],
+      "TorchTrainer.evaluate": [
+        368,
+        413
+      ],
+      "TorchTrainer._build_optimizer": [
+        415,
+        438
+      ],
+      "TorchTrainer._build_scheduler": [
+        440,
+        456
+      ],
+      "TorchTrainer._compute_accuracy": [
+        458,
+        463
+      ],
+      "TorchTrainer._capture_gpu_memory": [
+        465,
+        473
+      ],
+      "TorchTrainer._handle_oom": [
+        475,
+        497
+      ],
+      "TorchTrainer._set_epoch": [
+        499,
+        502
+      ],
+      "TorchTrainer._unwrap_model": [
+        505,
+        506
+      ]
+    }
+  },
+  "nexa_train/core/training/recovery.py": {
+    "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+    "sha256": "240539613089660f114e64a46fce0f9ce035da598cdbc05729d070a513f38d60",
+    "definitions": {
+      "CommittedCheckpoint": [
+        25,
+        43
+      ],
+      "CommittedCheckpoint.__post_init__": [
+        32,
+        43
+      ],
+      "OptimizerStateStrategy": [
+        46,
+        51
+      ],
+      "OptimizerStateStrategy.snapshot": [
+        49,
+        49
+      ],
+      "OptimizerStateStrategy.restore": [
+        50,
+        50
+      ],
+      "OptimizerStateStrategy.is_fresh": [
+        51,
+        51
+      ],
+      "NativeOptimizerState": [
+        54,
+        99
+      ],
+      "NativeOptimizerState.validate": [
+        57,
+        88
+      ],
+      "NativeOptimizerState.snapshot": [
+        90,
+        93
+      ],
+      "NativeOptimizerState.restore": [
+        95,
+        96
+      ],
+      "NativeOptimizerState.is_fresh": [
+        98,
+        99
+      ],
+      "_json_value": [
+        102,
+        103
+      ],
+      "_rng": [
+        106,
+        119
+      ],
+      "_restore_rng": [
+        122,
+        136
+      ],
+      "_gather": [
+        139,
+        144
+      ],
+      "_commit": [
+        147,
+        167
+      ],
+      "_restore_v1": [
+        170,
+        220
+      ],
+      "_model_state": [
+        223,
+        232
+      ],
+      "_cpu_tree": [
+        235,
+        246
+      ],
+      "_contributors": [
+        249,
+        259
+      ],
+      "_execution_policy": [
+        262,
+        285
+      ],
+      "read_checkpoint_state": [
+        288,
+        294
+      ],
+      "save_training_checkpoint": [
+        297,
+        368
+      ],
+      "restore_training_checkpoint": [
+        371,
+        496
+      ]
+    }
+  },
+  "nexa_train/core/training/checkpoint.py": {
+    "blob": "b50c33795e5b3a67a9ca019df350629b04b6d039",
+    "sha256": "de9fd82d5d89aafda626def9d7687dc620491d47b3cbfc497437206bfa963781",
+    "definitions": {
+      "save_checkpoint": [
+        15,
+        29
+      ],
+      "load_checkpoint": [
+        32,
+        40
+      ],
+      "checkpoint_path": [
+        43,
+        45
+      ]
+    }
+  },
+  "nexa_train/adapters/llm/checkpoint.py": {
+    "blob": "d4058203f15af80f18f980bfb2e4e13b342d1fe6",
+    "sha256": "e5c9b90afa626fc2294ca375729f307140a0e0802331dbfb30b29286b404cb0b",
+    "definitions": {
+      "checkpoint": [
+        15,
+        39
+      ]
+    }
+  },
+  "nexa_train/core/pipeline.py": {
+    "blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+    "sha256": "cebc675a7dbac564b7282904b427d075fdb22aac133d048c6a8376e6c0ffbca3",
+    "definitions": {
+      "PipelineArtifacts": [
+        48,
+        51
+      ],
+      "TrainingPipeline": [
+        54,
+        626
+      ],
+      "TrainingPipeline.__init__": [
+        55,
+        77
+      ],
+      "TrainingPipeline.from_config_file": [
+        80,
+        90
+      ],
+      "TrainingPipeline.run": [
+        93,
+        166
+      ],
+      "TrainingPipeline._run_single_process": [
+        169,
+        220
+      ],
+      "TrainingPipeline._run_distributed": [
+        223,
+        279
+      ],
+      "TrainingPipeline._distributed_worker": [
+        281,
+        356
+      ],
+      "TrainingPipeline._is_distributed": [
+        358,
+        360
+      ],
+      "TrainingPipeline._build_callbacks": [
+        362,
+        396
+      ],
+      "TrainingPipeline._build_loss_fn": [
+        398,
+        429
+      ],
+      "TrainingPipeline._start_mlflow_run": [
+        431,
+        463
+      ],
+      "TrainingPipeline._log_mlflow_metrics": [
+        465,
+        472
+      ],
+      "TrainingPipeline._end_mlflow_run": [
+        474,
+        483
+      ],
+      "TrainingPipeline._write_metrics": [
+        485,
+        488
+      ],
+      "TrainingPipeline._write_holdout_metrics": [
+        490,
+        493
+      ],
+      "TrainingPipeline._evaluate_holdout": [
+        495,
+        504
+      ],
+      "TrainingPipeline._load_metrics": [
+        506,
+        511
+      ],
+      "TrainingPipeline._latest_checkpoint": [
+        513,
+        537
+      ],
+      "TrainingPipeline._write_trainer_state": [
+        539,
+        548
+      ],
+      "TrainingPipeline._resolve_resume_checkpoint": [
+        550,
+        572
+      ],
+      "TrainingPipeline._load_checkpoint_payload": [
+        574,
+        578
+      ],
+      "TrainingPipeline._flatten_config": [
+        580,
+        590
+      ],
+      "TrainingPipeline._mlflow_settings": [
+        592,
+        599
+      ],
+      "TrainingPipeline._mlflow_available": [
+        602,
+        605
+      ],
+      "TrainingPipeline._get_hardware_specs": [
+        607,
+        626
+      ]
+    }
+  },
+  "nexa_compute/runtime/host.py": {
+    "blob": "36dcb8bb72f28ff0f80c50bfb230455ced12a3ee",
+    "sha256": "a189bbca3a21c4a1b88d844b5c7ca8cf8762dfbf08c30565aeea52a16041501a",
+    "definitions": {
+      "HostCommandError": [
+        19,
+        24
+      ],
+      "HostCommandError.__init__": [
+        20,
+        24
+      ],
+      "CommandResult": [
+        28,
+        32
+      ],
+      "HostRunner": [
+        35,
+        113
+      ],
+      "HostRunner.__init__": [
+        36,
+        38
+      ],
+      "HostRunner._parse_ssh_target": [
+        41,
+        56
+      ],
+      "HostRunner.remote": [
+        59,
+        60
+      ],
+      "HostRunner.run": [
+        62,
+        113
+      ],
+      "_parse_gpu_rows": [
+        116,
+        133
+      ],
+      "_resolve_common_band": [
+        136,
+        159
+      ],
+      "_parse_free_bytes": [
+        162,
+        172
+      ],
+      "probe_machine": [
+        175,
+        242
+      ],
+      "inspect_container_state": [
+        245,
+        264
+      ]
+    }
+  },
+  "nexa_evals/core/metrics.py": {
+    "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+    "sha256": "d4e5e0a8d47f54ff11c8b178b76a09e75bf38e8f536e80565bc87fdffb445ff2",
+    "definitions": {
+      "MetricDefinition": [
+        13,
+        23
+      ],
+      "ScientificScorer": [
+        26,
+        29
+      ],
+      "ScientificScorer.assess": [
+        29,
+        29
+      ],
+      "MetricRegistry": [
+        35,
+        56
+      ],
+      "MetricRegistry.__init__": [
+        38,
+        39
+      ],
+      "MetricRegistry.register": [
+        41,
+        44
+      ],
+      "MetricRegistry.compute": [
+        46,
+        53
+      ],
+      "MetricRegistry.available": [
+        55,
+        56
+      ],
+      "ProtocolMetricRegistry": [
+        59,
+        76
+      ],
+      "ProtocolMetricRegistry.__init__": [
+        62,
+        65
+      ],
+      "ProtocolMetricRegistry.register": [
+        67,
+        70
+      ],
+      "ProtocolMetricRegistry.get": [
+        72,
+        73
+      ],
+      "ProtocolMetricRegistry.all": [
+        75,
+        76
+      ],
+      "load_torch_classification_registry": [
+        79,
+        85
+      ]
+    }
+  },
+  "tests/training/test_checkpoint_failure_paths.py": {
+    "blob": "1254d1101d23ecfb64e0048138e9f4e9b43d445d",
+    "sha256": "bb4f5352653e997c8a0645369b2be6f880fadb5ef72ef01ab36e772e87dbfb08",
+    "definitions": {
+      "BrokenPayload": [
+        9,
+        11
+      ],
+      "BrokenPayload.__reduce_ex__": [
+        10,
+        11
+      ],
+      "test_failed_replacement_preserves_readable_checkpoint": [
+        14,
+        23
+      ],
+      "test_required_resume_failure_never_reaches_fit": [
+        27,
+        48
+      ],
+      "test_validation_retry_publishes_failed_checkpoint": [
+        52,
+        72
+      ],
+      "test_validation_retry_publishes_failed_checkpoint.fail_selected": [
+        61,
+        64
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":75-89 (anchor 75, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def validate_state_dict(self, state):\n        expected = self.state_dict()\n        if (\n            not isinstance(state, dict)\n            or set(state) != set(expected)\n            or any(state[key] != value for key, value in expected.items() if key not in (\"epoch\", \"next_batch\"))\n        ):\n            raise ValueError(\"sampler identity/layout differs\")\n        if (\n            type(state[\"epoch\"]) is not int\n            or state[\"epoch\"] < 0\n            or type(state[\"next_batch\"]) is not int\n            or not 0 <= state[\"next_batch\"] <= self.total_batches\n        ):\n            raise ValueError(\"invalid saved sampler cursor\")\nimplementation \"nexa_data/core/datasets/sampling.py\":11-18 (anchor 11, blob 681572b1974a68ba926ef82be46a369096a19229)\ndef dataset_identity(dataset):\n    identity = getattr(dataset, \"checkpoint_identity\", None)\n    if isinstance(dataset, IterableDataset) or not callable(identity):\n        raise ValueError(\"exact recovery requires a deterministic map-style dataset with checkpoint_identity\")\n    value = identity()\n    if not isinstance(value, dict) or not value:\n        raise ValueError(\"dataset identity must be a nonempty mapping\")\n    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))\nimplementation \"nexa_train/adapters/llm/data.py\":136-142 (anchor 136, blob 3b5cd88c5a0979b50adc56232a28aae1ced8d35a)\n    def _checked_digest(self, path: Path) -> str:\n        before = self._signature(path)\n        digest = digest_file(path)\n        if self._signature(path) != before:\n            raise ValueError(\"prepared dependency changed during verification\")\n        self._verified_files[path] = (before, digest)\n        return digest\nimplementation \"nexa_train/adapters/llm/data.py\":144-160 (anchor 144, blob 3b5cd88c5a0979b50adc56232a28aae1ced8d35a)\n    def _checked_ready(self, root: Path, schema: str) -> dict:\n        manifest_path = root / \"manifest.json\"\n        self._checked_digest(manifest_path)\n        self._checked_digest(root / \".phase_ready\")\n        manifest = json.loads(manifest_path.read_text())\n        signatures = {}\n        for row in manifest.get(\"files\", []):\n            relative = Path(row[\"path\"])\n            if relative.is_absolute() or \"..\" in relative.parts:\n                raise ValueError(\"readiness path escapes root\")\n            path = root / relative\n            path.resolve().relative_to(root.resolve())\n            signatures[path] = (self._signature(path), row[\"sha256\"])\n        verified = require_ready(root, schema)\n        self._verified_files.update(signatures)\n        self.assert_unchanged()\n        return verified"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 75,
+        "end_line": 89,
+        "text": "    def validate_state_dict(self, state):\n        expected = self.state_dict()\n        if (\n            not isinstance(state, dict)\n            or set(state) != set(expected)\n            or any(state[key] != value for key, value in expected.items() if key not in (\"epoch\", \"next_batch\"))\n        ):\n            raise ValueError(\"sampler identity/layout differs\")\n        if (\n            type(state[\"epoch\"]) is not int\n            or state[\"epoch\"] < 0\n            or type(state[\"next_batch\"]) is not int\n            or not 0 <= state[\"next_batch\"] <= self.total_batches\n        ):\n            raise ValueError(\"invalid saved sampler cursor\")",
+        "anchor_line": 75,
+        "encoding": "utf-8",
+        "symbol": "ResumableBatchSampler.validate_state_dict",
+        "match_terms": [
+          "dataset",
+          "identity",
+          "layout",
+          "sampler"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 11,
+        "end_line": 18,
+        "text": "def dataset_identity(dataset):\n    identity = getattr(dataset, \"checkpoint_identity\", None)\n    if isinstance(dataset, IterableDataset) or not callable(identity):\n        raise ValueError(\"exact recovery requires a deterministic map-style dataset with checkpoint_identity\")\n    value = identity()\n    if not isinstance(value, dict) or not value:\n        raise ValueError(\"dataset identity must be a nonempty mapping\")\n    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))",
+        "anchor_line": 11,
+        "encoding": "utf-8",
+        "symbol": "dataset_identity",
+        "match_terms": [
+          "dataset",
+          "identity"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/adapters/llm/data.py",
+        "blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+        "start_line": 136,
+        "end_line": 142,
+        "text": "    def _checked_digest(self, path: Path) -> str:\n        before = self._signature(path)\n        digest = digest_file(path)\n        if self._signature(path) != before:\n            raise ValueError(\"prepared dependency changed during verification\")\n        self._verified_files[path] = (before, digest)\n        return digest",
+        "anchor_line": 136,
+        "encoding": "utf-8",
+        "symbol": "PreparedTokenDataset._checked_digest",
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/adapters/llm/data.py",
+        "blob": "3b5cd88c5a0979b50adc56232a28aae1ced8d35a",
+        "start_line": 144,
+        "end_line": 160,
+        "text": "    def _checked_ready(self, root: Path, schema: str) -> dict:\n        manifest_path = root / \"manifest.json\"\n        self._checked_digest(manifest_path)\n        self._checked_digest(root / \".phase_ready\")\n        manifest = json.loads(manifest_path.read_text())\n        signatures = {}\n        for row in manifest.get(\"files\", []):\n            relative = Path(row[\"path\"])\n            if relative.is_absolute() or \"..\" in relative.parts:\n                raise ValueError(\"readiness path escapes root\")\n            path = root / relative\n            path.resolve().relative_to(root.resolve())\n            signatures[path] = (self._signature(path), row[\"sha256\"])\n        verified = require_ready(root, schema)\n        self._verified_files.update(signatures)\n        self.assert_unchanged()\n        return verified",
+        "anchor_line": 144,
+        "encoding": "utf-8",
+        "symbol": "PreparedTokenDataset._checked_ready",
+        "match_terms": [
+          "dataset"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

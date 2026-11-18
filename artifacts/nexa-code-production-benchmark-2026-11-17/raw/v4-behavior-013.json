@@ -1,0 +1,64 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/paths.py\":6-11 (anchor 6, blob 6d77a5041c8c598bbe9b93afe6f2da2761b1b390)\ndef project_root(current_file: Path) -> Path:\n    path = current_file.resolve()\n    for ancestor in (path, *path.parents):\n        if (ancestor / \"pyproject.toml\").is_file():\n            return ancestor\n    raise FileNotFoundError(f\"No repository pyproject.toml found above {path}\")\nimplementation \"scripts/repo/python.py\":8-15 (anchor 8, blob e138a34ca01285e3eb421601192d99daf03b369b)\ndef project_root(current_file: Path) -> Path:\n    \"\"\"Locate repository root by walking up until pyproject.toml is found.\"\"\"\n    path = current_file.resolve()\n    for ancestor in [path, *path.parents]:\n        if (ancestor / \"pyproject.toml\").exists():\n            return ancestor\n    # Fallback: two levels up from file\n    return path.parents[2]"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/paths.py",
+        "blob": "6d77a5041c8c598bbe9b93afe6f2da2761b1b390",
+        "start_line": 6,
+        "end_line": 11,
+        "text": "def project_root(current_file: Path) -> Path:\n    path = current_file.resolve()\n    for ancestor in (path, *path.parents):\n        if (ancestor / \"pyproject.toml\").is_file():\n            return ancestor\n    raise FileNotFoundError(f\"No repository pyproject.toml found above {path}\")",
+        "anchor_line": 6,
+        "encoding": "utf-8",
+        "symbol": "project_root",
+        "match_terms": [
+          "found",
+          "project",
+          "root"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/repo/python.py",
+        "blob": "e138a34ca01285e3eb421601192d99daf03b369b",
+        "start_line": 8,
+        "end_line": 15,
+        "text": "def project_root(current_file: Path) -> Path:\n    \"\"\"Locate repository root by walking up until pyproject.toml is found.\"\"\"\n    path = current_file.resolve()\n    for ancestor in [path, *path.parents]:\n        if (ancestor / \"pyproject.toml\").exists():\n            return ancestor\n    # Fallback: two levels up from file\n    return path.parents[2]",
+        "anchor_line": 8,
+        "encoding": "utf-8",
+        "symbol": "project_root",
+        "match_terms": [
+          "found",
+          "project",
+          "root"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

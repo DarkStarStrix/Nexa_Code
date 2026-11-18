@@ -1,0 +1,39 @@
+{
+  "expectations": {
+    "all_required": [
+      {
+        "lines": [
+          4,
+          5
+        ],
+        "path": "survey.py",
+        "symbol": "stamp_survey"
+      },
+      {
+        "lines": [
+          4,
+          5
+        ],
+        "path": "customs.py",
+        "symbol": "release_customs_hold"
+      }
+    ],
+    "reason": "Dispatch readiness and customs hold are independent state transitions; a reader/summary or one facet alone is incomplete."
+  },
+  "family": "two-facets",
+  "files": {
+    "customs.py": {
+      "git_blob": "94df71e550e1d5c7de4edcd2e99f2b1076cebb27",
+      "sha256": "2adb6a927bc451d408fc634bb7e108b6b1a5c0fa8c2ca5d7d750fc54e3143ef1"
+    },
+    "survey.py": {
+      "git_blob": "06681249d86f692a90d7002d065bd9d33b5f65ef",
+      "sha256": "2a5f11497dbaba7550c28b457e3b33e015cda1a4a42e36270649bdde4f20d681"
+    }
+  },
+  "questions": [
+    "Find both museum-crate operations: marking dispatch_ready after survey_ok is True, and clearing customs_hold after customs_fee_paid is True."
+  ],
+  "repo": "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v5/mechanism-candidate-v3/06-two-facets/repo",
+  "sha": "a747e242c634fa5c7986ee284eb57f00d0973b1d"
+}

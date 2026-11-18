@@ -1,0 +1,51 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":42-45 (anchor 42, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/protocol.py",
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "start_line": 42,
+        "end_line": 45,
+        "text": "    def identity(self) -> str:\n        self.validate()\n        payload = asdict(self)\n        return \"sha256:\" + hashlib.sha256(_canonical(payload)).hexdigest()",
+        "anchor_line": 42,
+        "encoding": "utf-8",
+        "symbol": "Protocol.identity",
+        "match_terms": [
+          "identity",
+          "protocol"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [
+      "signer"
+    ],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

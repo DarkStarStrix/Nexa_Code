@@ -1,0 +1,49 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/classification_metrics.py\":18-21 (anchor 18, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef precision(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.precision_score(y_true, preds, average=\"macro\", zero_division=0))",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 18,
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 21,
+        "match_terms": [
+          "classification",
+          "macro",
+          "metric",
+          "precision",
+          "score",
+          "sklearn"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/classification_metrics.py",
+        "role": "implementation",
+        "start_line": 18,
+        "symbol": "precision",
+        "text": "def precision(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.argmax(dim=1).cpu().numpy()\n    y_true = targets.cpu().numpy()\n    return float(sk_metrics.precision_score(y_true, preds, average=\"macro\", zero_division=0))"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

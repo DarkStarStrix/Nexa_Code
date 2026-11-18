@@ -1,0 +1,61 @@
+{
+  "id": "R13",
+  "approach": "A",
+  "question": "Where does DistributedTrainingSpec reject CPU float16 and bound the collective timeout?",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 382.04066699836403,
+  "warm_ms": [
+    463.50400000301306,
+    387.4002080010541
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/session.py",
+        "blob": "085546ad48e4f08ae4bd7af34f9aaba796831a5b",
+        "start_line": 94,
+        "end_line": 107,
+        "text": "    def __post_init__(self):\n        _ = self.batch\n        if (self.device, self.backend) not in ((\"cpu\", \"gloo\"), (\"cuda\", \"nccl\")):\n            raise ValueError(\"native shared execution supports CPU/Gloo or CUDA/NCCL\")\n        if self.compute_dtype not in (\"float32\", \"bfloat16\", \"float16\") or self.parameter_dtype != \"float32\":\n            raise ValueError(\"unsupported declared training precision\")\n        if self.device == \"cpu\" and self.compute_dtype == \"float16\":\n            raise ValueError(\"CPU float16 execution is not qualified\")\n        if self.reproducibility not in (\"inherit\", \"strict\") or self.resume_mode not in (\"exact\", \"weights_only_fork\"):\n            raise ValueError(\"explicit supported reproducibility and resume policies are required\")\n        if type(self.seed) is not int or not 0 <= self.seed < 2**32:\n            raise ValueError(\"invalid training seed\")\n        if type(self.collective_timeout_seconds) is not int or not 1 <= self.collective_timeout_seconds <= 3600:\n            raise ValueError(\"collective timeout must be bounded\")",
+        "anchor_line": 94,
+        "encoding": "utf-8",
+        "symbol": "DistributedTrainingSpec.__post_init__",
+        "match_terms": [
+          "collective",
+          "cpu",
+          "distributed",
+          "float16",
+          "spec",
+          "timeout",
+          "training"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.1",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

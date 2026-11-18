@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+      "line_end": 260,
+      "line_start": 251,
+      "path": "nexa_inference/serving/runtime.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def complete(self, prompt: str, *, max_tokens: int = 64, temperature: float = 0.2) -> dict[str, Any]:\n        result = self.runtime.generate(prompt, max_tokens=max_tokens, temperature=temperature)\n        text = result.outputs[0]\n        return {\n            \"id\": f\"cmpl-{uuid.uuid4().hex[:12]}\",\n            \"object\": \"text_completion\",\n            \"model\": self.capabilities.model_name,\n            \"choices\": [{\"index\": 0, \"text\": text, \"finish_reason\": \"stop\"}],\n            \"usage\": result.usage,\n        }"
+    },
+    {
+      "git_blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+      "line_end": 265,
+      "line_start": 262,
+      "path": "nexa_inference/serving/runtime.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def respond(self, inputs: Any) -> dict[str, Any]:\n        prompt = _coerce_prompt(inputs)\n        result = self.runtime.generate(prompt)\n        return _response_payload(self.capabilities.model_name, {\"task\": \"generation\", \"text\": result.outputs[0]})"
+    },
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 45,
+      "line_start": 41,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def load(cls, path: Path) -> RunManifest:\n        \"\"\"Load manifest from disk.\"\"\"\n        with path.open(\"r\", encoding=\"utf-8\") as f:\n            data = json.load(f)\n        return cls(**data)"
+    },
+    {
+      "git_blob": "fd008c91cb0be381f83fc5180d46038dc305fd21",
+      "line_end": 38,
+      "line_start": 32,
+      "path": "nexa_compute/core/manifests.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def save(self, runs_dir: Path) -> Path:\n        \"\"\"Save manifest to disk.\"\"\"\n        runs_dir.mkdir(parents=True, exist_ok=True)\n        path = runs_dir / f\"{self.run_id}.json\"\n        with path.open(\"w\", encoding=\"utf-8\") as f:\n            f.write(self.model_dump_json(indent=2))\n        return path"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

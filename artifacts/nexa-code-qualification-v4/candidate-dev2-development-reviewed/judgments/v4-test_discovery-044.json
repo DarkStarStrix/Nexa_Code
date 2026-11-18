@@ -1,0 +1,337 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-044",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "literal_anchors": [
+              "def test_invalid_direction_rejected(self) -> None:",
+              "with pytest.raises(ValueError, match=\"direction\"):",
+              "Rubric(\"accuracy\", 0.9, direction=\"sideways\")"
+            ],
+            "path": "tests/evals/test_evals_core.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "0f62126d6278bbcbe798a6099d63733b918c4928e1ea2de2a3918b0467e5d582",
+            "symbols": [
+              {
+                "line_end": 41,
+                "line_start": 27,
+                "symbol": "TestJudge"
+              },
+              {
+                "line_end": 41,
+                "line_start": 39,
+                "symbol": "test_invalid_direction_rejected"
+              }
+            ]
+          },
+          "covering_passages": [
+            0
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Rubric direction=sideways is explicitly rejected in the first test. Covered: Exact requested Rubric sideways rejection Missing: ",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "Rubric direction sideways raises ValueError matching direction."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Source/test navigation ontology mapped from explicit response metadata; relevance and completeness judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "94117a344fd36667db013bbb9b79e99471e0fe3684affc237cd70fa79d609b1f",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "0a7e22878879f8db2e53cd5f94a73fd40ca4ef407424776d7198ee2f53b437bf",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "0f62126d6278bbcbe798a6099d63733b918c4928e1ea2de2a3918b0467e5d582",
+        "state": "pass"
+      },
+      "passage_sha256": "5d856e158872cb996761dc46812bc2f07999261f555217e07b604f45e9e5084f",
+      "relevance": {
+        "reason": "Rubric direction=sideways is explicitly rejected in the first test.",
+        "source_refs": [
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "The explicit requested invalid Rubric direction is sideways; this helper uses other.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 221,
+            "line_start": 216,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 221,
+            "line_start": 216,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "e5bdc57c224d2cb4a60952c8cf60b4bbda319abfa123cd411604763325701cf6",
+        "state": "pass"
+      },
+      "passage_sha256": "75d2142c4b77157b6f592fbe1a0c28010881c7e512bccfc039ad9f3b7725062b",
+      "relevance": {
+        "reason": "A component-score helper with direction=other is a different API and a different specified invalid value.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 221,
+            "line_start": 216,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "The explicit requested invalid Rubric direction is sideways; this different helper uses bad.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 242,
+            "line_start": 237,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 242,
+            "line_start": 237,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "b2f472e0751149299cbf4691486f6d0d4a64d5107ed51f6f3db4a44c73bd2f85",
+        "state": "pass"
+      },
+      "passage_sha256": "2882a43807923810f020afadeec8e1fa7479d7b0a126b7c968659b92162acce7",
+      "relevance": {
+        "reason": "A gate helper with direction=bad is neither the Rubric API nor sideways fixture.",
+        "source_refs": [
+          {
+            "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+            "line_end": 242,
+            "line_start": 237,
+            "path": "tests/coverage/test_coverage_boost_f.py"
+          },
+          {
+            "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+            "line_end": 41,
+            "line_start": 39,
+            "path": "tests/evals/test_evals_core.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Rubric direction=sideways is explicitly rejected in the first test.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "6f5cd7f48fdf6e8b1573d03157af6044ee89f30b798f1d70bf73ae05f8a3c945",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "line_end": 41,
+        "line_start": 39,
+        "path": "tests/evals/test_evals_core.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

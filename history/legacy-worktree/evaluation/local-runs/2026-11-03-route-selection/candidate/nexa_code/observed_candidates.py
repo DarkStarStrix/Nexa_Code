@@ -1,0 +1,544 @@
+"""Bounded candidate spans derived from assertions and values supplied by shortlisted tests."""
+
+import ast
+import os
+from pathlib import PurePosixPath
+from .assertions import constructor_from_owner
+from .guards import asserted_messages
+from .mutation_candidates import expected_call
+from .pairing import test_functions
+from .pairing import bindings, dotted, local_nodes, tokens
+from .receivers import imported_class
+from .owner_candidates import from_module
+
+
+def dependency_span(fn, key, lines, topic):
+    returns = [s.value for s in fn.body if isinstance(s, ast.Return)]
+    if len(returns) != 1 or not isinstance(returns[0], ast.Dict):
+        return None
+    expressions = [
+        v
+        for k, v in zip(returns[0].keys, returns[0].values)
+        if isinstance(k, ast.Constant) and k.value == key
+    ]
+    if len(expressions) != 1:
+        return None
+    stable = bindings(fn, PurePosixPath())[1]
+    assignments = {
+        s.targets[0].id: s
+        for s in fn.body
+        if isinstance(s, ast.Assign)
+        and len(s.targets) == 1
+        and isinstance(s.targets[0], ast.Name)
+        and s.targets[0].id in stable
+    }
+    pending = expressions.copy()
+    used = set()
+    anchors = []
+    while pending and len(used) < 24:
+        value = pending.pop()
+        for n in ast.walk(value):
+            if isinstance(n, ast.Name) and n.id in assignments and n.id not in used:
+                stmt = assignments[n.id]
+                if stmt.end_lineno >= value.lineno:
+                    continue
+                used.add(n.id)
+                anchors.append(stmt.lineno)
+                pending.append(stmt.value)
+    if pending or not anchors:
+        return None
+    candidates = []
+    for start in anchors:
+        inside = [i for i in anchors if start <= i < start + 12]
+        end = max(inside)
+        relevance = len(tokens(" ".join(lines[i - 1] for i in inside)) & topic)
+        candidates.append((len(inside), relevance, start - end, start, end))
+    _, _, _, start, end = max(candidates)
+    return start, end
+
+
+def compared_returns(sources, path, src, test, topic):
+    stable = bindings(test, path)[1]
+    assigned = {
+        s.targets[0].id: s.value
+        for s in test.body
+        if isinstance(s, ast.Assign)
+        and len(s.targets) == 1
+        and isinstance(s.targets[0], ast.Name)
+        and s.targets[0].id in stable
+        and isinstance(s.value, ast.Call)
+    }
+    for check in test.body:
+        if not isinstance(check, ast.Assert):
+            continue
+        subs = [
+            n
+            for n in ast.walk(check.test)
+            if isinstance(n, ast.Subscript)
+            and isinstance(n.value, ast.Name)
+            and n.value.id in assigned
+            and isinstance(n.slice, ast.Constant)
+            and isinstance(n.slice.value, str)
+        ]
+        if (
+            len(subs) != 2
+            or subs[0].value.id == subs[1].value.id
+            or subs[0].slice.value != subs[1].slice.value
+        ):
+            continue
+        calls = [assigned[s.value.id] for s in subs]
+        name = dotted(calls[0].func)
+        if (
+            name != dotted(calls[1].func)
+            or name not in src[3]
+            or name in bindings(test, path)[2]
+        ):
+            continue
+        if max(c.end_lineno for c in calls) >= check.lineno:
+            continue
+        resolved = sources.resolve(src[3][name])
+        if not resolved:
+            continue
+        ip, oid, body, fn = resolved
+        span = dependency_span(fn, subs[0].slice.value, body, topic)
+        if not span:
+            continue
+        start, end = span
+        yield (
+            (
+                os.fsencode(path),
+                src[0],
+                "text",
+                test.name,
+                check.lineno,
+                check.lineno,
+                src[1][check.lineno - 1],
+            ),
+            (
+                os.fsencode(ip),
+                oid,
+                "text",
+                fn.name,
+                start,
+                end,
+                "\n".join(body[start - 1 : end]),
+            ),
+        )
+
+
+def exception_observations(sources, path, src, test, topic, lookup):
+    if src[3].get("pytest") != "pytest" or "pytest" in bindings(test, path)[2]:
+        return
+    for call, exc, msg in asserted_messages(test, lines=src[1], quoted=True):
+        name = dotted(call.func)
+        if (
+            name not in src[3]
+            or name in bindings(test, path)[2]
+            or not ("'" in msg or '"' in msg)
+        ):
+            continue
+        owner = imported_class(sources, src[3][name])
+        if owner:
+            pair = constructor_from_owner(
+                sources, path, owner[0], owner[1].name, topic, lookup
+            )
+            if pair:
+                yield (pair[:2], pair[2])
+    for ctx in test.body:
+        if not isinstance(ctx, ast.With):
+            continue
+        candidate = expected_call(src, path, test, ctx, sources)
+        if not candidate:
+            continue
+        (ip, data, fn), exc, msg = candidate
+        if msg:
+            continue
+        call = ctx.body[0].value
+        literals = {
+            arg.value
+            for arg in call.args
+            if isinstance(arg, ast.Constant)
+            and isinstance(arg.value, str)
+            and len(arg.value) >= 4
+            and tokens(arg.value) & topic
+        }
+        if not literals:
+            continue
+        for n in local_nodes(fn):
+            if (
+                not isinstance(n, ast.Raise)
+                or not isinstance(n.exc, ast.Call)
+                or dotted(n.exc.func) != exc
+            ):
+                continue
+            if not any(
+                v in lit.value
+                for arg in n.exc.args
+                for lit in ast.walk(arg)
+                if isinstance(lit, ast.Constant) and isinstance(lit.value, str)
+                for v in literals
+            ):
+                continue
+            i = n.lineno
+            yield (
+                (
+                    (
+                        os.fsencode(path),
+                        src[0],
+                        "text",
+                        test.name,
+                        call.lineno,
+                        call.lineno,
+                        src[1][call.lineno - 1],
+                    ),
+                    (os.fsencode(ip), data[0], "text", fn.name, i, i, data[1][i - 1]),
+                ),
+                None,
+            )
+
+
+def registered_callback_guards(sources, path, src, test, topic):
+    """Cite a registered callable's required-key guard; runtime dispatch stays unverified."""
+    if not topic & {"guard", "error", "requires", "missing", "reject", "exception"}:
+        return
+    imports, stable, local = bindings(test, path)
+    if src[3].get("pytest") != "pytest" or "pytest" in local:
+        return
+    for call, exc, message in asserted_messages(test, lines=src[1]):
+        if not message or not tokens(message) & topic:
+            continue
+        registries = {k.value.id for k in call.keywords if isinstance(k.value, ast.Name) and k.value.id in stable}
+        for stmt in test.body:
+            entry = stmt.value if isinstance(stmt, ast.Expr) else None
+            if not (isinstance(entry, ast.Call) and stmt.end_lineno < call.lineno
+                    and len(entry.args) == 1 and not entry.keywords
+                    and dotted(entry.args[0]) in registries):
+                continue
+            name = dotted(entry.func)
+            if name not in src[3] or name in local:
+                continue
+            resolved = from_module(sources, src[3][name])
+            if not resolved:
+                continue
+            ip, data, registration = resolved
+            oid, lines = data[:2]
+            module = ".".join(ip.with_suffix("").parts)
+            requested = {n.id for n in ast.walk(call) if isinstance(n, ast.Name) and n.id not in local}
+            keys = {src[3][name].removeprefix(module + ".") for name in requested & src[3].keys()
+                    if src[3][name].startswith(module + ".")}
+            for decorated in local_nodes(registration):
+                if not (isinstance(decorated, ast.Call) and isinstance(decorated.func, ast.Call)
+                        and len(decorated.args) == 1 and isinstance(decorated.args[0], ast.Name)
+                        and not decorated.keywords and decorated.func.args
+                        and dotted(decorated.func.args[0]) in keys & data[4]):
+                    continue
+                callback = dotted(decorated.args[0])
+                fns = [fn for fn in data[2].body if isinstance(fn, ast.FunctionDef)
+                       and fn.name == callback and fn.name in data[4] and not fn.decorator_list]
+                if len(fns) != 1:
+                    continue
+                for loop in local_nodes(fns[0]):
+                    if not (isinstance(loop, ast.For) and isinstance(loop.target, ast.Name)
+                            and isinstance(loop.iter, (ast.Tuple, ast.List))
+                            and all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in loop.iter.elts)
+                            and message in {n.value for n in loop.iter.elts}):
+                        continue
+                    key = loop.target.id
+                    for condition in loop.body:
+                        if not (isinstance(condition, ast.If) and isinstance(condition.test, ast.Compare)
+                                and len(condition.test.ops) == 1 and isinstance(condition.test.ops[0], ast.NotIn)
+                                and dotted(condition.test.left) == key and len(condition.body) == 1):
+                            continue
+                        guard = condition.body[0]
+                        if not (isinstance(guard, ast.Raise) and isinstance(guard.exc, ast.Call)
+                                and dotted(guard.exc.func) == exc
+                                and any(isinstance(n, ast.FormattedValue) and dotted(n.value) == key
+                                        for n in ast.walk(guard.exc))):
+                            continue
+                        n = guard.lineno
+                        yield ((os.fsencode(path), src[0], "text", test.name, call.lineno, call.lineno, src[1][call.lineno-1]),
+                               (os.fsencode(ip), oid, "text", callback, n, n, lines[n-1]))
+
+
+def asserted_numeric_helper(sources, path, src, test, topic):
+    """Follow an asserted numeric dictionary field through one named helper call."""
+    from .pairing import implementation_anchor
+    for check in test.body:
+        if not (isinstance(check, ast.Assert) and isinstance(check.test, ast.Compare)
+                and len(check.test.ops) == 1 and isinstance(check.test.ops[0], (ast.Gt, ast.GtE, ast.Lt, ast.LtE))
+                and isinstance(check.test.comparators[0], ast.Constant)
+                and type(check.test.comparators[0].value) in (int, float)):
+            continue
+        value = check.test.left
+        if not (isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Constant)
+                and isinstance(value.slice.value, str) and tokens(value.slice.value) & topic):
+            continue
+        key = value.slice.value
+        while isinstance(value, ast.Subscript):
+            value = value.value
+        if not isinstance(value, ast.Name):
+            continue
+        assignments = [n for n in test.body if isinstance(n, ast.Assign) and len(n.targets) == 1
+                       and dotted(n.targets[0]) == value.id and n.end_lineno < check.lineno]
+        if not assignments:
+            continue
+        assignment = assignments[-1]
+        if any(isinstance(n, ast.Name) and n.id == value.id and isinstance(n.ctx, (ast.Store, ast.Del))
+               and assignment.end_lineno < n.lineno < check.lineno for n in local_nodes(test)):
+            continue
+        call = assignment.value
+        name = dotted(call.func) if isinstance(call, ast.Call) else ""
+        if name not in src[3] or name in bindings(test, path)[2]:
+            continue
+        resolved = sources.resolve(src[3][name])
+        if not resolved:
+            continue
+        ip, oid, lines, fn = resolved
+        data = sources.load(ip)
+        stable = bindings(fn, ip)[1]
+        nodes = list(local_nodes(fn))
+        writes = {n.targets[0].id: n for n in nodes if isinstance(n, ast.Assign) and len(n.targets) == 1
+                  and isinstance(n.targets[0], ast.Name) and n.targets[0].id in stable}
+        helpers = {}
+        for dictionary in nodes:
+            if not isinstance(dictionary, ast.Dict):
+                continue
+            for field, expression in zip(dictionary.keys, dictionary.values):
+                if not isinstance(field, ast.Constant) or field.value != key:
+                    continue
+                if isinstance(expression, ast.Name) and expression.id in writes:
+                    writer = writes[expression.id]
+                    if writer.end_lineno >= dictionary.lineno:
+                        continue
+                    expression = writer.value
+                if not isinstance(expression, ast.Call) or not isinstance(expression.func, ast.Name):
+                    continue
+                helper_name = expression.func.id
+                if helper_name in bindings(fn, ip)[2] or helper_name not in data[4]:
+                    continue
+                definitions = [n for n in data[2].body if isinstance(n, ast.FunctionDef)
+                               and n.name == helper_name and not n.decorator_list]
+                if len(definitions) != 1:
+                    continue
+                target = (ip, oid, lines, definitions[0])
+                scored = implementation_anchor(target, topic, tokens(key), (set(), set()))
+                if scored:
+                    helpers[helper_name] = scored[0]
+        if len(helpers) == 1:
+            yield ((os.fsencode(path), src[0], "text", test.name, check.lineno, check.lineno, src[1][check.lineno-1]),
+                   next(iter(helpers.values())))
+
+
+def observation_candidates(sources, rows, topic, lookup):
+    found = {}
+    # Search test scopes in the leading file. Admit a candidate only when the
+    # assertion supplies a reproducible connection to a specific source value.
+    for p in list(dict.fromkeys(PurePosixPath(os.fsdecode(r[0])) for r in rows[:3])):
+        if not p.name.startswith("test_") or p.suffix != ".py":
+            continue
+        src = sources.load(p)
+        if not src:
+            continue
+        for test in test_functions(src[2]):
+            if not isinstance(test, ast.FunctionDef) or not test.name.startswith(
+                "test_"
+            ):
+                continue
+            shared = topic & tokens(str(p) + " " + test.name)
+            if len(shared) < 2:
+                continue
+            for pair in asserted_numeric_helper(sources, p, src, test, topic):
+                found[pair] = (len(shared), None)
+            for pair in registered_callback_guards(sources, p, src, test, topic):
+                found[pair] = (len(shared), None)
+            for pair in selected_inputs(sources, p, src, test, topic):
+                found[pair] = (len(shared), None)
+            for pair in compared_returns(sources, p, src, test, topic):
+                found[pair] = (len(shared), None)
+            for pair, proof in exception_observations(
+                sources, p, src, test, topic, lookup
+            ):
+                found[tuple(pair)] = (len(shared), proof)
+    order = sorted(found, key=lambda p: found[p][0], reverse=True)
+    if order and (len(order) == 1 or found[order[0]][0] > found[order[1]][0]):
+        return order[0], found[order[0]][1]
+    return None, None
+
+
+def literal_result_candidates(sources, rows, topic):
+    """Match an asserted string to a return in its imported function or regex callback."""
+    found = {}
+    seen = set()
+    for row in rows[:6]:
+        path = PurePosixPath(os.fsdecode(row[0]))
+        if path.suffix != ".py" or not path.name.startswith("test_"):
+            continue
+        src = sources.load(path)
+        if not src:
+            continue
+        for test in test_functions(src[2]):
+            if not isinstance(test, ast.FunctionDef) or not test.name.startswith(
+                "test_"
+            ):
+                continue
+            key = (path, test.lineno)
+            if key in seen or not test.lineno <= row[4] <= test.end_lineno:
+                continue
+            seen.add(key)
+            shared = tokens(test.name + " " + str(path)) & topic
+            if len(shared) < 2:
+                continue
+            local = bindings(test, path)[2]
+            for stmt in test.body:
+                if not (
+                    isinstance(stmt, ast.Assert)
+                    and isinstance(stmt.test, ast.Compare)
+                    and len(stmt.test.ops) == 1
+                    and isinstance(stmt.test.ops[0], ast.Eq)
+                ):
+                    continue
+                call, expected = stmt.test.left, stmt.test.comparators[0]
+                if not (
+                    isinstance(call, ast.Call)
+                    and isinstance(expected, ast.Constant)
+                    and isinstance(expected.value, str)
+                    and len(expected.value) >= 4
+                ):
+                    continue
+                name = dotted(call.func)
+                if name not in src[3] or name in local:
+                    continue
+                target = from_module(sources, src[3][name])
+                if not target:
+                    continue
+                ip, data, fn = target
+                nodes = list(local_nodes(fn))
+                stable = bindings(fn, ip)[1]
+                callbacks = set()
+                for node in nodes:
+                    if not isinstance(node, ast.Call):
+                        continue
+                    name = dotted(node.func)
+                    if name in stable:
+                        callbacks.add(name)
+                    head, _, attr = name.partition(".")
+                    if (
+                        data[3].get(head) == "re"
+                        and attr == "sub"
+                        and head not in bindings(fn, ip)[2]
+                        and len(node.args) >= 2
+                    ):
+                        callbacks.add(dotted(node.args[1]))
+                for helper in fn.body:
+                    if (
+                        isinstance(helper, ast.FunctionDef)
+                        and helper.name in callbacks & stable
+                        and not helper.decorator_list
+                    ):
+                        nodes.extend(local_nodes(helper))
+                for node in nodes:
+                    if not (
+                        isinstance(node, ast.Return)
+                        and isinstance(node.value, ast.Constant)
+                        and isinstance(node.value.value, str)
+                        and len(node.value.value) >= 4
+                        and node.value.value in expected.value
+                    ):
+                        continue
+                    pair = (
+                        (
+                            row[0],
+                            src[0],
+                            "text",
+                            test.name,
+                            stmt.lineno,
+                            stmt.end_lineno,
+                            src[1][stmt.lineno - 1],
+                        ),
+                        (
+                            os.fsencode(ip),
+                            data[0],
+                            "text",
+                            fn.name,
+                            node.lineno,
+                            node.lineno,
+                            data[1][node.lineno - 1],
+                        ),
+                    )
+                    found[pair] = len(shared)
+    order = sorted(found, key=found.get, reverse=True)
+    if order and (len(order) == 1 or found[order[0]] > found[order[1]]):
+        return list(order[0])
+
+
+def selected_inputs(sources, path, src, test, topic):
+    """Locate the input-key read named by a test's asserted source metadata."""
+    stable = bindings(test, path)[1]
+    assigned = {
+        stmt.targets[0].id: stmt.value
+        for stmt in test.body
+        if isinstance(stmt, ast.Assign)
+        and len(stmt.targets) == 1
+        and isinstance(stmt.targets[0], ast.Name)
+        and stmt.targets[0].id in stable
+        and isinstance(stmt.value, ast.Call)
+    }
+    for check in test.body:
+        if not (
+            isinstance(check, ast.Assert)
+            and isinstance(check.test, ast.Compare)
+            and len(check.test.ops) == 1
+            and isinstance(check.test.ops[0], ast.Eq)
+        ):
+            continue
+        value, expected = check.test.left, check.test.comparators[0]
+        if not (
+            isinstance(value, ast.Subscript)
+            and isinstance(expected, ast.Constant)
+            and isinstance(expected.value, str)
+            and len(tokens(expected.value) & topic) >= 2
+        ):
+            continue
+        while isinstance(value, ast.Subscript):
+            value = value.value
+        if not isinstance(value, ast.Name) or value.id not in assigned:
+            continue
+        call = assigned[value.id]
+        name = dotted(call.func)
+        if (
+            call.end_lineno >= check.lineno
+            or name not in src[3]
+            or name in bindings(test, path)[2]
+        ):
+            continue
+        target = from_module(sources, src[3][name])
+        if not target:
+            continue
+        ip, data, fn = target
+        inputs = {arg.arg for arg in fn.args.args} & bindings(fn, ip)[1]
+        reads = [
+            node
+            for node in local_nodes(fn)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "get"
+            and dotted(node.func.value) in inputs
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and node.args[0].value == expected.value
+        ]
+        if len(reads) != 1:
+            continue
+        line = reads[0].lineno
+        yield (
+            (
+                os.fsencode(path),
+                src[0],
+                "text",
+                test.name,
+                check.lineno,
+                check.end_lineno,
+                src[1][check.lineno - 1],
+            ),
+            (os.fsencode(ip), data[0], "text", fn.name, line, line, data[1][line - 1]),
+        )

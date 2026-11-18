@@ -1,0 +1,33 @@
+{
+  "id": "H02",
+  "question": "Show checkpoint loading rather than checkpoint saving.",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 95.195,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "docs/platform/pipelines/TRAINING.md",
+        "blob": "826fe5dd4578ef90139c2959b36391fe9d233a0e",
+        "role": "candidate",
+        "anchor_line": 265,
+        "start_line": 262,
+        "end_line": 273,
+        "text": "\nExact restore rejects changed content, unknown schemas, mismatched identities,\nlayout, world size, precision, reproducibility or missing state. Weights-only forks\nrequire a fresh optimizer and return step zero with the parent step identified.\nLoad failures propagate; callers must discard the failed worker state rather than\ncontinue after a partial failed load. V1 remains readable for its established bufferless subset; exact loading rejects\nmissing contributor, scaler or rank-buffer state. Checkpoint schema migration and world-size\nresharding are not implemented. Existing native callback checkpoints and historical\nLLM checkpoint formats retain their readers; they are not silently rewritten as v1.\n\nThe default `execution_mode=\"legacy\"` retains native callback checkpoint and\noptimizer-reset semantics, while using strict launch for distributed execution.\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

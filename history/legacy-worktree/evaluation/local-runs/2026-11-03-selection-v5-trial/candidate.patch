@@ -1,0 +1,21 @@
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -583,6 +583,18 @@
+                 rows = list(dict.fromkeys([test, impl, *rows]))
+         if evidence_only and not (pair or assertion or units or explicit or scope) and limit >= 2 and not early and not routed:
+             rows = refine_unlinked(sources, rows, tokens(query))
++        if evidence_only and primary and not (units or explicit or scope or early):
++            leading = primary[0][:2]
++            if len(leading) == 2:
++                paths = [PurePosixPath(os.fsdecode(row[0])) for row in leading]
++                tests = [path.name.startswith("test_") for path in paths]
++                shared_owner = set(paths[0].parts[:-1]) & set(paths[1].parts[:-1]) - {"tests", "core", "adapters", "scripts"}
++                selected_paths = {row[0] for row in rows[:2]}
++                if (sum(tests) == 1 and shared_owner and all(path.suffix == ".py" for path in paths)
++                        and not all(row[0] in selected_paths for row in leading)):
++                    rows = leading
++                    pair, assertion, linked = None, None, set()
++                    route_reason = "Leading lexical source and test share a repository owner; a different-owner route was not preferred. This is unlinked candidate evidence."
+         if evidence_only and scope and not (pair or assertion or units or explicit):
+             if not supports_scoped_question(rows, terms, query, hints):
+                 rows = []

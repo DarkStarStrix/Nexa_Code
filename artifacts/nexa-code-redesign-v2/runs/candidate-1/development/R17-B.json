@@ -1,0 +1,83 @@
+{
+  "id": "R17",
+  "approach": "B",
+  "question": "Find ResourceBroker.allocate accounting for existing CPU, GPU and memory leases before allocation.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 212.6101670000935,
+  "warm_ms": [
+    272.92524999938905,
+    207.56345799964038
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 223,
+        "end_line": 262,
+        "text": "    def allocate(\n        self, inventory: HostInventory, attempt: AttemptSpec, *, ttl_seconds: int = 7200\n    ) -> ResourceAllocation | None:\n        requested_memory = memory_bytes(attempt.resources.memory)\n        with self._locked(inventory) as path:\n            leases = self._load(path)\n            used_gpu = {gpu for lease in leases for gpu in lease.allocation.gpu_ids}\n            used_cpu = sum(lease.allocation.cpu for lease in leases)\n            used_memory = sum(lease.allocation.memory_bytes or 0 for lease in leases)\n            free_gpu = [gpu for gpu in inventory.gpu_ids if gpu not in used_gpu]\n            if len(free_gpu) < attempt.resources.gpus or inventory.cpu_total - used_cpu < attempt.resources.cpu:\n                return None\n            if inventory.memory_total_bytes is not None and inventory.memory_total_bytes - used_memory < (\n                requested_memory or 0\n            ):\n                return None\n            if (\n                inventory.scratch_free_bytes is not None\n                and attempt.resources.scratch\n                and inventory.scratch_free_bytes <= 0\n            ):\n                return None\n            allocation = ResourceAllocation(\n                host=inventory.host,\n                host_fingerprint=inventory.fingerprint,\n                gpu_ids=tuple(free_gpu[: attempt.resources.gpus]),\n                cpu=attempt.resources.cpu,\n                memory_bytes=requested_memory,\n                scratch_bytes=None,\n                lease_id=uuid4().hex,\n            )\n            lease = AllocationLease(\n                allocation=allocation,\n                workflow_id=attempt.workflow_id,\n                task_id=attempt.task_id,\n                attempt_id=attempt.attempt_id,\n                expires_at=(datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat(),\n            )\n            self._save(path, [*leases, lease])\n            return allocation",
+        "anchor_line": 223,
+        "encoding": "utf-8",
+        "symbol": "ResourceBroker.allocate",
+        "match_terms": [
+          "broker",
+          "cpu",
+          "gpu",
+          "lease",
+          "memory",
+          "resource"
+        ],
+        "operations": [
+          "allocate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 223,
+        "end_line": 262,
+        "text": "    def allocate(\n        self, inventory: HostInventory, attempt: AttemptSpec, *, ttl_seconds: int = 7200\n    ) -> ResourceAllocation | None:\n        requested_memory = memory_bytes(attempt.resources.memory)\n        with self._locked(inventory) as path:\n            leases = self._load(path)\n            used_gpu = {gpu for lease in leases for gpu in lease.allocation.gpu_ids}\n            used_cpu = sum(lease.allocation.cpu for lease in leases)\n            used_memory = sum(lease.allocation.memory_bytes or 0 for lease in leases)\n            free_gpu = [gpu for gpu in inventory.gpu_ids if gpu not in used_gpu]\n            if len(free_gpu) < attempt.resources.gpus or inventory.cpu_total - used_cpu < attempt.resources.cpu:\n                return None\n            if inventory.memory_total_bytes is not None and inventory.memory_total_bytes - used_memory < (\n                requested_memory or 0\n            ):\n                return None\n            if (\n                inventory.scratch_free_bytes is not None\n                and attempt.resources.scratch\n                and inventory.scratch_free_bytes <= 0\n            ):\n                return None\n            allocation = ResourceAllocation(\n                host=inventory.host,\n                host_fingerprint=inventory.fingerprint,\n                gpu_ids=tuple(free_gpu[: attempt.resources.gpus]),\n                cpu=attempt.resources.cpu,\n                memory_bytes=requested_memory,\n                scratch_bytes=None,\n                lease_id=uuid4().hex,\n            )\n            lease = AllocationLease(\n                allocation=allocation,\n                workflow_id=attempt.workflow_id,\n                task_id=attempt.task_id,\n                attempt_id=attempt.attempt_id,\n                expires_at=(datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat(),\n            )\n            self._save(path, [*leases, lease])\n            return allocation",
+        "anchor_line": 223,
+        "encoding": "utf-8",
+        "symbol": "nexa_compute.workflows.control_plane.ResourceBroker.allocate",
+        "match_terms": [
+          "broker",
+          "cpu",
+          "gpu",
+          "lease",
+          "memory",
+          "resource"
+        ],
+        "operations": [
+          "allocate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "allocate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_structural",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

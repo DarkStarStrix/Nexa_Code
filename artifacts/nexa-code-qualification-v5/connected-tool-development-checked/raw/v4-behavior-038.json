@@ -1,0 +1,62 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":109-121 (anchor 109, blob 681572b1974a68ba926ef82be46a369096a19229)\ndef resumable_dataloader(\n    dataset, batch_size, *, rank=0, world_size=1, seed=42, shuffle=True, num_workers=0, pin_memory=False\n):\n    if num_workers != 0:\n        raise ValueError(\"exact native recovery currently requires num_workers=0\")\n    sampler = ResumableBatchSampler(dataset, batch_size, rank=rank, world_size=world_size, seed=seed, shuffle=shuffle)\n    return DataLoader(\n        dataset,\n        batch_sampler=sampler,\n        num_workers=0,\n        pin_memory=pin_memory,\n        generator=torch.Generator().manual_seed(seed + rank),\n    )\nimplementation \"nexa_data/core/datasets/sampling.py\":56-59 (anchor 56, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def commit(self, next_batch):\n        if type(next_batch) is not int or not self.next_batch <= next_batch <= self.total_batches:\n            raise ValueError(\"invalid committed batch position\")\n        self.next_batch = next_batch",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 109,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 121,
+        "match_terms": [
+          "resumable",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 109,
+        "symbol": "resumable_dataloader",
+        "text": "def resumable_dataloader(\n    dataset, batch_size, *, rank=0, world_size=1, seed=42, shuffle=True, num_workers=0, pin_memory=False\n):\n    if num_workers != 0:\n        raise ValueError(\"exact native recovery currently requires num_workers=0\")\n    sampler = ResumableBatchSampler(dataset, batch_size, rank=rank, world_size=world_size, seed=seed, shuffle=shuffle)\n    return DataLoader(\n        dataset,\n        batch_sampler=sampler,\n        num_workers=0,\n        pin_memory=pin_memory,\n        generator=torch.Generator().manual_seed(seed + rank),\n    )"
+      },
+      {
+        "anchor_line": 56,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 59,
+        "match_terms": [
+          "committed",
+          "resumable",
+          "sampler"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 56,
+        "symbol": "ResumableBatchSampler.commit",
+        "text": "    def commit(self, next_batch):\n        if type(next_batch) is not int or not self.next_batch <= next_batch <= self.total_batches:\n            raise ValueError(\"invalid committed batch position\")\n        self.next_batch = next_batch"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

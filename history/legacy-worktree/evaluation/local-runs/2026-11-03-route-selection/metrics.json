@@ -1,0 +1,3742 @@
+{
+  "baseline-workflows": {
+    "mcp": {
+      "cases": {
+        "cancel-ownership": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/workflows/test_artifact_and_cancellation_integrity.py",
+              110,
+              121
+            ],
+            [
+              "nexa_compute/workflows/scheduler.py",
+              155,
+              166
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "remote-cache": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "tests/workflows/test_artifact_and_cancellation_integrity.py",
+              36,
+              47
+            ],
+            [
+              "nexa_compute/workflows/control_plane.py",
+              329,
+              340
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-array": {
+          "outcome": "miss",
+          "fresh": false,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/materials/test_nexamat_v28_physical_field.py",
+              255,
+              266
+            ],
+            [
+              "scripts/materials/train_nexamat_v28_physical_field.py",
+              646,
+              657
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "stream-rollback": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_stream_inventory.py",
+              47,
+              58
+            ],
+            [
+              "nexa_data/adapters/nexa_sci/stream_inventory.py",
+              67,
+              78
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "launcher-inspection": {
+          "outcome": "miss",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [],
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/training/test_unsloth_preview.py",
+              40,
+              51
+            ],
+            [
+              "nexa_train/backends/unsloth_args.py",
+              52,
+              63
+            ],
+            [
+              "docs/platform/adr/README.md",
+              12,
+              23
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-checkpoint": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/training/test_distributed_interface.py",
+              209,
+              220
+            ],
+            [
+              "nexa_train/core/training/recovery.py",
+              453,
+              464
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-expiry": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/inference/test_inference_features.py",
+              62,
+              73
+            ],
+            [
+              "nexa_inference/spectral/caching.py",
+              21,
+              32
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-extension": {
+          "outcome": "miss",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [],
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_router_interventions.py",
+              110,
+              121
+            ],
+            [
+              "nexa_evals/core/task.py",
+              82,
+              93
+            ],
+            [
+              "projects/nexa_sci/tasks/README.md",
+              4,
+              15
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "image-removal": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/repo/test_project_image_spec.py",
+              82,
+              93
+            ],
+            [
+              "nexa_infra/docker/project_spec.py",
+              51,
+              62
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "performance-staleness": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_cycle7_continuation.py",
+              678,
+              689
+            ],
+            [
+              "projects/nexa_sci/tools/cycle7_continuation.py",
+              101,
+              112
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "rust-config": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/repo/test_retention_policy_validation.py",
+              135,
+              146
+            ],
+            [
+              "scripts/repo/validate_retention_policy.py",
+              18,
+              29
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "ci-slice": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/README.md",
+              74,
+              85
+            ],
+            [
+              "tests/repo/test_ci_change_classification.py",
+              88,
+              99
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "materials-resume-lr": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_cycle7_continuation.py",
+              90,
+              101
+            ],
+            [
+              "projects/nexa_sci/tools/cycle7_continuation.py",
+              198,
+              209
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "msms-holdout": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/msms/test_msms_train_backend.py",
+              743,
+              754
+            ],
+            [
+              "nexa_train/backends/msms.py",
+              2749,
+              2760
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "mol-digest": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/nexa_mol/test_recovery_contracts.py",
+              94,
+              105
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/information_limit.py",
+              146,
+              157
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-config": {
+          "outcome": "miss",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_router_interventions.py",
+              110,
+              121
+            ],
+            [
+              "nexa_evals/core/task.py",
+              82,
+              93
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "cache-sliding-expiry": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-cache": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-vector": {
+          "outcome": "unwanted_candidates",
+          "fresh": false,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "nexa_data/distill/README.md",
+              14,
+              25
+            ],
+            [
+              "nexa_data/distill/utils/openai_client.py",
+              69,
+              80
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 6,
+      "fresh_complete": 2,
+      "abstentions": 2,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 97.66025000135414,
+      "p95_ms": 148.05962499667658,
+      "timed_calls": 57,
+      "false_pairs": 6
+    },
+    "git": {
+      "cases": {
+        "cancel-ownership": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/workflows/scheduler.py",
+              155,
+              166
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "remote-cache": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/workflows/control_plane.py",
+              314,
+              325
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-array": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/adapters/nexa_sci/hydrogel_pilot.py",
+              37,
+              48
+            ],
+            [
+              "nexa_data/core/datasets/dataset.py",
+              55,
+              66
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "stream-rollback": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/adapters/nexa_sci/prepare.py",
+              72,
+              83
+            ],
+            [
+              "nexa_data/adapters/nexa_sci/stream_inventory.py",
+              67,
+              78
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "launcher-inspection": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/launcher.py",
+              85,
+              96
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-checkpoint": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/core/training/recovery.py",
+              388,
+              399
+            ],
+            [
+              "tests/training/test_shared_checkpoint.py",
+              80,
+              91
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-expiry": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_inference/spectral/caching.py",
+              14,
+              25
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-extension": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_evals/adapters/llm/tasks.py",
+              92,
+              100
+            ],
+            [
+              "nexa_evals/adapters/materials/tasks.py",
+              451,
+              456
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "image-removal": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_infra/docker/project_spec.py",
+              51,
+              62
+            ],
+            [
+              "nexa_infra/docker/publisher.py",
+              247,
+              258
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "performance-staleness": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_perf/core/research.py",
+              63,
+              74
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "rust-config": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "rust/nexa_data_core/src/lib.rs",
+              31,
+              42
+            ],
+            [
+              "rust/nexa_train_pack/src/lib.rs",
+              20,
+              31
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "ci-slice": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "agents/index/REPO_FILES.txt",
+              1801,
+              1812
+            ],
+            [
+              "scripts/INDEX.md",
+              402,
+              413
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "materials-resume-lr": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "docs/platform/operations/audits/AUDIT_2026-10-21.md",
+              70,
+              81
+            ],
+            [
+              "nexa_train/materials/backend.py",
+              1030,
+              1041
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "msms-holdout": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/backends/msms.py",
+              2754,
+              2765
+            ],
+            [
+              "tests/msms/test_msms_train_backend.py",
+              745,
+              756
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "mol-digest": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "docs/platform/operations/optimizations/NEXA_MOL.md",
+              12,
+              23
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/information_limit.py",
+              146,
+              157
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-config": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_evals/adapters/llm/tasks.py",
+              47,
+              58
+            ],
+            [
+              "nexa_evals/adapters/materials/tasks.py",
+              205,
+              216
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-sliding-expiry": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-cache": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-vector": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 2,
+      "fresh_complete": 2,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 71.77812499867287,
+      "p95_ms": 700.040749994514,
+      "timed_calls": 57,
+      "false_pairs": 0
+    }
+  },
+  "candidate-workflows": {
+    "mcp": {
+      "cases": {
+        "cancel-ownership": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/workflows/test_artifact_and_cancellation_integrity.py",
+              110,
+              121
+            ],
+            [
+              "nexa_compute/workflows/scheduler.py",
+              155,
+              166
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "remote-cache": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "tests/workflows/test_artifact_and_cancellation_integrity.py",
+              36,
+              47
+            ],
+            [
+              "nexa_compute/workflows/control_plane.py",
+              329,
+              340
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-array": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/data/test_data_units.py",
+              129,
+              140
+            ],
+            [
+              "nexa_data/core/datasets/dataset.py",
+              55,
+              66
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "stream-rollback": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_stream_inventory.py",
+              47,
+              58
+            ],
+            [
+              "nexa_data/adapters/nexa_sci/stream_inventory.py",
+              67,
+              78
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "launcher-inspection": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "tests/training/test_unsloth_preview.py",
+              25,
+              36
+            ],
+            [
+              "nexa_train/launcher.py",
+              88,
+              99
+            ],
+            [
+              "docs/platform/adr/README.md",
+              12,
+              23
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-checkpoint": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/training/test_distributed_interface.py",
+              217,
+              228
+            ],
+            [
+              "nexa_train/core/training/session.py",
+              248,
+              259
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "cache-expiry": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/inference/test_inference_features.py",
+              62,
+              73
+            ],
+            [
+              "nexa_inference/spectral/caching.py",
+              21,
+              32
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-extension": {
+          "outcome": "miss",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [],
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_router_interventions.py",
+              110,
+              121
+            ],
+            [
+              "nexa_evals/core/task.py",
+              82,
+              93
+            ],
+            [
+              "projects/nexa_sci/tasks/README.md",
+              4,
+              15
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "image-removal": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/repo/test_project_image_spec.py",
+              82,
+              93
+            ],
+            [
+              "nexa_infra/docker/project_spec.py",
+              51,
+              62
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "performance-staleness": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_sci/test_cycle7_continuation.py",
+              678,
+              689
+            ],
+            [
+              "projects/nexa_sci/tools/cycle7_continuation.py",
+              101,
+              112
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "rust-config": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/repo/test_retention_policy_validation.py",
+              135,
+              146
+            ],
+            [
+              "scripts/repo/validate_retention_policy.py",
+              18,
+              29
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "ci-slice": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/README.md",
+              74,
+              85
+            ],
+            [
+              "tests/repo/test_ci_change_classification.py",
+              88,
+              99
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "materials-resume-lr": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/materials/test_materials_training_adapter.py",
+              85,
+              96
+            ],
+            [
+              "nexa_train/materials/backend.py",
+              3796,
+              3807
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "msms-holdout": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/msms/test_msms_train_backend.py",
+              743,
+              754
+            ],
+            [
+              "nexa_train/backends/msms.py",
+              2749,
+              2760
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "mol-digest": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/nexa_mol/test_recovery_contracts.py",
+              94,
+              105
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/information_limit.py",
+              146,
+              157
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-config": {
+          "outcome": "complete",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/evals/test_llm_adapter.py",
+              90,
+              101
+            ],
+            [
+              "nexa_evals/adapters/llm/tasks.py",
+              47,
+              58
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-sliding-expiry": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-cache": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-vector": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 10,
+      "fresh_complete": 3,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 76.4346670039231,
+      "p95_ms": 147.2321670007659,
+      "timed_calls": 57,
+      "false_pairs": 4
+    },
+    "git": {
+      "cases": {
+        "cancel-ownership": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/workflows/scheduler.py",
+              155,
+              166
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "remote-cache": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/workflows/control_plane.py",
+              314,
+              325
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-array": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/adapters/nexa_sci/hydrogel_pilot.py",
+              37,
+              48
+            ],
+            [
+              "nexa_data/core/datasets/dataset.py",
+              55,
+              66
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "stream-rollback": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/adapters/nexa_sci/prepare.py",
+              72,
+              83
+            ],
+            [
+              "nexa_data/adapters/nexa_sci/stream_inventory.py",
+              67,
+              78
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "launcher-inspection": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/launcher.py",
+              85,
+              96
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "legacy-checkpoint": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/core/training/recovery.py",
+              388,
+              399
+            ],
+            [
+              "tests/training/test_shared_checkpoint.py",
+              80,
+              91
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-expiry": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_inference/spectral/caching.py",
+              14,
+              25
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-extension": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": false,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_evals/adapters/llm/tasks.py",
+              92,
+              100
+            ],
+            [
+              "nexa_evals/adapters/materials/tasks.py",
+              451,
+              456
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "image-removal": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_infra/docker/project_spec.py",
+              51,
+              62
+            ],
+            [
+              "nexa_infra/docker/publisher.py",
+              247,
+              258
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "performance-staleness": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_perf/core/research.py",
+              63,
+              74
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "rust-config": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "rust/nexa_data_core/src/lib.rs",
+              31,
+              42
+            ],
+            [
+              "rust/nexa_train_pack/src/lib.rs",
+              20,
+              31
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "ci-slice": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "agents/index/REPO_FILES.txt",
+              1801,
+              1812
+            ],
+            [
+              "scripts/INDEX.md",
+              402,
+              413
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "materials-resume-lr": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "docs/platform/operations/audits/AUDIT_2026-10-21.md",
+              70,
+              81
+            ],
+            [
+              "nexa_train/materials/backend.py",
+              1030,
+              1041
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "msms-holdout": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/backends/msms.py",
+              2754,
+              2765
+            ],
+            [
+              "tests/msms/test_msms_train_backend.py",
+              745,
+              756
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "mol-digest": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "docs/platform/operations/optimizations/NEXA_MOL.md",
+              12,
+              23
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/information_limit.py",
+              146,
+              157
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "eval-config": {
+          "outcome": "partial",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_evals/adapters/llm/tasks.py",
+              47,
+              58
+            ],
+            [
+              "nexa_evals/adapters/materials/tasks.py",
+              205,
+              216
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-sliding-expiry": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-cache": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-vector": {
+          "outcome": "abstained",
+          "fresh": false,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 2,
+      "fresh_complete": 2,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 73.08575000206474,
+      "p95_ms": 716.5873749981984,
+      "timed_calls": 57,
+      "false_pairs": 0
+    }
+  },
+  "baseline-acceptance": {
+    "mcp": {
+      "cases": {
+        "copy-headroom": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/core/test_storage_disk_guard.py",
+              16,
+              27
+            ],
+            [
+              "nexa_compute/core/storage.py",
+              49,
+              60
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "adapter-version": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/data/test_data_adapter_conformance.py",
+              93,
+              104
+            ],
+            [
+              "nexa_data/data_runtime/adapters.py",
+              30,
+              41
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "metric-goal": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "tests/training/test_training_pressure.py",
+              53,
+              64
+            ],
+            [
+              "nexa_train/metrics/pressure.py",
+              575,
+              586
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "serving-readiness": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/inference/test_deployment_bridge.py",
+              196,
+              207
+            ],
+            [
+              "tests/inference/test_inference_server_runtime.py",
+              38,
+              49
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "ssh-arguments": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "tests/infra/test_experiment_ssh.py",
+              13,
+              24
+            ],
+            [
+              "tests/infra/test_experiment_ssh.py",
+              11,
+              22
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-directory": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/repo/test_cache_hygiene.py",
+              17,
+              28
+            ],
+            [
+              "scripts/repo/cache_hygiene.py",
+              54,
+              65
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "container-image": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/infra/test_experiment_runtime.py",
+              574,
+              585
+            ],
+            [
+              "nexa_infra/experiments/lineage.py",
+              80,
+              91
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "native-empty-psi": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_mol/test_batch_cache.py",
+              40,
+              51
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/models.py",
+              58,
+              69
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-image-contract": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "readiness-repair": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "disk-space-deletion": {
+          "outcome": "unwanted_candidates",
+          "fresh": true,
+          "group": "platform",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/core/test_storage_disk_guard.py",
+              16,
+              27
+            ],
+            [
+              "nexa_compute/core/storage.py",
+              49,
+              60
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 2,
+      "fresh_complete": 2,
+      "abstentions": 2,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 65.02600000385428,
+      "p95_ms": 101.0249590035528,
+      "timed_calls": 33,
+      "false_pairs": 1
+    },
+    "git": {
+      "cases": {
+        "copy-headroom": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_compute/core/storage.py",
+              50,
+              61
+            ],
+            [
+              "nexa_data/msms/utils.py",
+              563,
+              574
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "adapter-version": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/data_runtime/adapters.py",
+              30,
+              41
+            ],
+            [
+              "tests/data/test_data_adapter_conformance.py",
+              98,
+              104
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "metric-goal": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/metrics/pressure.py",
+              507,
+              518
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "serving-readiness": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_inference/serving/server.py",
+              132,
+              143
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "ssh-arguments": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/runtime/host.py",
+              21,
+              32
+            ],
+            [
+              "nexa_infra/experiments/core/controller.py",
+              46,
+              57
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-directory": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/core/artifacts.py",
+              106,
+              117
+            ],
+            [
+              "scripts/repo/cache_hygiene.py",
+              68,
+              79
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "container-image": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "docs/platform/operations/EXPERIMENT_CAPSULE_RUNTIME.md",
+              12,
+              23
+            ],
+            [
+              "docs/platform/overview/ROADMAP.md",
+              86,
+              93
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "native-empty-psi": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "rust/nexa_stats/src/tests.rs",
+              39,
+              50
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-image-contract": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "readiness-repair": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "disk-space-deletion": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "platform",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 1,
+      "fresh_complete": 1,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 71.02958400355419,
+      "p95_ms": 82.62629099772312,
+      "timed_calls": 33,
+      "false_pairs": 0
+    }
+  },
+  "candidate-acceptance": {
+    "mcp": {
+      "cases": {
+        "copy-headroom": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/core/test_storage_disk_guard.py",
+              16,
+              27
+            ],
+            [
+              "nexa_compute/core/storage.py",
+              49,
+              60
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "adapter-version": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/data/test_data_adapter_conformance.py",
+              93,
+              104
+            ],
+            [
+              "nexa_data/data_runtime/adapters.py",
+              30,
+              41
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "metric-goal": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "tests/training/test_training_pressure.py",
+              53,
+              64
+            ],
+            [
+              "nexa_train/metrics/pressure.py",
+              575,
+              586
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": false,
+          "error": null
+        },
+        "serving-readiness": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/inference/test_deployment_bridge.py",
+              196,
+              207
+            ],
+            [
+              "tests/inference/test_inference_server_runtime.py",
+              38,
+              49
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "ssh-arguments": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "tests/infra/test_experiment_ssh.py",
+              13,
+              24
+            ],
+            [
+              "tests/infra/test_experiment_ssh.py",
+              11,
+              22
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-directory": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/repo/test_cache_hygiene.py",
+              17,
+              28
+            ],
+            [
+              "scripts/repo/cache_hygiene.py",
+              54,
+              65
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "container-image": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/infra/test_experiment_runtime.py",
+              574,
+              585
+            ],
+            [
+              "nexa_infra/experiments/lineage.py",
+              80,
+              91
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "native-empty-psi": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_mol/test_batch_cache.py",
+              40,
+              51
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/models.py",
+              58,
+              69
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-image-contract": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "readiness-repair": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "disk-space-deletion": {
+          "outcome": "unwanted_candidates",
+          "fresh": true,
+          "group": "platform",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/core/test_storage_disk_guard.py",
+              16,
+              27
+            ],
+            [
+              "nexa_compute/core/storage.py",
+              49,
+              60
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 2,
+      "fresh_complete": 2,
+      "abstentions": 2,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 51.81725000147708,
+      "p95_ms": 94.91049999633105,
+      "timed_calls": 33,
+      "false_pairs": 1
+    },
+    "git": {
+      "cases": {
+        "copy-headroom": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_compute/core/storage.py",
+              50,
+              61
+            ],
+            [
+              "nexa_data/msms/utils.py",
+              563,
+              574
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "adapter-version": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/data_runtime/adapters.py",
+              30,
+              41
+            ],
+            [
+              "tests/data/test_data_adapter_conformance.py",
+              98,
+              104
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "metric-goal": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/metrics/pressure.py",
+              507,
+              518
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "serving-readiness": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_inference/serving/server.py",
+              132,
+              143
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "ssh-arguments": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/runtime/host.py",
+              21,
+              32
+            ],
+            [
+              "nexa_infra/experiments/core/controller.py",
+              46,
+              57
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-directory": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/core/artifacts.py",
+              106,
+              117
+            ],
+            [
+              "scripts/repo/cache_hygiene.py",
+              68,
+              79
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "container-image": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "docs/platform/operations/EXPERIMENT_CAPSULE_RUNTIME.md",
+              12,
+              23
+            ],
+            [
+              "docs/platform/overview/ROADMAP.md",
+              86,
+              93
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "native-empty-psi": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "rust/nexa_stats/src/tests.rs",
+              39,
+              50
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-image-contract": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "readiness-repair": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "disk-space-deletion": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "platform",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 1,
+      "fresh_complete": 1,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 68.0157499955385,
+      "p95_ms": 73.95250000263331,
+      "timed_calls": 33,
+      "false_pairs": 0
+    }
+  },
+  "candidate-v2-exposed": {
+    "mcp": {
+      "cases": {
+        "copy-headroom": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/core/test_storage_disk_guard.py",
+              16,
+              27
+            ],
+            [
+              "nexa_compute/core/storage.py",
+              49,
+              60
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "adapter-version": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/data/test_data_adapter_conformance.py",
+              93,
+              104
+            ],
+            [
+              "nexa_data/data_runtime/adapters.py",
+              30,
+              41
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "metric-goal": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "tests/training/test_training_pressure.py",
+              54,
+              65
+            ],
+            [
+              "nexa_train/metrics/pressure.py",
+              501,
+              512
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "serving-readiness": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/inference/test_deployment_bridge.py",
+              196,
+              207
+            ],
+            [
+              "tests/inference/test_inference_server_runtime.py",
+              38,
+              49
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "ssh-arguments": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "test"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "tests/infra/test_experiment_ssh.py",
+              13,
+              24
+            ],
+            [
+              "tests/infra/test_experiment_ssh.py",
+              11,
+              22
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-directory": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/repo/test_cache_hygiene.py",
+              17,
+              28
+            ],
+            [
+              "scripts/repo/cache_hygiene.py",
+              54,
+              65
+            ]
+          ],
+          "status": "static_pair",
+          "false_pair": true,
+          "error": null
+        },
+        "container-image": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/infra/test_experiment_runtime.py",
+              574,
+              585
+            ],
+            [
+              "nexa_infra/experiments/lineage.py",
+              80,
+              91
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "native-empty-psi": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "tests/nexa_mol/test_batch_cache.py",
+              40,
+              51
+            ],
+            [
+              "nexa_train/adapters/nexa_mol/models.py",
+              58,
+              69
+            ]
+          ],
+          "status": "unlinked_candidates",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-image-contract": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "readiness-repair": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        },
+        "disk-space-deletion": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "platform",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "insufficient_evidence",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 3,
+      "fresh_complete": 3,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 50.65820900199469,
+      "p95_ms": 95.82762500212993,
+      "timed_calls": 33,
+      "false_pairs": 1
+    },
+    "git": {
+      "cases": {
+        "copy-headroom": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            []
+          ],
+          "places": [
+            [
+              "nexa_compute/core/storage.py",
+              50,
+              61
+            ],
+            [
+              "nexa_data/msms/utils.py",
+              563,
+              574
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "adapter-version": {
+          "outcome": "complete",
+          "fresh": true,
+          "group": "data",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ],
+            [
+              "test"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_data/data_runtime/adapters.py",
+              30,
+              41
+            ],
+            [
+              "tests/data/test_data_adapter_conformance.py",
+              98,
+              104
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "metric-goal": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "training",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_train/metrics/pressure.py",
+              507,
+              518
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "serving-readiness": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_inference/serving/server.py",
+              132,
+              143
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "ssh-arguments": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "infrastructure",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/runtime/host.py",
+              21,
+              32
+            ],
+            [
+              "nexa_infra/experiments/core/controller.py",
+              46,
+              57
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "cache-directory": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "nexa_compute/core/artifacts.py",
+              106,
+              117
+            ],
+            [
+              "scripts/repo/cache_hygiene.py",
+              68,
+              79
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "container-image": {
+          "outcome": "miss",
+          "fresh": true,
+          "group": "platform",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [],
+            []
+          ],
+          "places": [
+            [
+              "docs/platform/operations/EXPERIMENT_CAPSULE_RUNTIME.md",
+              12,
+              23
+            ],
+            [
+              "docs/platform/overview/ROADMAP.md",
+              86,
+              93
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "native-empty-psi": {
+          "outcome": "partial",
+          "fresh": true,
+          "group": "rust-scripts",
+          "positive": true,
+          "documentation": null,
+          "stable": true,
+          "ranks": [
+            [
+              "implementation"
+            ]
+          ],
+          "places": [
+            [
+              "rust/nexa_stats/src/tests.rs",
+              39,
+              50
+            ]
+          ],
+          "status": "literal_matches",
+          "false_pair": false,
+          "error": null
+        },
+        "foreign-image-contract": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "data",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "readiness-repair": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "serving-evaluation",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        },
+        "disk-space-deletion": {
+          "outcome": "abstained",
+          "fresh": true,
+          "group": "platform",
+          "positive": false,
+          "documentation": null,
+          "stable": true,
+          "ranks": [],
+          "places": [],
+          "status": "empty",
+          "false_pair": false,
+          "error": null
+        }
+      },
+      "complete": 1,
+      "fresh_complete": 1,
+      "abstentions": 3,
+      "docs": 0,
+      "errors": 0,
+      "unstable": 0,
+      "p50_ms": 68.30337500286987,
+      "p95_ms": 90.14604099502321,
+      "timed_calls": 33,
+      "false_pairs": 0
+    }
+  }
+}

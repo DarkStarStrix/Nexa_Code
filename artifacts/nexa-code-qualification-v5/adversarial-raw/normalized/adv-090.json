@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+      "line_end": 93,
+      "line_start": 73,
+      "path": "nexa_compute/core/artifacts.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def from_dict(cls, payload: Mapping[str, object]) -> \"ArtifactMeta\":\n        \"\"\"Instantiate metadata from a parsed JSON dictionary.\"\"\"\n\n        try:\n            raw_bytes = payload.get(\"bytes\")\n            bytes_value = int(raw_bytes) if isinstance(raw_bytes, (int, str)) else 0\n            raw_inputs = payload.get(\"inputs\")\n            inputs = [str(item) for item in raw_inputs] if isinstance(raw_inputs, (list, tuple)) else []\n            raw_labels = payload.get(\"labels\")\n            labels = {str(k): str(v) for k, v in raw_labels.items()} if isinstance(raw_labels, Mapping) else {}\n            return cls(\n                kind=str(payload[\"kind\"]),\n                uri=str(payload[\"uri\"]),\n                hash=str(payload[\"hash\"]),\n                bytes=bytes_value,\n                created_at=str(payload[\"created_at\"]),\n                inputs=tuple(inputs),\n                labels=labels,\n            )\n        except KeyError as exc:  # pragma: no cover - defensive guard\n            raise ArtifactError(f\"missing required metadata field: {exc}\") from exc"
+    },
+    {
+      "git_blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+      "line_end": 244,
+      "line_start": 237,
+      "path": "nexa_compute/core/artifacts.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def load_artifact_meta(artifact_path: Path) -> ArtifactMeta:\n    \"\"\"Load artifact metadata from ``meta.json``.\"\"\"\n\n    meta_path = artifact_path / META_FILENAME\n    if not meta_path.exists():\n        raise ArtifactError(f\"missing metadata file: {meta_path}\")\n    payload = json.loads(meta_path.read_text())\n    return ArtifactMeta.from_dict(payload)"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

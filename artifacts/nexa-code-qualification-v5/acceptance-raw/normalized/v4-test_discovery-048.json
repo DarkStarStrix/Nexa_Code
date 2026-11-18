@@ -1,0 +1,41 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "3d07d4391815bf339e43b512486b0445e949240a",
+      "line_end": 100,
+      "line_start": 92,
+      "path": "tests/inference/test_inference_features.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_snapshot_creation(tmp_path):\n    source = tmp_path / \"source\"\n    target = tmp_path / \"snap\"\n    source.mkdir()\n    (source / \"vectors\").mkdir()\n    (source / \"vectors\" / \"data.bin\").write_bytes(b\"nexa\")\n    snapshot_path = create_snapshot(source, target)\n    assert snapshot_path.exists()\n    assert (snapshot_path / \"vectors\" / \"data.bin\").read_bytes() == b\"nexa\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

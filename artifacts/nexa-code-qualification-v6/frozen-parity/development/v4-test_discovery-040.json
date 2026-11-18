@@ -1,0 +1,45 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/evals/test_evals_core.py\":45-50 (anchor 45, blob 89f0418476500a68c55a1668920ac2c1977883c5)\n    def test_register_compute_and_duplicate_guard(self) -> None:\n        registry = MetricRegistry()\n        registry.register(\"double\", lambda x: x * 2)\n        assert registry.compute([\"double\"], 2.0) == {\"double\": 4.0}\n        with pytest.raises(ValueError, match=\"already registered\"):\n            registry.register(\"double\", lambda x: x)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/evals/test_evals_core.py",
+        "blob": "89f0418476500a68c55a1668920ac2c1977883c5",
+        "start_line": 45,
+        "end_line": 50,
+        "text": "    def test_register_compute_and_duplicate_guard(self) -> None:\n        registry = MetricRegistry()\n        registry.register(\"double\", lambda x: x * 2)\n        assert registry.compute([\"double\"], 2.0) == {\"double\": 4.0}\n        with pytest.raises(ValueError, match=\"already registered\"):\n            registry.register(\"double\", lambda x: x)",
+        "anchor_line": 45,
+        "encoding": "utf-8",
+        "symbol": "TestMetricRegistry.test_register_compute_and_duplicate_guard",
+        "match_terms": [
+          "duplicate",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.5.dev4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

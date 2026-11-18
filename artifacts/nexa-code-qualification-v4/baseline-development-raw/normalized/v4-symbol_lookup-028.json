@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+      "line_end": 115,
+      "line_start": 66,
+      "path": "nexa_data/adapters/materials/input_manifest.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "def build_input_manifest(\n    *,\n    profile_set: Path,\n    source_jsonl: list[Path],\n    source_parquet: list[Path],\n    source_parquet_list: list[Path],\n    candidate_root: list[Path],\n    label_root: list[Path],\n    candidate_scores_jsonl: list[Path],\n    mattersim_singlepoint_jsonl: list[Path],\n    bounded_relaxability_summary_json: list[Path],\n    mattergen_metrics_json: list[Path],\n    max_rows: int,\n    allow_structure_only: bool,\n    source_name: str,\n    role_weights: dict[str, float],\n) -> dict[str, Any]:\n    source_parquets = [*_existing(source_parquet), *_paths_from_lists(source_parquet_list)]\n    candidate_scores = [*_existing(candidate_scores_jsonl), *_scan(candidate_root, \"candidate_scores.jsonl\")]\n    singlepoint = [*_existing(mattersim_singlepoint_jsonl), *_scan(label_root, \"*singlepoint*.jsonl\")]\n    relaxability = [\n        *_existing(bounded_relaxability_summary_json),\n        *_scan(label_root, \"bounded_relaxability_summary.json\"),\n    ]\n    mattergen = [\n        *_existing(mattergen_metrics_json),\n        *_scan(label_root, \"bounded_mattergen_metrics.json\"),\n        *_scan(label_root, \"*mattergen*metrics*.json\"),\n        *_scan(label_root, \"*hull*metrics*.json\"),\n    ]\n    manifest = {\n        \"schema\": SCHEMA,\n        \"profile_set\": str(Path(profile_set).expanduser()),\n        \"source_name\": source_name,\n        \"source_jsonl\": _dedup_str(_existing(source_jsonl)),\n        \"source_parquet\": _dedup_str(source_parquets),\n        \"candidate_scores_jsonl\": _dedup_str(candidate_scores),\n        \"mattersim_singlepoint_jsonl\": _dedup_str(singlepoint),\n        \"bounded_relaxability_summary_json\": _dedup_str(relaxability),\n        \"mattergen_metrics_json\": _dedup_str(mattergen),\n        \"max_rows\": int(max_rows),\n        \"allow_structure_only\": bool(allow_structure_only),\n        \"role_weights\": role_weights,\n    }\n    manifest[\"counts\"] = {\n        key: len(value)\n        for key, value in manifest.items()\n        if key.endswith(\"_jsonl\") or key.endswith(\"_parquet\") or key.endswith(\"_json\")\n    }\n    return manifest"
+    },
+    {
+      "git_blob": "1f20deeb861b1f0b19755a6ff7c70e89ae647d8e",
+      "line_end": 281,
+      "line_start": 281,
+      "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "        return _Field()"
+    },
+    {
+      "git_blob": "15c341b40e101033ed62072ea13652419a398954",
+      "line_end": 377,
+      "line_start": 366,
+      "path": "nexa_data/adapters/materials/teacher.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "def _manifest_paths(manifest: dict[str, Any], key: str) -> list[Path]:\n    values = manifest.get(key) or []\n    if not isinstance(values, list):\n        raise ValueError(f\"manifest field {key!r} must be a list\")\n    base = Path(str(manifest.get(\"_manifest_dir\") or \".\"))\n    paths: list[Path] = []\n    for value in values:\n        path = Path(str(value)).expanduser()\n        if not path.is_absolute():\n            path = base / path\n        paths.append(path)\n    return paths"
+    },
+    {
+      "git_blob": "14f87b09eabd090d42b3be724de64dbc6e2ca7d9",
+      "line_end": 417,
+      "line_start": 359,
+      "path": "nexa_evals/adapters/materials/evidence_ingestion.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "    source_manifest = [\n        {\n            \"path\": str(path),\n            \"bytes\": path.stat().st_size,\n            \"sha256\": _sha256_file(path),\n        }\n        for path in sorted(source_files)\n    ]\n    evidence_path = output_dir / \"metastability_teacher_v1.jsonl\"\n    quarantine_path = output_dir / \"quarantine.jsonl\"\n    evidence_path.write_text(\n        \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in evidence_rows),\n        encoding=\"utf-8\",\n    )\n    quarantine_path.write_text(\n        \"\".join(json.dumps(row, sort_keys=True) + \"\\n\" for row in quarantine),\n        encoding=\"utf-8\",\n    )\n    role_counts = Counter(row[\"metastability_role\"] for row in evidence_rows)\n    split_counts = Counter(row[\"split\"] for row in evidence_rows)\n    summary = {\n        \"schema\": \"nexamat.metastability_evidence_generation.v1\",\n        \"generation_id\": generation_id,\n        \"created_at_utc\": datetime.now(timezone.utc).isoformat(),\n        \"eval_roots\": [str(path.expanduser().resolve()) for path in eval_roots],\n        \"parent_campaign_lineage\": (str(parent_campaign_lineage) if parent_campaign_lineage is not None else None),\n        \"parent_campaign_lineage_sha256\": parent_lineage_sha256,\n        \"rows\": len(evidence_rows),\n        \"quarantine_rows\": len(quarantine),\n        \"role_counts\": dict(sorted(role_counts.items())),\n        \"split_counts\": dict(sorted(split_counts.items())),\n        \"near_hull_threshold_ev_per_atom\": NEAR_HULL_THRESHOLD,\n        \"metastable_threshold_ev_per_atom\": METASTABLE_THRESHOLD,\n        \"source_files\": source_manifest,\n        \"evidence_jsonl\": str(evidence_path),\n        \"evidence_sha256\": _sha256_file(evidence_path),\n        \"quarantine_jsonl\": str(quarantine_path),\n        \"quarantine_sha256\": _sha256_file(quarantine_path),\n    }\n    summary[\"generation_sha256\"] = _stable_hash(summary)\n    (output_dir / \"evidence_manifest.json\").write_text(\n        json.dumps(summary, indent=2, sort_keys=True) + \"\\n\",\n        encoding=\"utf-8\",\n    )\n    (output_dir / \"ingestion_receipt.json\").write_text(\n        json.dumps(\n            {\n                \"generation_id\": generation_id,\n                \"generation_sha256\": summary[\"generation_sha256\"],\n                \"evidence_sha256\": summary[\"evidence_sha256\"],\n                \"source_file_count\": len(source_manifest),\n                \"rows\": len(evidence_rows),\n            },\n            indent=2,\n            sort_keys=True,\n        )\n        + \"\\n\",\n        encoding=\"utf-8\",\n    )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

@@ -1,0 +1,103 @@
+{
+  "id": "R22",
+  "approach": "C",
+  "question": "Show retry _should_retry exclusions and the optional retryability callback.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 139.46716700229445,
+  "warm_ms": [
+    189.99004199940828,
+    128.3541669981787
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 77,
+        "end_line": 88,
+        "text": "def _should_retry(\n    exc: BaseException, policy: RetryPolicy, is_retryable: Optional[Callable[[BaseException], bool]]\n) -> bool:\n    if isinstance(exc, policy.give_up_exceptions):\n        return False\n    if isinstance(exc, policy.non_retry_exceptions):\n        return False\n    if not isinstance(exc, policy.retry_exceptions):\n        return False\n    if is_retryable is not None and not is_retryable(exc):\n        return False\n    return True",
+        "anchor_line": 77,
+        "encoding": "utf-8",
+        "symbol": "_should_retry",
+        "match_terms": [
+          "optional",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 169,
+        "end_line": 194,
+        "text": "def retry(\n    *,\n    policy: Optional[RetryPolicy] = None,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n) -> Callable[[F], F]:\n    \"\"\"Decorator applying retry logic to synchronous callables.\"\"\"\n\n    def decorator(func: F) -> F:\n        effective_policy = policy or RetryPolicy()\n\n        def wrapped(*args: Any, **kwargs: Any) -> Any:\n            return retry_call(\n                func,\n                *args,\n                policy=effective_policy,\n                circuit_breaker=circuit_breaker,\n                is_retryable=is_retryable,\n                on_retry=on_retry,\n                **kwargs,\n            )\n\n        return wrapped  # type: ignore[return-value]\n\n    return decorator",
+        "anchor_line": 169,
+        "encoding": "utf-8",
+        "symbol": "retry",
+        "match_terms": [
+          "optional",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/callbacks.py",
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "start_line": 74,
+        "end_line": 77,
+        "text": "    def set_optimizer(self, optimizer: optim.Optimizer, scheduler: Optional[object] = None) -> None:\n        for callback in self.callbacks:\n            if isinstance(callback, CheckpointSaver):\n                callback.set_optimizer(optimizer, scheduler)",
+        "anchor_line": 74,
+        "encoding": "utf-8",
+        "symbol": "CallbackRegistry.set_optimizer",
+        "match_terms": [
+          "callback",
+          "optional"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/callbacks.py",
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "start_line": 83,
+        "end_line": 85,
+        "text": "    def __init__(self, log_every_n_steps: int = 10, rank_filter: Optional[int] = None) -> None:\n        self.log_every_n_steps = log_every_n_steps\n        self.rank_filter = rank_filter",
+        "anchor_line": 83,
+        "encoding": "utf-8",
+        "symbol": "LoggingCallback.__init__",
+        "match_terms": [
+          "callback",
+          "optional"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.0",
+    "retrieval_route": "source_search_v2_hybrid",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

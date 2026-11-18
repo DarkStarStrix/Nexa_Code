@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "a3d411ff8341de7eef5f47320a5b2a06a5f8cce9",
+      "line_end": 46,
+      "line_start": 25,
+      "path": "nexa_compute/data/qa/drift.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def compute_drift(\n    baseline_distribution: Mapping[str, float],\n    candidate_distribution: Mapping[str, float],\n    *,\n    metric: str = \"kl\",\n    threshold: float = 0.5,\n) -> DriftReport:\n    \"\"\"Return a stub drift report with zero score.\n\n    The function preserves the API expected by downstream components while the\n    full statistical implementation is built. Callers can inspect ``flagged``\n    to decide whether remediation is needed.\n    \"\"\"\n\n    _ = (baseline_distribution, candidate_distribution)  # Placeholder for future logic.\n    return DriftReport(\n        metric=metric,\n        score=0.0,\n        threshold=threshold,\n        flagged=False,\n        details={},\n    )"
+    },
+    {
+      "git_blob": "1b54290551d48532d514409fae0ec422dc80d503",
+      "line_end": 25,
+      "line_start": 24,
+      "path": "nexa_compute/data/qa/schema.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def report(self) -> str:\n        return \"\\n\".join(self.messages)"
+    },
+    {
+      "git_blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+      "line_end": 160,
+      "line_start": 120,
+      "path": "nexa_evals/core/report.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def materialise_report(\n    report: EvalReport,\n    target_dir: Path,\n    *,\n    final_uri: Path,\n    inputs: List[str] | None = None,\n) -> ArtifactMeta:\n    \"\"\"Write ``report.json`` + run manifest into ``target_dir`` and build metadata.\n\n    ``target_dir`` is typically the artifact protocol's temporary directory;\n    ``final_uri`` is the promoted destination recorded in ``meta.json``. The\n    content hash covers every file materialised in ``target_dir`` at the time\n    of this call (``report.json``, the run manifest, and any task payload\n    files such as ``merged_results.parquet``, plots, or CIF files), hashed in\n    sorted relative-path order for determinism. ``meta.json`` and the\n    ``COMPLETE`` marker are written by the artifact protocol *after* this\n    function returns, so they are naturally excluded from the digest.\n    \"\"\"\n\n    report_path = target_dir / REPORT_FILENAME\n    report_path.write_text(json.dumps(report.to_dict(), indent=2, sort_keys=True), encoding=\"utf-8\")\n\n    manifest = RunManifest(\n        run_id=report.run_id,\n        monorepo_commit=get_git_commit(),\n        config_snapshot=dict(report.config_snapshot),\n        metrics=dict(report.metrics),\n    )\n    manifest.update_status(\"completed\")\n    manifest.save(target_dir)\n\n    digest, total_bytes = _hash_tree(target_dir)\n    return ArtifactMeta(\n        kind=\"eval_report\",\n        uri=str(final_uri.resolve()),\n        hash=f\"sha256:{digest}\",\n        bytes=total_bytes,\n        created_at=report.created_at,\n        inputs=list(inputs or []),\n        labels={\"project\": report.project_slug, \"task\": report.task, \"source\": \"nexa_evals\"},\n    )"
+    },
+    {
+      "git_blob": "5a0d846aaff6da136978ec8158f24f4199ed9c76",
+      "line_end": 18,
+      "line_start": 17,
+      "path": "nexa_compute/monitoring/drift.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self, threshold: float = 0.05) -> None:\n        self.threshold = threshold"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

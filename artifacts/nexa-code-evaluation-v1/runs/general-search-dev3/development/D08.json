@@ -1,0 +1,89 @@
+{
+  "id": "D08",
+  "question": "Where does the pipeline validate that checkpoint model_state is a dictionary?",
+  "kind": "source",
+  "passed": false,
+  "status": "source_evidence",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 450.098,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/callbacks.py",
+        "blob": "ac356c55c5d404e518bdb2dd4a8e9c2f7d077872",
+        "start_line": 154,
+        "end_line": 170,
+        "text": "            if improved:\n                path = checkpoint_path(self.config, epoch=state.epoch)\n                save_checkpoint(\n                    {\n                        \"model_state\": model.state_dict(),\n                        \"trainer_state\": {\n                            \"epoch\": state.epoch,\n                            \"global_step\": state.global_step,\n                            \"best_metric\": state.best_metric,\n                        },\n                        \"rng_state\": torch.get_rng_state(),\n                        \"cuda_rng_state\": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,\n                        **self._optimizer_payload(),\n                    },\n                    path.parent,\n                    filename=path.name,\n                )",
+        "anchor_line": 154,
+        "encoding": "utf-8",
+        "symbol": "CheckpointSaver.on_validation_end",
+        "match_terms": [
+          "checkpoint",
+          "model"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/shared_state.py",
+        "blob": "f3141844c9db62bb7d83832776532e47aad4b77f",
+        "start_line": 90,
+        "end_line": 100,
+        "text": "    def on_validation_end(self, state, model, metrics):\n        score = metrics.get(self.config.monitor)\n        if score is not None and (\n            self.best_score is None\n            or (score < self.best_score if self.config.mode == \"min\" else score > self.best_score)\n        ):\n            self.best_score = score\n            self.requested = True\n        if state.epoch % self.config.save_every_n_epochs == 0 and self.last_epoch != state.epoch:\n            self.last_epoch = state.epoch\n            self.requested = True",
+        "anchor_line": 90,
+        "encoding": "utf-8",
+        "symbol": "SharedCheckpointPolicy.on_validation_end",
+        "match_terms": [
+          "checkpoint",
+          "model"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/v32_shared_energy.py",
+        "blob": "de145112c14f088fef61390e76853851695820c6",
+        "start_line": 18,
+        "end_line": 41,
+        "text": "def validate_v29_step800_checkpoint(payload: dict[str, Any]) -> dict[str, Any]:\n    config = payload.get(\"model_config\")\n    metadata = payload.get(\"metadata\")\n    if not isinstance(config, dict) and isinstance(metadata, dict):\n        config = metadata.get(\"model_config\")\n    config = dict(config) if isinstance(config, dict) else {}\n    architecture = str(config.get(\"architecture\") or config.get(\"native_architecture\") or \"\")\n    step = int(payload.get(\"step\") or config.get(\"step\") or 0)\n    state = payload.get(\"model\", payload)\n    required_state = (\n        \"atom_embedding.weight\",\n        \"latent_mlp.0.weight\",\n        \"interactions.0.edge_mlp.0.weight\",\n    )\n    missing_state = [key for key in required_state if key not in state]\n    report = {\n        \"architecture\": architecture,\n        \"step\": step,\n        \"missing_state_keys\": missing_state,\n        \"passed\": architecture == \"metastable_manifold_v17\" and step == 800 and not missing_state,\n    }\n    if not report[\"passed\"]:\n        raise ValueError(f\"V32 requires preserved V29 step-800 V17 lineage: {report}\")\n    return report",
+        "anchor_line": 18,
+        "encoding": "utf-8",
+        "symbol": "validate_v29_step800_checkpoint",
+        "match_terms": [
+          "checkpoint",
+          "model"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.4.0",
+    "retrieval_route": "source_search_v1",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false
+  }
+}

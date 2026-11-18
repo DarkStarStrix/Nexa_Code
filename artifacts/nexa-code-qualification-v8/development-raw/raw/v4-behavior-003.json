@@ -1,0 +1,46 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":135-166 (anchor 135, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\nasync def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 135,
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 166,
+        "match_terms": [
+          "async",
+          "cancelled",
+          "retry"
+        ],
+        "operations": [],
+        "path": "nexa_compute/core/retry.py",
+        "role": "implementation",
+        "start_line": 135,
+        "symbol": "async_retry_call",
+        "text": "async def async_retry_call(\n    func: Callable[..., Awaitable[T]],\n    *args: Any,\n    policy: RetryPolicy,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n    **kwargs: Any,\n) -> T:\n    \"\"\"Async equivalent of :func:`retry_call`.\"\"\"\n    if circuit_breaker:\n        circuit_breaker.before_call()\n\n    attempt = 0\n    while True:\n        attempt += 1\n        try:\n            result = await func(*args, **kwargs)\n            if circuit_breaker:\n                circuit_breaker.on_success()\n            return result\n        except asyncio.CancelledError:\n            raise\n        except BaseException as exc:\n            if circuit_breaker:\n                circuit_breaker.on_failure(exc)\n            if attempt >= policy.max_attempts or not _should_retry(exc, policy, is_retryable):\n                raise RetryError(exc, attempt) from exc\n            delay = _compute_delay(policy, attempt, _extract_retry_after(exc) if policy.respect_retry_after else None)\n            if on_retry:\n                on_retry(attempt, exc, delay)\n            await asyncio.sleep(delay)"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v3",
+    "runtime_verified": false,
+    "scope": "",
+    "search_intent": "source",
+    "server_version": "0.5.5.dev6",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

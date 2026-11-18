@@ -1,0 +1,104 @@
+test_assertion_guard_anchors_survive_worktree_change (test_nexa_code.SnapshotTests.test_assertion_guard_anchors_survive_worktree_change) ... ok
+test_factory_method_diagnostic_at_pinned_revision (test_nexa_code.SnapshotTests.test_factory_method_diagnostic_at_pinned_revision) ... ok
+test_file_effect_follows_same_literal_and_directory (test_nexa_code.SnapshotTests.test_file_effect_follows_same_literal_and_directory) ... ok
+test_imported_helper_guard_uses_the_selected_receiver_and_file (test_nexa_code.SnapshotTests.test_imported_helper_guard_uses_the_selected_receiver_and_file) ... FAIL
+test_key_evidence_follows_the_called_receiver_only (test_nexa_code.SnapshotTests.test_key_evidence_follows_the_called_receiver_only) ... ok
+test_matching_guard_keeps_both_citations_across_changed_snapshot (test_nexa_code.SnapshotTests.test_matching_guard_keeps_both_citations_across_changed_snapshot) ... FAIL
+test_named_owner_import_route_cites_mock_check_and_guard (test_nexa_code.SnapshotTests.test_named_owner_import_route_cites_mock_check_and_guard) ... FAIL
+test_one_hop_pairs_specific_guard_and_assertion_at_the_requested_sha (test_nexa_code.SnapshotTests.test_one_hop_pairs_specific_guard_and_assertion_at_the_requested_sha) ... ok
+test_one_hop_requires_a_readable_verified_intermediate_blob (test_nexa_code.SnapshotTests.test_one_hop_requires_a_readable_verified_intermediate_blob) ... ok
+test_pyo3_route_returns_local_candidates_and_respects_scope (test_nexa_code.SnapshotTests.test_pyo3_route_returns_local_candidates_and_respects_scope) ... FAIL
+test_read_evidence_budget_counts_encoded_whole_lines (test_nexa_code.SnapshotTests.test_read_evidence_budget_counts_encoded_whole_lines) ... ok
+test_read_evidence_pins_pair_and_preserves_unresolved_scope (test_nexa_code.SnapshotTests.test_read_evidence_pins_pair_and_preserves_unresolved_scope) ... FAIL
+test_state_route_requires_one_matching_package_diagnostic (test_nexa_code.SnapshotTests.test_state_route_requires_one_matching_package_diagnostic) ... FAIL
+test_tuple_fixture_through_matched_lazy_export_at_pinned_revision (test_nexa_code.SnapshotTests.test_tuple_fixture_through_matched_lazy_export_at_pinned_revision) ... ok
+
+======================================================================
+FAIL: test_imported_helper_guard_uses_the_selected_receiver_and_file (test_nexa_code.SnapshotTests.test_imported_helper_guard_uses_the_selected_receiver_and_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_nexa_code.py", line 186, in test_imported_helper_guard_uses_the_selected_receiver_and_file
+    self.assertEqual(result["status"], "unlinked_candidates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'unlinked_candidates'
+- insufficient_evidence
++ unlinked_candidates
+
+
+======================================================================
+FAIL: test_matching_guard_keeps_both_citations_across_changed_snapshot (test_nexa_code.SnapshotTests.test_matching_guard_keeps_both_citations_across_changed_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_nexa_code.py", line 88, in test_matching_guard_keeps_both_citations_across_changed_snapshot
+    self.assertEqual([h["path"] for h in excerpts], ["p/test_worker.py", "p/worker.py"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['p/worker.py'] != ['p/test_worker.py', 'p/worker.py']
+
+First differing element 0:
+'p/worker.py'
+'p/test_worker.py'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'p/worker.py'
+
+- ['p/worker.py']
++ ['p/test_worker.py', 'p/worker.py']
+
+======================================================================
+FAIL: test_named_owner_import_route_cites_mock_check_and_guard (test_nexa_code.SnapshotTests.test_named_owner_import_route_cites_mock_check_and_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_nexa_code.py", line 153, in test_named_owner_import_route_cites_mock_check_and_guard
+    self.assertEqual([h["path"] for h in result["excerpts"]], ["tests/test_mica.py", "p/mica_opts.py"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['p/mica_opts.py'] != ['tests/test_mica.py', 'p/mica_opts.py']
+
+First differing element 0:
+'p/mica_opts.py'
+'tests/test_mica.py'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'p/mica_opts.py'
+
+- ['p/mica_opts.py']
++ ['tests/test_mica.py', 'p/mica_opts.py']
+
+======================================================================
+FAIL: test_pyo3_route_returns_local_candidates_and_respects_scope (test_nexa_code.SnapshotTests.test_pyo3_route_returns_local_candidates_and_respects_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_nexa_code.py", line 115, in test_pyo3_route_returns_local_candidates_and_respects_scope
+    self.assertEqual(result["status"], "unlinked_candidates")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'unlinked_candidates'
+- insufficient_evidence
++ unlinked_candidates
+
+
+======================================================================
+FAIL: test_read_evidence_pins_pair_and_preserves_unresolved_scope (test_nexa_code.SnapshotTests.test_read_evidence_pins_pair_and_preserves_unresolved_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_nexa_code.py", line 755, in test_read_evidence_pins_pair_and_preserves_unresolved_scope
+    self.assertEqual(paired["status"], "static_pair")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'insufficient_evidence' != 'static_pair'
+- insufficient_evidence
++ static_pair
+
+
+======================================================================
+FAIL: test_state_route_requires_one_matching_package_diagnostic (test_nexa_code.SnapshotTests.test_state_route_requires_one_matching_package_diagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code-qualification-v4/candidate-source/tests/test_nexa_code.py", line 214, in test_state_route_requires_one_matching_package_diagnostic
+    self.assertIn("state assertion",result.get("reason",""))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'state assertion' not found in 'No cited implementation and test satisfy the requested operation and subject. The query was left unanswered.'
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.462s
+
+FAILED (failures=6)

@@ -1,0 +1,50 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+      "line_end": 366,
+      "line_start": 360,
+      "path": "tests/core/test_core_units.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_success_resets_failure_count(self):\n        cb = CircuitBreaker(failure_threshold=3)\n        cb.on_failure(Exception())\n        cb.on_failure(Exception())\n        cb.on_success()\n        cb.on_failure(Exception())  # only 1 failure after reset\n        assert cb.state == \"closed\""
+    },
+    {
+      "git_blob": "2262087ecd70e247dd7a6c105c1b7380438bc5d5",
+      "line_end": 1699,
+      "line_start": 1669,
+      "path": "tests/materials/test_benchmark_candidates.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_native_global_charge_sampler_preserves_count_and_neutrality() -> None:\n    allowed = _parse_allowed_atomic_numbers(\"Li,O\")\n    atom_logits = torch.full((1, 3, 20), -12.0)\n    atom_logits[:, :, 3] = 5.0\n    atom_logits[:, :, 8] = 4.0\n    composition_logits = torch.full((1, 20), -12.0)\n    composition_logits[:, 3] = 5.0\n    composition_logits[:, 8] = 4.5\n\n    sampled, metadata = _sample_atom_logits_global_charge_balanced_batch(\n        atom_logits=atom_logits,\n        atom_mask=torch.tensor([[True, True, True]]),\n        composition_logits=composition_logits,\n        fractional_positions=torch.tensor([[[0.0, 0.0, 0.0], [0.5, 0.0, 0.0], [0.0, 0.5, 0.0]]]),\n        lattice=torch.eye(3).reshape(1, 3, 3) * 4.0,\n        allowed_numbers=allowed,\n        beam_size=32,\n    )\n\n    numbers = sampled[0].tolist()\n    assert len(numbers) == 3\n    assert numbers.count(3) == 2\n    assert numbers.count(8) == 1\n    assert _charge_neutral(numbers) is True\n    assert _allowed_elements(numbers, allowed) is True\n    assert metadata[\"policy\"] == \"native_sampler_global_charge_balanced\"\n    assert metadata[\"sampled_charge_neutral_rate\"] == 1.0\n    assert metadata[\"exact_count_preserved_rate\"] == 1.0\n    assert metadata[\"records\"][0][\"projection_success\"] is True\n    assert metadata[\"records\"][0][\"fallback_used\"] is False\n    assert metadata[\"records\"][0][\"plan\"][\"method\"] == \"fast_greedy_global_charge_assignment\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

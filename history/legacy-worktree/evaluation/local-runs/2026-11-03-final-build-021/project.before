@@ -1,0 +1,23 @@
+[project]
+name = "lab-memory-mcp"
+version = "0.2.0"
+description = "Nexa_Code local code retrieval and lab knowledge MCP server."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pypdf>=6.4,<7",
+]
+
+[project.scripts]
+nexa-code = "nexa_code.cli:main"
+nexa-code-mcp = "nexa_code.cli:serve"
+lab-memory = "lab_memory_mcp.cli:main"
+lab-memory-mcp = "lab_memory_mcp.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lab_memory_mcp*", "nexa_code*"]

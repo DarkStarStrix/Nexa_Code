@@ -1,0 +1,298 @@
+--- a/nexa_code/receivers.py
++++ b/nexa_code/receivers.py
+@@ -59,7 +59,9 @@
+     return None
+ 
+ 
+-def imported_class(sources, target, *, follow_export=True):
++def imported_class(sources, target, *, follow_export=True, seen=()):
++    if target in seen or len(seen) >= 5:
++        return None
+     module, _, name = target.rpartition(".")
+     stem = PurePosixPath(*module.split("."))
+     if not module:
+@@ -74,15 +76,92 @@
+             if isinstance(cls, ast.ClassDef) and cls.name == name:
+                 return path, cls
+     if follow_export and path.name == "__init__.py":
+-        target = lazy_target(tree, path, name)
+-        if target:
+-            return imported_class(sources, target, follow_export=False)
++        exported = sources.load(path)[3].get(name) or lazy_target(tree, path, name)
++        if exported:
++            return imported_class(sources, exported, seen=(*seen, target))
+     return None
++
++
++
++def table_export_target(tree, path, symbol):
++    """Resolve a literal export table only through its declared getattr loader."""
++    imports, stable, names = bindings(tree, path)
++    fns = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "__getattr__"]
++    if len(fns) != 1 or "__getattr__" not in stable:
++        return None
++    fn = fns[0]
++    local = bindings(fn, path)[2]
++    if fn.decorator_list or len(fn.args.args) != 1 or {"getattr", "globals"} & (names | local):
++        return None
++    param = fn.args.args[0].arg
++    body = fn.body[int(ast.get_docstring(fn) is not None):]
++    if len(body) not in (3, 4) or not isinstance(body[0], ast.Try):
++        return None
++    block = body[0]
++    if block.orelse or block.finalbody or len(block.body) != 1 or len(block.handlers) != 1:
++        return None
++    handler = block.handlers[0]
++    if dotted(handler.type) != "KeyError" or len(handler.body) != 1 or not isinstance(handler.body[0], ast.Raise):
++        return None
++    assign = block.body[0]
++    if not (isinstance(assign, ast.Assign) and len(assign.targets) == 1
++            and isinstance(assign.targets[0], ast.Tuple) and len(assign.targets[0].elts) == 2
++            and isinstance(assign.value, ast.Subscript) and dotted(assign.value.slice) == param):
++        return None
++    module, attr = map(dotted, assign.targets[0].elts)
++    table = dotted(assign.value.value)
++    if not all(x.isidentifier() for x in (module, attr, table)) or table not in stable or table in local:
++        return None
++    maps = [n.value for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign))
++            and any(dotted(t) == table for t in (n.targets if isinstance(n, ast.Assign) else [n.target]))]
++    if len(maps) != 1 or not isinstance(maps[0], ast.Dict):
++        return None
++    try:
++        values = ast.literal_eval(maps[0])
++    except (ValueError, TypeError, SyntaxError):
++        return None
++    if len(values) != len(maps[0].keys) or symbol not in values:
++        return None
++    value = values[symbol]
++    if not (isinstance(value, tuple) and len(value) == 2 and all(isinstance(x,str) for x in value)
++            and all(part.isidentifier() for part in value[0].split('.')) and value[1].isidentifier()):
++        return None
++    load = body[1]
++    if not (isinstance(load, ast.Assign) and len(load.targets) == 1 and isinstance(load.targets[0], ast.Name)):
++        return None
++    result = dotted(load.targets[0])
++    call = load.value
++    if not (isinstance(call, ast.Call) and dotted(call.func) == "getattr" and len(call.args) == 2 and not call.keywords
++            and dotted(call.args[1]) == attr and isinstance(call.args[0], ast.Call)):
++        return None
++    loader = call.args[0]
++    if (imports.get(dotted(loader.func)) != "importlib.import_module" or dotted(loader.func) in local
++            or len(loader.args) != 1 or loader.keywords or dotted(loader.args[0]) != module):
++        return None
++    if not isinstance(body[-1], ast.Return) or dotted(body[-1].value) != result:
++        return None
++    if len(body) == 4 and ast.unparse(body[2]) != f"globals()[{param}] = {result}":
++        return None
++    if not {module,attr,result,param} <= bindings(fn,path)[1]:
++        return None
++    allowed = {id(assign.value.value)}
++    for node in tree.body:
++        if (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)
++                and dotted(node.value.func) == "sorted" and "sorted" not in names
++                and len(node.value.args) == 1 and dotted(node.value.args[0]) == table and not node.value.keywords):
++            allowed.add(id(node.value.args[0]))
++    if any(isinstance(n,ast.Name) and n.id == table and isinstance(n.ctx,ast.Load) and id(n) not in allowed
++           for n in ast.walk(tree)):
++        return None
++    return ".".join(value)
+ 
+ 
+ def lazy_target(tree, path, symbol):
+     """Recognize an explicit lazy public class only when type and runtime targets agree."""
+     imports, stable, _ = bindings(tree, path)
++    mapped = table_export_target(tree, path, symbol)
++    if mapped:
++        return mapped
+     if symbol not in stable or "__getattr__" not in stable:
+         return None
+     declared = set()
+@@ -144,7 +223,12 @@
+     if not isinstance(expr, ast.Call):
+         return None
+     name = dotted(expr.func)
+-    if name.endswith(".__new__"):
++    if name == "object.__new__":
++        if (len(expr.args) != 1 or expr.keywords or "object" in source[5]
++                or "object" in bindings(fn, path)[2]):
++            return None
++        name = dotted(expr.args[0])
++    elif name.endswith(".__new__"):
+         name = name.removesuffix(".__new__")
+         if not expr.args or dotted(expr.args[0]) != name:
+             return None
+@@ -228,7 +312,7 @@
+     return None
+ 
+ 
+-def receiver_assertion(sources, rows, question, pair=None):
++def receiver_assertion(sources, rows, question, pair=None, *, query=""):
+     matches = {}
+     for path, source, test in shortlisted_tests(sources, rows, 16):
+         if source[3].get("pytest") != "pytest":
+@@ -256,9 +340,23 @@
+             owner = cls.name + "." + method
+             data = sources.load(impl)
+             located = diagnostic_path(data[2], defs, [owner], message, exc)
++            if not located and owner in defs:
++                negated = re.search(r"\b(?:cannot|not|never)\s+([a-z]+)\b", query, re.I)
++                if negated:
++                    guarded = [n.lineno for n in local_nodes(defs[owner])
++                        if isinstance(n, ast.Raise) and isinstance(n.exc, ast.Call)
++                        and dotted(n.exc.func) == exc and n.exc.args
++                        and message in ast.unparse(n.exc.args[0])
++                        and re.search(r"\bnot\s+" + re.escape(negated[1]) + r"\b", ast.unparse(n.exc.args[0]), re.I)]
++                    if len(guarded) == 1:
++                        located = guarded[0], (owner,)
+             if not located:
+                 continue
+             guard, route = located
++            if query:
++                negated = re.search(r"\b(?:cannot|not|never)\s+([a-z]+)\b", query, re.I)
++                if not negated or not re.search(r"\bnot\s+" + re.escape(negated[1]) + r"\b", data[1][guard - 1], re.I):
++                    continue
+             detail = term_overlap(data[1][guard - 1] + " " + ast.unparse(call), question)
+             if not question & (detail | tokens(cls.name + " " + method + " " + message)):
+                 continue
+--- a/nexa_code/owner_candidates.py
++++ b/nexa_code/owner_candidates.py
+@@ -185,3 +185,67 @@
+                         )
+                     )
+     return list(next(iter(matches))) if len(matches) == 1 else None
++
++
++def named_class_candidates(sources, query, match, definitions, lookup):
++    """Use a named class and an assertion on a method's conditional return."""
++    from .receivers import receiver_class
++    words = re.findall(r"[A-Za-z][A-Za-z0-9_]*", query)
++    stop = {"where", "which", "what", "does", "that", "this", "after", "before", "from", "with", "when", "then", "and", "the"}
++    names = {word.lower() for word in words if re.search(r"[a-z][A-Z]", word)}
++    for size in (2, 3):
++        for i in range(len(words)-size+1):
++            part = words[i:i+size]
++            if all(len(w)>2 and w.lower() not in stop for w in part):
++                names.add("".join(part).lower())
++    if not names:
++        return None
++    found = definitions('body : class AND name : (' + ' OR '.join('"'+n+'"' for n in sorted(names)) + ')')
++    owners = {(PurePosixPath(os.fsdecode(r[0])),r[3]) for r in found
++              if r[6].lstrip().startswith('class ') and r[3].lower() in names and len(tokens(r[3])) >= 2}
++    if len(owners) != 1:
++        return None
++    ip, class_name = next(iter(owners))
++    topic = tokens(query) - tokens(class_name)
++    rows = lookup(f'path : tests AND body : "{class_name}" AND ({match})')
++    choices = {}
++    visited = set()
++    for row in rows:
++        path=PurePosixPath(os.fsdecode(row[0]));src=sources.load(path)
++        if not src or not path.name.startswith('test_'):
++            continue
++        for test in src[2].body:
++            if not isinstance(test,ast.FunctionDef) or not test.name.startswith('test_') or not test.lineno<=row[4]<=test.end_lineno:
++                continue
++            if (path,test.lineno) in visited:
++                continue
++            visited.add((path,test.lineno))
++            for check in local_nodes(test):
++                if not (isinstance(check,ast.Assert) and isinstance(check.test,ast.Compare)
++                        and len(check.test.ops)==1 and isinstance(check.test.ops[0],(ast.Is,ast.Eq))):
++                    continue
++                call,want=check.test.left,check.test.comparators[0]
++                if not (isinstance(call,ast.Call) and isinstance(call.func,ast.Attribute) and isinstance(want,ast.Constant)):
++                    continue
++                resolved=receiver_class(sources,call.func.value,test,call.lineno,path,call.func.attr)
++                if not resolved or resolved[0]!=ip or resolved[1].name!=class_name:
++                    continue
++                cls=resolved[1];data=sources.load(ip)
++                methods=[fn for fn in cls.body if isinstance(fn,ast.FunctionDef) and fn.name==call.func.attr
++                         and fn.name in bindings(cls,ip)[1] and not fn.decorator_list]
++                if len(methods)!=1:
++                    continue
++                for branch in local_nodes(methods[0]):
++                    if not isinstance(branch,ast.If) or not any(isinstance(n,ast.Return)
++                            and isinstance(n.value,ast.Constant) and n.value.value==want.value for n in branch.body):
++                        continue
++                    shared=tokens(ast.unparse(branch.test)) & topic
++                    if not shared:
++                        continue
++                    n=branch.lineno
++                    pair=((row[0],src[0],'text',test.name,check.lineno,check.lineno,src[1][check.lineno-1]),
++                          (os.fsencode(ip),data[0],'text',class_name+'.'+methods[0].name,n,n,data[1][n-1]))
++                    choices[pair]=(len(shared),len(tokens(src[1][check.lineno-1]) & topic),len(tokens(test.name) & topic))
++    order=sorted(choices,key=choices.get,reverse=True)
++    if order and (len(order)==1 or choices[order[0]]>choices[order[1]]):
++        return list(order[0])
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -13,6 +13,7 @@
+ import sqlite3
+ 
+ from .obligations import unsupported_action
++from .owner_candidates import named_class_candidates
+ from .block_candidates import duplicate_requested, selected_block
+ from .docs_candidates import document_candidate
+ from .observed_candidates import observation_candidates, literal_result_candidates
+@@ -433,7 +434,11 @@
+         primary = None
+         if route_ok:
+             question = tokens(query) | tokens(query.lower())
+-            if duplicate_requested(question):
++            early = named_class_candidates(sources, query, match,
++                lambda q: ranked_candidates(db, params, q, 6, "definition"), lambda q: lookup(q, 6))
++            if early:
++                route_reason = "The named class is reached through the test import and its method has a matching conditional return. Runtime behavior is unverified."
++            if not early and duplicate_requested(question):
+                 candidates = lookup(f'path : tests AND body : "duplicate" AND ({match})', 6)
+                 early = selected_block(sources, candidates, question)
+                 if early:
+@@ -444,6 +449,12 @@
+                 early = block if block and block[1][3] in question else None
+                 if early:
+                     route_reason = "A candidate test expects an exception raised by the referenced function. Runtime behavior is unverified."
++            if not early and re.search(r"\b(?:cannot|not|never)\s+[a-z]+\b", query, re.I):
++                tests = lookup(f'path : tests AND body : "pytest raises" AND ({match})', 6)
++                observed = receiver_assertion(sources, tests, question, query=query)
++                if observed:
++                    early, assertion = observed[:2], observed[2]
++                    route_reason = "A test calls the candidate method and expects a matching diagnostic; the requested negated action selects the candidate guard. Runtime behavior is unverified."
+             if not early:
+                 early, route_reason = independent_route(sources, query, match, lookup)
+             if not early and re.search(r"\b(?:replac\w*|return\w*|redact\w*|marker|message|string)\b", query, re.I):
+--- a/nexa_code/obligations.py
++++ b/nexa_code/obligations.py
+@@ -5,10 +5,32 @@
+ from pathlib import PurePosixPath
+ import re
+ 
+-from .pairing import dotted, tokens
++from .pairing import dotted, tokens, local_nodes
+ 
+ 
+ def unsupported_action(sources, rows, question):
++    requested_write = re.search(
++        r"\b(?:reset\w*|restart\w*|renew\w*|refresh\w*)\s+(?:the\s+)?([a-z ]+?)(?=\s+(?:on|after|before|when|so|for|to)\b|[?.]|$)", question, re.I)
++    if requested_write:
++        requested = tokens(requested_write[1])
++        for row in rows[:2]:
++            method = row[3].rsplit(".", 1)[-1]
++            if not method or not re.search(r"\b" + re.escape(method) + r"(?:\s+branch)?\s*$", question[:requested_write.start()], re.I):
++                continue
++            src = sources.load(PurePosixPath(os.fsdecode(row[0])))
++            if not src:
++                continue
++            methods = [n for n in ast.walk(src[2]) if isinstance(n,ast.FunctionDef)
++                       and n.name == method and n.lineno <= row[4] <= n.end_lineno]
++            if len(methods) != 1:
++                continue
++            writes = []
++            for node in local_nodes(methods[0]):
++                if isinstance(node,(ast.Assign,ast.AnnAssign,ast.AugAssign)):
++                    writes.extend(node.targets if isinstance(node,ast.Assign) else [node.target])
++            if not any(isinstance(target,(ast.Attribute,ast.Subscript))
++                       and tokens(ast.unparse(target)) & requested for target in writes):
++                return "The selected method does not establish the requested state write. Related reads or ordering operations are insufficient."
+     evidence = tokens(" ".join(row[6] + " " + row[3] for row in rows[:2]))
+     replacement = re.search(
+         r"\baccept\w*\s+(?:a|an)\s+([a-z ]+?)\s+instead of\b", question, re.I

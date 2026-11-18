@@ -1,0 +1,64 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "server_version": "0.5.4",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 640,
+      "line_start": 588,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _foundation_residual_checkpoint_config(args: argparse.Namespace, *, torch: Any) -> dict[str, Any]:\n    \"\"\"Restore the exact residual decoder and frozen foundation contract.\"\"\"\n\n    checkpoint = args.diffusion_checkpoint.expanduser().resolve()\n    payload = torch.load(checkpoint, map_location=\"cpu\", weights_only=True)\n    config = _checkpoint_model_config(payload)\n    state = payload.get(\"model\", payload)\n    if not isinstance(state, dict):\n        raise ValueError(\"foundation residual checkpoint has no model state\")\n    architecture = str(config.get(\"architecture\") or \"\")\n    if architecture != \"metastable_manifold_foundation_residual_v1\":\n        raise ValueError(f\"expected foundation residual checkpoint metadata, found {architecture!r}\")\n    required_config = (\n        \"implementation_architecture\",\n        \"hidden_dim\",\n        \"latent_dim\",\n        \"graph_layers\",\n        \"radial_basis\",\n        \"cutoff_angstrom\",\n        \"max_neighbors\",\n        \"coord_noise_min\",\n        \"coord_noise_max\",\n        \"lattice_noise_min\",\n        \"lattice_noise_max\",\n        \"force_rms\",\n        \"stress_rms\",\n        \"max_cartesian_step\",\n        \"max_strain_eigenvalue\",\n        \"basin_coord_step_scale\",\n        \"basin_lattice_step_scale\",\n        \"force_foundation_channels\",\n        \"force_foundation_triplet_neighbors\",\n        \"physical_foundation_id\",\n        \"physical_foundation_parameter_hash\",\n        \"residual_scale_limit\",\n    )\n    missing = [key for key in required_config if config.get(key) is None]\n    required_state = (\n        \"residual_scale_logit\",\n        \"residual_model.atom_embedding.weight\",\n        \"residual_model.latent_mlp.0.weight\",\n    )\n    missing.extend(key for key in required_state if key not in state)\n    foundation_id = str(config.get(\"physical_foundation_id\") or \"\")\n    if not foundation_id.startswith(\"mace:\") or len(foundation_id) <= len(\"mace:\"):\n        missing.append(\"physical_foundation_id[mace:<model>]\")\n    if missing:\n        raise ValueError(f\"foundation residual checkpoint is incomplete: {sorted(set(missing))}\")\n    restored = {key: config[key] for key in required_config}\n    restored[\"foundation_model\"] = foundation_id.split(\":\", 1)[1]\n    restored[\"max_atomic_number\"] = int(state[\"residual_model.atom_embedding.weight\"].shape[0])\n    restored[\"noise_scale_conditioning\"] = bool(config.get(\"noise_scale_conditioning\", True))\n    return restored"
+    },
+    {
+      "git_blob": "d55472900ab5eaa23a9c497ae3ed66cf8ec3b0a0",
+      "line_end": 502,
+      "line_start": 500,
+      "path": "nexa_inference/materials/generate_structure.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _periodic_checkpoint_config(args: argparse.Namespace, *, torch: Any) -> dict[str, Any]:\n    payload = torch.load(args.diffusion_checkpoint.expanduser().resolve(), map_location=\"cpu\", weights_only=True)\n    return _checkpoint_model_config(payload)"
+    },
+    {
+      "git_blob": "ba8b25dd68b17b995ace25a72cc7f4b3998126f3",
+      "line_end": 537,
+      "line_start": 513,
+      "path": "nexa_train/core/pipeline.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _latest_checkpoint(self, epoch: Optional[int] = None) -> Optional[Path]:\n        candidate_epoch = epoch\n        if candidate_epoch is None:\n            state_path = self.config.output_directory() / \"trainer_state.json\"\n            if state_path.exists():\n                with state_path.open(\"r\", encoding=\"utf-8\") as handle:\n                    payload = json.load(handle)\n                    candidate_epoch = payload.get(\"epoch\")\n        if candidate_epoch is None:\n            candidate_epoch = None\n\n        if candidate_epoch is not None:\n            candidate = checkpoint_path(self.config.training.checkpoint, epoch=candidate_epoch)\n            if candidate.exists():\n                return candidate\n\n        # Fall back to \"most recently written checkpoint\" (e.g. when save_top_k doesn't save the final epoch).\n        checkpoint_dir = Path(self.config.training.checkpoint.dir)\n        if not checkpoint_dir.exists():\n            return None\n        candidates = list(checkpoint_dir.glob(\"checkpoint_epoch*.pt\"))\n        if not candidates:\n            return None\n        candidates.sort(key=lambda path: path.stat().st_mtime, reverse=True)\n        return candidates[0]"
+    },
+    {
+      "git_blob": "df638286904f59755ef73bee0333c0a91f1ebbaa",
+      "line_end": 118,
+      "line_start": 108,
+      "path": "nexa_compute/config/loader.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def load_config(path: str | Path, overrides: Optional[Iterable[str]] = None) -> TrainingConfig:\n    path = Path(path)\n    if not path.exists():\n        raise FileNotFoundError(f\"Config file not found: {path}\")\n    payload = load_mapping(path)\n    if overrides:\n        for override in overrides:\n            payload = _merge_dict(payload, _parse_override(override))\n\n    config = TrainingConfig.model_validate(payload)\n    return config"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_supported"
+}

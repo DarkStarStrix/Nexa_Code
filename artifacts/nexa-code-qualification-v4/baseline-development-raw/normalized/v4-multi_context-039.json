@@ -1,0 +1,32 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 51,
+      "line_start": 46,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def send(self, alert: Alert) -> None:\n        LOGGER.log(\n            logging.getLevelName(alert.severity.value),\n            f\"ALERT: {alert.title} - {alert.message}\",\n            extra={\"alert\": asdict(alert)},\n        )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

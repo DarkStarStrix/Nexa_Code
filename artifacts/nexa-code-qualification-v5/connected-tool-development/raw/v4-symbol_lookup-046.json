@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/research/services/exa_client.py\":37-38 (anchor 37, blob 604d32a074152422f9c0f3c474851881c87cfdeb)\ndef _collapse_whitespace(text: str) -> str:\n    return _WHITESPACE_RE.sub(\" \", text).strip()\nimplementation \"nexa_data/distill/utils/texttools.py\":19-22 (anchor 19, blob 7962846f4e64669b10bc9207bb1fa749ceefc700)\ndef normalize_whitespace(text: str) -> str:\n    \"\"\"Collapse repeated whitespace for consistent downstream handling.\"\"\"\n\n    return re.sub(r\"\\s+\", \" \", text).strip()\nimplementation \"nexa_data/materials/supervised_collapse.py\":136-166 (anchor 136, blob 91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633)\ndef collapse_supervised_dataset(\n    *,\n    source_dataset_root: Path,\n    output_root: Path,\n    dataset_version: str = \"v0\",\n    supervised_only: bool = True,\n    include_splits: tuple[str, ...] = (\n        \"train\",\n        \"val_id\",\n        \"test_id\",\n        \"test_ood_composition\",\n        \"test_ood_element\",\n        \"test_wbm_holdout\",\n    ),\n    split_weights: dict[str, float] | None = None,\n    max_rows_per_shard: int = 10_000_000,\n    read_batch_size: int = 131_072,\n    progress: bool = False,\n) -> dict[str, Any]:\n    \"\"\"Write a clean Nexa_Mat v1 train/val/test view.\"\"\"\n    return collapse_supervised_datasets(\n        source_dataset_roots=[source_dataset_root],\n        output_root=output_root,\n        dataset_version=dataset_version,\n        supervised_only=supervised_only,\n        include_splits=include_splits,\n        split_weights=split_weights,\n        max_rows_per_shard=max_rows_per_shard,\n        read_batch_size=read_batch_size,\n        progress=progress,\n    )\nimplementation \"nexa_data/materials/supervised_collapse.py\":211-263 (anchor 211, blob 91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633)\n    try:\n        iterator = source_paths\n        progress_bar = None\n        if progress and tqdm is not None:\n            progress_bar = tqdm(total=len(source_paths), desc=\"collapse-supervised\", unit=\"shard\")\n        for path in iterator:\n            parquet_file = pq.ParquetFile(path)\n            for batch in parquet_file.iter_batches(batch_size=read_batch_size):\n                table = _drop_internal_columns(pa.Table.from_batches([batch])).cast(schema)\n                input_rows += table.num_rows\n                valid_label_mask = pc.equal(table[\"valid_label\"], True)\n                batch_labeled_rows = pc.sum(pc.cast(valid_label_mask, pa.int64())).as_py()\n                labeled_rows += batch_labeled_rows\n                if supervised_only:\n                    training_table = table.filter(valid_label_mask)\n                else:\n                    training_table = table\n                training_labeled_rows = pc.sum(pc.cast(training_table[\"valid_label\"], pa.int64())).as_py()\n                structure_only_rows += training_table.num_rows - training_labeled_rows\n                if training_table.num_rows == 0:\n                    continue\n                if \"calculation_context\" in training_table.schema.names:\n                    contexts = training_table[\"calculation_context\"].to_pylist()\n                    for context in contexts:\n                        if isinstance(context, dict):\n                            compatibility[str(context.get(\"compatibility_class\") or \"unknown\")] += 1\n                        else:\n                            compatibility[\"structure_only\"] += 1\n                if \"quality_flags\" in training_table.schema.names:\n                    for flags in training_table[\"quality_flags\"].to_pylist():\n                        for flag in flags or []:\n                            quality_flags[str(flag)] += 1\n                masks = _split_masks(training_table, weights)\n                for split, mask in masks.items():\n                    split_table = training_table.filter(pa.array(mask, type=pa.bool_()))\n                    if split_table.num_rows:\n                        writers[split].write_table(split_table)\n                        rows_by_split[split] += split_table.num_rows\n            if progress_bar is not None:\n                progress_bar.set_postfix(\n                    {\n                        \"input\": input_rows,\n                        \"train\": rows_by_split.get(\"train\", 0),\n                        \"val\": rows_by_split.get(\"val\", 0),\n                        \"test\": rows_by_split.get(\"test\", 0),\n                    }\n                )\n                progress_bar.update(1)\n    finally:\n        if \"progress_bar\" in locals() and progress_bar is not None:\n            progress_bar.close()\n        for writer in writers.values():\n            writer.close()",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 37,
+        "blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 38,
+        "match_terms": [
+          "collapse",
+          "text",
+          "whitespace"
+        ],
+        "operations": [],
+        "path": "nexa_compute/research/services/exa_client.py",
+        "role": "implementation",
+        "start_line": 37,
+        "symbol": "_collapse_whitespace",
+        "text": "def _collapse_whitespace(text: str) -> str:\n    return _WHITESPACE_RE.sub(\" \", text).strip()"
+      },
+      {
+        "anchor_line": 19,
+        "blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 22,
+        "match_terms": [
+          "collapse",
+          "text",
+          "whitespace"
+        ],
+        "operations": [],
+        "path": "nexa_data/distill/utils/texttools.py",
+        "role": "implementation",
+        "start_line": 19,
+        "symbol": "normalize_whitespace",
+        "text": "def normalize_whitespace(text: str) -> str:\n    \"\"\"Collapse repeated whitespace for consistent downstream handling.\"\"\"\n\n    return re.sub(r\"\\s+\", \" \", text).strip()"
+      },
+      {
+        "anchor_line": 136,
+        "blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 166,
+        "match_terms": [
+          "collapse"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/supervised_collapse.py",
+        "role": "implementation",
+        "start_line": 136,
+        "symbol": "collapse_supervised_dataset",
+        "text": "def collapse_supervised_dataset(\n    *,\n    source_dataset_root: Path,\n    output_root: Path,\n    dataset_version: str = \"v0\",\n    supervised_only: bool = True,\n    include_splits: tuple[str, ...] = (\n        \"train\",\n        \"val_id\",\n        \"test_id\",\n        \"test_ood_composition\",\n        \"test_ood_element\",\n        \"test_wbm_holdout\",\n    ),\n    split_weights: dict[str, float] | None = None,\n    max_rows_per_shard: int = 10_000_000,\n    read_batch_size: int = 131_072,\n    progress: bool = False,\n) -> dict[str, Any]:\n    \"\"\"Write a clean Nexa_Mat v1 train/val/test view.\"\"\"\n    return collapse_supervised_datasets(\n        source_dataset_roots=[source_dataset_root],\n        output_root=output_root,\n        dataset_version=dataset_version,\n        supervised_only=supervised_only,\n        include_splits=include_splits,\n        split_weights=split_weights,\n        max_rows_per_shard=max_rows_per_shard,\n        read_batch_size=read_batch_size,\n        progress=progress,\n    )"
+      },
+      {
+        "anchor_line": 211,
+        "blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+        "context_truncated": true,
+        "encoding": "utf-8",
+        "end_line": 263,
+        "match_terms": [
+          "collapse"
+        ],
+        "operations": [],
+        "path": "nexa_data/materials/supervised_collapse.py",
+        "role": "implementation",
+        "start_line": 211,
+        "symbol": "collapse_supervised_datasets",
+        "text": "    try:\n        iterator = source_paths\n        progress_bar = None\n        if progress and tqdm is not None:\n            progress_bar = tqdm(total=len(source_paths), desc=\"collapse-supervised\", unit=\"shard\")\n        for path in iterator:\n            parquet_file = pq.ParquetFile(path)\n            for batch in parquet_file.iter_batches(batch_size=read_batch_size):\n                table = _drop_internal_columns(pa.Table.from_batches([batch])).cast(schema)\n                input_rows += table.num_rows\n                valid_label_mask = pc.equal(table[\"valid_label\"], True)\n                batch_labeled_rows = pc.sum(pc.cast(valid_label_mask, pa.int64())).as_py()\n                labeled_rows += batch_labeled_rows\n                if supervised_only:\n                    training_table = table.filter(valid_label_mask)\n                else:\n                    training_table = table\n                training_labeled_rows = pc.sum(pc.cast(training_table[\"valid_label\"], pa.int64())).as_py()\n                structure_only_rows += training_table.num_rows - training_labeled_rows\n                if training_table.num_rows == 0:\n                    continue\n                if \"calculation_context\" in training_table.schema.names:\n                    contexts = training_table[\"calculation_context\"].to_pylist()\n                    for context in contexts:\n                        if isinstance(context, dict):\n                            compatibility[str(context.get(\"compatibility_class\") or \"unknown\")] += 1\n                        else:\n                            compatibility[\"structure_only\"] += 1\n                if \"quality_flags\" in training_table.schema.names:\n                    for flags in training_table[\"quality_flags\"].to_pylist():\n                        for flag in flags or []:\n                            quality_flags[str(flag)] += 1\n                masks = _split_masks(training_table, weights)\n                for split, mask in masks.items():\n                    split_table = training_table.filter(pa.array(mask, type=pa.bool_()))\n                    if split_table.num_rows:\n                        writers[split].write_table(split_table)\n                        rows_by_split[split] += split_table.num_rows\n            if progress_bar is not None:\n                progress_bar.set_postfix(\n                    {\n                        \"input\": input_rows,\n                        \"train\": rows_by_split.get(\"train\", 0),\n                        \"val\": rows_by_split.get(\"val\", 0),\n                        \"test\": rows_by_split.get(\"test\", 0),\n                    }\n                )\n                progress_bar.update(1)\n    finally:\n        if \"progress_bar\" in locals() and progress_bar is not None:\n            progress_bar.close()\n        for writer in writers.values():\n            writer.close()"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

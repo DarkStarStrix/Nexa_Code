@@ -1,0 +1,40 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 114,
+      "line_start": 113,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "    def register_backend(self, backend: AlertBackend) -> None:\n        self._backends.append(backend)"
+    },
+    {
+      "git_blob": "9ba149c9dfdce6db3ca2e755508d62e418b2a56f",
+      "line_end": 142,
+      "line_start": 116,
+      "path": "nexa_compute/monitoring/alerts.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "    def alert(\n        self,\n        title: str,\n        message: str,\n        severity: AlertSeverity = AlertSeverity.INFO,\n        source: str = \"nexa-compute\",\n        metadata: Optional[Dict[str, Any]] = None,\n    ) -> None:\n        from datetime import datetime, timezone\n\n        alert_obj = Alert(\n            title=title,\n            message=message,\n            severity=severity,\n            source=source,\n            metadata=metadata or {},\n            timestamp=datetime.now(timezone.utc).isoformat(),\n        )\n\n        for backend in self._backends:\n            try:\n                backend.send(alert_obj)\n            except Exception as exc:\n                LOGGER.error(\n                    \"alert_backend_failed\",\n                    extra={\"backend\": type(backend).__name__, \"error\": str(exc)},\n                )"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

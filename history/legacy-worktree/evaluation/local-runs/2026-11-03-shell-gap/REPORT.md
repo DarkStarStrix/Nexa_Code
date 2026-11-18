@@ -1,0 +1,11 @@
+# Shell environment retrieval gap: index present, ranking/path bridge absent
+
+Read-only inspection confirms scripts/infra/load_repo_env.sh is a member of Nexa_Compute snapshot 0671b821283ee2303c9cfcb250e1c27a05a61495 in the existing index. Nine text spans cover lines 1-70, including the preservation guard at line 60. Its blob is 919a4e1f9917e06eb7fa7e040e0e1cc973c0780a. No reindexing is needed merely to make this file available.
+
+Scoped FTS5 probes on this indexed variant return zero rows for body : alias, two rows for body : aliases, and the required 57-64 block for body : target_key. The singular/plural query mismatch is demonstrated. It is a contributing retrieval risk, not proof that this alone explains the entire final ranking. The original natural-language question contains singular alias. Other terms also differ from the implementation vocabulary, so a one-word query rewrite is not sufficient evidence of a general fix.
+
+The leading real regression declares ENV_SCRIPT = ROOT / "scripts/infra/load_repo_env.sh" and constructs a source command using ENV_SCRIPT. It asserts the canonical-key result. The currently selected unrelated NexaSci static pair is not an answer to that obligation. There is a direct repository-file reference available in the test that current Python symbol navigation does not use.
+
+Next bounded experiment: follow literal repository-relative file references from leading tests into indexed non-Python text, respecting exact snapshot membership, scope and exclusions. Resolve the reference without executing the test or shell. Rank inside that cited file and retain an unlinked file-reference relationship rather than claiming shell semantics or runtime proof. Measure whether this retrieves the actual preservation guard under the unchanged two-excerpt budget, and preserve all existing positives and abstentions. Avoid a global pluralization rule or index rebuild without additional evidence.
+
+This turn changes no candidate or installed engine code, and runs no workload, CI or external service. The accepted isolated candidate remains real-config-branch (V5 development 7/8, controls 3/3), with independent qualification still failed and the full goal incomplete. Full SQLite probes and exact Git source copies are adjacent to this report.

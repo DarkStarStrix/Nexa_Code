@@ -1,0 +1,59 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.5.5.dev3",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v3",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "e5642c6d3acf2a2c52d8c5b08981726c3b17acaa",
+      "line_end": 169,
+      "line_start": 147,
+      "path": "tests/data/test_data_runtime.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_data_runtime_runs_partitions_then_blocks_for_human_decision(tmp_path: Path) -> None:\n    kernel = _kernel(_write_job(tmp_path), tmp_path / \"state\")\n    for _ in range(5):\n        receipt = kernel.advance()\n        if receipt.state == \"awaiting_human\":\n            break\n    assert receipt.state == \"awaiting_human\"\n    assert receipt.dataset_manifest is not None\n    assert receipt.quality_summary is not None\n    dataset = json.loads(Path(receipt.dataset_manifest).read_text(encoding=\"utf-8\"))\n    quality = json.loads(Path(receipt.quality_summary).read_text(encoding=\"utf-8\"))\n    assert dataset[\"complete\"] is True\n    assert len(dataset[\"partitions\"]) == 3\n    assert dataset[\"quality_summary_path\"] == receipt.quality_summary\n    assert (\n        dataset[\"quality_summary_digest\"]\n        == hashlib.sha256(json.dumps(quality, sort_keys=True, separators=(\",\", \":\")).encode()).hexdigest()\n    )\n    assert quality[\"validation_status\"] == \"complete\"\n    assert quality[\"partition_count\"] == 3\n    assert all(\"/attempts/partition-\" in item[\"artifacts\"][0][\"path\"] for item in dataset[\"partitions\"])\n    completed = kernel.promote(HumanDecision(reviewer=\"operator\", status=\"promote\", basis=[\"fixture proof\"]))\n    assert completed.state == \"completed\""
+    },
+    {
+      "git_blob": "74e4388491cf594a2dd6c83c425d690c015c81d6",
+      "line_end": 974,
+      "line_start": 964,
+      "path": "tests/coverage/test_coverage_boost_f.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def test_span_context_otel_available_yields_span(self):\n        from nexa_compute.monitoring.tracing import span_context\n\n        span_mock = _make_span_mock()\n        tracer_mock = MagicMock()\n        tracer_mock.start_as_current_span.return_value = span_mock\n\n        patches = self._otel_active_patches(tracer_mock=tracer_mock)\n        with patches[0], patches[1], patches[2], patches[3], patches[4]:\n            with span_context(\"my.span\", attributes={\"k\": \"v\"}) as _s:\n                span_mock.set_attributes.assert_called_once()"
+    },
+    {
+      "git_blob": "ad298f03e02d8918fc6603ea586f7d112cd64126",
+      "line_end": 254,
+      "line_start": 239,
+      "path": "tests/data/test_data_units.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def test_dvc_atomic_rename_blob_exists(tmp_path):\n    \"\"\"After commit, blob must exist at the sharded path (no .tmp leftovers).\"\"\"\n    storage = tmp_path / \"store\"\n    source = tmp_path / \"source\"\n    source.mkdir()\n    (source / \"x.bin\").write_bytes(b\"\\x00\\x01\\x02\\x03\")\n\n    dvc = DataVersionControl(storage)\n    version = dvc.commit(\"ds\", source)\n\n    blob_hash = version.files[\"x.bin\"]\n    blob_path = storage / \"blobs\" / blob_hash[:2] / blob_hash[2:]\n    tmp_path_candidate = blob_path.with_suffix(\".tmp\")\n\n    assert blob_path.exists(), \"blob must be present after commit\"\n    assert not tmp_path_candidate.exists(), \".tmp file must not remain after atomic rename\""
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

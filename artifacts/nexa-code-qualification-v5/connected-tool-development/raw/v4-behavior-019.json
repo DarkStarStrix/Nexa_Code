@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/dataset.py\":83-88 (anchor 83, blob 7c27829c11e457e0ba2ac08fb69589831e1fc0b1)\n    def checkpoint_identity(self):\n        digest = hashlib.sha256()\n        for tensor in (self.features, self.labels):\n            digest.update(str((tuple(tensor.shape), str(tensor.dtype))).encode())\n            digest.update(tensor.contiguous().numpy().tobytes())\n        return {\"class\": type(self).__name__, \"sha256\": digest.hexdigest()}\nimplementation \"nexa_data/core/datasets/dataset.py\":29-34 (anchor 29, blob 7c27829c11e457e0ba2ac08fb69589831e1fc0b1)\n    def checkpoint_identity(self):\n        digest = hashlib.sha256()\n        for tensor in (self.features, self.labels):\n            digest.update(str((tuple(tensor.shape), str(tensor.dtype))).encode())\n            digest.update(tensor.contiguous().numpy().tobytes())\n        return {\"class\": type(self).__name__, \"sha256\": digest.hexdigest()}\nimplementation \"nexa_data/core/datasets/sampling.py\":11-18 (anchor 11, blob 681572b1974a68ba926ef82be46a369096a19229)\ndef dataset_identity(dataset):\n    identity = getattr(dataset, \"checkpoint_identity\", None)\n    if isinstance(dataset, IterableDataset) or not callable(identity):\n        raise ValueError(\"exact recovery requires a deterministic map-style dataset with checkpoint_identity\")\n    value = identity()\n    if not isinstance(value, dict) or not value:\n        raise ValueError(\"dataset identity must be a nonempty mapping\")\n    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))\nimplementation \"nexa_data/adapters/materials/batches.py\":277-281 (anchor 277, blob 857c1ee581d19e9f68314bd7649845b6140f7995)\n    def _identity_allowed(self, row: dict[str, Any]) -> bool:\n        if self.identity_allowlist is None:\n            return True\n        identity = str(row.get(\"material_identity\") or row.get(\"record_id\") or \"\").strip()\n        return identity in self.identity_allowlist",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 83,
+        "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 88,
+        "match_terms": [
+          "dataset",
+          "identity"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/dataset.py",
+        "role": "implementation",
+        "start_line": 83,
+        "symbol": "NpzClassificationDataset.checkpoint_identity",
+        "text": "    def checkpoint_identity(self):\n        digest = hashlib.sha256()\n        for tensor in (self.features, self.labels):\n            digest.update(str((tuple(tensor.shape), str(tensor.dtype))).encode())\n            digest.update(tensor.contiguous().numpy().tobytes())\n        return {\"class\": type(self).__name__, \"sha256\": digest.hexdigest()}"
+      },
+      {
+        "anchor_line": 29,
+        "blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 34,
+        "match_terms": [
+          "dataset",
+          "identity"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/dataset.py",
+        "role": "implementation",
+        "start_line": 29,
+        "symbol": "SyntheticClassificationDataset.checkpoint_identity",
+        "text": "    def checkpoint_identity(self):\n        digest = hashlib.sha256()\n        for tensor in (self.features, self.labels):\n            digest.update(str((tuple(tensor.shape), str(tensor.dtype))).encode())\n            digest.update(tensor.contiguous().numpy().tobytes())\n        return {\"class\": type(self).__name__, \"sha256\": digest.hexdigest()}"
+      },
+      {
+        "anchor_line": 11,
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 18,
+        "match_terms": [
+          "dataset",
+          "identity"
+        ],
+        "operations": [],
+        "path": "nexa_data/core/datasets/sampling.py",
+        "role": "implementation",
+        "start_line": 11,
+        "symbol": "dataset_identity",
+        "text": "def dataset_identity(dataset):\n    identity = getattr(dataset, \"checkpoint_identity\", None)\n    if isinstance(dataset, IterableDataset) or not callable(identity):\n        raise ValueError(\"exact recovery requires a deterministic map-style dataset with checkpoint_identity\")\n    value = identity()\n    if not isinstance(value, dict) or not value:\n        raise ValueError(\"dataset identity must be a nonempty mapping\")\n    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))"
+      },
+      {
+        "anchor_line": 277,
+        "blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 281,
+        "match_terms": [
+          "dataset",
+          "identity"
+        ],
+        "operations": [],
+        "path": "nexa_data/adapters/materials/batches.py",
+        "role": "implementation",
+        "start_line": 277,
+        "symbol": "MaterialShardDataset._identity_allowed",
+        "text": "    def _identity_allowed(self, row: dict[str, Any]) -> bool:\n        if self.identity_allowlist is None:\n            return True\n        identity = str(row.get(\"material_identity\") or row.get(\"record_id\") or \"\").strip()\n        return identity in self.identity_allowlist"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

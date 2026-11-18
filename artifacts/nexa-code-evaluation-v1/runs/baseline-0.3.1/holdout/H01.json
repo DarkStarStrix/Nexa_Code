@@ -1,0 +1,33 @@
+{
+  "id": "H01",
+  "question": "Find the code that resumes model weights from a saved checkpoint.",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 218.371,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "scripts/materials/train_nexamat_v33_preconditioned_energy.py",
+        "blob": "1f6655a6b20c3ca269d3ea4f25168a0a8a8739d7",
+        "role": "candidate",
+        "anchor_line": 190,
+        "start_line": 187,
+        "end_line": 198,
+        "text": "    if not 0 < start_step < maximum_step:\n        raise ValueError(f\"resume step must be between 1 and {maximum_step - 1}; observed {start_step}\")\n    if not isinstance(payload.get(\"model\"), dict):\n        raise ValueError(\"resume checkpoint is missing model state\")\n    model.load_state_dict(payload[\"model\"], strict=True)\n    if restore_optimizer_and_stream:\n        if not isinstance(payload.get(\"optimizer\"), dict):\n            raise ValueError(\"resume checkpoint is missing optimizer state\")\n        stream_state = payload.get(\"stream\") or payload.get(\"stream_state\")\n        if not isinstance(stream_state, dict):\n            raise ValueError(\"resume checkpoint is missing checkpointable stream state\")\n        optimizer.load_state_dict(payload[\"optimizer\"])\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

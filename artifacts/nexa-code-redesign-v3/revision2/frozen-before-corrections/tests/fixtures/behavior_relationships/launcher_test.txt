@@ -1,0 +1,26 @@
+import json
+
+import os
+
+import subprocess
+
+import sys
+
+from pathlib import Path
+
+from unittest.mock import patch
+
+import pytest
+
+from nexa_train import launcher
+
+from nexa_train.backends import unsloth
+
+def test_unsupported_backend_inspection_is_explicit(tmp_path, capsys):
+    config = tmp_path / "config.toml"
+    config.write_text('[backend]\nname="hf"\n')
+    with pytest.raises(SystemExit) as caught:
+        launcher.main(["--config", str(config), "--inspect-args"])
+    assert caught.value.code == 2
+    assert "only for Unsloth" in capsys.readouterr().err
+

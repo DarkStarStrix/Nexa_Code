@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/monitoring/cost_alerts.py\":41-60 (anchor 41, blob 7f59ee2039d01ef0bb7877bbf98d41770e39a1f0)\n    def _check_budget(self, project_id: str) -> None:\n        if project_id not in self.budgets:\n            return\n\n        budget = self.budgets[project_id]\n        spend = self.current_spend[project_id]\n        percent = (spend / budget.monthly_limit_usd) * 100\n\n        if percent >= 100:\n            self._alert(\n                project_id,\n                f\"Budget Exceeded: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.CRITICAL,\n            )\n        elif percent >= budget.alert_threshold_percent:\n            self._alert(\n                project_id,\n                f\"Budget Warning: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.WARNING,\n            )\nimplementation \"nexa_train/adapters/llm/distributed.py\":26-35 (anchor 26, blob 1d141b721f7abd4795228f5f8641c7674ae0fd03)\n    def accumulation(self, microbatch: int) -> int:\n        if (\n            type(microbatch) is not int\n            or microbatch < 1\n            or self.world_size not in (1, 2)\n            or not 0 <= self.rank < self.world_size\n            or 64 % (microbatch * self.world_size)\n        ):\n            raise ValueError(\"per-rank microbatch times world size must divide 64; supported ranks: one or two\")\n        return 64 // (microbatch * self.world_size)\nimplementation \"nexa_train/materials/experiment_mechanics.py\":63-97 (anchor 63, blob 33b35c7150ef66867e89986a2f8c1b6f0e3b0fc1)\ndef _partition_rows_by_padded_pair_budget(\n    rows: list[dict[str, Any]],\n    *,\n    max_rows: int,\n    padded_pair_budget: int,\n    sort_by_atom_count: bool,\n) -> list[list[dict[str, Any]]]:\n    \"\"\"Partition one effective batch without changing its membership.\"\"\"\n\n    if max_rows <= 0 or padded_pair_budget <= 0:\n        raise ValueError(\"V32 batch row and padded-pair budgets must be positive\")\n    indexed = list(enumerate(rows))\n    if sort_by_atom_count:\n        indexed.sort(key=lambda item: (_row_atom_count(item[1]), item[0]))\n    groups: list[list[dict[str, Any]]] = []\n    current: list[dict[str, Any]] = []\n    current_max_atoms = 0\n    for _, row in indexed:\n        atom_count = _row_atom_count(row)\n        single_cost = atom_count * atom_count\n        if single_cost > padded_pair_budget:\n            raise ValueError(\n                f\"V32 row with {atom_count} atoms exceeds padded-pair budget {padded_pair_budget} (cost={single_cost})\"\n            )\n        next_max_atoms = max(current_max_atoms, atom_count)\n        next_cost = (len(current) + 1) * next_max_atoms * next_max_atoms\n        if current and (len(current) >= max_rows or next_cost > padded_pair_budget):\n            groups.append(current)\n            current = []\n            current_max_atoms = 0\n        current.append(row)\n        current_max_atoms = max(current_max_atoms, atom_count)\n    if current:\n        groups.append(current)\n    return groups\nimplementation \"nexa_compute/compat/legacy_modules/server/models.py\":57-67 (anchor 57, blob 1e8715a8ac9bb78fd7df9c319ca87ed0eab07cf6)\n    def _no_shell_metacharacters(cls, value: str) -> str:\n        value = value.strip()\n        if not value:\n            raise ValueError(\"value cannot be empty\")\n        if value.startswith(\"-\"):\n            raise ValueError(\"value cannot start with '-'\")\n        if any(char in value for char in \"\\r\\n;&|`$<>\"):\n            raise ValueError(\"shell metacharacters are not allowed\")\n        if any(char.isspace() for char in value):\n            raise ValueError(\"whitespace is not allowed\")\n        return value",
+      "type": "text"
+    }
+  ],
+  "structuredContent": {
+    "coverage_complete": false,
+    "excerpts": [
+      {
+        "anchor_line": 41,
+        "blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 60,
+        "match_terms": [
+          "budget",
+          "severity"
+        ],
+        "operations": [],
+        "path": "nexa_compute/monitoring/cost_alerts.py",
+        "role": "implementation",
+        "start_line": 41,
+        "symbol": "CostMonitor._check_budget",
+        "text": "    def _check_budget(self, project_id: str) -> None:\n        if project_id not in self.budgets:\n            return\n\n        budget = self.budgets[project_id]\n        spend = self.current_spend[project_id]\n        percent = (spend / budget.monthly_limit_usd) * 100\n\n        if percent >= 100:\n            self._alert(\n                project_id,\n                f\"Budget Exceeded: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.CRITICAL,\n            )\n        elif percent >= budget.alert_threshold_percent:\n            self._alert(\n                project_id,\n                f\"Budget Warning: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.WARNING,\n            )"
+      },
+      {
+        "anchor_line": 26,
+        "blob": "1d141b721f7abd4795228f5f8641c7674ae0fd03",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 35,
+        "match_terms": [
+          "accumulation",
+          "one"
+        ],
+        "operations": [],
+        "path": "nexa_train/adapters/llm/distributed.py",
+        "role": "implementation",
+        "start_line": 26,
+        "symbol": "Rank.accumulation",
+        "text": "    def accumulation(self, microbatch: int) -> int:\n        if (\n            type(microbatch) is not int\n            or microbatch < 1\n            or self.world_size not in (1, 2)\n            or not 0 <= self.rank < self.world_size\n            or 64 % (microbatch * self.world_size)\n        ):\n            raise ValueError(\"per-rank microbatch times world size must divide 64; supported ranks: one or two\")\n        return 64 // (microbatch * self.world_size)"
+      },
+      {
+        "anchor_line": 63,
+        "blob": "33b35c7150ef66867e89986a2f8c1b6f0e3b0fc1",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 97,
+        "match_terms": [
+          "budget",
+          "one"
+        ],
+        "operations": [],
+        "path": "nexa_train/materials/experiment_mechanics.py",
+        "role": "implementation",
+        "start_line": 63,
+        "symbol": "_partition_rows_by_padded_pair_budget",
+        "text": "def _partition_rows_by_padded_pair_budget(\n    rows: list[dict[str, Any]],\n    *,\n    max_rows: int,\n    padded_pair_budget: int,\n    sort_by_atom_count: bool,\n) -> list[list[dict[str, Any]]]:\n    \"\"\"Partition one effective batch without changing its membership.\"\"\"\n\n    if max_rows <= 0 or padded_pair_budget <= 0:\n        raise ValueError(\"V32 batch row and padded-pair budgets must be positive\")\n    indexed = list(enumerate(rows))\n    if sort_by_atom_count:\n        indexed.sort(key=lambda item: (_row_atom_count(item[1]), item[0]))\n    groups: list[list[dict[str, Any]]] = []\n    current: list[dict[str, Any]] = []\n    current_max_atoms = 0\n    for _, row in indexed:\n        atom_count = _row_atom_count(row)\n        single_cost = atom_count * atom_count\n        if single_cost > padded_pair_budget:\n            raise ValueError(\n                f\"V32 row with {atom_count} atoms exceeds padded-pair budget {padded_pair_budget} (cost={single_cost})\"\n            )\n        next_max_atoms = max(current_max_atoms, atom_count)\n        next_cost = (len(current) + 1) * next_max_atoms * next_max_atoms\n        if current and (len(current) >= max_rows or next_cost > padded_pair_budget):\n            groups.append(current)\n            current = []\n            current_max_atoms = 0\n        current.append(row)\n        current_max_atoms = max(current_max_atoms, atom_count)\n    if current:\n        groups.append(current)\n    return groups"
+      },
+      {
+        "anchor_line": 57,
+        "blob": "1e8715a8ac9bb78fd7df9c319ca87ed0eab07cf6",
+        "context_truncated": false,
+        "encoding": "utf-8",
+        "end_line": 67,
+        "match_terms": [
+          "registration"
+        ],
+        "operations": [],
+        "path": "nexa_compute/compat/legacy_modules/server/models.py",
+        "role": "implementation",
+        "start_line": 57,
+        "symbol": "WorkerRegistration._no_shell_metacharacters",
+        "text": "    def _no_shell_metacharacters(cls, value: str) -> str:\n        value = value.strip()\n        if not value:\n            raise ValueError(\"value cannot be empty\")\n        if value.startswith(\"-\"):\n            raise ValueError(\"value cannot start with '-'\")\n        if any(char in value for char in \"\\r\\n;&|`$<>\"):\n            raise ValueError(\"shell metacharacters are not allowed\")\n        if any(char.isspace() for char in value):\n            raise ValueError(\"whitespace is not allowed\")\n        return value"
+      }
+    ],
+    "excluded_operations": [],
+    "link": null,
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "repo": "nexa",
+    "requested_operations": [],
+    "retrieval_route": "source_search_v1",
+    "runtime_verified": false,
+    "scope": "",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot",
+    "status": "source_evidence",
+    "test_relationship_verified": false,
+    "unmatched_terms": []
+  }
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "group": "config",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_compute/config/loader.py": [],
+      "tests/config/test_config_units.py": [
+        4,
+        6
+      ]
+    }
+  },
+  {
+    "group": "config",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_compute/config/loader.py": [
+        22
+      ],
+      "tests/config/test_config_units.py": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "group": "storage",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_compute/core/storage.py": [
+        3,
+        14
+      ],
+      "tests/core/test_storage_disk_guard.py": [
+        1,
+        6
+      ]
+    }
+  },
+  {
+    "group": "inference",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_inference/serving/runtime.py": [],
+      "tests/inference/test_scalar_batch_cardinality.py": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "group": "evals",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_evals/core/aggregate.py": [],
+      "tests/evals/test_bootstrap_estimators.py": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "group": "models",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_models/reference/base.py": [],
+      "tests/inference/test_shared_model_registry.py": [
+        5,
+        8
+      ]
+    },
+    "exception": "Traceback (most recent call last):\n  File \"/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/artifacts/nexa-code/2026-11-17-cross-module/trace.py\", line 20, in <module>\n    ranked=rank_revision(rev,q,'',8,evidence_only=True)\n  File \"/Users/allanmurimiwandia/lab-memory-mcp/nexa_code/retrieval.py\", line 655, in rank_revision\n    if evidence_only and rows and not relevant_evidence(rows, query, pair=pair, assertion=assertion):\n                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/allanmurimiwandia/lab-memory-mcp/nexa_code/relevance_gate.py\", line 117, in relevant_evidence\n    rows[:] = [test, implementation]\n    ~~~~^^^\nTypeError: 'tuple' object does not support item assignment\n"
+  },
+  {
+    "group": "data",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_compute/data_runtime/planner.py": [
+        1
+      ],
+      "tests/data/test_data_runtime.py": [
+        7
+      ]
+    }
+  },
+  {
+    "group": "workflows",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_compute/workflows/control_plane.py": [
+        11,
+        18,
+        20
+      ],
+      "tests/workflows/test_resource_lease_ownership.py": [
+        1,
+        4
+      ]
+    }
+  },
+  {
+    "group": "infra",
+    "request_claim": "None",
+    "required_source_ranks": {
+      "nexa_infra/experiments/outbox.py": [
+        24
+      ],
+      "tests/infra/test_bounded_mirror.py": [
+        18,
+        29
+      ]
+    }
+  }
+]

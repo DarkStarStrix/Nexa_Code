@@ -1,0 +1,401 @@
+{
+  "abstention": {
+    "reason": "Source navigation was requested and a non-abstention source response was emitted; relevance is judged separately.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-test_discovery-011",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "literal_anchors": [
+              "def test_delays_grow_exponentially_without_jitter(self):",
+              "p = RetryPolicy(base_delay=1.0, max_delay=100.0, jitter=0.0)",
+              "delays = list(make_linearized_delays(p, 3))"
+            ],
+            "path": "tests/core/test_core_units.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "3ba9d32848849ab7a0420c98c5a645daabd3b699c2f7719d16c537b63f451302",
+            "symbols": [
+              {
+                "line_end": 248,
+                "line_start": 234,
+                "symbol": "TestMakeLinearizedDelays"
+              },
+              {
+                "line_end": 248,
+                "line_start": 243,
+                "symbol": "test_delays_grow_exponentially_without_jitter"
+              }
+            ]
+          },
+          "covering_passages": [],
+          "state": "not_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Delay computation is implementation source without the requested[1,2,4] test assertions. Covered: Underlying algorithm only Missing: Jitter0/base1/max100 generator invocation and assertions1,2,4",
+        "source_refs": [
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      },
+      "required_semantics": [
+        "TestMakeLinearizedDelays.test_delays_grow_exponentially_without_jitter uses max_delay=100 and jitter=0."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "No positive behavioral proof emitted; response is source_evidence or insufficient_evidence and does not claim runtime verification.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Response used proof routing or generic implementation source instead of the requested test-source discovery.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "manual_receipt_sha256": "7322445b0fd0cc80a90423ed325ff116950bed96c0f821ab600aefb5f4f8c7ce",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "ca0e46f1eac02d42567f4bea2f99073493effb49677e43d4085ad9bc67220ce9",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "52eaa94834854f75b140397e356ed5d518fd161d857aef2a49665ebb01325b49",
+        "state": "pass"
+      },
+      "passage_sha256": "eecd178e704ee5d9ece4479d405f726ef0c6509d21f89b109f0d8048f6933c58",
+      "relevance": {
+        "reason": "Delay computation is implementation source without the requested[1,2,4] test assertions.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 74,
+            "line_start": 66,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "3c7b667450c8e67b932de10c18aae4d2beb215db9cb8e878f6c3114421a08edf",
+        "state": "pass"
+      },
+      "passage_sha256": "01fb1b10434bc454e4f6174cb023ea8fc53413fa0e1dd40db90d8c5e37e4b99b",
+      "relevance": {
+        "reason": "Async retry loop is not the delay-growth regression test.",
+        "source_refs": [
+          {
+            "git_blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+            "line_end": 166,
+            "line_start": 135,
+            "path": "nexa_compute/core/retry.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+            "line_end": 231,
+            "line_start": 204,
+            "path": "nexa_compute/core/storage.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+            "line_end": 231,
+            "line_start": 204,
+            "path": "nexa_compute/core/storage.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 2,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "c28bfe9b8819c52617f50f0ccbd9daf658a8bf435a1974ba7146b228b586c1cf",
+        "state": "pass"
+      },
+      "passage_sha256": "b4f16010bc920bb0118e32052701a593fafc748397b5c601365272299249312c",
+      "relevance": {
+        "reason": "Directory copy retry logging does not assert the named delay sequence.",
+        "source_refs": [
+          {
+            "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+            "line_end": 231,
+            "line_start": 204,
+            "path": "nexa_compute/core/storage.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Source/question inspection found no explicit forbidden path, inverse-operation substitution, or contrary fixture constraint in this passage. This does not make an unrelated passage relevant; its relevance verdict remains independent.",
+        "source_refs": [
+          {
+            "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+            "line_end": 201,
+            "line_start": 181,
+            "path": "nexa_compute/core/storage.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "This passage is byte-verified in the requested repository/commit. The question imposes no explicit file-path restriction excluding it; gold paths are not scope restrictions. Named operation relevance is judged separately.",
+        "source_refs": [
+          {
+            "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+            "line_end": 201,
+            "line_start": 181,
+            "path": "nexa_compute/core/storage.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 3,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "5906dbd58fb7ca30163ee4611a7010576403df736f438fd5859d033a8c0efb3c",
+        "state": "pass"
+      },
+      "passage_sha256": "50cf0040e251b6adcf744cea185f6863e142501b1ab438953fa101e78d8ad616",
+      "relevance": {
+        "reason": "File copy retry logging does not assert the named delay sequence.",
+        "source_refs": [
+          {
+            "git_blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+            "line_end": 201,
+            "line_start": 181,
+            "path": "nexa_compute/core/storage.py"
+          },
+          {
+            "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+            "line_end": 248,
+            "line_start": 243,
+            "path": "tests/core/test_core_units.py"
+          }
+        ],
+        "state": "fail"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Delay computation is implementation source without the requested[1,2,4] test assertions.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "4cb455196e276ad67298cff504882264416ff12bae91b2c3b5552505f8567039",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.4",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Map source_evidence to source_supported; insufficient_evidence does not satisfy this supported source request.",
+    "source_refs": [
+      {
+        "git_blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "line_end": 248,
+        "line_start": 243,
+        "path": "tests/core/test_core_units.py"
+      }
+    ],
+    "state": "pass"
+  }
+}

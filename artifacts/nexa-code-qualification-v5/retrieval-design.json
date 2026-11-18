@@ -1,0 +1,40 @@
+{
+  "objective": "Improve general discovery and passage selection on the unchanged150 development cases without consulting acceptance or weakening proof publication. All original qualification gates remain required.",
+  "baseline": "v4-0.5.5.dev2:29/150 complete-case passes;93/297 relevant passages;48 primary passes.",
+  "evidence": [
+    "Mixed FTS results include repeated text/definition spans and ineligible tests/docs before source role filtering.",
+    "A title-first shared80-symbol cap can starve the body discovery channel.",
+    "Extra passages are admitted by relative score even when they add no requested topic, operation, identifier, source/test role or modeled relationship."
+  ],
+  "alternatives": [
+    {
+      "name": "current",
+      "change": "None; mixed discovery and score-only extra admission.",
+      "falsifier": "Preserved frozen dev2 outputs already show low precision."
+    },
+    {
+      "name": "bounded repair",
+      "change": "Filter Python role and definition granularity before FTS limit, interleave title/body discovery channels, require added requested evidence for supplemental passages.",
+      "falsifier": "Frozen synthetic mechanisms and complete150-case development comparison, with source-backed judgments; reject regressions and do not promote on proxy overlap."
+    },
+    {
+      "name": "deeper entity index",
+      "change": "Index declarations, module aliases, canonical stems and source relationships as first-class entities.",
+      "status": "Deferred until bounded repair separates discovery/selection from missing semantic representation; no new dependencies or providers."
+    }
+  ],
+  "chosen": "bounded repair",
+  "preservation": [
+    "One local read_evidence MCP endpoint.",
+    "No corpus, answer key, installed preview or proof compiler changes.",
+    "Full Git byte verification, configured scope/exclusion policy, all proof publication checks.",
+    "No gold paths, case IDs, answer strings or repository names in production logic."
+  ],
+  "verification": [
+    "Independent synthetic test author remains blind to candidate implementation. Tests are hashed before baseline/candidate executions; authoring overlaps implementation and is not claimed to precede all code changes.",
+    "Targeted existing navigation/ranking contracts.",
+    "Source-role filter parity, small and large pools, duplicate fragments, explicit owner and multipart contexts.",
+    "Snapshot candidate before development replay; retain all raw outputs and losses, and independently rejudge changed results."
+  ],
+  "release_rule": "No acceptance execution or installed promotion until development gates pass; no claiming smaller proxy success as qualification."
+}

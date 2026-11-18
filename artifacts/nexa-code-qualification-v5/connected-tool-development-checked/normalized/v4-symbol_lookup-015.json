@@ -1,0 +1,68 @@
+{
+  "error": null,
+  "identity_metadata": {
+    "repo": "nexa",
+    "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+    "server_version": "0.4.1",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "source_mode": "committed_snapshot"
+  },
+  "intent": "source_search_v1",
+  "normalization_issues": [],
+  "passages": [
+    {
+      "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+      "line_end": 129,
+      "line_start": 125,
+      "path": "nexa_data/core/datasets/dataset.py",
+      "raw_pointer": "/excerpts/0",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def _cache_key(config: DataConfig, split: str) -> str:\n        payload = (\n            f\"{config.dataset_name}|{config.dataset_version}|{split}|{config.preprocessing}|{config.augmentations}\"\n        )\n        return hashlib.md5(payload.encode(\"utf-8\")).hexdigest()"
+    },
+    {
+      "git_blob": "78ef66c28513ad66e41d0dfb9fdfffda865537cc",
+      "line_end": 37,
+      "line_start": 26,
+      "path": "nexa_data/core/datasets/registry.py",
+      "raw_pointer": "/excerpts/1",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def build(self, config: DataConfig, *, split: str) -> Dataset:\n        \"\"\"Build a dataset from configuration.\n\n        **Versioned Manifest**: All datasets must have a dataset_version specified in config.\n        This version is used for reproducibility and manifest tracking.\n        \"\"\"\n        if not config.dataset_version:\n            LOGGER.warning(\n                \"dataset_version_missing\",\n                extra={\"dataset_name\": config.dataset_name},\n            )\n        return self._factory.build(config, split=split)"
+    },
+    {
+      "git_blob": "7830f084f380839178b2356bfb3b0b3b6b1122c5",
+      "line_end": 67,
+      "line_start": 41,
+      "path": "nexa_data/tool_protocol/mix_datasets.py",
+      "raw_pointer": "/excerpts/2",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "def _convert_sft_records(records: Iterable[dict], split: str, *, count: int) -> List[dict]:\n    frame = pd.DataFrame(records)\n    if frame.empty:\n        return []\n    frame = frame.copy()\n    frame[\"score\"] = frame[\"prompt\"].astype(str).map(_deterministic_score)\n    frame = frame.sort_values(\"score\").head(count)\n    converted: List[dict] = []\n    for _, row in frame.iterrows():\n        converted.append(\n            {\n                \"id\": f\"sft-{row['id']}\",\n                \"split\": split,\n                \"category\": \"sft_base\",\n                \"messages\": [\n                    {\"role\": \"user\", \"content\": row[\"prompt\"]},\n                    {\"role\": \"assistant\", \"content\": row[\"response\"]},\n                ],\n                \"source_prompt_id\": row[\"id\"],\n                \"metadata\": {\n                    \"domain\": row.get(\"domain\"),\n                    \"template_name\": row.get(\"template_name\"),\n                    \"source\": \"original_sft\",\n                },\n            }\n        )\n    return converted"
+    },
+    {
+      "git_blob": "7c27829c11e457e0ba2ac08fb69589831e1fc0b1",
+      "line_end": 111,
+      "line_start": 107,
+      "path": "nexa_data/core/datasets/dataset.py",
+      "raw_pointer": "/excerpts/3",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "text": "    def __init__(self) -> None:\n        self._builders: Dict[str, Callable[[DatasetBuildContext], Dataset]] = {\n            \"synthetic\": self._build_synthetic,\n            \"npz_classification\": self._build_npz_classification,\n        }"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "semantic_prose": {
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers."
+  },
+  "status_class": "source_supported"
+}

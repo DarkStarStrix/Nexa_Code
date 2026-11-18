@@ -1,0 +1,121 @@
+{
+  "id": "F01",
+  "approach": "B_new",
+  "question": "Locate the code that restores NumPy and PyTorch randomness along with Python and CUDA generator states.",
+  "passed": true,
+  "groups": [
+    true
+  ],
+  "forbidden": [],
+  "issues": [],
+  "first_ms": 420.1318339983118,
+  "warm_ms": [
+    366.12766600228497,
+    403.6432499997318
+  ],
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 336,
+        "end_line": 366,
+        "text": "    def resume_from_checkpoint(self, model: nn.Module, payload: Dict[str, Any], *, strict: bool = True) -> None:\n        \"\"\"Restore model weights and trainer state from checkpoint payload.\n\n        By default (`reset_optimizer_on_resume=True`) the optimizer and\n        scheduler are NOT restored \u2014 each resume starts with a fresh optimizer.\n        This is the designed behaviour for the foundational and refinement\n        training phases: a clean momentum state forces the model to prove its\n        representations are robust without relying on accumulated gradients.\n\n        Set `reset_optimizer_on_resume=False` in CheckpointConfig for the\n        polish phase, where the model is already settled and continuity of the\n        optimisation trajectory is preferable over the hard-reset pressure.\n        \"\"\"\n        state_dict = payload.get(\"model_state\")\n        if state_dict is not None:\n            model.load_state_dict(state_dict, strict=strict)\n        trainer_state = payload.get(\"trainer_state\") or {}\n        last_epoch = trainer_state.get(\"epoch\", -1)\n        self.state.epoch = max(0, last_epoch + 1)\n        self.state.global_step = trainer_state.get(\"global_step\", 0)\n        self.state.best_metric = trainer_state.get(\"best_metric\")\n        self.state.should_stop = False\n        rng_state = payload.get(\"rng_state\")\n        if rng_state is not None:\n            torch.set_rng_state(rng_state)\n        cuda_rng_state = payload.get(\"cuda_rng_state\")\n        if cuda_rng_state is not None and torch.cuda.is_available():\n            torch.cuda.set_rng_state_all(cuda_rng_state)\n        if not self.config.training.checkpoint.reset_optimizer_on_resume:\n            self._stashed_optimizer_state = payload.get(\"optimizer_state\")\n            self._stashed_scheduler_state = payload.get(\"scheduler_state\")",
+        "anchor_line": 336,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.resume_from_checkpoint",
+        "match_terms": [
+          "cuda",
+          "py",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 122,
+        "end_line": 136,
+        "text": "def _restore_rng(context, value):\n    torch.set_rng_state(value[\"torch\"].cpu())\n    if context.policy.device == \"cuda\":\n        torch.cuda.set_rng_state(value[\"cuda\"].cpu(), context.device)\n    random.setstate(value[\"python\"])\n    state = value[\"numpy\"]\n    np.random.set_state(\n        (\n            state[\"name\"],\n            state[\"state\"].cpu().numpy().astype(np.uint32),\n            state[\"position\"],\n            state[\"gaussian\"],\n            state[\"cached\"],\n        )\n    )",
+        "anchor_line": 122,
+        "encoding": "utf-8",
+        "symbol": "_restore_rng",
+        "match_terms": [
+          "cuda",
+          "py",
+          "python",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/trainer.py",
+        "blob": "d375fb39b5cb1425ceba922bc8b3f47b39046f8a",
+        "start_line": 117,
+        "end_line": 128,
+        "text": "        if self._stashed_optimizer_state is not None:\n            optimizer.load_state_dict(self._stashed_optimizer_state)\n        scheduler = self._build_scheduler(optimizer)\n        if self._stashed_scheduler_state is not None and scheduler is not None:\n            scheduler.load_state_dict(self._stashed_scheduler_state)\n        self.callbacks.set_optimizer(optimizer, scheduler)\n        use_cuda_amp = self.mixed_precision and self.device.type == \"cuda\" and torch.cuda.is_available()\n        # Use new torch.amp API to avoid deprecation warning\n        if use_cuda_amp:\n            scaler = torch.amp.GradScaler(\"cuda\", enabled=True)\n        else:\n            scaler = None",
+        "anchor_line": 117,
+        "encoding": "utf-8",
+        "symbol": "TorchTrainer.fit",
+        "match_terms": [
+          "cuda",
+          "py",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true,
+        "relationship_hint": "same_class_field_use; execution order and dispatch unverified"
+      },
+      {
+        "role": "implementation",
+        "path": "projects/nexa_sci/tools/cycle7_admission.py",
+        "blob": "a521aa1681a5c3279c69700ea742b653cd7e40a9",
+        "start_line": 119,
+        "end_line": 157,
+        "text": "    token_generator = torch.Generator(device=\"cuda\").manual_seed(2027)\n    tokens = torch.randint(config.vocab_size, (1, 65), device=\"cuda\", generator=token_generator)\n    reference = None\n    with deterministic_control():\n        for name, guard in ((\"reference\", reference_guard), (\"candidate\", require_finite)):\n            model, optimizer, boundary = load_parent(config, checkpoint)\n            try:\n                first = observed_update(model, optimizer, tokens, guard)\n                if first[\"logits\"].dtype != torch.bfloat16:\n                    raise ValueError(\"BF16 output was not exercised\")\n                if reference is None:\n                    reference = first\n                else:\n                    assert_exact(reference, first)\n                    del reference\n                resumed_path = scratch / f\"{name}-recovery.pt\"\n                save_checkpoint(\n                    resumed_path,\n                    model,\n                    optimizer,\n                    boundary[\"step\"] + 1,\n                    metadata={\"cursor\": boundary[\"cursor\"] + 64, \"model_config\": asdict(config)},\n                )\n                uninterrupted = observed_update(model, optimizer, tokens, guard)\n                restored = load_checkpoint(str(resumed_path), map_location=\"cpu\")\n                if restored[\"step\"] != boundary[\"step\"] + 1 or restored[\"cursor\"] != boundary[\"cursor\"] + 64:\n                    raise ValueError(\"scratch recovery boundary changed\")\n                model.load_state_dict(restored[\"model\"], strict=True)\n                optimizer.load_state_dict(restored[\"optimizer\"])\n                torch.set_rng_state(restored[\"cpu_rng\"].cpu())\n                torch.cuda.set_rng_state(restored[\"cuda_rng\"].cpu())\n                del restored\n                resumed = observed_update(model, optimizer, tokens, guard)\n                assert_exact(uninterrupted, resumed)\n                del first, uninterrupted, resumed\n                resumed_path.unlink()\n            finally:\n                del model, optimizer\n                torch.cuda.empty_cache()",
+        "anchor_line": 119,
+        "encoding": "utf-8",
+        "symbol": "parity_and_recovery",
+        "match_terms": [
+          "cuda",
+          "generator",
+          "py",
+          "torch"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.1",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

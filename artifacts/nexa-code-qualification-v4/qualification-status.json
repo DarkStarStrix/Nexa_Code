@@ -1,0 +1,130 @@
+{
+  "state": "not_qualified",
+  "goal_status": "active",
+  "promotion": false,
+  "installed_preserved_files": 73,
+  "installed_version_on_disk": "0.5.4",
+  "candidate_version": "0.5.5.dev2",
+  "corpus": {
+    "primary": 300,
+    "development": 150,
+    "acceptance": 150,
+    "adversarial": 100,
+    "frozen_before_candidate_calls": true,
+    "acceptance_calls": 0,
+    "adversarial_calls": 0
+  },
+  "baseline_development": {
+    "all_gates_passed": 27,
+    "cases": 150,
+    "primary_pass": 45,
+    "primary_fail": 89,
+    "primary_correct_abstention_not_applicable": 16,
+    "passages_relevant": 92,
+    "passages_irrelevant": 219,
+    "context_complete": 36,
+    "context_incomplete": 75,
+    "correct_abstention": 106,
+    "incorrect_abstention": 44,
+    "false_proof_claims": 0,
+    "scope_failures": 1,
+    "exclusion_failures": 10,
+    "repo_sha_pass": 150,
+    "blob_bytes_pass": 311,
+    "timing": "Indicative concurrent baseline; not a controlled latency qualification"
+  },
+  "legacy": {
+    "unchanged_original_passes": 8,
+    "preserved_failures_adjudicated": 6,
+    "original_file_unchanged": true,
+    "all_original_tests_green": false
+  },
+  "candidate_development": "Completed 150 development cases; fully source-adjudicated; production gates failed.",
+  "unresolved": [
+    "independent acceptance and adversarial execution",
+    "95% relevance/precision and 90% complete-context gates",
+    "explicit natural-language scope and exclusion failures",
+    "narrow exception-to-enum blocked-state proof",
+    "repaired filtering and no-launch positive proof coverage",
+    "controlled actual-MCP performance qualification",
+    "actual app-connected identity and upgrade/rollback qualification",
+    "500 real supervised queries"
+  ],
+  "previous_candidate_dev1": {
+    "complete_case_passes": 28,
+    "cases": 150,
+    "relevant_primary": 47,
+    "relevant_passages": 92,
+    "returned_passages": 296,
+    "complete_context": 38,
+    "incomplete_context": 73,
+    "tool_errors": 1,
+    "proof_claims": 0,
+    "superseded_by": "dev2, pending replay"
+  },
+  "verification": {
+    "full_suite_log": "candidate-suite-dev2-frozen-final.log",
+    "tests": 272,
+    "passed": 266,
+    "historical_failures": 6,
+    "errors": 0,
+    "subsequent_independent_safety_tests": 41,
+    "independent_safety_receipt": "witness-safety-review.json",
+    "installed_source_files_verified_unchanged": 73
+  },
+  "final_candidate_development": {
+    "candidate": "0.5.5.dev2",
+    "complete_case_passes": 29,
+    "cases": 150,
+    "primary_pass": 48,
+    "primary_fail": 86,
+    "correct_abstention_primary_not_applicable": 16,
+    "relevant_passages": 93,
+    "irrelevant_passages": 204,
+    "returned_passages": 297,
+    "complete_context": 39,
+    "incomplete_context": 72,
+    "correct_abstention": 104,
+    "incorrect_abstention": 46,
+    "correct_intent": 130,
+    "incorrect_intent": 20,
+    "false_proof_claims": 0,
+    "tool_errors": 0,
+    "unresolved_judgments": 0,
+    "repo_sha_pass": 150,
+    "blob_byte_pass": 297,
+    "question_scope_misses": 1,
+    "question_exclusion_misses": 10,
+    "timing_ms": {
+      "setup": 58.128,
+      "first": 5511.517,
+      "subsequent_median": 169.671,
+      "subsequent_p95": 442.429,
+      "subsequent_p99": 624.557
+    },
+    "timing_qualification": "Desktop observations only; not controlled SLO qualification.",
+    "proof_claims_emitted": 0
+  },
+  "release_decision": "DO NOT PROMOTE. Development relevance, passage precision, context, abstention and question-constraint gates fail; acceptance and adversarial execution remain unauthorized.",
+  "development_comparison_report": "DEVELOPMENT_COMPARISON_REPORT.md",
+  "regressions_vs_baseline": {
+    "primary_pass_to_fail": [
+      "v4-behavioral_proof-004",
+      "v4-behavioral_proof-019"
+    ],
+    "abstention_pass_to_fail": [
+      "v4-behavioral_proof-004",
+      "v4-behavioral_proof-019",
+      "v4-behavioral_proof-020"
+    ],
+    "abstention_fail_to_pass": [
+      "v4-multi_context-019"
+    ],
+    "complete_case_regressions": []
+  },
+  "question_policy_note": "Scope and exclusion misses concern question/fixture/API restrictions. No configured Git-policy bypass was observed.",
+  "final_candidate_identity": {
+    "files_checked": 50,
+    "mismatches": []
+  }
+}

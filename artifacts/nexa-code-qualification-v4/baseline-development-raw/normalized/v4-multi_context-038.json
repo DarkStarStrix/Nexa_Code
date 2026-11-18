@@ -1,0 +1,56 @@
+{
+  "error": null,
+  "intent": "source_search_v3",
+  "normalization_issues": [
+    "Non-JSON MCP text block retained in raw result; semantic claims/passages need manual review"
+  ],
+  "passages": [
+    {
+      "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+      "line_end": 109,
+      "line_start": 106,
+      "path": "tests/security/test_priority_security_controls.py",
+      "raw_pointer": "/excerpts/0",
+      "text": "def test_hf_remote_code_helper_defaults_to_untrusted(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.delenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", raising=False)\n\n    assert should_trust_remote_code(\"owner/model\") is False"
+    },
+    {
+      "git_blob": "ea6625ad0678107d9f989615a949f6efaea49c4c",
+      "line_end": 116,
+      "line_start": 112,
+      "path": "tests/security/test_priority_security_controls.py",
+      "raw_pointer": "/excerpts/1",
+      "text": "def test_hf_remote_code_helper_requires_exact_allowlist_match(monkeypatch: pytest.MonkeyPatch) -> None:\n    monkeypatch.setenv(\"NEXA_TRUSTED_REMOTE_CODE_MODELS\", \"trusted/model, other/model\")\n\n    assert should_trust_remote_code(\"trusted/model\") is True\n    assert should_trust_remote_code(\"trusted/model-extra\") is False"
+    },
+    {
+      "git_blob": "5901ef57bee0c21aac0a55515c6f49e5a72eb09b",
+      "line_end": 283,
+      "line_start": 280,
+      "path": "nexa_infra/experiments/models.py",
+      "raw_pointer": "/excerpts/2",
+      "text": "    def require_remote_prefix(cls, value: str) -> str:\n        if \":\" not in value or value.endswith(\":\"):\n            raise ValueError(\"wasabi_prefix must be a remote object prefix\")\n        return value.rstrip(\"/\")"
+    },
+    {
+      "git_blob": "421e2d804e205bbeef9339dc5cffdbf0d6c9113c",
+      "line_end": 17,
+      "line_start": 8,
+      "path": "nexa_compute/security/hf_remote_code.py",
+      "raw_pointer": "/excerpts/3",
+      "text": "def should_trust_remote_code(model_id: str, *, env_var: str = \"NEXA_TRUSTED_REMOTE_CODE_MODELS\") -> bool:\n    \"\"\"Return whether ``model_id`` is explicitly allowed to execute remote model code.\n\n    The environment variable is a comma-separated list of exact model IDs. The wildcard\n    ``*`` is intentionally unsupported so deployments make a conscious per-model trust\n    decision.\n    \"\"\"\n\n    trusted = {item.strip() for item in os.getenv(env_var, \"\").split(\",\") if item.strip()}\n    return model_id in trusted"
+    }
+  ],
+  "passages_extracted": true,
+  "proof_claim_metadata": {
+    "fields": [
+      {
+        "pointer": "/raw_response/structuredContent/runtime_verified",
+        "value": false
+      },
+      {
+        "pointer": "/raw_response/structuredContent/test_relationship_verified",
+        "value": false
+      }
+    ],
+    "positive_markers": []
+  },
+  "status_class": "source_evidence"
+}

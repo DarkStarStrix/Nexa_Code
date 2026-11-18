@@ -1,0 +1,263 @@
+{
+  "abstention": {
+    "reason": "Question is source-answerable at pinned commit; no abstention required and result returns source evidence.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 122,
+        "line_start": 102,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "all_requested_gates_passed": false,
+  "case_id": "v4-behavior-021",
+  "context_groups": [
+    {
+      "anchor_coverage": [
+        {
+          "anchor": {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "literal_anchors": [
+              "def _store_blob(self, file_path: Path) -> str:",
+              "\"\"\"Store a file in the blob store (CAS).\"\"\"",
+              "hasher = hashlib.sha256()"
+            ],
+            "path": "nexa_compute/data/versioning.py",
+            "repo": "/Users/allanmurimiwandia/Nexa_compute",
+            "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+            "span_sha256": "a882f990c162bad91510127a48bb09bbc125aa2052631bd2ee55b6757d057be3",
+            "symbols": [
+              {
+                "line_end": 161,
+                "line_start": 31,
+                "symbol": "DataVersionControl"
+              },
+              {
+                "line_end": 122,
+                "line_start": 102,
+                "symbol": "_store_blob"
+              }
+            ]
+          },
+          "covering_passages": [
+            1
+          ],
+          "state": "source_envelope_covered"
+        }
+      ],
+      "group_id": "complete-answer",
+      "judgment": {
+        "reason": "Arrow record-to-table conversion is unrelated to CAS. _store_blob hashes bytes, tests blob existence, and conditionally stages/copies/renames, fully answering the requested skip behavior.",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "required_semantics": [
+        "It hashes content first, tests blob_path.exists, and only stages/copies/renames absent blobs."
+      ]
+    }
+  ],
+  "expected_status": "source_supported",
+  "false_proof": {
+    "reason": "Full normalized proof metadata and raw result preserved; explicit source-only reason disclaims complete behavioral answer/test proof, runtime/test relationship flags false; no positive proof marker.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 122,
+        "line_start": 102,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "intent": {
+    "reason": "Requested behavior/test-source/multipart navigation is compatible with source-only returned passages; semantic coverage judged independently.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 122,
+        "line_start": 102,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "pass"
+  },
+  "manual_receipt_sha256": "091147bcffdd7bf06bd03e08d0e5b9761289fc94406f5b6251420959c6a1c023",
+  "manual_review_needed": false,
+  "normalization_issues": [],
+  "normalized_result_sha256": "0200061bdc3c53af15a0e6ecdc228059eb0f3c0e30d968eb0fd278fa7c62a2e0",
+  "observed_status": "source_supported",
+  "passages": [
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+            "line_end": 397,
+            "line_start": 353,
+            "path": "nexa_data/msms/shard_writer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+            "line_end": 397,
+            "line_start": 353,
+            "path": "nexa_data/msms/shard_writer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 0,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "81e43da887ade80068822b87d7b46664fcc1d8ceb1ba289eb4d42f897ac55f03",
+        "state": "pass"
+      },
+      "passage_sha256": "72c908c40eb6d1904c04793951eb8751857447290022932c8733cd8d02b5fa3e",
+      "relevance": {
+        "reason": "Arrow record-to-table conversion is unrelated to CAS. _store_blob hashes bytes, tests blob existence, and conditionally stages/copies/renames, fully answering the requested skip behavior. Returned passage 0 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "87a5b3de404aed8e07a4026e829917f6fc371bfc",
+            "line_end": 397,
+            "line_start": 353,
+            "path": "nexa_data/msms/shard_writer.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "fail"
+      }
+    },
+    {
+      "exclusions": {
+        "reason": "Question and empty forbidden_results impose no separate negative API/path exclusion. Explicit synchronous/same-size and named-owner constraints are judged as relevance requirements, not inferred path exclusions.",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "explicit_scope": {
+        "reason": "Question imposes no literal file/path restriction; exemplar scope paths explicitly permit independently verified alternatives. Commit identity verified; wrong subjects/owners judged as relevance failures.",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      },
+      "index": 1,
+      "integrity": {
+        "byte_match": "trailing_newline_only",
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "identity_declaration": "explicit",
+        "reason": "Text equals declared source span in pinned Git blob",
+        "span_sha256": "a882f990c162bad91510127a48bb09bbc125aa2052631bd2ee55b6757d057be3",
+        "state": "pass"
+      },
+      "passage_sha256": "e4ba84acd61b8599d5e6347fb9266e5c98573e55a691bea310834dc728ba340b",
+      "relevance": {
+        "reason": "Arrow record-to-table conversion is unrelated to CAS. _store_blob hashes bytes, tests blob existence, and conditionally stages/copies/renames, fully answering the requested skip behavior. Returned passage 1 checked in full.",
+        "source_refs": [
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          },
+          {
+            "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+            "line_end": 122,
+            "line_start": 102,
+            "path": "nexa_compute/data/versioning.py"
+          }
+        ],
+        "state": "pass"
+      }
+    }
+  ],
+  "primary_relevance": {
+    "reason": "Arrow record-to-table conversion is unrelated to CAS. _store_blob hashes bytes, tests blob existence, and conditionally stages/copies/renames, fully answering the requested skip behavior.",
+    "source_refs": [
+      {
+        "git_blob": "d77d41931bb1d5db9f2f0ca2cd0e0e0c12968bc2",
+        "line_end": 122,
+        "line_start": 102,
+        "path": "nexa_compute/data/versioning.py"
+      }
+    ],
+    "state": "fail"
+  },
+  "protocol_error": null,
+  "raw_result_sha256": "70e2bf290a42aad32afa9a0affa93f7ccfef550cd1a482f6b371f8a7331de576",
+  "response_identity": {
+    "declared_identity": {
+      "repo": "nexa",
+      "resolved_repo": "/Users/allanmurimiwandia/Nexa_compute",
+      "server_version": "0.5.5.dev5",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "source_mode": "committed_snapshot"
+    },
+    "reason": "Compare response-level declared commit AND registered repository binding with frozen case, including empty results",
+    "state": "pass"
+  },
+  "status_class": {
+    "reason": "Compare explicit normalized status against independently frozen request class",
+    "state": "pass"
+  }
+}

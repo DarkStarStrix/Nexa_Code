@@ -1,0 +1,145 @@
+{
+  "utc": "2026-11-04T00:39:04.177902+00:00",
+  "receipts": [
+    {
+      "entry_point": "nexa-code-mcp",
+      "server": {
+        "name": "Nexa_Code",
+        "title": "Nexa_Code",
+        "version": "0.2.2"
+      },
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "read_evidence",
+          "arguments": {
+            "repo": "nexa",
+            "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+            "question": "When recovering a scientific campaign with a tampered prepared data file, where is its identity rejected, and which test checks that the adoption receipt was never published?",
+            "compact": true
+          }
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@0671b821283ee2303c9cfcb250e1c27a05a61495 | unlinked_candidates\nThe test changes a fixture before an expected exception. The candidate method emits a matching diagnostic; runtime causality is unverified.\ncandidate \"tests/nexa_sci/test_architecture_recovery.py\":80-91 (anchor 88, blob 28416d4eb6e5916f9a506e78706b64026e2b389e)\n\n\n@pytest.mark.parametrize(\"surface\", [\"data\", \"checkpoint\"])\ndef test_recovery_rejects_tampered_source_before_publication(tmp_path, monkeypatch, surface):\n    root, source = source_fixture(tmp_path, monkeypatch)\n    target = source / (\n        \"inputs/prepared/synthetic.bin\" if surface == \"data\" else \"outputs/arms/D0/pretrain/step-000256.pt\"\n    )\n    target.write_bytes(b\"tampered\")\n    with pytest.raises(ValueError):\n        architecture_recovery.adopt_campaign(root, source)\n    assert not (root / \"receipts/campaign_adoption.json\").exists()\n\ncandidate \"projects/nexa_sci/tools/architecture_recovery.py\":63-74 (anchor 66, blob c6ec3b5daebbae003d19f9dfe0ebd7b6129f7024)\n            path = (source / \"inputs\" / name / item[\"path\"]).resolve()\n            path.relative_to(source / \"inputs\" / name)\n            if path.stat().st_size != item[\"bytes\"] or digest_file(path) != item[\"sha256\"]:\n                raise ValueError(\"campaign source data file identity mismatch\")\n    require_ready(source / \"outputs/profiles\", \"nexa.architecture_profiles.v1\")\n    temporary = root / \"inputs/campaign-adoption\"\n    marker = root / \"receipts/campaign_adoption.json\"\n    if marker.exists():\n        receipt = json.loads(marker.read_text())\n        if receipt[\"source_run\"] != str(source) or not receipt[\"passed\"]:\n            raise ValueError(\"stale campaign adoption\")\n        return receipt\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/nexa_sci/test_architecture_recovery.py",
+                "blob": "28416d4eb6e5916f9a506e78706b64026e2b389e",
+                "role": "candidate",
+                "anchor_line": 88,
+                "start_line": 80,
+                "end_line": 91,
+                "text": "\n\n@pytest.mark.parametrize(\"surface\", [\"data\", \"checkpoint\"])\ndef test_recovery_rejects_tampered_source_before_publication(tmp_path, monkeypatch, surface):\n    root, source = source_fixture(tmp_path, monkeypatch)\n    target = source / (\n        \"inputs/prepared/synthetic.bin\" if surface == \"data\" else \"outputs/arms/D0/pretrain/step-000256.pt\"\n    )\n    target.write_bytes(b\"tampered\")\n    with pytest.raises(ValueError):\n        architecture_recovery.adopt_campaign(root, source)\n    assert not (root / \"receipts/campaign_adoption.json\").exists()\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "projects/nexa_sci/tools/architecture_recovery.py",
+                "blob": "c6ec3b5daebbae003d19f9dfe0ebd7b6129f7024",
+                "role": "candidate",
+                "anchor_line": 66,
+                "start_line": 63,
+                "end_line": 74,
+                "text": "            path = (source / \"inputs\" / name / item[\"path\"]).resolve()\n            path.relative_to(source / \"inputs\" / name)\n            if path.stat().st_size != item[\"bytes\"] or digest_file(path) != item[\"sha256\"]:\n                raise ValueError(\"campaign source data file identity mismatch\")\n    require_ready(source / \"outputs/profiles\", \"nexa.architecture_profiles.v1\")\n    temporary = root / \"inputs/campaign-adoption\"\n    marker = root / \"receipts/campaign_adoption.json\"\n    if marker.exists():\n        receipt = json.loads(marker.read_text())\n        if receipt[\"source_run\"] != str(source) or not receipt[\"passed\"]:\n            raise ValueError(\"stale campaign adoption\")\n        return receipt\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "unlinked_candidates",
+            "link": null,
+            "candidate_selection": "traced",
+            "reason": "The test changes a fixture before an expected exception. The candidate method emits a matching diagnostic; runtime causality is unverified."
+          }
+        }
+      },
+      "hits": [
+        "test",
+        "implementation"
+      ]
+    },
+    {
+      "entry_point": "lab-memory-mcp",
+      "server": {
+        "name": "lab-memory",
+        "title": "Local Lab Memory",
+        "version": "0.2.2"
+      },
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "read_evidence",
+          "arguments": {
+            "repo": "nexa",
+            "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+            "question": "When recovering a scientific campaign with a tampered prepared data file, where is its identity rejected, and which test checks that the adoption receipt was never published?",
+            "compact": true
+          }
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "nexa@0671b821283ee2303c9cfcb250e1c27a05a61495 | unlinked_candidates\nThe test changes a fixture before an expected exception. The candidate method emits a matching diagnostic; runtime causality is unverified.\ncandidate \"tests/nexa_sci/test_architecture_recovery.py\":80-91 (anchor 88, blob 28416d4eb6e5916f9a506e78706b64026e2b389e)\n\n\n@pytest.mark.parametrize(\"surface\", [\"data\", \"checkpoint\"])\ndef test_recovery_rejects_tampered_source_before_publication(tmp_path, monkeypatch, surface):\n    root, source = source_fixture(tmp_path, monkeypatch)\n    target = source / (\n        \"inputs/prepared/synthetic.bin\" if surface == \"data\" else \"outputs/arms/D0/pretrain/step-000256.pt\"\n    )\n    target.write_bytes(b\"tampered\")\n    with pytest.raises(ValueError):\n        architecture_recovery.adopt_campaign(root, source)\n    assert not (root / \"receipts/campaign_adoption.json\").exists()\n\ncandidate \"projects/nexa_sci/tools/architecture_recovery.py\":63-74 (anchor 66, blob c6ec3b5daebbae003d19f9dfe0ebd7b6129f7024)\n            path = (source / \"inputs\" / name / item[\"path\"]).resolve()\n            path.relative_to(source / \"inputs\" / name)\n            if path.stat().st_size != item[\"bytes\"] or digest_file(path) != item[\"sha256\"]:\n                raise ValueError(\"campaign source data file identity mismatch\")\n    require_ready(source / \"outputs/profiles\", \"nexa.architecture_profiles.v1\")\n    temporary = root / \"inputs/campaign-adoption\"\n    marker = root / \"receipts/campaign_adoption.json\"\n    if marker.exists():\n        receipt = json.loads(marker.read_text())\n        if receipt[\"source_run\"] != str(source) or not receipt[\"passed\"]:\n            raise ValueError(\"stale campaign adoption\")\n        return receipt\n"
+            }
+          ],
+          "structuredContent": {
+            "repo": "nexa",
+            "sha": "0671b821283ee2303c9cfcb250e1c27a05a61495",
+            "scope": "",
+            "parser_failure_count": 0,
+            "excerpts": [
+              {
+                "path": "tests/nexa_sci/test_architecture_recovery.py",
+                "blob": "28416d4eb6e5916f9a506e78706b64026e2b389e",
+                "role": "candidate",
+                "anchor_line": 88,
+                "start_line": 80,
+                "end_line": 91,
+                "text": "\n\n@pytest.mark.parametrize(\"surface\", [\"data\", \"checkpoint\"])\ndef test_recovery_rejects_tampered_source_before_publication(tmp_path, monkeypatch, surface):\n    root, source = source_fixture(tmp_path, monkeypatch)\n    target = source / (\n        \"inputs/prepared/synthetic.bin\" if surface == \"data\" else \"outputs/arms/D0/pretrain/step-000256.pt\"\n    )\n    target.write_bytes(b\"tampered\")\n    with pytest.raises(ValueError):\n        architecture_recovery.adopt_campaign(root, source)\n    assert not (root / \"receipts/campaign_adoption.json\").exists()\n",
+                "encoding": "utf-8"
+              },
+              {
+                "path": "projects/nexa_sci/tools/architecture_recovery.py",
+                "blob": "c6ec3b5daebbae003d19f9dfe0ebd7b6129f7024",
+                "role": "candidate",
+                "anchor_line": 66,
+                "start_line": 63,
+                "end_line": 74,
+                "text": "            path = (source / \"inputs\" / name / item[\"path\"]).resolve()\n            path.relative_to(source / \"inputs\" / name)\n            if path.stat().st_size != item[\"bytes\"] or digest_file(path) != item[\"sha256\"]:\n                raise ValueError(\"campaign source data file identity mismatch\")\n    require_ready(source / \"outputs/profiles\", \"nexa.architecture_profiles.v1\")\n    temporary = root / \"inputs/campaign-adoption\"\n    marker = root / \"receipts/campaign_adoption.json\"\n    if marker.exists():\n        receipt = json.loads(marker.read_text())\n        if receipt[\"source_run\"] != str(source) or not receipt[\"passed\"]:\n            raise ValueError(\"stale campaign adoption\")\n        return receipt\n",
+                "encoding": "utf-8"
+              }
+            ],
+            "status": "unlinked_candidates",
+            "link": null,
+            "candidate_selection": "traced",
+            "reason": "The test changes a fixture before an expected exception. The candidate method emits a matching diagnostic; runtime causality is unverified."
+          }
+        }
+      },
+      "hits": [
+        "test",
+        "implementation"
+      ]
+    }
+  ]
+}

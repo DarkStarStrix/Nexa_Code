@@ -1,0 +1,33 @@
+{
+  "id": "H03",
+  "question": "Where is the optimizer-reset-on-resume policy applied?",
+  "kind": "source",
+  "passed": false,
+  "status": "unlinked_candidates",
+  "matched_gold": [],
+  "forbidden_hits": [],
+  "citation_errors": [],
+  "error": null,
+  "elapsed_ms": 61.345,
+  "result": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "parser_failure_count": 0,
+    "excerpts": [
+      {
+        "path": "nexa_train/core/shared_pipeline.py",
+        "blob": "80627f83b845be87b599fc02924868d808d40fe3",
+        "role": "candidate",
+        "anchor_line": 148,
+        "start_line": 145,
+        "end_line": 156,
+        "text": "    identity = _identity(pipeline, run_id)\n    if resume is not None and policy.resume_mode == \"exact\" and identity != parent_identity:\n        raise ValueError(\"required resume experiment/data/source/runtime identity differs\")\n    attempt = uuid.uuid4().hex\n    resolved_config = config.model_copy(deep=True)\n    resolved_config.training.distributed.compute_dtype = policy.compute_dtype\n    resolved_config.training.distributed.mixed_precision = policy.compute_dtype != \"float32\"\n    resolved_config.training.checkpoint.reset_optimizer_on_resume = policy.resume_mode == \"weights_only_fork\"\n    with _claim_outputs((run_dir, Path(config.training.checkpoint.dir)), attempt):\n        manifest_dir = run_dir / \"attempts\" / attempt\n        manifest = RunManifest(\n            run_id=run_id,\n",
+        "encoding": "utf-8"
+      }
+    ],
+    "status": "unlinked_candidates",
+    "link": null,
+    "reason": "No unique static test-to-implementation link established for these candidates."
+  }
+}

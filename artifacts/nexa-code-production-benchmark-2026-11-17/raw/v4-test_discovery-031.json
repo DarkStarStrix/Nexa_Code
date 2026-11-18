@@ -1,0 +1,87 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/materials/test_nexamat_stable_manifold_teacher_set.py\":726-817 (anchor 726, blob 2387a87811970d114fe80c2e8efa0f3066c6fea2)\ndef test_stable_manifold_builder_joins_cif_sample_index_projection_hard_negative(tmp_path) -> None:\n    relaxation = tmp_path / \"bounded_relaxability_summary.json\"\n    mattergen = tmp_path / \"bounded_mattergen_metrics.json\"\n    cif_path = tmp_path / \"cifs\" / \"nexamat_rank_00018_sample_000200.cif\"\n    relaxation.write_text(\n        json.dumps(\n            {\n                \"relaxation_results\": [\n                    {\n                        \"cif_path\": str(cif_path),\n                        \"structure_index\": 0,\n                        \"converged\": False,\n                        \"max_force_ev_per_angstrom\": 0.18,\n                        \"stress_norm\": 0.80,\n                        \"post_relax_validity\": {\"benchmark_valid\": True},\n                    }\n                ]\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n    mattergen.write_text(\n        json.dumps(\n            {\n                \"available\": True,\n                \"energy_above_hull_per_atom_values\": [1.15],\n                \"stable_count\": 0,\n                \"novel_unique_metastable_count\": 0,\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n\n    summary = _build(\n        tmp_path,\n        candidate_rows=[\n            {\n                \"sample_index\": 200,\n                \"formula\": \"ZnCuMo4O14\",\n                \"candidate\": {\n                    \"atomic_numbers\": [30, 29, 42, 8],\n                    \"fractional_positions\": [\n                        [0.0, 0.0, 0.0],\n                        [0.25, 0.25, 0.25],\n                        [0.5, 0.5, 0.5],\n                        [0.75, 0.75, 0.75],\n                    ],\n                    \"cartesian_positions\": [\n                        [0.0, 0.0, 0.0],\n                        [1.25, 1.25, 1.25],\n                        [2.5, 2.5, 2.5],\n                        [3.75, 3.75, 3.75],\n                    ],\n                    \"lattice\": [[5.0, 0.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 5.0]],\n                },\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"metadata\": {\n                    \"source_formula\": \"Ge2Pd12Sb6\",\n                    \"native_candidate\": _candidate([14, 14, 8, 8]),\n                    \"native_sampler\": {\n                        \"native_allowed_elements\": False,\n                        \"native_charge_neutral\": False,\n                        \"projection_success\": True,\n                        \"plan\": {\"changed_site_count\": 3},\n                    },\n                },\n                \"diagnostics\": {\n                    \"template_formula\": \"GePd6Sb3\",\n                    \"initial\": {\n                        \"distance_mae\": 0.96,\n                        \"min_distance_angstrom\": 0.22,\n                        \"valid_geometry_rate\": 0.08,\n                    },\n                },\n            }\n        ],\n        bounded_relaxability_summary_json=[relaxation],\n        mattergen_metrics_json=[mattergen],\n    )\n    row = json.loads((tmp_path / \"stable_manifold_teacher.jsonl\").read_text(encoding=\"utf-8\").strip())\n\n    assert summary[\"stability_evidence\"][\"hull_labeled_rows\"] == 1\n    assert summary[\"stability_evidence\"][\"relaxation_labeled_rows\"] == 1\n    assert row[\"stable_manifold_role\"] == \"high_hull_hard_negative\"\n    assert row[\"stable_manifold_role_family\"] == \"hard_negative\"\n    assert row[\"stable_manifold_labels\"][\"relax_converged\"] is False\n    assert row[\"stable_manifold_labels\"][\"energy_above_hull_ev\"] == 1.15\n    assert row[\"stable_manifold_labels\"][\"native_charge_neutral\"] is False\n    assert row[\"metadata\"][\"projection_changed_site_fraction\"] == 0.75\n    assert row[\"metadata\"][\"native_source_formula\"] == \"Ge2Pd12Sb6\"\ntest \"tests/materials/test_nexamat_v28_physical_field.py\":265-296 (anchor 265, blob 43bb8fbbb02464f920cd200836d21597b83dd4cb)\ndef test_v28_mace_force_blend_preserves_source_labels_and_row_count() -> None:\n    class FakeTeacher:\n        def build_topology(self, **kwargs):\n            return {\"atom_mask\": kwargs[\"atom_mask\"]}\n\n        def cartesian_forces(self, _topology, *, fractional_positions, lattice, atom_mask):\n            del lattice\n            return torch.full_like(fractional_positions, 2.0) * atom_mask.unsqueeze(-1)\n\n    rows = [_static_row(), _static_row()]\n    original = copy.deepcopy(rows)\n\n    blended, report = _blend_mace_force_targets(\n        rows,\n        teacher=FakeTeacher(),\n        device=torch.device(\"cpu\"),\n        mix=0.25,\n        batch_size=2,\n        padded_pair_budget=1024,\n    )\n\n    assert len(blended) == len(rows)\n    assert rows == original\n    assert report[\"enabled\"] is True\n    assert report[\"evaluation_labels_modified\"] is False\n    for before, after in zip(original, blended, strict=True):\n        source = torch.tensor(before[\"diffusion_noisy_forces_ev_per_angstrom\"])\n        expected = (0.75 * source) + 0.5\n        assert torch.tensor(after[\"diffusion_noisy_forces_ev_per_angstrom\"]) == pytest.approx(expected)\n        assert (\n            after[\"source_diffusion_noisy_forces_ev_per_angstrom\"] == before[\"diffusion_noisy_forces_ev_per_angstrom\"]\n        )\ntest \"tests/materials/test_materials_production.py\":65-72 (anchor 65, blob 8ccae810f971213dd0e3a566635f6807a08d8c9a)\ndef test_invalid_labels_are_dropped_without_losing_structure() -> None:\n    result = normalize_structure_state(_raw_record(compatibility_class=\"unknown\"))\n\n    assert result.record is not None\n    assert result.record[\"valid_label\"] is False\n    assert result.record[\"energy_total_ev\"] is None\n    assert \"structure_only_training\" in result.record[\"quality_flags\"]\n    assert \"invalid_label_dropped\" in result.record[\"quality_flags\"]"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_stable_manifold_teacher_set.py",
+        "blob": "2387a87811970d114fe80c2e8efa0f3066c6fea2",
+        "start_line": 726,
+        "end_line": 817,
+        "text": "def test_stable_manifold_builder_joins_cif_sample_index_projection_hard_negative(tmp_path) -> None:\n    relaxation = tmp_path / \"bounded_relaxability_summary.json\"\n    mattergen = tmp_path / \"bounded_mattergen_metrics.json\"\n    cif_path = tmp_path / \"cifs\" / \"nexamat_rank_00018_sample_000200.cif\"\n    relaxation.write_text(\n        json.dumps(\n            {\n                \"relaxation_results\": [\n                    {\n                        \"cif_path\": str(cif_path),\n                        \"structure_index\": 0,\n                        \"converged\": False,\n                        \"max_force_ev_per_angstrom\": 0.18,\n                        \"stress_norm\": 0.80,\n                        \"post_relax_validity\": {\"benchmark_valid\": True},\n                    }\n                ]\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n    mattergen.write_text(\n        json.dumps(\n            {\n                \"available\": True,\n                \"energy_above_hull_per_atom_values\": [1.15],\n                \"stable_count\": 0,\n                \"novel_unique_metastable_count\": 0,\n            }\n        ),\n        encoding=\"utf-8\",\n    )\n\n    summary = _build(\n        tmp_path,\n        candidate_rows=[\n            {\n                \"sample_index\": 200,\n                \"formula\": \"ZnCuMo4O14\",\n                \"candidate\": {\n                    \"atomic_numbers\": [30, 29, 42, 8],\n                    \"fractional_positions\": [\n                        [0.0, 0.0, 0.0],\n                        [0.25, 0.25, 0.25],\n                        [0.5, 0.5, 0.5],\n                        [0.75, 0.75, 0.75],\n                    ],\n                    \"cartesian_positions\": [\n                        [0.0, 0.0, 0.0],\n                        [1.25, 1.25, 1.25],\n                        [2.5, 2.5, 2.5],\n                        [3.75, 3.75, 3.75],\n                    ],\n                    \"lattice\": [[5.0, 0.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 5.0]],\n                },\n                \"strict_valid\": True,\n                \"lemat_distance_valid\": True,\n                \"charge_neutral\": True,\n                \"metadata\": {\n                    \"source_formula\": \"Ge2Pd12Sb6\",\n                    \"native_candidate\": _candidate([14, 14, 8, 8]),\n                    \"native_sampler\": {\n                        \"native_allowed_elements\": False,\n                        \"native_charge_neutral\": False,\n                        \"projection_success\": True,\n                        \"plan\": {\"changed_site_count\": 3},\n                    },\n                },\n                \"diagnostics\": {\n                    \"template_formula\": \"GePd6Sb3\",\n                    \"initial\": {\n                        \"distance_mae\": 0.96,\n                        \"min_distance_angstrom\": 0.22,\n                        \"valid_geometry_rate\": 0.08,\n                    },\n                },\n            }\n        ],\n        bounded_relaxability_summary_json=[relaxation],\n        mattergen_metrics_json=[mattergen],\n    )\n    row = json.loads((tmp_path / \"stable_manifold_teacher.jsonl\").read_text(encoding=\"utf-8\").strip())\n\n    assert summary[\"stability_evidence\"][\"hull_labeled_rows\"] == 1\n    assert summary[\"stability_evidence\"][\"relaxation_labeled_rows\"] == 1\n    assert row[\"stable_manifold_role\"] == \"high_hull_hard_negative\"\n    assert row[\"stable_manifold_role_family\"] == \"hard_negative\"\n    assert row[\"stable_manifold_labels\"][\"relax_converged\"] is False\n    assert row[\"stable_manifold_labels\"][\"energy_above_hull_ev\"] == 1.15\n    assert row[\"stable_manifold_labels\"][\"native_charge_neutral\"] is False\n    assert row[\"metadata\"][\"projection_changed_site_fraction\"] == 0.75\n    assert row[\"metadata\"][\"native_source_formula\"] == \"Ge2Pd12Sb6\"",
+        "anchor_line": 726,
+        "encoding": "utf-8",
+        "symbol": "test_stable_manifold_builder_joins_cif_sample_index_projection_hard_negative",
+        "match_terms": [
+          "fractional",
+          "label",
+          "negative"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_v28_physical_field.py",
+        "blob": "43bb8fbbb02464f920cd200836d21597b83dd4cb",
+        "start_line": 265,
+        "end_line": 296,
+        "text": "def test_v28_mace_force_blend_preserves_source_labels_and_row_count() -> None:\n    class FakeTeacher:\n        def build_topology(self, **kwargs):\n            return {\"atom_mask\": kwargs[\"atom_mask\"]}\n\n        def cartesian_forces(self, _topology, *, fractional_positions, lattice, atom_mask):\n            del lattice\n            return torch.full_like(fractional_positions, 2.0) * atom_mask.unsqueeze(-1)\n\n    rows = [_static_row(), _static_row()]\n    original = copy.deepcopy(rows)\n\n    blended, report = _blend_mace_force_targets(\n        rows,\n        teacher=FakeTeacher(),\n        device=torch.device(\"cpu\"),\n        mix=0.25,\n        batch_size=2,\n        padded_pair_budget=1024,\n    )\n\n    assert len(blended) == len(rows)\n    assert rows == original\n    assert report[\"enabled\"] is True\n    assert report[\"evaluation_labels_modified\"] is False\n    for before, after in zip(original, blended, strict=True):\n        source = torch.tensor(before[\"diffusion_noisy_forces_ev_per_angstrom\"])\n        expected = (0.75 * source) + 0.5\n        assert torch.tensor(after[\"diffusion_noisy_forces_ev_per_angstrom\"]) == pytest.approx(expected)\n        assert (\n            after[\"source_diffusion_noisy_forces_ev_per_angstrom\"] == before[\"diffusion_noisy_forces_ev_per_angstrom\"]\n        )",
+        "anchor_line": 265,
+        "encoding": "utf-8",
+        "symbol": "test_v28_mace_force_blend_preserves_source_labels_and_row_count",
+        "match_terms": [
+          "fractional",
+          "label"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_materials_production.py",
+        "blob": "8ccae810f971213dd0e3a566635f6807a08d8c9a",
+        "start_line": 65,
+        "end_line": 72,
+        "text": "def test_invalid_labels_are_dropped_without_losing_structure() -> None:\n    result = normalize_structure_state(_raw_record(compatibility_class=\"unknown\"))\n\n    assert result.record is not None\n    assert result.record[\"valid_label\"] is False\n    assert result.record[\"energy_total_ev\"] is None\n    assert \"structure_only_training\" in result.record[\"quality_flags\"]\n    assert \"invalid_label_dropped\" in result.record[\"quality_flags\"]",
+        "anchor_line": 65,
+        "encoding": "utf-8",
+        "symbol": "test_invalid_labels_are_dropped_without_losing_structure",
+        "match_terms": [
+          "label"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}
