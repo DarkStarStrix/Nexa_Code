@@ -1,0 +1,51 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/storage.py\":145-158 (anchor 145, blob f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80)\n    def sync_checkpoint_to_durable(self, run_id: str, checkpoint_name: str = \"final.pt\") -> Path:\n        \"\"\"Sync checkpoint from scratch to durable storage.\"\"\"\n        scratch_checkpoint = self.run_dir_scratch(run_id) / checkpoint_name\n        durable_checkpoint = self.run_dir_durable(run_id) / checkpoint_name\n\n        if not scratch_checkpoint.exists():\n            raise FileNotFoundError(f\"Checkpoint not found in scratch: {scratch_checkpoint}\")\n\n        durable_checkpoint.parent.mkdir(parents=True, exist_ok=True)\n        _check_disk_space(scratch_checkpoint, durable_checkpoint.parent)\n        _copy_file_with_retry(scratch_checkpoint, durable_checkpoint)\n        _verify_checksum(scratch_checkpoint, durable_checkpoint)\n\n        return durable_checkpoint"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/storage.py",
+        "blob": "f5bc8189ac7cdbd5109ecf8ec2a195c909c23e80",
+        "start_line": 145,
+        "end_line": 158,
+        "text": "    def sync_checkpoint_to_durable(self, run_id: str, checkpoint_name: str = \"final.pt\") -> Path:\n        \"\"\"Sync checkpoint from scratch to durable storage.\"\"\"\n        scratch_checkpoint = self.run_dir_scratch(run_id) / checkpoint_name\n        durable_checkpoint = self.run_dir_durable(run_id) / checkpoint_name\n\n        if not scratch_checkpoint.exists():\n            raise FileNotFoundError(f\"Checkpoint not found in scratch: {scratch_checkpoint}\")\n\n        durable_checkpoint.parent.mkdir(parents=True, exist_ok=True)\n        _check_disk_space(scratch_checkpoint, durable_checkpoint.parent)\n        _copy_file_with_retry(scratch_checkpoint, durable_checkpoint)\n        _verify_checksum(scratch_checkpoint, durable_checkpoint)\n\n        return durable_checkpoint",
+        "anchor_line": 145,
+        "encoding": "utf-8",
+        "symbol": "StoragePaths.sync_checkpoint_to_durable",
+        "match_terms": [
+          "checkpoint",
+          "core",
+          "durable",
+          "nexa",
+          "py",
+          "scratch",
+          "storage",
+          "sync"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

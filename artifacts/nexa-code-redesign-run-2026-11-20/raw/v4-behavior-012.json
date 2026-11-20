@@ -1,0 +1,110 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/registry.py\":153-190 (anchor 153, blob 3732d891383eb7d2c5f61b22c147f888622a05ed)\n    def register(\n        self,\n        name: str,\n        uri: str,\n        meta: Mapping[str, object],\n        *,\n        version: Optional[str] = None,\n        tags: Optional[Sequence[str]] = None,\n    ) -> str:\n        \"\"\"Register a new model artifact and return its version.\"\"\"\n\n        payload = json.dumps(meta, sort_keys=True)\n        created_at = _utcnow()\n        tags = list(tags or [])\n        with _connect(self.db_path) as conn, conn:  # context manager commits automatically\n            latest = _latest_version(conn, name)\n            version_to_use = version or _increment_semver(latest)\n\n            if version and _version_exists(conn, name, version):\n                raise RegistryError(f\"model {name} version {version} already exists\")\n\n            conn.execute(\n                \"INSERT INTO models (name, version, uri, meta_json, created_at) VALUES (?, ?, ?, ?, ?)\",\n                (name, version_to_use, uri, payload, created_at),\n            )\n\n            all_tags = {\"latest\", *tags}\n            for tag in all_tags:\n                conn.execute(\n                    \"\"\"\n                    INSERT INTO model_tags (name, tag, version, updated_at)\n                    VALUES (?, ?, ?, ?)\n                    ON CONFLICT(name, tag) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at\n                    \"\"\",\n                    (name, tag, version_to_use, created_at),\n                )\n\n        return version_to_use\nimplementation \"nexa_compute/config/project_registry.py\":59-99 (anchor 59, blob c73f090b9af0880a91c3b9f8a57533bed6992877)\ndef validate_project_registry(repo_root: Path, registry_path: Path | None = None) -> list[str]:\n    registry = load_project_registry(registry_path or repo_root / \"projects/registry.toml\")\n    errors: list[str] = []\n    for record in registry.values():\n        if record.lifecycle not in LIFECYCLE_STATES:\n            allowed = \", \".join(sorted(LIFECYCLE_STATES))\n            errors.append(f\"{record.slug}: lifecycle must be one of {allowed}: {record.lifecycle or '<missing>'}\")\n        doc = repo_root / record.documentation_root\n        if not doc.is_dir():\n            errors.append(f\"{record.slug}: missing documentation root {record.documentation_root}\")\n        elif not (doc / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: documentation root must contain README.md: {record.documentation_root}\")\n        if record.executable_root and not (repo_root / record.executable_root).is_dir():\n            errors.append(f\"{record.slug}: missing executable root {record.executable_root}\")\n        elif record.executable_root and not (repo_root / record.executable_root / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: executable root must contain README.md: {record.executable_root}\")\n        for entrypoint in record.entrypoints:\n            if not (repo_root / entrypoint).exists() and not (repo_root / entrypoint.replace(\".\", \"/\")).exists():\n                errors.append(f\"{record.slug}: missing entrypoint {entrypoint}\")\n        for test_root in record.test_roots:\n            if not (repo_root / test_root).is_dir():\n                errors.append(f\"{record.slug}: missing test root {test_root}\")\n        if record.lifecycle == \"archived\":\n            for label, path in (\n                (\"archive receipt\", record.archive_receipt),\n                (\"reopen contract\", record.reopen_contract),\n            ):\n                if not path or not (repo_root / path).is_file():\n                    errors.append(f\"{record.slug}: archived project requires {label}: {path or '<missing>'}\")\n        if record.lifecycle == \"retired\":\n            if not record.provenance_record or not (repo_root / record.provenance_record).is_file():\n                errors.append(\n                    f\"{record.slug}: retired project requires provenance record: {record.provenance_record or '<missing>'}\"\n                )\n            else:\n                content = (repo_root / record.provenance_record).read_text(encoding=\"utf-8\").lower()\n                if \"status: retired\" not in content:\n                    errors.append(f\"{record.slug}: retired provenance record must declare status: retired\")\n                if any(marker in content for marker in RETIRED_OPERATIONAL_MARKERS):\n                    errors.append(f\"{record.slug}: retired provenance record advertises an operational setup path\")\n    return errors\nimplementation \"nexa_compute/runtime/adapters.py\":66-69 (anchor 66, blob d8deef7ed5af0a82d97f27f87ad8b925c0cd7e28)\n    def register(self, adapter: ExecutionAdapter) -> None:\n        if adapter.api_version != 1:\n            raise ValueError(f\"unsupported adapter API version: {adapter.api_version}\")\n        self._adapters[adapter.name] = adapter\nimplementation \"nexa_data/data_runtime/adapters.py\":31-34 (anchor 31, blob c47a0d7d48c7cf40bda1bfc7a0b49a3b8fde2201)\n    def register(self, adapter: DataRuntimeAdapter) -> None:\n        if adapter.api_version != 1:\n            raise ValueError(f\"unsupported data adapter API version: {adapter.api_version}\")\n        self._adapters[adapter.name] = adapter"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/registry.py",
+        "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+        "start_line": 153,
+        "end_line": 190,
+        "text": "    def register(\n        self,\n        name: str,\n        uri: str,\n        meta: Mapping[str, object],\n        *,\n        version: Optional[str] = None,\n        tags: Optional[Sequence[str]] = None,\n    ) -> str:\n        \"\"\"Register a new model artifact and return its version.\"\"\"\n\n        payload = json.dumps(meta, sort_keys=True)\n        created_at = _utcnow()\n        tags = list(tags or [])\n        with _connect(self.db_path) as conn, conn:  # context manager commits automatically\n            latest = _latest_version(conn, name)\n            version_to_use = version or _increment_semver(latest)\n\n            if version and _version_exists(conn, name, version):\n                raise RegistryError(f\"model {name} version {version} already exists\")\n\n            conn.execute(\n                \"INSERT INTO models (name, version, uri, meta_json, created_at) VALUES (?, ?, ?, ?, ?)\",\n                (name, version_to_use, uri, payload, created_at),\n            )\n\n            all_tags = {\"latest\", *tags}\n            for tag in all_tags:\n                conn.execute(\n                    \"\"\"\n                    INSERT INTO model_tags (name, tag, version, updated_at)\n                    VALUES (?, ?, ?, ?)\n                    ON CONFLICT(name, tag) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at\n                    \"\"\",\n                    (name, tag, version_to_use, created_at),\n                )\n\n        return version_to_use",
+        "anchor_line": 153,
+        "encoding": "utf-8",
+        "symbol": "ModelRegistry.register",
+        "match_terms": [
+          "exist",
+          "name",
+          "register",
+          "registry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/config/project_registry.py",
+        "blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+        "start_line": 59,
+        "end_line": 99,
+        "text": "def validate_project_registry(repo_root: Path, registry_path: Path | None = None) -> list[str]:\n    registry = load_project_registry(registry_path or repo_root / \"projects/registry.toml\")\n    errors: list[str] = []\n    for record in registry.values():\n        if record.lifecycle not in LIFECYCLE_STATES:\n            allowed = \", \".join(sorted(LIFECYCLE_STATES))\n            errors.append(f\"{record.slug}: lifecycle must be one of {allowed}: {record.lifecycle or '<missing>'}\")\n        doc = repo_root / record.documentation_root\n        if not doc.is_dir():\n            errors.append(f\"{record.slug}: missing documentation root {record.documentation_root}\")\n        elif not (doc / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: documentation root must contain README.md: {record.documentation_root}\")\n        if record.executable_root and not (repo_root / record.executable_root).is_dir():\n            errors.append(f\"{record.slug}: missing executable root {record.executable_root}\")\n        elif record.executable_root and not (repo_root / record.executable_root / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: executable root must contain README.md: {record.executable_root}\")\n        for entrypoint in record.entrypoints:\n            if not (repo_root / entrypoint).exists() and not (repo_root / entrypoint.replace(\".\", \"/\")).exists():\n                errors.append(f\"{record.slug}: missing entrypoint {entrypoint}\")\n        for test_root in record.test_roots:\n            if not (repo_root / test_root).is_dir():\n                errors.append(f\"{record.slug}: missing test root {test_root}\")\n        if record.lifecycle == \"archived\":\n            for label, path in (\n                (\"archive receipt\", record.archive_receipt),\n                (\"reopen contract\", record.reopen_contract),\n            ):\n                if not path or not (repo_root / path).is_file():\n                    errors.append(f\"{record.slug}: archived project requires {label}: {path or '<missing>'}\")\n        if record.lifecycle == \"retired\":\n            if not record.provenance_record or not (repo_root / record.provenance_record).is_file():\n                errors.append(\n                    f\"{record.slug}: retired project requires provenance record: {record.provenance_record or '<missing>'}\"\n                )\n            else:\n                content = (repo_root / record.provenance_record).read_text(encoding=\"utf-8\").lower()\n                if \"status: retired\" not in content:\n                    errors.append(f\"{record.slug}: retired provenance record must declare status: retired\")\n                if any(marker in content for marker in RETIRED_OPERATIONAL_MARKERS):\n                    errors.append(f\"{record.slug}: retired provenance record advertises an operational setup path\")\n    return errors",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "validate_project_registry",
+        "match_terms": [
+          "exist",
+          "registry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/runtime/adapters.py",
+        "blob": "d8deef7ed5af0a82d97f27f87ad8b925c0cd7e28",
+        "start_line": 66,
+        "end_line": 69,
+        "text": "    def register(self, adapter: ExecutionAdapter) -> None:\n        if adapter.api_version != 1:\n            raise ValueError(f\"unsupported adapter API version: {adapter.api_version}\")\n        self._adapters[adapter.name] = adapter",
+        "anchor_line": 66,
+        "encoding": "utf-8",
+        "symbol": "AdapterRegistry.register",
+        "match_terms": [
+          "name",
+          "register",
+          "registry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/data_runtime/adapters.py",
+        "blob": "c47a0d7d48c7cf40bda1bfc7a0b49a3b8fde2201",
+        "start_line": 31,
+        "end_line": 34,
+        "text": "    def register(self, adapter: DataRuntimeAdapter) -> None:\n        if adapter.api_version != 1:\n            raise ValueError(f\"unsupported data adapter API version: {adapter.api_version}\")\n        self._adapters[adapter.name] = adapter",
+        "anchor_line": 31,
+        "encoding": "utf-8",
+        "symbol": "DataRuntimeAdapterRegistry.register",
+        "match_terms": [
+          "name",
+          "register",
+          "registry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

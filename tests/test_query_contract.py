@@ -210,3 +210,25 @@ def settings_scope(backend):
         )
         r = self.query("Where does WorkLedger allocate resources?")
         self.assertEqual([h["symbol"] for h in r["excerpts"]], ["WorkLedger.allocate"])
+
+    def test_behavior_clause_outranks_owner_only_registration(self):
+        self.snapshot(
+            {
+                "alerts.py": """class AlertManager:
+    def register_backend(self, backend):
+        self._backends.append(backend)
+
+    def alert(self, alert_obj):
+        for backend in self._backends:
+            try:
+                backend.send(alert_obj)
+            except Exception:
+                continue
+"""
+            }
+        )
+        result = self.query(
+            "Where does AlertManager alert dispatch errors?"
+        )
+        self.assertEqual(result["excerpts"][0]["symbol"], "AlertManager.alert")
+        self.assertGreaterEqual(result["excerpts"][0]["covered_clauses"], 1)

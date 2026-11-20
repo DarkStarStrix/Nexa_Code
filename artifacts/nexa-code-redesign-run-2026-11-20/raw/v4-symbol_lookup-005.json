@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":91-100 (anchor 91, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\ndef _extract_retry_after(exc: BaseException) -> Optional[float]:\n    retry_after = getattr(exc, \"retry_after\", None)\n    if retry_after is None:\n        return None\n    if isinstance(retry_after, (int, float, str)):\n        try:\n            return float(retry_after)\n        except (ValueError, TypeError):\n            return None\n    return None\nimplementation \"nexa_compute/core/retry.py\":60-63 (anchor 60, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def __init__(self, last_exception: BaseException, attempts: int) -> None:\n        super().__init__(f\"Operation failed after {attempts} attempts: {last_exception}\")\n        self.last_exception = last_exception\n        self.attempts = attempts\nimplementation \"nexa_data/adapters/nexa_sci/source_alignment.py\":33-44 (anchor 33, blob a985d6a20e91df6bdf2027dae987d1c09cfa60d9)\ndef compare_original(corpus: str, original: bytes, expected_md5: str) -> dict:\n    if len(original) > 8_000_000 or hashlib.md5(original, usedforsecurity=False).hexdigest() != expected_md5:\n        raise ValueError(\"original article checksum or size mismatch\")\n    left, right = shingles(corpus), shingles(original.decode(\"utf-8\", errors=\"strict\"))\n    return {\n        \"original_text_sha256\": hashlib.sha256(original).hexdigest(),\n        \"corpus_text_sha256\": hashlib.sha256(corpus.encode()).hexdigest(),\n        \"corpus_shingles\": len(left),\n        \"original_shingles\": len(right),\n        \"covered_shingle_fraction\": len(left & right) / len(left),\n        \"scope\": \"version-bound lexical correspondence; not semantic equivalence or reference review\",\n    }\nimplementation \"nexa_data/materials/factorized_composition.py\":198-221 (anchor 198, blob 7c61c88257685118c285b7f335735d63175c0056)\ndef composition_count_sequences(target_counts: Any, *, maximum_elements: int) -> tuple[Any, Any, Any]:\n    \"\"\"Canonical element-count pairs followed by one EOS token.\"\"\"\n\n    import torch\n\n    batch_size = int(target_counts.shape[0])\n    steps = int(maximum_elements) + 1\n    element_targets = torch.zeros((batch_size, steps), dtype=torch.long, device=target_counts.device)\n    count_targets = torch.zeros_like(element_targets)\n    step_mask = torch.zeros((batch_size, steps), dtype=torch.bool, device=target_counts.device)\n    for row_index in range(batch_size):\n        pairs = [\n            (atomic_number, int(target_counts[row_index, atomic_number].item()))\n            for atomic_number in range(1, int(target_counts.shape[1]))\n            if int(target_counts[row_index, atomic_number].item()) > 0\n        ]\n        if len(pairs) > int(maximum_elements):\n            raise ValueError(\"target composition exceeds autoregressive maximum_elements\")\n        for step, (atomic_number, count) in enumerate(pairs):\n            element_targets[row_index, step] = atomic_number\n            count_targets[row_index, step] = count\n            step_mask[row_index, step] = True\n        step_mask[row_index, len(pairs)] = True\n    return element_targets, count_targets, step_mask"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 91,
+        "end_line": 100,
+        "text": "def _extract_retry_after(exc: BaseException) -> Optional[float]:\n    retry_after = getattr(exc, \"retry_after\", None)\n    if retry_after is None:\n        return None\n    if isinstance(retry_after, (int, float, str)):\n        try:\n            return float(retry_after)\n        except (ValueError, TypeError):\n            return None\n    return None",
+        "anchor_line": 91,
+        "encoding": "utf-8",
+        "symbol": "_extract_retry_after",
+        "match_terms": [
+          "exception",
+          "retry",
+          "type"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 60,
+        "end_line": 63,
+        "text": "    def __init__(self, last_exception: BaseException, attempts: int) -> None:\n        super().__init__(f\"Operation failed after {attempts} attempts: {last_exception}\")\n        self.last_exception = last_exception\n        self.attempts = attempts",
+        "anchor_line": 60,
+        "encoding": "utf-8",
+        "symbol": "RetryError.__init__",
+        "match_terms": [
+          "exception",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/nexa_sci/source_alignment.py",
+        "blob": "a985d6a20e91df6bdf2027dae987d1c09cfa60d9",
+        "start_line": 33,
+        "end_line": 44,
+        "text": "def compare_original(corpus: str, original: bytes, expected_md5: str) -> dict:\n    if len(original) > 8_000_000 or hashlib.md5(original, usedforsecurity=False).hexdigest() != expected_md5:\n        raise ValueError(\"original article checksum or size mismatch\")\n    left, right = shingles(corpus), shingles(original.decode(\"utf-8\", errors=\"strict\"))\n    return {\n        \"original_text_sha256\": hashlib.sha256(original).hexdigest(),\n        \"corpus_text_sha256\": hashlib.sha256(corpus.encode()).hexdigest(),\n        \"corpus_shingles\": len(left),\n        \"original_shingles\": len(right),\n        \"covered_shingle_fraction\": len(left & right) / len(left),\n        \"scope\": \"version-bound lexical correspondence; not semantic equivalence or reference review\",\n    }",
+        "anchor_line": 33,
+        "encoding": "utf-8",
+        "symbol": "compare_original",
+        "match_terms": [
+          "original"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/factorized_composition.py",
+        "blob": "7c61c88257685118c285b7f335735d63175c0056",
+        "start_line": 198,
+        "end_line": 221,
+        "text": "def composition_count_sequences(target_counts: Any, *, maximum_elements: int) -> tuple[Any, Any, Any]:\n    \"\"\"Canonical element-count pairs followed by one EOS token.\"\"\"\n\n    import torch\n\n    batch_size = int(target_counts.shape[0])\n    steps = int(maximum_elements) + 1\n    element_targets = torch.zeros((batch_size, steps), dtype=torch.long, device=target_counts.device)\n    count_targets = torch.zeros_like(element_targets)\n    step_mask = torch.zeros((batch_size, steps), dtype=torch.bool, device=target_counts.device)\n    for row_index in range(batch_size):\n        pairs = [\n            (atomic_number, int(target_counts[row_index, atomic_number].item()))\n            for atomic_number in range(1, int(target_counts.shape[1]))\n            if int(target_counts[row_index, atomic_number].item()) > 0\n        ]\n        if len(pairs) > int(maximum_elements):\n            raise ValueError(\"target composition exceeds autoregressive maximum_elements\")\n        for step, (atomic_number, count) in enumerate(pairs):\n            element_targets[row_index, step] = atomic_number\n            count_targets[row_index, step] = count\n            step_mask[row_index, step] = True\n        step_mask[row_index, len(pairs)] = True\n    return element_targets, count_targets, step_mask",
+        "anchor_line": 198,
+        "encoding": "utf-8",
+        "symbol": "composition_count_sequences",
+        "match_terms": [
+          "count"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

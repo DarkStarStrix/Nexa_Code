@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":169-194 (anchor 169, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\ndef retry(\n    *,\n    policy: Optional[RetryPolicy] = None,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n) -> Callable[[F], F]:\n    \"\"\"Decorator applying retry logic to synchronous callables.\"\"\"\n\n    def decorator(func: F) -> F:\n        effective_policy = policy or RetryPolicy()\n\n        def wrapped(*args: Any, **kwargs: Any) -> Any:\n            return retry_call(\n                func,\n                *args,\n                policy=effective_policy,\n                circuit_breaker=circuit_breaker,\n                is_retryable=is_retryable,\n                on_retry=on_retry,\n                **kwargs,\n            )\n\n        return wrapped  # type: ignore[return-value]\n\n    return decorator\nimplementation \"nexa_compute/monitoring/gpu_monitor.py\":61-69 (anchor 61, blob 41b35a9170dbfe5b19b8686d19d6320ca353e79d)\ndef stop() -> None:\n    \"\"\"Signal the monitoring loop to exit cleanly.\n\n    Sets the module-level stop event so that any running :func:`stream_gpu_stats`\n    loop exits after the current sleep interval.  Can be called from another\n    thread, a test, or any external orchestrator that needs to shut down the\n    monitor without sending a signal.\n    \"\"\"\n    _stop_event.set()\nimplementation \"nexa_compute/core/retry.py\":60-63 (anchor 60, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def __init__(self, last_exception: BaseException, attempts: int) -> None:\n        super().__init__(f\"Operation failed after {attempts} attempts: {last_exception}\")\n        self.last_exception = last_exception\n        self.attempts = attempts\nimplementation \"nexa_compute/runtime/service.py\":741-817 (anchor 741, blob a459d43149d8d0e6874cd2881839ffdb057bd974)\n        if receipt.state is LifecycleState.CLOSING and not receipt.stop_requested:\n            return receipt\n        if receipt.handle is None:\n            raise RuntimeError(f\"run {run_id} has no container handle\")\n        runner = HostRunner(receipt.plan.target)\n\n        def begin_closeout(current: ExecutionReceipt) -> None:\n            if current.state is LifecycleState.CLOSING and not current.stop_requested:\n                raise RuntimeError(\"runtime closeout is already in progress\")\n            current.stop_requested = True\n            current.transition(LifecycleState.CLOSING, \"operator requested stop\")\n\n        self.store.update(run_id, begin_closeout)\n        if receipt.handle.backend is ExecutorMode.MANAGED_CONTAINER:\n            if receipt.handle.process_id is None:\n                raise RuntimeError(\"managed process PID is absent\")\n            stopped = stop_managed_process(runner, receipt.handle.process_id)\n            stop_result = None\n            status = \"exited\" if stopped else \"running\"\n        else:\n            stop_result = runner.run(\n                [\"docker\", \"stop\", receipt.handle.container_id or \"\"],\n                timeout=120,\n                check=False,\n            )\n            status, _ = inspect_container_state(runner, receipt.handle.container_id or \"\")\n        if stop_result is not None and status not in {\"exited\", \"dead\", \"missing\"}:\n            stop_error = stop_result.stderr.strip() or stop_result.stdout.strip() or \"container cessation unconfirmed\"\n\n            def fail_stop(current: ExecutionReceipt) -> None:\n                current.failure = f\"failed to stop container; it may still be running: {stop_error}\"\n\n            failed = self.store.update(run_id, fail_stop)\n            self.store.append_event(run_id, \"container_stop_failed\", error=stop_error)\n            return failed\n        if receipt.handle.backend is ExecutorMode.MANAGED_CONTAINER and not stopped:\n\n            def fail_managed_stop(current: ExecutionReceipt) -> None:\n                current.failure = \"managed process did not exit after TERM/KILL timeout; closeout was not started\"\n\n            failed = self.store.update(run_id, fail_managed_stop)\n            self.store.append_event(run_id, \"managed_process_stop_failed\", process_id=receipt.handle.process_id)\n            return failed\n        command = receipt.plan.recipe.storage.closeout_command\n        closeout_complete = not command\n        closeout_error: str | None = None\n        if command:\n            try:\n                resolved = _resolve_command_tokens(\n                    command,\n                    _runtime_substitutions(\n                        receipt.plan.recipe,\n                        run_id,\n                        run_root=receipt.plan.run_root,\n                    ),\n                )\n                if receipt.plan.recipe.executor is ExecutorMode.MANAGED_CONTAINER:\n                    resolved = resolve_managed_command(\n                        resolved,\n                        venv=managed_venv(\n                            receipt.plan.host_workdir,\n                            receipt.plan.recipe,\n                            receipt.plan.machine,\n                        ),\n                    )\n                result = runner.run(\n                    resolved,\n                    cwd=receipt.plan.host_workdir,\n                    timeout=3600,\n                    check=False,\n                )\n                closeout_complete = result.returncode == 0\n                if not closeout_complete:\n                    closeout_error = result.stderr.strip() or result.stdout.strip() or \"closeout command failed\"\n            except Exception as exc:\n                closeout_complete = False\n                closeout_error = f\"closeout command error: {exc}\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 169,
+        "end_line": 194,
+        "text": "def retry(\n    *,\n    policy: Optional[RetryPolicy] = None,\n    circuit_breaker: Optional[CircuitBreakerLike] = None,\n    is_retryable: Optional[Callable[[BaseException], bool]] = None,\n    on_retry: Optional[Callable[[int, BaseException, float], None]] = None,\n) -> Callable[[F], F]:\n    \"\"\"Decorator applying retry logic to synchronous callables.\"\"\"\n\n    def decorator(func: F) -> F:\n        effective_policy = policy or RetryPolicy()\n\n        def wrapped(*args: Any, **kwargs: Any) -> Any:\n            return retry_call(\n                func,\n                *args,\n                policy=effective_policy,\n                circuit_breaker=circuit_breaker,\n                is_retryable=is_retryable,\n                on_retry=on_retry,\n                **kwargs,\n            )\n\n        return wrapped  # type: ignore[return-value]\n\n    return decorator",
+        "anchor_line": 169,
+        "encoding": "utf-8",
+        "symbol": "retry",
+        "match_terms": [
+          "exception",
+          "retry",
+          "synchronou"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/monitoring/gpu_monitor.py",
+        "blob": "41b35a9170dbfe5b19b8686d19d6320ca353e79d",
+        "start_line": 61,
+        "end_line": 69,
+        "text": "def stop() -> None:\n    \"\"\"Signal the monitoring loop to exit cleanly.\n\n    Sets the module-level stop event so that any running :func:`stream_gpu_stats`\n    loop exits after the current sleep interval.  Can be called from another\n    thread, a test, or any external orchestrator that needs to shut down the\n    monitor without sending a signal.\n    \"\"\"\n    _stop_event.set()",
+        "anchor_line": 61,
+        "encoding": "utf-8",
+        "symbol": "stop",
+        "match_terms": [
+          "loop",
+          "need",
+          "stop"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 60,
+        "end_line": 63,
+        "text": "    def __init__(self, last_exception: BaseException, attempts: int) -> None:\n        super().__init__(f\"Operation failed after {attempts} attempts: {last_exception}\")\n        self.last_exception = last_exception\n        self.attempts = attempts",
+        "anchor_line": 60,
+        "encoding": "utf-8",
+        "symbol": "RetryError.__init__",
+        "match_terms": [
+          "exception",
+          "retry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/runtime/service.py",
+        "blob": "a459d43149d8d0e6874cd2881839ffdb057bd974",
+        "start_line": 741,
+        "end_line": 817,
+        "text": "        if receipt.state is LifecycleState.CLOSING and not receipt.stop_requested:\n            return receipt\n        if receipt.handle is None:\n            raise RuntimeError(f\"run {run_id} has no container handle\")\n        runner = HostRunner(receipt.plan.target)\n\n        def begin_closeout(current: ExecutionReceipt) -> None:\n            if current.state is LifecycleState.CLOSING and not current.stop_requested:\n                raise RuntimeError(\"runtime closeout is already in progress\")\n            current.stop_requested = True\n            current.transition(LifecycleState.CLOSING, \"operator requested stop\")\n\n        self.store.update(run_id, begin_closeout)\n        if receipt.handle.backend is ExecutorMode.MANAGED_CONTAINER:\n            if receipt.handle.process_id is None:\n                raise RuntimeError(\"managed process PID is absent\")\n            stopped = stop_managed_process(runner, receipt.handle.process_id)\n            stop_result = None\n            status = \"exited\" if stopped else \"running\"\n        else:\n            stop_result = runner.run(\n                [\"docker\", \"stop\", receipt.handle.container_id or \"\"],\n                timeout=120,\n                check=False,\n            )\n            status, _ = inspect_container_state(runner, receipt.handle.container_id or \"\")\n        if stop_result is not None and status not in {\"exited\", \"dead\", \"missing\"}:\n            stop_error = stop_result.stderr.strip() or stop_result.stdout.strip() or \"container cessation unconfirmed\"\n\n            def fail_stop(current: ExecutionReceipt) -> None:\n                current.failure = f\"failed to stop container; it may still be running: {stop_error}\"\n\n            failed = self.store.update(run_id, fail_stop)\n            self.store.append_event(run_id, \"container_stop_failed\", error=stop_error)\n            return failed\n        if receipt.handle.backend is ExecutorMode.MANAGED_CONTAINER and not stopped:\n\n            def fail_managed_stop(current: ExecutionReceipt) -> None:\n                current.failure = \"managed process did not exit after TERM/KILL timeout; closeout was not started\"\n\n            failed = self.store.update(run_id, fail_managed_stop)\n            self.store.append_event(run_id, \"managed_process_stop_failed\", process_id=receipt.handle.process_id)\n            return failed\n        command = receipt.plan.recipe.storage.closeout_command\n        closeout_complete = not command\n        closeout_error: str | None = None\n        if command:\n            try:\n                resolved = _resolve_command_tokens(\n                    command,\n                    _runtime_substitutions(\n                        receipt.plan.recipe,\n                        run_id,\n                        run_root=receipt.plan.run_root,\n                    ),\n                )\n                if receipt.plan.recipe.executor is ExecutorMode.MANAGED_CONTAINER:\n                    resolved = resolve_managed_command(\n                        resolved,\n                        venv=managed_venv(\n                            receipt.plan.host_workdir,\n                            receipt.plan.recipe,\n                            receipt.plan.machine,\n                        ),\n                    )\n                result = runner.run(\n                    resolved,\n                    cwd=receipt.plan.host_workdir,\n                    timeout=3600,\n                    check=False,\n                )\n                closeout_complete = result.returncode == 0\n                if not closeout_complete:\n                    closeout_error = result.stderr.strip() or result.stdout.strip() or \"closeout command failed\"\n            except Exception as exc:\n                closeout_complete = False\n                closeout_error = f\"closeout command error: {exc}\"",
+        "anchor_line": 741,
+        "encoding": "utf-8",
+        "symbol": "RuntimeService._stop_owned",
+        "match_terms": [
+          "exception",
+          "stop"
+        ],
+        "operations": [],
+        "context_truncated": true
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

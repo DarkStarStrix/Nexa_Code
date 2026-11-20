@@ -1,0 +1,99 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/runner.py\":199-213 (anchor 199, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\ndef seal_protocol_result(\n    spec: EvalProtocolRunSpec, evidence: EvidenceBundle, estimates: Mapping[str, Any], *, population_id: str = \"unknown\"\n) -> EvaluationResult:\n    evidence.validate()\n    result = EvaluationResult(\n        uuid4().hex,\n        spec.protocol.protocol_id,\n        population_id,\n        evidence.content_identity(),\n        dict(estimates),\n        acceptance=\"not_evaluated\",\n    )\n    destination = spec.artifacts_root / spec.project_slug / \"protocol\" / result.result_id\n    write_evaluation_result(result, destination)\n    return result\nimplementation \"nexa_compute/data/qa/schema.py\":24-25 (anchor 24, blob 1b54290551d48532d514409fae0ec422dc80d503)\n    def report(self) -> str:\n        return \"\\n\".join(self.messages)\nimplementation \"nexa_evals/core/runner.py\":216-235 (anchor 216, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\ndef run_protocol(\n    spec: EvalProtocolRunSpec, task: Any, scorer: Any, *, config: Mapping[str, Any] | None = None\n) -> EvaluationResult:\n    \"\"\"Run acquisition, assessment, declared aggregation, and sealing.\"\"\"\n    acquired = acquire_protocol(spec, task, config=config)\n    assessed = assess_protocol(spec, acquired, scorer, config=config)\n    estimates: dict[str, Any] = {}\n    for declaration in spec.protocol.protocol.metrics:\n        name = str(declaration[\"name\"])\n        metric = MetricDefinition(\n            name,\n            str(declaration.get(\"quantity\", name)),\n            str(declaration.get(\"reduction\", \"mean\")),\n            units=declaration.get(\"units\"),\n            statistical_unit=str(declaration.get(\"statistical_unit\", \"observation\")),\n        )\n        estimates[name] = aggregate(metric, assessed.measurements).__dict__\n    return seal_protocol_result(\n        spec, assessed, estimates, population_id=str(spec.protocol.protocol.population.get(\"id\", \"unknown\"))\n    )\nimplementation \"nexa_compute/data/quality.py\":26-66 (anchor 26, blob 2001a0fade2cb3b71dafe24ec730c417be1a5cfd)\n    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/runner.py",
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "start_line": 199,
+        "end_line": 213,
+        "text": "def seal_protocol_result(\n    spec: EvalProtocolRunSpec, evidence: EvidenceBundle, estimates: Mapping[str, Any], *, population_id: str = \"unknown\"\n) -> EvaluationResult:\n    evidence.validate()\n    result = EvaluationResult(\n        uuid4().hex,\n        spec.protocol.protocol_id,\n        population_id,\n        evidence.content_identity(),\n        dict(estimates),\n        acceptance=\"not_evaluated\",\n    )\n    destination = spec.artifacts_root / spec.project_slug / \"protocol\" / result.result_id\n    write_evaluation_result(result, destination)\n    return result",
+        "anchor_line": 199,
+        "encoding": "utf-8",
+        "symbol": "seal_protocol_result",
+        "match_terms": [
+          "estimate",
+          "protocol",
+          "result"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/qa/schema.py",
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "start_line": 24,
+        "end_line": 25,
+        "text": "    def report(self) -> str:\n        return \"\\n\".join(self.messages)",
+        "anchor_line": 24,
+        "encoding": "utf-8",
+        "symbol": "SchemaCheckResult.report",
+        "match_terms": [
+          "result",
+          "schema"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/runner.py",
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "start_line": 216,
+        "end_line": 235,
+        "text": "def run_protocol(\n    spec: EvalProtocolRunSpec, task: Any, scorer: Any, *, config: Mapping[str, Any] | None = None\n) -> EvaluationResult:\n    \"\"\"Run acquisition, assessment, declared aggregation, and sealing.\"\"\"\n    acquired = acquire_protocol(spec, task, config=config)\n    assessed = assess_protocol(spec, acquired, scorer, config=config)\n    estimates: dict[str, Any] = {}\n    for declaration in spec.protocol.protocol.metrics:\n        name = str(declaration[\"name\"])\n        metric = MetricDefinition(\n            name,\n            str(declaration.get(\"quantity\", name)),\n            str(declaration.get(\"reduction\", \"mean\")),\n            units=declaration.get(\"units\"),\n            statistical_unit=str(declaration.get(\"statistical_unit\", \"observation\")),\n        )\n        estimates[name] = aggregate(metric, assessed.measurements).__dict__\n    return seal_protocol_result(\n        spec, assessed, estimates, population_id=str(spec.protocol.protocol.population.get(\"id\", \"unknown\"))\n    )",
+        "anchor_line": 216,
+        "encoding": "utf-8",
+        "symbol": "run_protocol",
+        "match_terms": [
+          "aggregation",
+          "estimate",
+          "protocol",
+          "result"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/quality.py",
+        "blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "start_line": 26,
+        "end_line": 66,
+        "text": "    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "DataValidator.validate_schema",
+        "match_terms": [
+          "result",
+          "schema"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

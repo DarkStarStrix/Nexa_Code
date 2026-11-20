@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/perf/test_workbench.py\":153-160 (anchor 153, blob 9d84bd5efb2a5fd5639598f11688fc7af19b6a33)\ndef test_incomparable_environment_and_failed_evidence():\n    candidate = receipt(source=\"b\", seconds=0.5)\n    payload = candidate.model_dump(mode=\"json\")\n    payload[\"evaluation\"][\"environment\"][\"hardware\"] = \"different-gpu\"\n    different = Evidence.model_validate_json(json.dumps(payload))\n    assert not compare_evidence(different, receipt()).eligible\n    assert not compare_evidence(receipt(status=\"failed\"), receipt(source=\"b\")).eligible\n    assert not compare_evidence(receipt(), receipt()).eligible\ntest \"tests/perf/test_research_state.py\":152-167 (anchor 152, blob 38bfaa37b163ef60d268dfcdf21132aa660264d9)\ndef test_commit_failure_retains_evidence_and_can_reconcile(tmp_path):\n    store = ResearchStore(tmp_path)\n    store.create(campaign())\n    store.advance(\"run-1\", revision=0, action=\"admit\", candidate=receipt().candidate)\n    with sqlite3.connect(tmp_path / \"research.sqlite3\") as connection:\n        connection.execute(\n            \"CREATE TRIGGER fail_commit BEFORE INSERT ON revisions \"\n            \"WHEN NEW.revision = 2 BEGIN SELECT RAISE(ABORT, 'interrupted'); END\"\n        )\n    with pytest.raises(sqlite3.IntegrityError):\n        store.advance(\"run-1\", revision=1, action=\"settle\", evidence=receipt(), elapsed_seconds=1.0)\n    assert store.load(\"run-1\")[0] == 1\n    assert store.evidence.load(receipt().digest()) == receipt()\n    with sqlite3.connect(tmp_path / \"research.sqlite3\") as connection:\n        connection.execute(\"DROP TRIGGER fail_commit\")\n    assert store.advance(\"run-1\", revision=1, action=\"settle\", evidence=receipt(), elapsed_seconds=1.0)[0] == 2\ntest \"tests/materials/test_nexamat_metastability_first.py\":508-539 (anchor 508, blob 7ec804402b88661beaaaff5db67f34d91628eeab)\ndef test_evidence_ingestion_preserves_same_sample_index_across_runs(tmp_path: Path) -> None:\n    run_a = tmp_path / \"run-a\"\n    run_b = tmp_path / \"run-b\"\n    run_a.mkdir()\n    run_b.mkdir()\n    _write_candidate(run_a, sample_index=0, atomic_number=8)\n    _write_candidate(run_b, sample_index=0, atomic_number=14)\n    _write_relaxation(run_a, \"oxides\", sample_index=0, hull=0.05)\n    _write_relaxation(run_b, \"semiconductors\", sample_index=0, hull=0.20)\n\n    output = tmp_path / \"evidence\"\n    summary = build_evidence_generation(\n        eval_roots=[run_a, run_b],\n        output_dir=output,\n        generation_id=\"generation-1\",\n    )\n    rows = [\n        json.loads(line)\n        for line in (output / \"metastability_teacher_v1.jsonl\").read_text(encoding=\"utf-8\").splitlines()\n    ]\n\n    assert summary[\"rows\"] == 2\n    assert len({row[\"evidence_id\"] for row in rows}) == 2\n    assert {tuple(row[\"atomic_numbers\"]) for row in rows} == {(8,), (14,)}\n    assert sum(bool(row[\"near_hull_positive\"]) for row in rows) == 1\n    assert sum(bool(row[\"metastable_positive\"]) for row in rows) == 2\n    with pytest.raises(FileExistsError):\n        build_evidence_generation(\n            eval_roots=[run_a],\n            output_dir=output,\n            generation_id=\"generation-2\",\n        )\ntest \"tests/repo/test_test_entrypoint_evidence.py\":25-56 (anchor 25, blob 0f946365bae7401b98a353fa9da25753f9f80ae8)\ndef test_coverage_evidence_separates_project_failure_and_stub_success(tmp_path):\n    (tmp_path / \"pyproject.toml\").write_text('[tool.coverage.report]\\nomit=[\"*/omitted.py\"]\\n')\n    (tmp_path / \"uv.lock\").touch()\n    for name in runner.MAINTAINED_COVERAGE_SOURCES:\n        package = tmp_path / name\n        package.mkdir()\n        (package / \"__init__.py\").write_text(\"value = 1\\n\")\n    project = tmp_path / \"projects/toy\"\n    project.mkdir(parents=True)\n    (project / \"model.py\").write_text(\"value = 1\\n\")\n    (tmp_path / \"projects/registry.toml\").write_text(\n        '[projects.toy]\\ndisplay_name=\"Toy\"\\nlifecycle=\"active\"\\n'\n        'documentation_root=\"docs/toy\"\\nexecutable_root=\"projects/toy\"\\ntest_roots=[\"tests/toy\"]\\n'\n    )\n    for root, passed in [(\"toy\", False), (\"coverage\", True)]:\n        suite = tmp_path / f\"tests/{root}\"\n        suite.mkdir(parents=True)\n        (suite / \"test_suite.py\").write_text(\n            f\"import nexa_compute\\nfrom projects.toy.model import value\\n\\ndef test_case():\\n    assert (value == 1) == {passed}\\n\"\n        )\n\n    assert runner.coverage_evidence(tmp_path, [[\"tests/toy\"], [\"tests/coverage\"]], os.environ.copy()) == 1\n    receipt = next((tmp_path / \"artifacts/coverage\").glob(\"*/report.json\"))\n    report = json.loads(receipt.read_text())\n    project_lane, stub_lane = report[\"lanes\"]\n    assert (project_lane[\"kind\"], project_lane[\"pytest_exit\"], project_lane[\"owners\"]) == (\"project\", 1, [\"toy\"])\n    assert (stub_lane[\"kind\"], stub_lane[\"pytest_exit\"]) == (\"stub\", 0)\n    assert \"projects/toy\" in project_lane[\"sources\"]\n    assert \"projects/toy\" not in stub_lane[\"sources\"]\n    assert report[\"report_omit\"] == [\"*/omitted.py\"]\n    assert (receipt.parent / project_lane[\"xml\"]).is_file()\n    assert (receipt.parent / stub_lane[\"xml\"]).is_file()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/perf/test_workbench.py",
+        "blob": "9d84bd5efb2a5fd5639598f11688fc7af19b6a33",
+        "start_line": 153,
+        "end_line": 160,
+        "text": "def test_incomparable_environment_and_failed_evidence():\n    candidate = receipt(source=\"b\", seconds=0.5)\n    payload = candidate.model_dump(mode=\"json\")\n    payload[\"evaluation\"][\"environment\"][\"hardware\"] = \"different-gpu\"\n    different = Evidence.model_validate_json(json.dumps(payload))\n    assert not compare_evidence(different, receipt()).eligible\n    assert not compare_evidence(receipt(status=\"failed\"), receipt(source=\"b\")).eligible\n    assert not compare_evidence(receipt(), receipt()).eligible",
+        "anchor_line": 153,
+        "encoding": "utf-8",
+        "symbol": "test_incomparable_environment_and_failed_evidence",
+        "match_terms": [
+          "b",
+          "evidence"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/perf/test_research_state.py",
+        "blob": "38bfaa37b163ef60d268dfcdf21132aa660264d9",
+        "start_line": 152,
+        "end_line": 167,
+        "text": "def test_commit_failure_retains_evidence_and_can_reconcile(tmp_path):\n    store = ResearchStore(tmp_path)\n    store.create(campaign())\n    store.advance(\"run-1\", revision=0, action=\"admit\", candidate=receipt().candidate)\n    with sqlite3.connect(tmp_path / \"research.sqlite3\") as connection:\n        connection.execute(\n            \"CREATE TRIGGER fail_commit BEFORE INSERT ON revisions \"\n            \"WHEN NEW.revision = 2 BEGIN SELECT RAISE(ABORT, 'interrupted'); END\"\n        )\n    with pytest.raises(sqlite3.IntegrityError):\n        store.advance(\"run-1\", revision=1, action=\"settle\", evidence=receipt(), elapsed_seconds=1.0)\n    assert store.load(\"run-1\")[0] == 1\n    assert store.evidence.load(receipt().digest()) == receipt()\n    with sqlite3.connect(tmp_path / \"research.sqlite3\") as connection:\n        connection.execute(\"DROP TRIGGER fail_commit\")\n    assert store.advance(\"run-1\", revision=1, action=\"settle\", evidence=receipt(), elapsed_seconds=1.0)[0] == 2",
+        "anchor_line": 152,
+        "encoding": "utf-8",
+        "symbol": "test_commit_failure_retains_evidence_and_can_reconcile",
+        "match_terms": [
+          "commit",
+          "evidence"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/materials/test_nexamat_metastability_first.py",
+        "blob": "7ec804402b88661beaaaff5db67f34d91628eeab",
+        "start_line": 508,
+        "end_line": 539,
+        "text": "def test_evidence_ingestion_preserves_same_sample_index_across_runs(tmp_path: Path) -> None:\n    run_a = tmp_path / \"run-a\"\n    run_b = tmp_path / \"run-b\"\n    run_a.mkdir()\n    run_b.mkdir()\n    _write_candidate(run_a, sample_index=0, atomic_number=8)\n    _write_candidate(run_b, sample_index=0, atomic_number=14)\n    _write_relaxation(run_a, \"oxides\", sample_index=0, hull=0.05)\n    _write_relaxation(run_b, \"semiconductors\", sample_index=0, hull=0.20)\n\n    output = tmp_path / \"evidence\"\n    summary = build_evidence_generation(\n        eval_roots=[run_a, run_b],\n        output_dir=output,\n        generation_id=\"generation-1\",\n    )\n    rows = [\n        json.loads(line)\n        for line in (output / \"metastability_teacher_v1.jsonl\").read_text(encoding=\"utf-8\").splitlines()\n    ]\n\n    assert summary[\"rows\"] == 2\n    assert len({row[\"evidence_id\"] for row in rows}) == 2\n    assert {tuple(row[\"atomic_numbers\"]) for row in rows} == {(8,), (14,)}\n    assert sum(bool(row[\"near_hull_positive\"]) for row in rows) == 1\n    assert sum(bool(row[\"metastable_positive\"]) for row in rows) == 2\n    with pytest.raises(FileExistsError):\n        build_evidence_generation(\n            eval_roots=[run_a],\n            output_dir=output,\n            generation_id=\"generation-2\",\n        )",
+        "anchor_line": 508,
+        "encoding": "utf-8",
+        "symbol": "test_evidence_ingestion_preserves_same_sample_index_across_runs",
+        "match_terms": [
+          "b",
+          "evidence"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/repo/test_test_entrypoint_evidence.py",
+        "blob": "0f946365bae7401b98a353fa9da25753f9f80ae8",
+        "start_line": 25,
+        "end_line": 56,
+        "text": "def test_coverage_evidence_separates_project_failure_and_stub_success(tmp_path):\n    (tmp_path / \"pyproject.toml\").write_text('[tool.coverage.report]\\nomit=[\"*/omitted.py\"]\\n')\n    (tmp_path / \"uv.lock\").touch()\n    for name in runner.MAINTAINED_COVERAGE_SOURCES:\n        package = tmp_path / name\n        package.mkdir()\n        (package / \"__init__.py\").write_text(\"value = 1\\n\")\n    project = tmp_path / \"projects/toy\"\n    project.mkdir(parents=True)\n    (project / \"model.py\").write_text(\"value = 1\\n\")\n    (tmp_path / \"projects/registry.toml\").write_text(\n        '[projects.toy]\\ndisplay_name=\"Toy\"\\nlifecycle=\"active\"\\n'\n        'documentation_root=\"docs/toy\"\\nexecutable_root=\"projects/toy\"\\ntest_roots=[\"tests/toy\"]\\n'\n    )\n    for root, passed in [(\"toy\", False), (\"coverage\", True)]:\n        suite = tmp_path / f\"tests/{root}\"\n        suite.mkdir(parents=True)\n        (suite / \"test_suite.py\").write_text(\n            f\"import nexa_compute\\nfrom projects.toy.model import value\\n\\ndef test_case():\\n    assert (value == 1) == {passed}\\n\"\n        )\n\n    assert runner.coverage_evidence(tmp_path, [[\"tests/toy\"], [\"tests/coverage\"]], os.environ.copy()) == 1\n    receipt = next((tmp_path / \"artifacts/coverage\").glob(\"*/report.json\"))\n    report = json.loads(receipt.read_text())\n    project_lane, stub_lane = report[\"lanes\"]\n    assert (project_lane[\"kind\"], project_lane[\"pytest_exit\"], project_lane[\"owners\"]) == (\"project\", 1, [\"toy\"])\n    assert (stub_lane[\"kind\"], stub_lane[\"pytest_exit\"]) == (\"stub\", 0)\n    assert \"projects/toy\" in project_lane[\"sources\"]\n    assert \"projects/toy\" not in stub_lane[\"sources\"]\n    assert report[\"report_omit\"] == [\"*/omitted.py\"]\n    assert (receipt.parent / project_lane[\"xml\"]).is_file()\n    assert (receipt.parent / stub_lane[\"xml\"]).is_file()",
+        "anchor_line": 25,
+        "encoding": "utf-8",
+        "symbol": "test_coverage_evidence_separates_project_failure_and_stub_success",
+        "match_terms": [
+          "evidence"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [
+      "committ"
+    ],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

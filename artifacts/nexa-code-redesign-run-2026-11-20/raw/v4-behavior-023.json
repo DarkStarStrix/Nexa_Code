@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/aggregate.py\":27-103 (anchor 27, blob 7de5484ad3ff93d47e4da3692d5371f6692bb58b)\ndef aggregate(\n    metric: MetricDefinition, records: Sequence[MeasurementRecord], *, bootstrap: int = 0, seed: int = 0\n) -> Estimate:\n    def numeric(record: MeasurementRecord) -> float:\n        if record.value is None:\n            raise ValueError(\"valid measurement is missing a value\")\n        return float(record.value)\n\n    selected = [r for r in records if r.metric == metric.name]\n    for record in selected:\n        if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:\n            raise ValueError(f\"measurement units do not match metric {metric.name}: {record.units} != {metric.units}\")\n    valid = [r for r in selected if r.status == \"valid\" and r.value is not None and math.isfinite(r.value)]\n    unresolved = sum(r.status in {\"unavailable\", \"unknown\"} for r in selected)\n    if not valid:\n        return Estimate(\n            metric.name, None, 0, len(selected), unresolved, metric.statistical_unit, status=\"insufficient_evidence\"\n        )\n\n    def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:\n        groups: dict[str, list[MeasurementRecord]] = {}\n        for row in rows:\n            groups.setdefault(row.group or row.observation_id, []).append(row)\n        return list(groups.values())\n\n    if metric.reduction == \"paired_difference\":\n        if len(valid) % 2:\n            raise ValueError(\"paired_difference requires an even number of records\")\n        ordered = sorted(valid, key=lambda record: (record.group or \"\", record.observation_id))\n        units = [ordered[i : i + 2] for i in range(0, len(ordered), 2)]\n    elif metric.statistical_unit == \"group\":\n        units = grouped(valid)\n    else:\n        units = [[row] for row in valid]\n\n    def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:\n        if metric.reduction == \"paired_difference\":\n            return mean(numeric(left) - numeric(right) for left, right in draw)\n        rows = [row for unit in draw for row in unit]\n        if metric.reduction == \"macro_mean\":\n            groups = draw if metric.statistical_unit == \"group\" else grouped(rows)\n            return mean(mean(numeric(row) for row in group) for group in groups)\n        if metric.reduction == \"count\":\n            return float(len(rows))\n        if metric.reduction == \"mean\":\n            return mean(numeric(row) for row in rows)\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n            total = sum(weights)\n            if total == 0:\n                raise ValueError(f\"{metric.reduction} requires positive total weight\")\n            return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n        raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n\n    value = reduce(units)\n    uncertainty: dict[str, float | str] = {}\n    if bootstrap:\n        rng = random.Random(seed)\n        population = units\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            population = [unit for unit in units if any(row.weight != 0 for row in unit)]\n        samples = [reduce([population[rng.randrange(len(population))] for _ in population]) for _ in range(bootstrap)]\n        samples.sort()\n        uncertainty = {\n            \"method\": \"bootstrap\",\n            \"lower\": samples[int(0.025 * (len(samples) - 1))],\n            \"upper\": samples[int(0.975 * (len(samples) - 1))],\n        }\n    return Estimate(\n        metric.name,\n        float(value),\n        len(valid),\n        len(selected) - len(valid),\n        unresolved,\n        metric.statistical_unit,\n        uncertainty,\n    )\nimplementation \"nexa_train/materials/backend.py\":3160-3178 (anchor 3160, blob ddafbfa51c78873a258808467394d8282c8c3415)\ndef _diffusion_stratification_groups(batch: Any, *, torch: Any) -> dict[str, dict[str, list[int]]]:\n    source_keys = [_record_source_key(name, shard) for name, shard in _batch_source_pairs(batch)]\n    record_count = int(batch.atomic_numbers.shape[0])\n    if len(source_keys) < record_count:\n        source_keys.extend([\"unknown\"] * (record_count - len(source_keys)))\n    source_keys = source_keys[:record_count]\n\n    atom_counts = batch.atom_mask.sum(dim=1).detach().to(dtype=torch.float32)\n    volumes = torch.det(batch.lattice.detach()).abs()\n    volume_per_atom = volumes / atom_counts.clamp(min=1.0)\n    groups: dict[str, dict[str, list[int]]] = {\"source\": {}, \"atom_count\": {}, \"volume_per_atom\": {}}\n    for index in range(record_count):\n        source_key = _safe_metric_key(source_keys[index])\n        atom_bucket = _atom_count_bucket(float(atom_counts[index].detach().cpu()))\n        volume_bucket = _volume_per_atom_bucket(float(volume_per_atom[index].detach().cpu()))\n        groups[\"source\"].setdefault(source_key, []).append(index)\n        groups[\"atom_count\"].setdefault(atom_bucket, []).append(index)\n        groups[\"volume_per_atom\"].setdefault(volume_bucket, []).append(index)\n    return groups\nimplementation \"nexa_data/adapters/materials/batches.py\":742-759 (anchor 742, blob 857c1ee581d19e9f68314bd7649845b6140f7995)\ndef collate_material_records(\n    records: list[dict[str, Any]],\n    *,\n    precompute_neighbors: bool = False,\n    max_neighbors: int = 0,\n    cutoff_angstrom: float = 6.0,\n) -> MaterialBatch:\n    if not records:\n        raise ValueError(\"Cannot collate an empty Nexa_Mat batch\")\n\n    try:\n        import torch\n    except Exception as exc:  # pragma: no cover - dependency guard\n        raise RuntimeError(\"Nexa_Mat collation requires torch.\") from exc\n\n    batch_size = len(records)\n    atom_counts = [len(row[\"atomic_numbers\"]) for row in records]\n    max_atoms = max(atom_counts)\nimplementation \"nexa_data/materials/adapters.py\":59-69 (anchor 59, blob bed4f1ffd5c59b5f975e21923508e7888d811504)\n    def iter_records(self, refs: Iterable[str]) -> Iterator[dict[str, Any]]:\n        for ref in refs:\n            path_text, row_group = _split_row_group_ref(ref)\n            path = Path(path_text)\n            if path.suffix == \".jsonl\":\n                with path.open(\"r\", encoding=\"utf-8\") as handle:\n                    for line in handle:\n                        if line.strip():\n                            yield self.from_fairchem_record(json.loads(line))\n                continue\n            yield from self._iter_lmdb(path)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/aggregate.py",
+        "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "start_line": 27,
+        "end_line": 103,
+        "text": "def aggregate(\n    metric: MetricDefinition, records: Sequence[MeasurementRecord], *, bootstrap: int = 0, seed: int = 0\n) -> Estimate:\n    def numeric(record: MeasurementRecord) -> float:\n        if record.value is None:\n            raise ValueError(\"valid measurement is missing a value\")\n        return float(record.value)\n\n    selected = [r for r in records if r.metric == metric.name]\n    for record in selected:\n        if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:\n            raise ValueError(f\"measurement units do not match metric {metric.name}: {record.units} != {metric.units}\")\n    valid = [r for r in selected if r.status == \"valid\" and r.value is not None and math.isfinite(r.value)]\n    unresolved = sum(r.status in {\"unavailable\", \"unknown\"} for r in selected)\n    if not valid:\n        return Estimate(\n            metric.name, None, 0, len(selected), unresolved, metric.statistical_unit, status=\"insufficient_evidence\"\n        )\n\n    def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:\n        groups: dict[str, list[MeasurementRecord]] = {}\n        for row in rows:\n            groups.setdefault(row.group or row.observation_id, []).append(row)\n        return list(groups.values())\n\n    if metric.reduction == \"paired_difference\":\n        if len(valid) % 2:\n            raise ValueError(\"paired_difference requires an even number of records\")\n        ordered = sorted(valid, key=lambda record: (record.group or \"\", record.observation_id))\n        units = [ordered[i : i + 2] for i in range(0, len(ordered), 2)]\n    elif metric.statistical_unit == \"group\":\n        units = grouped(valid)\n    else:\n        units = [[row] for row in valid]\n\n    def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:\n        if metric.reduction == \"paired_difference\":\n            return mean(numeric(left) - numeric(right) for left, right in draw)\n        rows = [row for unit in draw for row in unit]\n        if metric.reduction == \"macro_mean\":\n            groups = draw if metric.statistical_unit == \"group\" else grouped(rows)\n            return mean(mean(numeric(row) for row in group) for group in groups)\n        if metric.reduction == \"count\":\n            return float(len(rows))\n        if metric.reduction == \"mean\":\n            return mean(numeric(row) for row in rows)\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n            total = sum(weights)\n            if total == 0:\n                raise ValueError(f\"{metric.reduction} requires positive total weight\")\n            return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n        raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n\n    value = reduce(units)\n    uncertainty: dict[str, float | str] = {}\n    if bootstrap:\n        rng = random.Random(seed)\n        population = units\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            population = [unit for unit in units if any(row.weight != 0 for row in unit)]\n        samples = [reduce([population[rng.randrange(len(population))] for _ in population]) for _ in range(bootstrap)]\n        samples.sort()\n        uncertainty = {\n            \"method\": \"bootstrap\",\n            \"lower\": samples[int(0.025 * (len(samples) - 1))],\n            \"upper\": samples[int(0.975 * (len(samples) - 1))],\n        }\n    return Estimate(\n        metric.name,\n        float(value),\n        len(valid),\n        len(selected) - len(valid),\n        unresolved,\n        metric.statistical_unit,\n        uncertainty,\n    )",
+        "anchor_line": 27,
+        "encoding": "utf-8",
+        "symbol": "aggregate",
+        "match_terms": [
+          "aggregate",
+          "bootstrap",
+          "count",
+          "group",
+          "record",
+          "valid"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/backend.py",
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "start_line": 3160,
+        "end_line": 3178,
+        "text": "def _diffusion_stratification_groups(batch: Any, *, torch: Any) -> dict[str, dict[str, list[int]]]:\n    source_keys = [_record_source_key(name, shard) for name, shard in _batch_source_pairs(batch)]\n    record_count = int(batch.atomic_numbers.shape[0])\n    if len(source_keys) < record_count:\n        source_keys.extend([\"unknown\"] * (record_count - len(source_keys)))\n    source_keys = source_keys[:record_count]\n\n    atom_counts = batch.atom_mask.sum(dim=1).detach().to(dtype=torch.float32)\n    volumes = torch.det(batch.lattice.detach()).abs()\n    volume_per_atom = volumes / atom_counts.clamp(min=1.0)\n    groups: dict[str, dict[str, list[int]]] = {\"source\": {}, \"atom_count\": {}, \"volume_per_atom\": {}}\n    for index in range(record_count):\n        source_key = _safe_metric_key(source_keys[index])\n        atom_bucket = _atom_count_bucket(float(atom_counts[index].detach().cpu()))\n        volume_bucket = _volume_per_atom_bucket(float(volume_per_atom[index].detach().cpu()))\n        groups[\"source\"].setdefault(source_key, []).append(index)\n        groups[\"atom_count\"].setdefault(atom_bucket, []).append(index)\n        groups[\"volume_per_atom\"].setdefault(volume_bucket, []).append(index)\n    return groups",
+        "anchor_line": 3160,
+        "encoding": "utf-8",
+        "symbol": "_diffusion_stratification_groups",
+        "match_terms": [
+          "count",
+          "group",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/materials/batches.py",
+        "blob": "857c1ee581d19e9f68314bd7649845b6140f7995",
+        "start_line": 742,
+        "end_line": 759,
+        "text": "def collate_material_records(\n    records: list[dict[str, Any]],\n    *,\n    precompute_neighbors: bool = False,\n    max_neighbors: int = 0,\n    cutoff_angstrom: float = 6.0,\n) -> MaterialBatch:\n    if not records:\n        raise ValueError(\"Cannot collate an empty Nexa_Mat batch\")\n\n    try:\n        import torch\n    except Exception as exc:  # pragma: no cover - dependency guard\n        raise RuntimeError(\"Nexa_Mat collation requires torch.\") from exc\n\n    batch_size = len(records)\n    atom_counts = [len(row[\"atomic_numbers\"]) for row in records]\n    max_atoms = max(atom_counts)",
+        "anchor_line": 742,
+        "encoding": "utf-8",
+        "symbol": "collate_material_records",
+        "match_terms": [
+          "count",
+          "record",
+          "valid"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/adapters.py",
+        "blob": "bed4f1ffd5c59b5f975e21923508e7888d811504",
+        "start_line": 59,
+        "end_line": 69,
+        "text": "    def iter_records(self, refs: Iterable[str]) -> Iterator[dict[str, Any]]:\n        for ref in refs:\n            path_text, row_group = _split_row_group_ref(ref)\n            path = Path(path_text)\n            if path.suffix == \".jsonl\":\n                with path.open(\"r\", encoding=\"utf-8\") as handle:\n                    for line in handle:\n                        if line.strip():\n                            yield self.from_fairchem_record(json.loads(line))\n                continue\n            yield from self._iter_lmdb(path)",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "OMat24Adapter.iter_records",
+        "match_terms": [
+          "group",
+          "record"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

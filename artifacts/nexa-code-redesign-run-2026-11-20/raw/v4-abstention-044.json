@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/distill/utils/texttools.py\":25-38 (anchor 25, blob 7962846f4e64669b10bc9207bb1fa749ceefc700)\ndef estimate_token_count(text: str, model: str = DEFAULT_MODEL) -> int:\n    \"\"\"Estimate the token count for ``text`` with a best-effort fallback.\"\"\"\n\n    if not text:\n        return 0\n\n    if tiktoken is not None:\n        try:\n            encoding = tiktoken.get_encoding(\"cl100k_base\")\n            return len(encoding.encode(text))\n        except Exception:\n            pass\n\n    return max(1, math.ceil(len(text) / TOKEN_FALLBACK_DIVISOR))"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/utils/texttools.py",
+        "blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "start_line": 25,
+        "end_line": 38,
+        "text": "def estimate_token_count(text: str, model: str = DEFAULT_MODEL) -> int:\n    \"\"\"Estimate the token count for ``text`` with a best-effort fallback.\"\"\"\n\n    if not text:\n        return 0\n\n    if tiktoken is not None:\n        try:\n            encoding = tiktoken.get_encoding(\"cl100k_base\")\n            return len(encoding.encode(text))\n        except Exception:\n            pass\n\n    return max(1, math.ceil(len(text) / TOKEN_FALLBACK_DIVISOR))",
+        "anchor_line": 25,
+        "encoding": "utf-8",
+        "symbol": "estimate_token_count",
+        "match_terms": [
+          "count",
+          "estimate",
+          "model",
+          "token"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

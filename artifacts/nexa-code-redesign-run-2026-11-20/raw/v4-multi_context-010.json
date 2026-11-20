@@ -1,0 +1,111 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/qa/schema.py\":52-73 (anchor 52, blob 1b54290551d48532d514409fae0ec422dc80d503)\ndef validate_jsonl_file(\n    path: Path,\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate a JSONL document against simple schema constraints.\"\"\"\n\n    records: list[Mapping[str, object]] = []\n    with Path(path).open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            line = line.strip()\n            if not line:\n                continue\n            try:\n                payload = json.loads(line)\n            except json.JSONDecodeError as exc:\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: invalid JSON ({exc})\"])\n            if not isinstance(payload, Mapping):\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: expected object record\"])\n            records.append(payload)\n    return validate_records(records, required_fields=required_fields, minimum_rows=minimum_rows)\nimplementation \"nexa_train/materials/experiment_mechanics.py\":56-60 (anchor 56, blob 33b35c7150ef66867e89986a2f8c1b6f0e3b0fc1)\ndef _row_atom_count(row: dict[str, Any]) -> int:\n    count = len(row.get(\"atomic_numbers\") or [])\n    if count <= 0:\n        raise ValueError(\"V32 batching requires non-empty atomic_numbers\")\n    return count\nimplementation \"scripts/materials/predict_nexamat_metastability_critic.py\":45-52 (anchor 45, blob 6e3673a45a9ad976e3f88112d016827cea100c51)\ndef _jsonl_row_limit(path: Path, *, requested_max_rows: int | None) -> int:\n    if requested_max_rows is not None and requested_max_rows > 0:\n        return requested_max_rows\n    with path.open(\"r\", encoding=\"utf-8\") as handle:\n        row_count = sum(1 for line in handle if line.strip())\n    if row_count == 0:\n        raise ValueError(\"critic calibration requires non-empty validation rows\")\n    return row_count\nimplementation \"nexa_compute/data/quality.py\":26-66 (anchor 26, blob 2001a0fade2cb3b71dafe24ec730c417be1a5cfd)\n    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/qa/schema.py",
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "start_line": 52,
+        "end_line": 73,
+        "text": "def validate_jsonl_file(\n    path: Path,\n    *,\n    required_fields: Sequence[str],\n    minimum_rows: int | None = None,\n) -> SchemaCheckResult:\n    \"\"\"Validate a JSONL document against simple schema constraints.\"\"\"\n\n    records: list[Mapping[str, object]] = []\n    with Path(path).open(\"r\", encoding=\"utf-8\") as handle:\n        for line_number, line in enumerate(handle, start=1):\n            line = line.strip()\n            if not line:\n                continue\n            try:\n                payload = json.loads(line)\n            except json.JSONDecodeError as exc:\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: invalid JSON ({exc})\"])\n            if not isinstance(payload, Mapping):\n                return SchemaCheckResult(passed=False, messages=[f\"line {line_number}: expected object record\"])\n            records.append(payload)\n    return validate_records(records, required_fields=required_fields, minimum_rows=minimum_rows)",
+        "anchor_line": 52,
+        "encoding": "utf-8",
+        "symbol": "validate_jsonl_file",
+        "match_terms": [
+          "field",
+          "jsonl",
+          "line",
+          "minimum",
+          "object",
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/experiment_mechanics.py",
+        "blob": "33b35c7150ef66867e89986a2f8c1b6f0e3b0fc1",
+        "start_line": 56,
+        "end_line": 60,
+        "text": "def _row_atom_count(row: dict[str, Any]) -> int:\n    count = len(row.get(\"atomic_numbers\") or [])\n    if count <= 0:\n        raise ValueError(\"V32 batching requires non-empty atomic_numbers\")\n    return count",
+        "anchor_line": 56,
+        "encoding": "utf-8",
+        "symbol": "_row_atom_count",
+        "match_terms": [
+          "count",
+          "row"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/materials/predict_nexamat_metastability_critic.py",
+        "blob": "6e3673a45a9ad976e3f88112d016827cea100c51",
+        "start_line": 45,
+        "end_line": 52,
+        "text": "def _jsonl_row_limit(path: Path, *, requested_max_rows: int | None) -> int:\n    if requested_max_rows is not None and requested_max_rows > 0:\n        return requested_max_rows\n    with path.open(\"r\", encoding=\"utf-8\") as handle:\n        row_count = sum(1 for line in handle if line.strip())\n    if row_count == 0:\n        raise ValueError(\"critic calibration requires non-empty validation rows\")\n    return row_count",
+        "anchor_line": 45,
+        "encoding": "utf-8",
+        "symbol": "_jsonl_row_limit",
+        "match_terms": [
+          "count",
+          "jsonl",
+          "line",
+          "row"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/quality.py",
+        "blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "start_line": 26,
+        "end_line": 66,
+        "text": "    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "DataValidator.validate_schema",
+        "match_terms": [
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

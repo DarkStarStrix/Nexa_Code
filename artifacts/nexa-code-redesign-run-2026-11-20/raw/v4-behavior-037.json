@@ -1,0 +1,69 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_inference/serving/runtime.py\":128-154 (anchor 128, blob 360b7e17d81a7037585233aa849871b5027eacdf)\n    def _normalize_outputs(self, outputs: Any, sample_count: int) -> list[list[float]]:\n        if isinstance(outputs, dict):\n            for key in (\"embeddings\", \"logits\", \"scores\", \"output\", \"outputs\"):\n                if key in outputs:\n                    outputs = outputs[key]\n                    break\n        if isinstance(outputs, tuple):\n            outputs = outputs[0]\n        if isinstance(outputs, torch.Tensor):\n            outputs = outputs.detach().cpu().numpy()\n        if not isinstance(outputs, np.ndarray):\n            raise ValueError(f\"Unsupported model output type: {type(outputs)!r}\")\n\n        width = self.capabilities.output_dim\n        scalar_task = self.capabilities.task in {\"regression\", \"scoring\"}\n        if outputs.ndim == 0 and scalar_task and sample_count == 1:\n            outputs = outputs.reshape(1, 1)\n        elif outputs.ndim == 1:\n            if sample_count == 1:\n                outputs = outputs.reshape(1, -1)\n            elif scalar_task and width in {None, 1} and outputs.size == sample_count:\n                outputs = outputs.reshape(sample_count, 1)\n        if outputs.ndim != 2 or outputs.shape[0] != sample_count or (width is not None and outputs.shape[1] != width):\n            raise ValueError(\n                f\"Unexpected model output shape {outputs.shape} for {sample_count} items and width {width}\"\n            )\n        return cast(list[list[float]], outputs.tolist())\nimplementation \"nexa_inference/serving/capabilities.py\":106-116 (anchor 106, blob bd35dda7519db15c542182cb2a4b2f2851a82224)\ndef _infer_task(checkpoint: dict[str, Any]) -> TaskKind:\n    task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")\n    if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:\n        return cast(TaskKind, task)\n\n    output_dim = checkpoint.get(\"output_dim\")\n    if isinstance(output_dim, int):\n        if output_dim == 1:\n            return \"regression\"\n        return \"classification\"\n    return \"embedding\""
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_inference/serving/runtime.py",
+        "blob": "360b7e17d81a7037585233aa849871b5027eacdf",
+        "start_line": 128,
+        "end_line": 154,
+        "text": "    def _normalize_outputs(self, outputs: Any, sample_count: int) -> list[list[float]]:\n        if isinstance(outputs, dict):\n            for key in (\"embeddings\", \"logits\", \"scores\", \"output\", \"outputs\"):\n                if key in outputs:\n                    outputs = outputs[key]\n                    break\n        if isinstance(outputs, tuple):\n            outputs = outputs[0]\n        if isinstance(outputs, torch.Tensor):\n            outputs = outputs.detach().cpu().numpy()\n        if not isinstance(outputs, np.ndarray):\n            raise ValueError(f\"Unsupported model output type: {type(outputs)!r}\")\n\n        width = self.capabilities.output_dim\n        scalar_task = self.capabilities.task in {\"regression\", \"scoring\"}\n        if outputs.ndim == 0 and scalar_task and sample_count == 1:\n            outputs = outputs.reshape(1, 1)\n        elif outputs.ndim == 1:\n            if sample_count == 1:\n                outputs = outputs.reshape(1, -1)\n            elif scalar_task and width in {None, 1} and outputs.size == sample_count:\n                outputs = outputs.reshape(sample_count, 1)\n        if outputs.ndim != 2 or outputs.shape[0] != sample_count or (width is not None and outputs.shape[1] != width):\n            raise ValueError(\n                f\"Unexpected model output shape {outputs.shape} for {sample_count} items and width {width}\"\n            )\n        return cast(list[list[float]], outputs.tolist())",
+        "anchor_line": 128,
+        "encoding": "utf-8",
+        "symbol": "TorchInferenceRuntime._normalize_outputs",
+        "match_terms": [
+          "1",
+          "2",
+          "dim",
+          "inference",
+          "output",
+          "task"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/serving/capabilities.py",
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "start_line": 106,
+        "end_line": 116,
+        "text": "def _infer_task(checkpoint: dict[str, Any]) -> TaskKind:\n    task = checkpoint.get(\"task\") or checkpoint.get(\"problem_type\")\n    if task in {\"embedding\", \"classification\", \"regression\", \"scoring\", \"generation\"}:\n        return cast(TaskKind, task)\n\n    output_dim = checkpoint.get(\"output_dim\")\n    if isinstance(output_dim, int):\n        if output_dim == 1:\n            return \"regression\"\n        return \"classification\"\n    return \"embedding\"",
+        "anchor_line": 106,
+        "encoding": "utf-8",
+        "symbol": "_infer_task",
+        "match_terms": [
+          "1",
+          "dim",
+          "inference",
+          "output",
+          "task"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

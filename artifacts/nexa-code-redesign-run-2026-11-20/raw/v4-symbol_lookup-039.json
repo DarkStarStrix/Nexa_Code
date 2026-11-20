@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/monitoring/cost_alerts.py\":41-60 (anchor 41, blob 7f59ee2039d01ef0bb7877bbf98d41770e39a1f0)\n    def _check_budget(self, project_id: str) -> None:\n        if project_id not in self.budgets:\n            return\n\n        budget = self.budgets[project_id]\n        spend = self.current_spend[project_id]\n        percent = (spend / budget.monthly_limit_usd) * 100\n\n        if percent >= 100:\n            self._alert(\n                project_id,\n                f\"Budget Exceeded: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.CRITICAL,\n            )\n        elif percent >= budget.alert_threshold_percent:\n            self._alert(\n                project_id,\n                f\"Budget Warning: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.WARNING,\n            )\nimplementation \"nexa_models/adapters/materials/foundation_residual_field.py\":281-281 (anchor 281, blob 1f20deeb861b1f0b19755a6ff7c70e89ae647d8e)\n        return _Field()\nimplementation \"nexa_train/backends/multimodal.py\":20-52 (anchor 20, blob 84f6b39947bdda9aefdd1a12d11c33c7c57ae757)\ndef _configure_warning_filters() -> None:\n    \"\"\"Keep distributed training logs focused on actionable failures.\"\"\"\n    logging.getLogger(\"transformers\").setLevel(logging.ERROR)\n    logging.getLogger(\"transformers.generation.configuration_utils\").setLevel(logging.ERROR)\n    logging.getLogger(\"accelerate.accelerator\").setLevel(logging.ERROR)\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"FSDP\\.state_dict_type\\(\\) and FSDP\\.set_state_dict_type\\(\\) are being deprecated.*\",\n        category=FutureWarning,\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config.*\",\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"`torch\\.cpu\\.amp\\.autocast\\(args\\.\\.\\.\\)` is deprecated.*\",\n        category=FutureWarning,\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"`torch_dtype` is deprecated! Use `dtype` instead!\",\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"Upcasted low precision parameters in .* because mixed precision turned on in FSDP.*\",\n        category=UserWarning,\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"FSDP upcast of low precision parameters may affect the precision of model checkpoints\\.\",\n        category=UserWarning,\n    )\nimplementation \"nexa_compute/data/qa/schema.py\":28-30 (anchor 28, blob 1b54290551d48532d514409fae0ec422dc80d503)\ndef _require_fields(record: Mapping[str, object], required_fields: Sequence[str]) -> list[str]:\n    missing = [field for field in required_fields if field not in record]\n    return missing"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/monitoring/cost_alerts.py",
+        "blob": "7f59ee2039d01ef0bb7877bbf98d41770e39a1f0",
+        "start_line": 41,
+        "end_line": 60,
+        "text": "    def _check_budget(self, project_id: str) -> None:\n        if project_id not in self.budgets:\n            return\n\n        budget = self.budgets[project_id]\n        spend = self.current_spend[project_id]\n        percent = (spend / budget.monthly_limit_usd) * 100\n\n        if percent >= 100:\n            self._alert(\n                project_id,\n                f\"Budget Exceeded: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.CRITICAL,\n            )\n        elif percent >= budget.alert_threshold_percent:\n            self._alert(\n                project_id,\n                f\"Budget Warning: {percent:.1f}% used (${spend:.2f} / ${budget.monthly_limit_usd:.2f})\",\n                AlertSeverity.WARNING,\n            )",
+        "anchor_line": 41,
+        "encoding": "utf-8",
+        "symbol": "CostMonitor._check_budget",
+        "match_terms": [
+          "budget",
+          "percent",
+          "threshold",
+          "warning"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/foundation_residual_field.py",
+        "blob": "1f20deeb861b1f0b19755a6ff7c70e89ae647d8e",
+        "start_line": 281,
+        "end_line": 281,
+        "text": "        return _Field()",
+        "anchor_line": 281,
+        "encoding": "utf-8",
+        "symbol": "FoundationResidualField.build",
+        "match_terms": [
+          "field"
+        ],
+        "operations": [],
+        "context_truncated": true
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/backends/multimodal.py",
+        "blob": "84f6b39947bdda9aefdd1a12d11c33c7c57ae757",
+        "start_line": 20,
+        "end_line": 52,
+        "text": "def _configure_warning_filters() -> None:\n    \"\"\"Keep distributed training logs focused on actionable failures.\"\"\"\n    logging.getLogger(\"transformers\").setLevel(logging.ERROR)\n    logging.getLogger(\"transformers.generation.configuration_utils\").setLevel(logging.ERROR)\n    logging.getLogger(\"accelerate.accelerator\").setLevel(logging.ERROR)\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"FSDP\\.state_dict_type\\(\\) and FSDP\\.set_state_dict_type\\(\\) are being deprecated.*\",\n        category=FutureWarning,\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config.*\",\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"`torch\\.cpu\\.amp\\.autocast\\(args\\.\\.\\.\\)` is deprecated.*\",\n        category=FutureWarning,\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"`torch_dtype` is deprecated! Use `dtype` instead!\",\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"Upcasted low precision parameters in .* because mixed precision turned on in FSDP.*\",\n        category=UserWarning,\n    )\n    warnings.filterwarnings(\n        \"ignore\",\n        message=r\"FSDP upcast of low precision parameters may affect the precision of model checkpoints\\.\",\n        category=UserWarning,\n    )",
+        "anchor_line": 20,
+        "encoding": "utf-8",
+        "symbol": "_configure_warning_filters",
+        "match_terms": [
+          "configuration",
+          "warning"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/qa/schema.py",
+        "blob": "1b54290551d48532d514409fae0ec422dc80d503",
+        "start_line": 28,
+        "end_line": 30,
+        "text": "def _require_fields(record: Mapping[str, object], required_fields: Sequence[str]) -> list[str]:\n    missing = [field for field in required_fields if field not in record]\n    return missing",
+        "anchor_line": 28,
+        "encoding": "utf-8",
+        "symbol": "_require_fields",
+        "match_terms": [
+          "field"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

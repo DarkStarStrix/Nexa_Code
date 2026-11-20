@@ -1,0 +1,97 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/metrics.py\":62-65 (anchor 62, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)\nimplementation \"nexa_evals/core/metrics.py\":75-76 (anchor 75, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())\nimplementation \"nexa_evals/core/runner.py\":216-235 (anchor 216, blob db63ed9886bbc03d79d6585a38a7ce30660ecf74)\ndef run_protocol(\n    spec: EvalProtocolRunSpec, task: Any, scorer: Any, *, config: Mapping[str, Any] | None = None\n) -> EvaluationResult:\n    \"\"\"Run acquisition, assessment, declared aggregation, and sealing.\"\"\"\n    acquired = acquire_protocol(spec, task, config=config)\n    assessed = assess_protocol(spec, acquired, scorer, config=config)\n    estimates: dict[str, Any] = {}\n    for declaration in spec.protocol.protocol.metrics:\n        name = str(declaration[\"name\"])\n        metric = MetricDefinition(\n            name,\n            str(declaration.get(\"quantity\", name)),\n            str(declaration.get(\"reduction\", \"mean\")),\n            units=declaration.get(\"units\"),\n            statistical_unit=str(declaration.get(\"statistical_unit\", \"observation\")),\n        )\n        estimates[name] = aggregate(metric, assessed.measurements).__dict__\n    return seal_protocol_result(\n        spec, assessed, estimates, population_id=str(spec.protocol.protocol.population.get(\"id\", \"unknown\"))\n    )\nimplementation \"nexa_compute/core/classification_metrics.py\":79-80 (anchor 79, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef compute_metrics(names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n    return DEFAULT_REGISTRY.compute(names, outputs, targets)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 62,
+        "end_line": 65,
+        "text": "    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)",
+        "anchor_line": 62,
+        "encoding": "utf-8",
+        "symbol": "ProtocolMetricRegistry.__init__",
+        "match_terms": [
+          "metric",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 75,
+        "end_line": 76,
+        "text": "    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())",
+        "anchor_line": 75,
+        "encoding": "utf-8",
+        "symbol": "ProtocolMetricRegistry.all",
+        "match_terms": [
+          "metric",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/runner.py",
+        "blob": "db63ed9886bbc03d79d6585a38a7ce30660ecf74",
+        "start_line": 216,
+        "end_line": 235,
+        "text": "def run_protocol(\n    spec: EvalProtocolRunSpec, task: Any, scorer: Any, *, config: Mapping[str, Any] | None = None\n) -> EvaluationResult:\n    \"\"\"Run acquisition, assessment, declared aggregation, and sealing.\"\"\"\n    acquired = acquire_protocol(spec, task, config=config)\n    assessed = assess_protocol(spec, acquired, scorer, config=config)\n    estimates: dict[str, Any] = {}\n    for declaration in spec.protocol.protocol.metrics:\n        name = str(declaration[\"name\"])\n        metric = MetricDefinition(\n            name,\n            str(declaration.get(\"quantity\", name)),\n            str(declaration.get(\"reduction\", \"mean\")),\n            units=declaration.get(\"units\"),\n            statistical_unit=str(declaration.get(\"statistical_unit\", \"observation\")),\n        )\n        estimates[name] = aggregate(metric, assessed.measurements).__dict__\n    return seal_protocol_result(\n        spec, assessed, estimates, population_id=str(spec.protocol.protocol.population.get(\"id\", \"unknown\"))\n    )",
+        "anchor_line": 216,
+        "encoding": "utf-8",
+        "symbol": "run_protocol",
+        "match_terms": [
+          "declaration",
+          "metric",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 79,
+        "end_line": 80,
+        "text": "def compute_metrics(names: Iterable[str], outputs: torch.Tensor, targets: torch.Tensor) -> Dict[str, float]:\n    return DEFAULT_REGISTRY.compute(names, outputs, targets)",
+        "anchor_line": 79,
+        "encoding": "utf-8",
+        "symbol": "compute_metrics",
+        "match_terms": [
+          "default",
+          "metric"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

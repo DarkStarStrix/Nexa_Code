@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/materials/scale_runner.py\":305-341 (anchor 305, blob 690a5e4f8e4b718bc9914989fec0a45de16cb9ce)\ndef _aggregate_tolerance_for_shards(\n    *,\n    dataset_root: Path,\n    dataset_manifest_path: Path,\n    source: str,\n    shard_count: int,\n    run_id: str,\n) -> dict[str, Any]:\n    tolerance_reports = []\n    audit_dir = dataset_root / \"canonical\" / \"v0\" / \"audits\"\n    quarantine_dir = dataset_root / \"canonical\" / \"v0\" / \"quarantine\" / source\n    for index in range(shard_count):\n        shard_prefix = f\"{source}-{index:05d}\"\n        summary = aggregate_checkpoint_part_tolerances(\n            audit_dir=audit_dir,\n            dataset_manifest_path=dataset_manifest_path,\n            quarantine_dir=quarantine_dir,\n            shard_prefix=shard_prefix,\n            output_json=audit_dir / f\"{shard_prefix}.checkpoint_parts.tolerance_summary.json\",\n        )\n        tolerance_reports.append(summary)\n    accepted_rows = sum(int(report[\"accepted_rows\"]) for report in tolerance_reports)\n    quarantined_rows = sum(int(report[\"quarantined_rows\"]) for report in tolerance_reports)\n    tolerance_summary = {\n        \"dataset\": \"Nexa_Mat\",\n        \"decision\": \"promote\"\n        if tolerance_reports and all(report[\"decision\"] == \"promote\" for report in tolerance_reports)\n        else \"do_not_promote\",\n        \"shard_count\": shard_count,\n        \"accepted_rows\": accepted_rows,\n        \"quarantined_rows\": quarantined_rows,\n        \"total_input_rows\": accepted_rows + quarantined_rows,\n        \"quarantine_rate\": quarantined_rows / max(accepted_rows + quarantined_rows, 1),\n        \"reports\": tolerance_reports,\n    }\n    atomic_write_json(audit_dir / f\"{run_id}.tolerance_summary.json\", tolerance_summary)\n    return tolerance_summary\nimplementation \"nexa_evals/core/aggregate.py\":27-103 (anchor 27, blob 7de5484ad3ff93d47e4da3692d5371f6692bb58b)\ndef aggregate(\n    metric: MetricDefinition, records: Sequence[MeasurementRecord], *, bootstrap: int = 0, seed: int = 0\n) -> Estimate:\n    def numeric(record: MeasurementRecord) -> float:\n        if record.value is None:\n            raise ValueError(\"valid measurement is missing a value\")\n        return float(record.value)\n\n    selected = [r for r in records if r.metric == metric.name]\n    for record in selected:\n        if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:\n            raise ValueError(f\"measurement units do not match metric {metric.name}: {record.units} != {metric.units}\")\n    valid = [r for r in selected if r.status == \"valid\" and r.value is not None and math.isfinite(r.value)]\n    unresolved = sum(r.status in {\"unavailable\", \"unknown\"} for r in selected)\n    if not valid:\n        return Estimate(\n            metric.name, None, 0, len(selected), unresolved, metric.statistical_unit, status=\"insufficient_evidence\"\n        )\n\n    def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:\n        groups: dict[str, list[MeasurementRecord]] = {}\n        for row in rows:\n            groups.setdefault(row.group or row.observation_id, []).append(row)\n        return list(groups.values())\n\n    if metric.reduction == \"paired_difference\":\n        if len(valid) % 2:\n            raise ValueError(\"paired_difference requires an even number of records\")\n        ordered = sorted(valid, key=lambda record: (record.group or \"\", record.observation_id))\n        units = [ordered[i : i + 2] for i in range(0, len(ordered), 2)]\n    elif metric.statistical_unit == \"group\":\n        units = grouped(valid)\n    else:\n        units = [[row] for row in valid]\n\n    def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:\n        if metric.reduction == \"paired_difference\":\n            return mean(numeric(left) - numeric(right) for left, right in draw)\n        rows = [row for unit in draw for row in unit]\n        if metric.reduction == \"macro_mean\":\n            groups = draw if metric.statistical_unit == \"group\" else grouped(rows)\n            return mean(mean(numeric(row) for row in group) for group in groups)\n        if metric.reduction == \"count\":\n            return float(len(rows))\n        if metric.reduction == \"mean\":\n            return mean(numeric(row) for row in rows)\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n            total = sum(weights)\n            if total == 0:\n                raise ValueError(f\"{metric.reduction} requires positive total weight\")\n            return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n        raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n\n    value = reduce(units)\n    uncertainty: dict[str, float | str] = {}\n    if bootstrap:\n        rng = random.Random(seed)\n        population = units\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            population = [unit for unit in units if any(row.weight != 0 for row in unit)]\n        samples = [reduce([population[rng.randrange(len(population))] for _ in population]) for _ in range(bootstrap)]\n        samples.sort()\n        uncertainty = {\n            \"method\": \"bootstrap\",\n            \"lower\": samples[int(0.025 * (len(samples) - 1))],\n            \"upper\": samples[int(0.975 * (len(samples) - 1))],\n        }\n    return Estimate(\n        metric.name,\n        float(value),\n        len(valid),\n        len(selected) - len(valid),\n        unresolved,\n        metric.statistical_unit,\n        uncertainty,\n    )\nimplementation \"nexa_compute/research/core/agent.py\":1729-1733 (anchor 1729, blob 844757130e8ebf1ebdd91d8c820838104ff922fc)\n    def _normalise_confidence(self, value: str) -> str:\n        cleaned = value.strip().lower()\n        if cleaned not in _VALID_CONFIDENCE:\n            return \"medium\"\n        return cleaned\nimplementation \"nexa_models/adapters/materials/model.py\":2697-2708 (anchor 2697, blob 55f1b912248460475e57d2a4aa7bb0a47549ce85)\ndef _aggregate_messages(messages: Any, edge_mask: Any, mode: str) -> Any:\n    import torch\n\n    counts = edge_mask.sum(dim=2).clamp(min=1.0).unsqueeze(-1)\n    summed = messages.sum(dim=2)\n    if mode == \"sum\":\n        return summed\n    if mode == \"sqrt\":\n        return summed / torch.sqrt(counts)\n    if mode == \"learned\":\n        return summed / torch.log1p(counts).clamp(min=1.0)\n    return summed / counts"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/scale_runner.py",
+        "blob": "690a5e4f8e4b718bc9914989fec0a45de16cb9ce",
+        "start_line": 305,
+        "end_line": 341,
+        "text": "def _aggregate_tolerance_for_shards(\n    *,\n    dataset_root: Path,\n    dataset_manifest_path: Path,\n    source: str,\n    shard_count: int,\n    run_id: str,\n) -> dict[str, Any]:\n    tolerance_reports = []\n    audit_dir = dataset_root / \"canonical\" / \"v0\" / \"audits\"\n    quarantine_dir = dataset_root / \"canonical\" / \"v0\" / \"quarantine\" / source\n    for index in range(shard_count):\n        shard_prefix = f\"{source}-{index:05d}\"\n        summary = aggregate_checkpoint_part_tolerances(\n            audit_dir=audit_dir,\n            dataset_manifest_path=dataset_manifest_path,\n            quarantine_dir=quarantine_dir,\n            shard_prefix=shard_prefix,\n            output_json=audit_dir / f\"{shard_prefix}.checkpoint_parts.tolerance_summary.json\",\n        )\n        tolerance_reports.append(summary)\n    accepted_rows = sum(int(report[\"accepted_rows\"]) for report in tolerance_reports)\n    quarantined_rows = sum(int(report[\"quarantined_rows\"]) for report in tolerance_reports)\n    tolerance_summary = {\n        \"dataset\": \"Nexa_Mat\",\n        \"decision\": \"promote\"\n        if tolerance_reports and all(report[\"decision\"] == \"promote\" for report in tolerance_reports)\n        else \"do_not_promote\",\n        \"shard_count\": shard_count,\n        \"accepted_rows\": accepted_rows,\n        \"quarantined_rows\": quarantined_rows,\n        \"total_input_rows\": accepted_rows + quarantined_rows,\n        \"quarantine_rate\": quarantined_rows / max(accepted_rows + quarantined_rows, 1),\n        \"reports\": tolerance_reports,\n    }\n    atomic_write_json(audit_dir / f\"{run_id}.tolerance_summary.json\", tolerance_summary)\n    return tolerance_summary",
+        "anchor_line": 305,
+        "encoding": "utf-8",
+        "symbol": "_aggregate_tolerance_for_shards",
+        "match_terms": [
+          "aggregate"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/aggregate.py",
+        "blob": "7de5484ad3ff93d47e4da3692d5371f6692bb58b",
+        "start_line": 27,
+        "end_line": 103,
+        "text": "def aggregate(\n    metric: MetricDefinition, records: Sequence[MeasurementRecord], *, bootstrap: int = 0, seed: int = 0\n) -> Estimate:\n    def numeric(record: MeasurementRecord) -> float:\n        if record.value is None:\n            raise ValueError(\"valid measurement is missing a value\")\n        return float(record.value)\n\n    selected = [r for r in records if r.metric == metric.name]\n    for record in selected:\n        if record.status == \"valid\" and metric.units and record.units and record.units != metric.units:\n            raise ValueError(f\"measurement units do not match metric {metric.name}: {record.units} != {metric.units}\")\n    valid = [r for r in selected if r.status == \"valid\" and r.value is not None and math.isfinite(r.value)]\n    unresolved = sum(r.status in {\"unavailable\", \"unknown\"} for r in selected)\n    if not valid:\n        return Estimate(\n            metric.name, None, 0, len(selected), unresolved, metric.statistical_unit, status=\"insufficient_evidence\"\n        )\n\n    def grouped(rows: Sequence[MeasurementRecord]) -> list[list[MeasurementRecord]]:\n        groups: dict[str, list[MeasurementRecord]] = {}\n        for row in rows:\n            groups.setdefault(row.group or row.observation_id, []).append(row)\n        return list(groups.values())\n\n    if metric.reduction == \"paired_difference\":\n        if len(valid) % 2:\n            raise ValueError(\"paired_difference requires an even number of records\")\n        ordered = sorted(valid, key=lambda record: (record.group or \"\", record.observation_id))\n        units = [ordered[i : i + 2] for i in range(0, len(ordered), 2)]\n    elif metric.statistical_unit == \"group\":\n        units = grouped(valid)\n    else:\n        units = [[row] for row in valid]\n\n    def reduce(draw: Sequence[list[MeasurementRecord]]) -> float:\n        if metric.reduction == \"paired_difference\":\n            return mean(numeric(left) - numeric(right) for left, right in draw)\n        rows = [row for unit in draw for row in unit]\n        if metric.reduction == \"macro_mean\":\n            groups = draw if metric.statistical_unit == \"group\" else grouped(rows)\n            return mean(mean(numeric(row) for row in group) for group in groups)\n        if metric.reduction == \"count\":\n            return float(len(rows))\n        if metric.reduction == \"mean\":\n            return mean(numeric(row) for row in rows)\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            weights = [row.weight if row.weight is not None else 1.0 for row in rows]\n            total = sum(weights)\n            if total == 0:\n                raise ValueError(f\"{metric.reduction} requires positive total weight\")\n            return sum(numeric(row) * w for row, w in zip(rows, weights, strict=True)) / total\n        raise ValueError(f\"unsupported reduction: {metric.reduction}\")\n\n    value = reduce(units)\n    uncertainty: dict[str, float | str] = {}\n    if bootstrap:\n        rng = random.Random(seed)\n        population = units\n        if metric.reduction in {\"weighted_mean\", \"rate\"}:\n            population = [unit for unit in units if any(row.weight != 0 for row in unit)]\n        samples = [reduce([population[rng.randrange(len(population))] for _ in population]) for _ in range(bootstrap)]\n        samples.sort()\n        uncertainty = {\n            \"method\": \"bootstrap\",\n            \"lower\": samples[int(0.025 * (len(samples) - 1))],\n            \"upper\": samples[int(0.975 * (len(samples) - 1))],\n        }\n    return Estimate(\n        metric.name,\n        float(value),\n        len(valid),\n        len(selected) - len(valid),\n        unresolved,\n        metric.statistical_unit,\n        uncertainty,\n    )",
+        "anchor_line": 27,
+        "encoding": "utf-8",
+        "symbol": "aggregate",
+        "match_terms": [
+          "aggregate"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/research/core/agent.py",
+        "blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+        "start_line": 1729,
+        "end_line": 1733,
+        "text": "    def _normalise_confidence(self, value: str) -> str:\n        cleaned = value.strip().lower()\n        if cleaned not in _VALID_CONFIDENCE:\n            return \"medium\"\n        return cleaned",
+        "anchor_line": 1729,
+        "encoding": "utf-8",
+        "symbol": "ResearchAgent._normalise_confidence",
+        "match_terms": [
+          "confidence"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/model.py",
+        "blob": "55f1b912248460475e57d2a4aa7bb0a47549ce85",
+        "start_line": 2697,
+        "end_line": 2708,
+        "text": "def _aggregate_messages(messages: Any, edge_mask: Any, mode: str) -> Any:\n    import torch\n\n    counts = edge_mask.sum(dim=2).clamp(min=1.0).unsqueeze(-1)\n    summed = messages.sum(dim=2)\n    if mode == \"sum\":\n        return summed\n    if mode == \"sqrt\":\n        return summed / torch.sqrt(counts)\n    if mode == \"learned\":\n        return summed / torch.log1p(counts).clamp(min=1.0)\n    return summed / counts",
+        "anchor_line": 2697,
+        "encoding": "utf-8",
+        "symbol": "_aggregate_messages",
+        "match_terms": [
+          "aggregate"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [
+      "bonferroni"
+    ],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

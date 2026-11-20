@@ -1,0 +1,95 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":74-86 (anchor 74, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\ndef protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:\n    return Protocol(\n        claim=str(payload[\"claim\"]),\n        population=dict(payload.get(\"population\", {})),\n        subject=dict(payload.get(\"subject\", {})),\n        trials=tuple(dict(x) for x in payload.get(\"trials\", ())),\n        metrics=tuple(dict(x) for x in payload.get(\"metrics\", ())),\n        references=dict(payload.get(\"references\", {})),\n        acceptance=dict(payload.get(\"acceptance\", {})),\n        inputs=tuple(str(x) for x in payload.get(\"inputs\", ())),\n        code_identity=str(payload.get(\"code_identity\", \"unknown\")),\n        version=str(payload.get(\"version\", \"1\")),\n    )\nimplementation \"nexa_evals/cli.py\":94-99 (anchor 94, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))\nimplementation \"nexa_evals/core/protocol.py\":59-71 (anchor 59, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)\nimplementation \"nexa_compute/core/policies.py\":125-128 (anchor 125, blob d0d2a1fece673709cace8798cf351df36f157363)\ndef _as_mapping(value: object) -> Mapping[str, object]:\n    if isinstance(value, Mapping):\n        return value\n    return {}"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/protocol.py",
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "start_line": 74,
+        "end_line": 86,
+        "text": "def protocol_from_mapping(payload: Mapping[str, Any]) -> Protocol:\n    return Protocol(\n        claim=str(payload[\"claim\"]),\n        population=dict(payload.get(\"population\", {})),\n        subject=dict(payload.get(\"subject\", {})),\n        trials=tuple(dict(x) for x in payload.get(\"trials\", ())),\n        metrics=tuple(dict(x) for x in payload.get(\"metrics\", ())),\n        references=dict(payload.get(\"references\", {})),\n        acceptance=dict(payload.get(\"acceptance\", {})),\n        inputs=tuple(str(x) for x in payload.get(\"inputs\", ())),\n        code_identity=str(payload.get(\"code_identity\", \"unknown\")),\n        version=str(payload.get(\"version\", \"1\")),\n    )",
+        "anchor_line": 74,
+        "encoding": "utf-8",
+        "symbol": "protocol_from_mapping",
+        "match_terms": [
+          "mapping",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 94,
+        "end_line": 99,
+        "text": "def validate_protocol(config: Annotated[Path, typer.Option(\"--config\", exists=True, dir_okay=False)]) -> None:\n    \"\"\"Validate and print the content identity of a protocol mapping.\"\"\"\n    payload = load_mapping(config)\n    protocol = protocol_from_mapping(payload.get(\"protocol\", payload))\n    locked = protocol.lock()\n    typer.echo(json.dumps(locked.to_dict(), indent=2, sort_keys=True))",
+        "anchor_line": 94,
+        "encoding": "utf-8",
+        "symbol": "validate_protocol",
+        "match_terms": [
+          "mapping",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/protocol.py",
+        "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+        "start_line": 59,
+        "end_line": 71,
+        "text": "    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "LockedProtocol.acquisition_view",
+        "match_terms": [
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/policies.py",
+        "blob": "d0d2a1fece673709cace8798cf351df36f157363",
+        "start_line": 125,
+        "end_line": 128,
+        "text": "def _as_mapping(value: object) -> Mapping[str, object]:\n    if isinstance(value, Mapping):\n        return value\n    return {}",
+        "anchor_line": 125,
+        "encoding": "utf-8",
+        "symbol": "_as_mapping",
+        "match_terms": [
+          "mapping",
+          "object"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

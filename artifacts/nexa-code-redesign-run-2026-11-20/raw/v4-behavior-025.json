@@ -1,0 +1,106 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/cli.py\":165-177 (anchor 165, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))\nimplementation \"nexa_evals/cli.py\":181-187 (anchor 181, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef render_result(\n    result: Annotated[Path, typer.Option(\"--result\", exists=True, file_okay=False)],\n    destination: Annotated[Path, typer.Option(\"--destination\")],\n) -> None:\n    \"\"\"Render a sealed result without recomputing it.\"\"\"\n    output = render_table(load_evaluation_result(result), ViewSpec(), destination)\n    typer.echo(str(output))\nimplementation \"nexa_evals/core/report.py\":60-70 (anchor 60, blob 558dd6f711cae3e6700d5370d9f2b4b320da07c4)\ndef load_evaluation_result(path: Path) -> EvaluationResult:\n    if not is_complete(path):\n        raise ValueError(f\"evaluation result is not sealed: {path}\")\n    metadata = load_artifact_meta(path)\n    if metadata.kind != \"evaluation_result\":\n        raise ValueError(f\"unexpected artifact kind: {metadata.kind}\")\n    digest, total_bytes = _hash_tree(path, exclude=frozenset({\"meta.json\", \"COMPLETE\"}))\n    if metadata.hash != f\"sha256:{digest}\" or metadata.bytes != total_bytes:\n        raise ValueError(\"evaluation result artifact integrity check failed\")\n    data = json.loads((path / \"evaluation_result.json\").read_text(encoding=\"utf-8\"))\n    return EvaluationResult(**data)\nimplementation \"nexa_compute/research/core/agent.py\":1313-1362 (anchor 1313, blob 844757130e8ebf1ebdd91d8c820838104ff922fc)\n    def _score_results(\n        self,\n        question: str,\n        section: ReportSection,\n        plan: SearchPlan,\n        results: list[SearchResult],\n        *,\n        existing: list[SearchResult],\n    ) -> list[SearchResult]:\n        existing_domains = Counter(result.domain for result in existing if result.domain)\n        scored_results: list[SearchResult] = []\n        for result in results:\n            canonical_url = self._canonicalize_url(result.url)\n            domain = self._normalize_domain(canonical_url)\n            source_type = self._classify_source_type(domain)\n            authority_score = self._authority_score(source_type)\n            relevance_score = self._relevance_score(question, section, plan, result)\n            novelty_score = max(1.0, 5.0 - float(existing_domains[domain]) * 1.2)\n            freshness_score = self._freshness_score(result)\n            final_score = (\n                0.4 * relevance_score\n                + 0.2 * authority_score\n                + 0.15 * novelty_score\n                + 0.1 * freshness_score\n                + 0.15 * self._question_fit_score(question, section, result)\n            )\n            citation_grade = self._citation_grade(source_type, authority_score, relevance_score, final_score)\n            if citation_grade == \"reject\":\n                continue\n            source_id = self._source_id_for_url(canonical_url)\n            scored_results.append(\n                SearchResult(\n                    title=result.title,\n                    url=canonical_url,\n                    snippet=result.snippet,\n                    content=result.content,\n                    source_id=source_id,\n                    domain=domain,\n                    source_type=source_type,\n                    authority_score=authority_score,\n                    relevance_score=relevance_score,\n                    novelty_score=novelty_score,\n                    freshness_score=freshness_score,\n                    final_score=final_score,\n                    citation_grade=citation_grade,\n                    rationale=self._source_rationale(source_type, relevance_score, authority_score, final_score),\n                )\n            )\n        scored_results.sort(key=lambda item: item.final_score, reverse=True)\n        return scored_results"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 165,
+        "end_line": 177,
+        "text": "def compare_results(\n    left: Annotated[Path, typer.Option(\"--left\", exists=True, file_okay=False)],\n    right: Annotated[Path, typer.Option(\"--right\", exists=True, file_okay=False)],\n    claim: Annotated[str, typer.Option(\"--claim\")],\n    protocol: Annotated[str, typer.Option(\"--protocol\")],\n    population: Annotated[str, typer.Option(\"--population\")],\n) -> None:\n    \"\"\"Check claim-specific compatibility of two sealed results.\"\"\"\n    comparison = compare(\n        ComparisonSpec(claim=claim, required_protocol=protocol, required_population=population),\n        [load_evaluation_result(left), load_evaluation_result(right)],\n    )\n    typer.echo(json.dumps({\"status\": comparison.status, \"reasons\": comparison.reasons}, indent=2, sort_keys=True))",
+        "anchor_line": 165,
+        "encoding": "utf-8",
+        "symbol": "compare_results",
+        "match_terms": [
+          "result",
+          "sealed",
+          "two"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 181,
+        "end_line": 187,
+        "text": "def render_result(\n    result: Annotated[Path, typer.Option(\"--result\", exists=True, file_okay=False)],\n    destination: Annotated[Path, typer.Option(\"--destination\")],\n) -> None:\n    \"\"\"Render a sealed result without recomputing it.\"\"\"\n    output = render_table(load_evaluation_result(result), ViewSpec(), destination)\n    typer.echo(str(output))",
+        "anchor_line": 181,
+        "encoding": "utf-8",
+        "symbol": "render_result",
+        "match_terms": [
+          "result",
+          "sealed"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/report.py",
+        "blob": "558dd6f711cae3e6700d5370d9f2b4b320da07c4",
+        "start_line": 60,
+        "end_line": 70,
+        "text": "def load_evaluation_result(path: Path) -> EvaluationResult:\n    if not is_complete(path):\n        raise ValueError(f\"evaluation result is not sealed: {path}\")\n    metadata = load_artifact_meta(path)\n    if metadata.kind != \"evaluation_result\":\n        raise ValueError(f\"unexpected artifact kind: {metadata.kind}\")\n    digest, total_bytes = _hash_tree(path, exclude=frozenset({\"meta.json\", \"COMPLETE\"}))\n    if metadata.hash != f\"sha256:{digest}\" or metadata.bytes != total_bytes:\n        raise ValueError(\"evaluation result artifact integrity check failed\")\n    data = json.loads((path / \"evaluation_result.json\").read_text(encoding=\"utf-8\"))\n    return EvaluationResult(**data)",
+        "anchor_line": 60,
+        "encoding": "utf-8",
+        "symbol": "load_evaluation_result",
+        "match_terms": [
+          "result",
+          "sealed"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/research/core/agent.py",
+        "blob": "844757130e8ebf1ebdd91d8c820838104ff922fc",
+        "start_line": 1313,
+        "end_line": 1362,
+        "text": "    def _score_results(\n        self,\n        question: str,\n        section: ReportSection,\n        plan: SearchPlan,\n        results: list[SearchResult],\n        *,\n        existing: list[SearchResult],\n    ) -> list[SearchResult]:\n        existing_domains = Counter(result.domain for result in existing if result.domain)\n        scored_results: list[SearchResult] = []\n        for result in results:\n            canonical_url = self._canonicalize_url(result.url)\n            domain = self._normalize_domain(canonical_url)\n            source_type = self._classify_source_type(domain)\n            authority_score = self._authority_score(source_type)\n            relevance_score = self._relevance_score(question, section, plan, result)\n            novelty_score = max(1.0, 5.0 - float(existing_domains[domain]) * 1.2)\n            freshness_score = self._freshness_score(result)\n            final_score = (\n                0.4 * relevance_score\n                + 0.2 * authority_score\n                + 0.15 * novelty_score\n                + 0.1 * freshness_score\n                + 0.15 * self._question_fit_score(question, section, result)\n            )\n            citation_grade = self._citation_grade(source_type, authority_score, relevance_score, final_score)\n            if citation_grade == \"reject\":\n                continue\n            source_id = self._source_id_for_url(canonical_url)\n            scored_results.append(\n                SearchResult(\n                    title=result.title,\n                    url=canonical_url,\n                    snippet=result.snippet,\n                    content=result.content,\n                    source_id=source_id,\n                    domain=domain,\n                    source_type=source_type,\n                    authority_score=authority_score,\n                    relevance_score=relevance_score,\n                    novelty_score=novelty_score,\n                    freshness_score=freshness_score,\n                    final_score=final_score,\n                    citation_grade=citation_grade,\n                    rationale=self._source_rationale(source_type, relevance_score, authority_score, final_score),\n                )\n            )\n        scored_results.sort(key=lambda item: item.final_score, reverse=True)\n        return scored_results",
+        "anchor_line": 1313,
+        "encoding": "utf-8",
+        "symbol": "ResearchAgent._score_results",
+        "match_terms": [
+          "result"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

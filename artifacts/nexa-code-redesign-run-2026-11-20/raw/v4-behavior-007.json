@@ -1,0 +1,102 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/circuit_breaker.py\":29-40 (anchor 29, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1\nimplementation \"nexa_compute/core/circuit_breaker.py\":19-27 (anchor 19, blob a7e298d67d1527b34b6736833f6afdaee6326682)\n    def __post_init__(self) -> None:\n        if self.failure_threshold < 1:\n            raise ValueError(\"failure_threshold must be >= 1\")\n        if self.half_open_max_calls < 1:\n            raise ValueError(\"half_open_max_calls must be >= 1\")\n        self._state = \"closed\"\n        self._failure_count = 0\n        self._last_failure_timestamp = 0.0\n        self._half_open_attempts = 0\nimplementation \"nexa_compute/clients/openrouter.py\":109-131 (anchor 109, blob 81a12ebfa50097ad61616fd50cea88bd69654723)\n    def __init__(self, config: OpenRouterConfig) -> None:\n        self._config = config\n        self._session = requests.Session()\n        self._session.headers.update(\n            {\n                \"Authorization\": f\"Bearer {self._config.resolved_api_key()}\",\n                \"Content-Type\": \"application/json\",\n            }\n        )\n        self._session.headers.update(config.headers)\n        self._retry_policy = RetryPolicy(\n            max_attempts=max(1, config.max_retries),\n            base_delay=max(0.1, config.retry_backoff),\n            max_delay=max(0.1, config.retry_backoff * 8),\n            jitter=min(max(config.retry_jitter, 0.0), 1.0),\n            retry_exceptions=(requests.RequestException, OpenRouterTransientError),\n            non_retry_exceptions=(OpenRouterFatalError,),\n        )\n        self._breaker = CircuitBreaker(\n            failure_threshold=config.circuit_breaker_failure_threshold,\n            recovery_timeout=config.circuit_breaker_recovery_seconds,\n            half_open_max_calls=config.circuit_breaker_half_open_max_calls,\n        )\nimplementation \"nexa_compute/clients/openrouter.py\":153-216 (anchor 153, blob 81a12ebfa50097ad61616fd50cea88bd69654723)\n    def _execute_request(\n        self,\n        request: OpenRouterRequest,\n        *,\n        model: Optional[str] = None,\n    ) -> OpenRouterResponse:\n        payload = self._build_payload(request, model=model)\n        start = time.perf_counter()\n\n        def _call() -> OpenRouterResponse:\n            response = self._session.post(\n                f\"{self._config.base_url}/chat/completions\",\n                json=payload,\n                timeout=self._config.timeout_s,\n            )\n            if response.status_code != 200:\n                self._raise_for_status(response)\n\n            latency_ms = (time.perf_counter() - start) * 1000.0\n            body = response.json()\n            choice = body[\"choices\"][0]\n            message = choice[\"message\"]\n            output_text = message.get(\"content\") or \"\"\n            finish_reason = choice.get(\"finish_reason\", \"unknown\")\n\n            if not output_text:\n                warnings.warn(\n                    f\"Empty response from {payload.get('model', 'unknown')}. \"\n                    f\"Finish reason: {finish_reason}. \"\n                    f\"Prompt tokens: {body.get('usage', {}).get('prompt_tokens', 0)}\",\n                    stacklevel=2,\n                )\n            elif finish_reason == \"length\":\n                warnings.warn(\n                    f\"Response truncated (max_tokens reached) for {payload.get('model', 'unknown')}. \"\n                    f\"Output length: {len(output_text)}\",\n                    stacklevel=2,\n                )\n\n            usage_info = body.get(\"usage\", {})\n            usage = OpenRouterUsage(\n                prompt_tokens=int(usage_info.get(\"prompt_tokens\", 0)),\n                completion_tokens=int(usage_info.get(\"completion_tokens\", 0)),\n            )\n            metadata = request.metadata or {}\n            return OpenRouterResponse(\n                prompt=request.prompt,\n                output_text=output_text,\n                model=body.get(\"model\", payload[\"model\"]),\n                latency_ms=latency_ms,\n                usage=usage,\n                raw=body,\n                metadata=metadata if metadata else None,\n            )\n\n        try:\n            return retry_call(\n                _call,\n                policy=self._retry_policy,\n                on_retry=self._log_retry_attempt,\n                circuit_breaker=self._breaker,\n            )\n        except CircuitBreakerOpenError as exc:\n            raise OpenRouterError(\"OpenRouter circuit breaker is open; refusing to execute request.\") from exc"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "start_line": 29,
+        "end_line": 40,
+        "text": "    def before_call(self) -> None:\n        \"\"\"Check current state and raise if breaker is open.\"\"\"\n        if self._state == \"open\":\n            if time.time() - self._last_failure_timestamp >= self.recovery_timeout:\n                self._state = \"half_open\"\n                self._half_open_attempts = 0\n            else:\n                raise CircuitBreakerOpenError(\"Circuit breaker is open\")\n        if self._state == \"half_open\":\n            if self._half_open_attempts >= self.half_open_max_calls:\n                raise CircuitBreakerOpenError(\"Circuit breaker half-open trial limit reached\")\n            self._half_open_attempts += 1",
+        "anchor_line": 29,
+        "encoding": "utf-8",
+        "symbol": "CircuitBreaker.before_call",
+        "match_terms": [
+          "circuit",
+          "half",
+          "open",
+          "trial"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/circuit_breaker.py",
+        "blob": "a7e298d67d1527b34b6736833f6afdaee6326682",
+        "start_line": 19,
+        "end_line": 27,
+        "text": "    def __post_init__(self) -> None:\n        if self.failure_threshold < 1:\n            raise ValueError(\"failure_threshold must be >= 1\")\n        if self.half_open_max_calls < 1:\n            raise ValueError(\"half_open_max_calls must be >= 1\")\n        self._state = \"closed\"\n        self._failure_count = 0\n        self._last_failure_timestamp = 0.0\n        self._half_open_attempts = 0",
+        "anchor_line": 19,
+        "encoding": "utf-8",
+        "symbol": "CircuitBreaker.__post_init__",
+        "match_terms": [
+          "circuit",
+          "half",
+          "open",
+          "threshold"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/clients/openrouter.py",
+        "blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+        "start_line": 109,
+        "end_line": 131,
+        "text": "    def __init__(self, config: OpenRouterConfig) -> None:\n        self._config = config\n        self._session = requests.Session()\n        self._session.headers.update(\n            {\n                \"Authorization\": f\"Bearer {self._config.resolved_api_key()}\",\n                \"Content-Type\": \"application/json\",\n            }\n        )\n        self._session.headers.update(config.headers)\n        self._retry_policy = RetryPolicy(\n            max_attempts=max(1, config.max_retries),\n            base_delay=max(0.1, config.retry_backoff),\n            max_delay=max(0.1, config.retry_backoff * 8),\n            jitter=min(max(config.retry_jitter, 0.0), 1.0),\n            retry_exceptions=(requests.RequestException, OpenRouterTransientError),\n            non_retry_exceptions=(OpenRouterFatalError,),\n        )\n        self._breaker = CircuitBreaker(\n            failure_threshold=config.circuit_breaker_failure_threshold,\n            recovery_timeout=config.circuit_breaker_recovery_seconds,\n            half_open_max_calls=config.circuit_breaker_half_open_max_calls,\n        )",
+        "anchor_line": 109,
+        "encoding": "utf-8",
+        "symbol": "OpenRouterClient.__init__",
+        "match_terms": [
+          "circuit",
+          "half",
+          "open",
+          "threshold"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/clients/openrouter.py",
+        "blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+        "start_line": 153,
+        "end_line": 216,
+        "text": "    def _execute_request(\n        self,\n        request: OpenRouterRequest,\n        *,\n        model: Optional[str] = None,\n    ) -> OpenRouterResponse:\n        payload = self._build_payload(request, model=model)\n        start = time.perf_counter()\n\n        def _call() -> OpenRouterResponse:\n            response = self._session.post(\n                f\"{self._config.base_url}/chat/completions\",\n                json=payload,\n                timeout=self._config.timeout_s,\n            )\n            if response.status_code != 200:\n                self._raise_for_status(response)\n\n            latency_ms = (time.perf_counter() - start) * 1000.0\n            body = response.json()\n            choice = body[\"choices\"][0]\n            message = choice[\"message\"]\n            output_text = message.get(\"content\") or \"\"\n            finish_reason = choice.get(\"finish_reason\", \"unknown\")\n\n            if not output_text:\n                warnings.warn(\n                    f\"Empty response from {payload.get('model', 'unknown')}. \"\n                    f\"Finish reason: {finish_reason}. \"\n                    f\"Prompt tokens: {body.get('usage', {}).get('prompt_tokens', 0)}\",\n                    stacklevel=2,\n                )\n            elif finish_reason == \"length\":\n                warnings.warn(\n                    f\"Response truncated (max_tokens reached) for {payload.get('model', 'unknown')}. \"\n                    f\"Output length: {len(output_text)}\",\n                    stacklevel=2,\n                )\n\n            usage_info = body.get(\"usage\", {})\n            usage = OpenRouterUsage(\n                prompt_tokens=int(usage_info.get(\"prompt_tokens\", 0)),\n                completion_tokens=int(usage_info.get(\"completion_tokens\", 0)),\n            )\n            metadata = request.metadata or {}\n            return OpenRouterResponse(\n                prompt=request.prompt,\n                output_text=output_text,\n                model=body.get(\"model\", payload[\"model\"]),\n                latency_ms=latency_ms,\n                usage=usage,\n                raw=body,\n                metadata=metadata if metadata else None,\n            )\n\n        try:\n            return retry_call(\n                _call,\n                policy=self._retry_policy,\n                on_retry=self._log_retry_attempt,\n                circuit_breaker=self._breaker,\n            )\n        except CircuitBreakerOpenError as exc:\n            raise OpenRouterError(\"OpenRouter circuit breaker is open; refusing to execute request.\") from exc",
+        "anchor_line": 153,
+        "encoding": "utf-8",
+        "symbol": "OpenRouterClient._execute_request",
+        "match_terms": [
+          "circuit",
+          "open"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

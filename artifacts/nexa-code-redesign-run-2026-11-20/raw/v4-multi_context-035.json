@@ -1,0 +1,68 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/core/datasets/sampling.py\":75-89 (anchor 75, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def validate_state_dict(self, state):\n        expected = self.state_dict()\n        if (\n            not isinstance(state, dict)\n            or set(state) != set(expected)\n            or any(state[key] != value for key, value in expected.items() if key not in (\"epoch\", \"next_batch\"))\n        ):\n            raise ValueError(\"sampler identity/layout differs\")\n        if (\n            type(state[\"epoch\"]) is not int\n            or state[\"epoch\"] < 0\n            or type(state[\"next_batch\"]) is not int\n            or not 0 <= state[\"next_batch\"] <= self.total_batches\n        ):\n            raise ValueError(\"invalid saved sampler cursor\")\nimplementation \"nexa_data/core/datasets/sampling.py\":97-100 (anchor 97, blob 681572b1974a68ba926ef82be46a369096a19229)\n    def __init__(self, dataset, rank, world_size):\n        if type(rank) is not int or type(world_size) is not int or not 0 <= rank < world_size:\n            raise ValueError(\"invalid evaluation rank layout\")\n        self.indices = range(rank, len(dataset), world_size)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 75,
+        "end_line": 89,
+        "text": "    def validate_state_dict(self, state):\n        expected = self.state_dict()\n        if (\n            not isinstance(state, dict)\n            or set(state) != set(expected)\n            or any(state[key] != value for key, value in expected.items() if key not in (\"epoch\", \"next_batch\"))\n        ):\n            raise ValueError(\"sampler identity/layout differs\")\n        if (\n            type(state[\"epoch\"]) is not int\n            or state[\"epoch\"] < 0\n            or type(state[\"next_batch\"]) is not int\n            or not 0 <= state[\"next_batch\"] <= self.total_batches\n        ):\n            raise ValueError(\"invalid saved sampler cursor\")",
+        "anchor_line": 75,
+        "encoding": "utf-8",
+        "symbol": "ResumableBatchSampler.validate_state_dict",
+        "match_terms": [
+          "sampler"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/core/datasets/sampling.py",
+        "blob": "681572b1974a68ba926ef82be46a369096a19229",
+        "start_line": 97,
+        "end_line": 100,
+        "text": "    def __init__(self, dataset, rank, world_size):\n        if type(rank) is not int or type(world_size) is not int or not 0 <= rank < world_size:\n            raise ValueError(\"invalid evaluation rank layout\")\n        self.indices = range(rank, len(dataset), world_size)",
+        "anchor_line": 97,
+        "encoding": "utf-8",
+        "symbol": "EvaluationSampler.__init__",
+        "match_terms": [
+          "sampler"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load",
+      "save",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

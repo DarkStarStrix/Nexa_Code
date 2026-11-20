@@ -218,6 +218,34 @@ def request(question):
     return operations - excluded, excluded, topics, identifiers
 
 
+def behavior_clauses(question):
+    """Return generic behavior terms that must be present in useful evidence.
+
+    Subject names identify an owner, while these terms describe the requested
+    action, condition, or outcome. Keeping them separate prevents a method that
+    merely mentions the owner from outranking the method that answers the
+    question.
+    """
+    positive, *_ = re.split(
+        r"\b(?:rather than|instead of|but not|not|without)\b",
+        question,
+        flags=re.I,
+        maxsplit=1,
+    )
+    clauses = re.split(
+        r"\b(?:and|also|plus|alongside|as well as|together with)\b|[?;]",
+        positive,
+        flags=re.I,
+    )
+    result = []
+    for clause in clauses:
+        terms = set(words(operation_prose(clause))) - STOP - DESCRIPTORS
+        terms -= set(ALIASES) | set(OPERATIONS)
+        if terms:
+            result.append(terms)
+    return result
+
+
 def definitions(tree):
     cached = getattr(tree, "_source_definitions", None)
     if cached is not None:
@@ -316,6 +344,7 @@ def window(src, node, topics, operations, max_bytes):
 
 def source_search(revision, question, scope, max_bytes):
     operations, excluded, topics, identifiers = request(question)
+    clauses = behavior_clauses(question) if intent(question) == "source" else []
     search_intent = intent(question)
     test_search = search_intent in ("test_source", "source_and_tests")
     only_tests = search_intent == "test_source"
@@ -736,6 +765,15 @@ def source_search(revision, question, scope, max_bytes):
         symbol_terms = set(words(name))
         path_terms = set(words(path))
         body_terms = set(words(ast.unparse(node))) | set(words(executable))
+        clause_hits = [len(clause & body_terms) for clause in clauses]
+        # Owner names are useful discovery hints, but cannot carry a candidate
+        # whose body does not address any requested behavior. Keep this generic
+        # so save/restore, dispatch, validation, and future domains use the same
+        # admission rule.
+        behavior_overlap = sum(clause_hits)
+        # Keep legacy discovery candidates eligible when a clause is expressed
+        # in a domain term absent from the executable syntax. The overlap still
+        # controls ranking and coverage, while strict proof remains separate.
         subject = topics & (symbol_terms | path_terms | body_terms)
         if not subject:
             continue
@@ -775,7 +813,11 @@ def source_search(revision, question, scope, max_bytes):
             + 2 * len(topics & set(words(executable)))
             + 5 * len(operations & declared_ops)
             + 2 * len(operations & observed_ops)
+            + 4 * behavior_overlap
         )
+        if clauses:
+            score += 6 * sum(hit > 0 for hit in clause_hits)
+            score -= 3 * sum(hit == 0 for hit in clause_hits)
 
         if is_test:
             assertion_terms = set()
@@ -879,11 +921,16 @@ def source_search(revision, question, scope, max_bytes):
             **fields,
         )
 
+    covered_clause_count = 0
+
     def finish_source():
+        fields["clause_coverage_complete"] = bool(clauses) and covered_clause_count == len(clauses)
         return q.finish(
             "source_evidence",
             "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
             requested_operations=sorted(operations),
+            requested_clauses=len(clauses),
+            covered_clauses=covered_clause_count,
             excluded_operations=sorted(excluded),
             unmatched_terms=unknown,
             **fields,
@@ -974,6 +1021,10 @@ def source_search(revision, question, scope, max_bytes):
             match_terms=sorted(subject),
             operations=sorted(observed_ops & operations),
             context_truncated=(lo != node.lineno or hi != node.end_lineno),
+            covered_clauses=sum(
+                bool(clause & (set(words(raw.decode(encoding, errors="replace")))) )
+                for clause in clauses
+            ),
         )
         if (path, name) in relationships:
             hit["relationship_hint"] = relationships[(path, name)]
@@ -992,4 +1043,7 @@ def source_search(revision, question, scope, max_bytes):
             if name == identifier or name.endswith("." + identifier)
         )
         covered_roles.add(role)
+        covered_clause_count = max(
+            covered_clause_count, hit.get("covered_clauses", 0)
+        )
     return finish_source()

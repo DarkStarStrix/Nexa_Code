@@ -1,0 +1,101 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/cli.py\":67-90 (anchor 67, blob 1cda5e127eade157b4be1a49b411ce24de5895bc)\ndef run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))\nimplementation \"nexa_evals/adapters/materials/tasks.py\":366-420 (anchor 366, blob f161ea18f345c40c860d72afd8d3523fc46a9743)\ndef _ingest_metastability_evidence(\n    *,\n    context: EvalContext,\n    config: Mapping[str, Any],\n    relaxability_root: Path,\n) -> dict[str, Any]:\n    \"\"\"Turn every completed external screen into an explicit replay receipt.\"\"\"\n\n    candidate_root_value = config.get(\"candidate_artifact_root\")\n    if candidate_root_value is None and config.get(\"cif_dir\") is not None:\n        candidate_root_value = _as_path(config[\"cif_dir\"]).expanduser().resolve().parent\n    status_path = context.output_dir / \"metastability_evidence_ingestion_status.json\"\n    if candidate_root_value is None:\n        status = {\n            \"status\": \"blocked_missing_candidate_artifact_root\",\n            \"rows\": 0,\n            \"relaxability_root\": str(relaxability_root),\n        }\n        status_path.write_text(json.dumps(status, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n        return status\n    candidate_root = _as_path(candidate_root_value).expanduser().resolve()\n    has_candidates = any(candidate_root.rglob(\"candidate_scores.jsonl\")) or any(\n        candidate_root.rglob(\"selected_candidates.json\")\n    )\n    if not has_candidates:\n        status = {\n            \"status\": \"blocked_missing_candidate_payloads\",\n            \"rows\": 0,\n            \"candidate_artifact_root\": str(candidate_root),\n            \"relaxability_root\": str(relaxability_root),\n        }\n        status_path.write_text(json.dumps(status, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n        return status\n\n    from nexa_evals.adapters.materials.evidence_ingestion import build_evidence_generation\n\n    generation_id = str(config.get(\"evidence_generation_id\") or context.output_dir.name)\n    evidence_dir = context.output_dir / \"metastability_evidence\" / generation_id\n    summary = build_evidence_generation(\n        eval_roots=[candidate_root, relaxability_root],\n        output_dir=evidence_dir,\n        generation_id=generation_id,\n        parent_campaign_lineage=_optional_path(config.get(\"campaign_lineage_path\")),\n    )\n    status = {\n        \"status\": \"complete\",\n        \"rows\": int(summary[\"rows\"]),\n        \"generation_id\": generation_id,\n        \"generation_sha256\": summary[\"generation_sha256\"],\n        \"evidence_dir\": str(evidence_dir),\n        \"candidate_artifact_root\": str(candidate_root),\n        \"relaxability_root\": str(relaxability_root),\n    }\n    status_path.write_text(json.dumps(status, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    return status\nimplementation \"nexa_evals/adapters/llm/tasks.py\":90-100 (anchor 90, blob 9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0)\ndef register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the LLM adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_analyze_results)\n    if \"llm_prepared_cross_entropy\" not in target.available():\n        eval_task(\"llm_prepared_cross_entropy\", registry=target)(_evaluate_prepared)\n\n    if \"llm_router_interventions\" not in target.available():\n        eval_task(\"llm_router_interventions\", registry=target)(_evaluate_router)\nimplementation \"nexa_evals/adapters/materials/tasks.py\":449-456 (anchor 449, blob f161ea18f345c40c860d72afd8d3523fc46a9743)\ndef register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the materials adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_reselect_candidates)\n    if METASTABLE_RELAXATION_TASK_NAME not in target.available():\n        eval_task(METASTABLE_RELAXATION_TASK_NAME, registry=target)(_run_metastable_relaxation)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/cli.py",
+        "blob": "1cda5e127eade157b4be1a49b411ce24de5895bc",
+        "start_line": 67,
+        "end_line": 90,
+        "text": "def run_registered_eval(\n    adapter: Annotated[str, typer.Option(\"--adapter\")],\n    project: Annotated[str, typer.Option(\"--project\")],\n    task: Annotated[str, typer.Option(\"--task\")],\n    config: Annotated[Path | None, typer.Option(\"--config\", exists=True, dir_okay=False)] = None,\n    artifacts_root: Annotated[Path, typer.Option(\"--artifacts-root\")] = Path(\"artifacts\"),\n) -> None:\n    \"\"\"Run one independently declared evaluation against artifact inputs.\"\"\"\n\n    module_name = _ADAPTER_MODULES.get(adapter)\n    if module_name is None:\n        raise typer.BadParameter(f\"adapter must be one of: {', '.join(sorted(_ADAPTER_MODULES))}\")\n    module = import_module(module_name)\n    module.register_tasks()\n    payload = load_mapping(config) if config else {}\n    report = run_eval(\n        EvalRunSpec(\n            project_slug=project,\n            task=task,\n            config=payload,\n            artifacts_root=artifacts_root,\n        )\n    )\n    typer.echo(json.dumps(report.to_dict(), indent=2, sort_keys=True))",
+        "anchor_line": 67,
+        "encoding": "utf-8",
+        "symbol": "run_registered_eval",
+        "match_terms": [
+          "eval",
+          "nexa",
+          "raise",
+          "register"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/adapters/materials/tasks.py",
+        "blob": "f161ea18f345c40c860d72afd8d3523fc46a9743",
+        "start_line": 366,
+        "end_line": 420,
+        "text": "def _ingest_metastability_evidence(\n    *,\n    context: EvalContext,\n    config: Mapping[str, Any],\n    relaxability_root: Path,\n) -> dict[str, Any]:\n    \"\"\"Turn every completed external screen into an explicit replay receipt.\"\"\"\n\n    candidate_root_value = config.get(\"candidate_artifact_root\")\n    if candidate_root_value is None and config.get(\"cif_dir\") is not None:\n        candidate_root_value = _as_path(config[\"cif_dir\"]).expanduser().resolve().parent\n    status_path = context.output_dir / \"metastability_evidence_ingestion_status.json\"\n    if candidate_root_value is None:\n        status = {\n            \"status\": \"blocked_missing_candidate_artifact_root\",\n            \"rows\": 0,\n            \"relaxability_root\": str(relaxability_root),\n        }\n        status_path.write_text(json.dumps(status, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n        return status\n    candidate_root = _as_path(candidate_root_value).expanduser().resolve()\n    has_candidates = any(candidate_root.rglob(\"candidate_scores.jsonl\")) or any(\n        candidate_root.rglob(\"selected_candidates.json\")\n    )\n    if not has_candidates:\n        status = {\n            \"status\": \"blocked_missing_candidate_payloads\",\n            \"rows\": 0,\n            \"candidate_artifact_root\": str(candidate_root),\n            \"relaxability_root\": str(relaxability_root),\n        }\n        status_path.write_text(json.dumps(status, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n        return status\n\n    from nexa_evals.adapters.materials.evidence_ingestion import build_evidence_generation\n\n    generation_id = str(config.get(\"evidence_generation_id\") or context.output_dir.name)\n    evidence_dir = context.output_dir / \"metastability_evidence\" / generation_id\n    summary = build_evidence_generation(\n        eval_roots=[candidate_root, relaxability_root],\n        output_dir=evidence_dir,\n        generation_id=generation_id,\n        parent_campaign_lineage=_optional_path(config.get(\"campaign_lineage_path\")),\n    )\n    status = {\n        \"status\": \"complete\",\n        \"rows\": int(summary[\"rows\"]),\n        \"generation_id\": generation_id,\n        \"generation_sha256\": summary[\"generation_sha256\"],\n        \"evidence_dir\": str(evidence_dir),\n        \"candidate_artifact_root\": str(candidate_root),\n        \"relaxability_root\": str(relaxability_root),\n    }\n    status_path.write_text(json.dumps(status, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    return status",
+        "anchor_line": 366,
+        "encoding": "utf-8",
+        "symbol": "_ingest_metastability_evidence",
+        "match_terms": [
+          "eval",
+          "evidence",
+          "nexa"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/adapters/llm/tasks.py",
+        "blob": "9047ff64aa05ba8f481c6e07b6145a57b3f2b6a0",
+        "start_line": 90,
+        "end_line": 100,
+        "text": "def register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the LLM adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_analyze_results)\n    if \"llm_prepared_cross_entropy\" not in target.available():\n        eval_task(\"llm_prepared_cross_entropy\", registry=target)(_evaluate_prepared)\n\n    if \"llm_router_interventions\" not in target.available():\n        eval_task(\"llm_router_interventions\", registry=target)(_evaluate_router)",
+        "anchor_line": 90,
+        "encoding": "utf-8",
+        "symbol": "register_tasks",
+        "match_terms": [
+          "eval",
+          "nexa",
+          "register"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/adapters/materials/tasks.py",
+        "blob": "f161ea18f345c40c860d72afd8d3523fc46a9743",
+        "start_line": 449,
+        "end_line": 456,
+        "text": "def register_tasks(registry: TaskRegistry | None = None) -> None:\n    \"\"\"Register the materials adapter's tasks. Safe to call more than once.\"\"\"\n\n    target = registry if registry is not None else DEFAULT_TASK_REGISTRY\n    if TASK_NAME not in target.available():\n        eval_task(TASK_NAME, registry=target)(_reselect_candidates)\n    if METASTABLE_RELAXATION_TASK_NAME not in target.available():\n        eval_task(METASTABLE_RELAXATION_TASK_NAME, registry=target)(_run_metastable_relaxation)",
+        "anchor_line": 449,
+        "encoding": "utf-8",
+        "symbol": "register_tasks",
+        "match_terms": [
+          "eval",
+          "nexa",
+          "register"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

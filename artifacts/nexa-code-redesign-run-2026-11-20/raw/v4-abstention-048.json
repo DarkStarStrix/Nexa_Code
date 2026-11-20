@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/config/project_registry.py\":59-99 (anchor 59, blob c73f090b9af0880a91c3b9f8a57533bed6992877)\ndef validate_project_registry(repo_root: Path, registry_path: Path | None = None) -> list[str]:\n    registry = load_project_registry(registry_path or repo_root / \"projects/registry.toml\")\n    errors: list[str] = []\n    for record in registry.values():\n        if record.lifecycle not in LIFECYCLE_STATES:\n            allowed = \", \".join(sorted(LIFECYCLE_STATES))\n            errors.append(f\"{record.slug}: lifecycle must be one of {allowed}: {record.lifecycle or '<missing>'}\")\n        doc = repo_root / record.documentation_root\n        if not doc.is_dir():\n            errors.append(f\"{record.slug}: missing documentation root {record.documentation_root}\")\n        elif not (doc / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: documentation root must contain README.md: {record.documentation_root}\")\n        if record.executable_root and not (repo_root / record.executable_root).is_dir():\n            errors.append(f\"{record.slug}: missing executable root {record.executable_root}\")\n        elif record.executable_root and not (repo_root / record.executable_root / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: executable root must contain README.md: {record.executable_root}\")\n        for entrypoint in record.entrypoints:\n            if not (repo_root / entrypoint).exists() and not (repo_root / entrypoint.replace(\".\", \"/\")).exists():\n                errors.append(f\"{record.slug}: missing entrypoint {entrypoint}\")\n        for test_root in record.test_roots:\n            if not (repo_root / test_root).is_dir():\n                errors.append(f\"{record.slug}: missing test root {test_root}\")\n        if record.lifecycle == \"archived\":\n            for label, path in (\n                (\"archive receipt\", record.archive_receipt),\n                (\"reopen contract\", record.reopen_contract),\n            ):\n                if not path or not (repo_root / path).is_file():\n                    errors.append(f\"{record.slug}: archived project requires {label}: {path or '<missing>'}\")\n        if record.lifecycle == \"retired\":\n            if not record.provenance_record or not (repo_root / record.provenance_record).is_file():\n                errors.append(\n                    f\"{record.slug}: retired project requires provenance record: {record.provenance_record or '<missing>'}\"\n                )\n            else:\n                content = (repo_root / record.provenance_record).read_text(encoding=\"utf-8\").lower()\n                if \"status: retired\" not in content:\n                    errors.append(f\"{record.slug}: retired provenance record must declare status: retired\")\n                if any(marker in content for marker in RETIRED_OPERATIONAL_MARKERS):\n                    errors.append(f\"{record.slug}: retired provenance record advertises an operational setup path\")\n    return errors\nimplementation \"nexa_compute/core/project_registry.py\":140-153 (anchor 140, blob c20e12f65b2871da853f79209ebc0aaca54595c1)\n    def _load_metadata(self, project_dir: Path) -> Optional[ProjectMetadata]:\n        manifest_path = project_dir / \"manifests\" / \"project_manifest.json\"\n        if not manifest_path.exists():\n            # Documentation projects existed before the scaffold contract. The\n            # lifecycle registry owns their status; this legacy registry owns\n            # only directories that opt into the scaffold manifest.\n            return None\n        data = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n        slug = data.get(\"project_slug\")\n        if not isinstance(slug, str):\n            raise ProjectRegistryError(f\"Manifest {manifest_path} missing 'project_slug'.\")\n        _validate_slug(slug)\n        display_name = data.get(\"display_name\") or slug\n        return ProjectMetadata(slug=slug, display_name=display_name, root=project_dir, manifest=data)\nimplementation \"nexa_compute/core/project_registry.py\":126-133 (anchor 126, blob c20e12f65b2871da853f79209ebc0aaca54595c1)\n    def get(self, slug: str) -> ProjectMetadata:\n        \"\"\"Return metadata for a given project slug.\"\"\"\n\n        _validate_slug(slug)\n        try:\n            return self._cache[slug]\n        except KeyError as exc:\n            raise ProjectRegistryError(f\"Project '{slug}' is not registered.\") from exc\nimplementation \"nexa_compute/core/registry.py\":149-151 (anchor 149, blob 3732d891383eb7d2c5f61b22c147f888622a05ed)\n    def __init__(self, db_path: Path) -> None:\n        self.db_path = db_path.resolve()\n        create_registry(self.db_path)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/config/project_registry.py",
+        "blob": "c73f090b9af0880a91c3b9f8a57533bed6992877",
+        "start_line": 59,
+        "end_line": 99,
+        "text": "def validate_project_registry(repo_root: Path, registry_path: Path | None = None) -> list[str]:\n    registry = load_project_registry(registry_path or repo_root / \"projects/registry.toml\")\n    errors: list[str] = []\n    for record in registry.values():\n        if record.lifecycle not in LIFECYCLE_STATES:\n            allowed = \", \".join(sorted(LIFECYCLE_STATES))\n            errors.append(f\"{record.slug}: lifecycle must be one of {allowed}: {record.lifecycle or '<missing>'}\")\n        doc = repo_root / record.documentation_root\n        if not doc.is_dir():\n            errors.append(f\"{record.slug}: missing documentation root {record.documentation_root}\")\n        elif not (doc / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: documentation root must contain README.md: {record.documentation_root}\")\n        if record.executable_root and not (repo_root / record.executable_root).is_dir():\n            errors.append(f\"{record.slug}: missing executable root {record.executable_root}\")\n        elif record.executable_root and not (repo_root / record.executable_root / \"README.md\").is_file():\n            errors.append(f\"{record.slug}: executable root must contain README.md: {record.executable_root}\")\n        for entrypoint in record.entrypoints:\n            if not (repo_root / entrypoint).exists() and not (repo_root / entrypoint.replace(\".\", \"/\")).exists():\n                errors.append(f\"{record.slug}: missing entrypoint {entrypoint}\")\n        for test_root in record.test_roots:\n            if not (repo_root / test_root).is_dir():\n                errors.append(f\"{record.slug}: missing test root {test_root}\")\n        if record.lifecycle == \"archived\":\n            for label, path in (\n                (\"archive receipt\", record.archive_receipt),\n                (\"reopen contract\", record.reopen_contract),\n            ):\n                if not path or not (repo_root / path).is_file():\n                    errors.append(f\"{record.slug}: archived project requires {label}: {path or '<missing>'}\")\n        if record.lifecycle == \"retired\":\n            if not record.provenance_record or not (repo_root / record.provenance_record).is_file():\n                errors.append(\n                    f\"{record.slug}: retired project requires provenance record: {record.provenance_record or '<missing>'}\"\n                )\n            else:\n                content = (repo_root / record.provenance_record).read_text(encoding=\"utf-8\").lower()\n                if \"status: retired\" not in content:\n                    errors.append(f\"{record.slug}: retired provenance record must declare status: retired\")\n                if any(marker in content for marker in RETIRED_OPERATIONAL_MARKERS):\n                    errors.append(f\"{record.slug}: retired provenance record advertises an operational setup path\")\n    return errors",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "validate_project_registry",
+        "match_terms": [
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/project_registry.py",
+        "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+        "start_line": 140,
+        "end_line": 153,
+        "text": "    def _load_metadata(self, project_dir: Path) -> Optional[ProjectMetadata]:\n        manifest_path = project_dir / \"manifests\" / \"project_manifest.json\"\n        if not manifest_path.exists():\n            # Documentation projects existed before the scaffold contract. The\n            # lifecycle registry owns their status; this legacy registry owns\n            # only directories that opt into the scaffold manifest.\n            return None\n        data = json.loads(manifest_path.read_text(encoding=\"utf-8\"))\n        slug = data.get(\"project_slug\")\n        if not isinstance(slug, str):\n            raise ProjectRegistryError(f\"Manifest {manifest_path} missing 'project_slug'.\")\n        _validate_slug(slug)\n        display_name = data.get(\"display_name\") or slug\n        return ProjectMetadata(slug=slug, display_name=display_name, root=project_dir, manifest=data)",
+        "anchor_line": 140,
+        "encoding": "utf-8",
+        "symbol": "ProjectRegistry._load_metadata",
+        "match_terms": [
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/project_registry.py",
+        "blob": "c20e12f65b2871da853f79209ebc0aaca54595c1",
+        "start_line": 126,
+        "end_line": 133,
+        "text": "    def get(self, slug: str) -> ProjectMetadata:\n        \"\"\"Return metadata for a given project slug.\"\"\"\n\n        _validate_slug(slug)\n        try:\n            return self._cache[slug]\n        except KeyError as exc:\n            raise ProjectRegistryError(f\"Project '{slug}' is not registered.\") from exc",
+        "anchor_line": 126,
+        "encoding": "utf-8",
+        "symbol": "ProjectRegistry.get",
+        "match_terms": [
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/registry.py",
+        "blob": "3732d891383eb7d2c5f61b22c147f888622a05ed",
+        "start_line": 149,
+        "end_line": 151,
+        "text": "    def __init__(self, db_path: Path) -> None:\n        self.db_path = db_path.resolve()\n        create_registry(self.db_path)",
+        "anchor_line": 149,
+        "encoding": "utf-8",
+        "symbol": "ModelRegistry.__init__",
+        "match_terms": [
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [
+      "compute"
+    ],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

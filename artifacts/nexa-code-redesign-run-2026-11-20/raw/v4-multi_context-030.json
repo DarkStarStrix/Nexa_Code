@@ -1,0 +1,101 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_inference/serving/capabilities.py\":37-40 (anchor 37, blob bd35dda7519db15c542182cb2a4b2f2851a82224)\n    def _validate_positive(cls, value: int) -> int:\n        if value < 1:\n            raise ValueError(\"must be >= 1\")\n        return value\nimplementation \"nexa_data/msms/config.py\":103-174 (anchor 103, blob bf688e75ce3b3f015aac48dbd6a0e6a2cac374c2)\ndef load_config(path: Path, profile_name: Optional[str] = None) -> PipelineConfig:\n    \"\"\"Load a pipeline configuration and apply an optional named profile.\"\"\"\n    config_dir = path.parent\n    raw = load_mapping(path)\n\n    # Apply profile if specified\n    profile = None\n    if profile_name:\n        profile = load_profile(profile_name)\n        if profile:\n            # Profile values override config values\n            if \"shard_size_bytes\" in profile:\n                raw[\"max_shard_size_bytes\"] = profile[\"shard_size_bytes\"]\n            if \"logging_level\" in profile:\n                raw.setdefault(\"logging\", {})[\"level\"] = profile[\"logging_level\"]\n\n    canonical_hdf5 = [resolve_path(p, config_dir).as_posix() for p in raw[\"canonical_hdf5\"]]\n    output_root = resolve_path(raw[\"output_root\"], config_dir)\n\n    preprocessing_raw = raw[\"preprocessing\"]\n    preprocessing = PreprocessingConfig(\n        normalize_intensities=preprocessing_raw[\"normalize_intensities\"],\n        sort_mz=preprocessing_raw[\"sort_mz\"],\n        min_peaks=preprocessing_raw[\"min_peaks\"],\n        max_precursor_mz=preprocessing_raw[\"max_precursor_mz\"],\n        filter_nonfinite=preprocessing_raw[\"filter_nonfinite\"],\n        max_peaks=preprocessing_raw.get(\"max_peaks\", 4096),\n        max_input_peaks=preprocessing_raw.get(\"max_input_peaks\", 1_000_000),\n    )\n\n    quality = QualityConfig(\n        enable_ranking=raw[\"quality\"][\"enable_ranking\"],\n        ranker_model=raw[\"quality\"][\"ranker_model\"],\n    )\n\n    log_file = None\n    if raw[\"logging\"].get(\"log_file\"):\n        log_file = resolve_path(raw[\"logging\"][\"log_file\"], config_dir)\n\n    logging = LoggingConfig(\n        level=raw[\"logging\"][\"level\"],\n        log_file=log_file,\n    )\n\n    processing_raw = raw.get(\"processing\", {})\n    processing = ProcessingConfig(\n        use_rust_batch=processing_raw.get(\"use_rust_batch\", False),\n        batch_size_override=processing_raw.get(\"batch_size\"),\n        num_workers_override=processing_raw.get(\"num_workers\"),\n        max_peaks=processing_raw.get(\"max_peaks\"),\n        max_input_peaks=processing_raw.get(\"max_input_peaks\", preprocessing.max_input_peaks),\n    )\n\n    # Apply profile shard size if specified\n    max_shard_size = raw[\"max_shard_size_bytes\"]\n    if profile and \"shard_size_bytes\" in profile:\n        max_shard_size = profile[\"shard_size_bytes\"]\n\n    return PipelineConfig(\n        dataset_name=raw[\"dataset_name\"],\n        canonical_hdf5=canonical_hdf5,\n        output_root=output_root,\n        max_shard_size_bytes=max_shard_size,\n        schema_version=raw[\"schema_version\"],\n        max_spectra=raw.get(\"max_spectra\"),\n        preprocessing=preprocessing,\n        quality=quality,\n        logging=logging,\n        random_seed=raw[\"random_seed\"],\n        config_path=path,\n        processing=processing,\n    )\nimplementation \"nexa_compute/optimization/resource.py\":14-40 (anchor 14, blob 364388b063f3ed11907bd8bd05a590fb8a567222)\n    def analyze_batch_size(\n        self,\n        gpu_util: float,\n        gpu_mem_mb: float,\n        gpu_mem_capacity_mb: float,\n        batch_size: int,\n    ) -> Optional[Dict[str, str]]:\n        \"\"\"Suggest batch size adjustments.\"\"\"\n        mem_util = gpu_mem_mb / gpu_mem_capacity_mb\n\n        if mem_util < 0.5 and gpu_util < 80:\n            new_bs = batch_size * 2\n            return {\n                \"action\": \"increase_batch_size\",\n                \"reason\": f\"Low memory utilization ({mem_util:.1%})\",\n                \"suggestion\": f\"Try increasing batch size to {new_bs}\",\n            }\n\n        if mem_util > 0.95:\n            new_bs = max(1, batch_size // 2)\n            return {\n                \"action\": \"decrease_batch_size\",\n                \"reason\": f\"Memory pressure critical ({mem_util:.1%})\",\n                \"suggestion\": f\"Decrease batch size to {new_bs}\",\n            }\n\n        return None\nimplementation \"nexa_data/msms/utils.py\":1154-1155 (anchor 1154, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    def validate_batch(self, records: List[Dict]) -> List[Optional[str]]:\n        return [self.validate(record) for record in records]"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_inference/serving/capabilities.py",
+        "blob": "bd35dda7519db15c542182cb2a4b2f2851a82224",
+        "start_line": 37,
+        "end_line": 40,
+        "text": "    def _validate_positive(cls, value: int) -> int:\n        if value < 1:\n            raise ValueError(\"must be >= 1\")\n        return value",
+        "anchor_line": 37,
+        "encoding": "utf-8",
+        "symbol": "ModelCapabilities._validate_positive",
+        "match_terms": [
+          "batch",
+          "positive",
+          "serving",
+          "size",
+          "timeout",
+          "validator"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/config.py",
+        "blob": "bf688e75ce3b3f015aac48dbd6a0e6a2cac374c2",
+        "start_line": 103,
+        "end_line": 174,
+        "text": "def load_config(path: Path, profile_name: Optional[str] = None) -> PipelineConfig:\n    \"\"\"Load a pipeline configuration and apply an optional named profile.\"\"\"\n    config_dir = path.parent\n    raw = load_mapping(path)\n\n    # Apply profile if specified\n    profile = None\n    if profile_name:\n        profile = load_profile(profile_name)\n        if profile:\n            # Profile values override config values\n            if \"shard_size_bytes\" in profile:\n                raw[\"max_shard_size_bytes\"] = profile[\"shard_size_bytes\"]\n            if \"logging_level\" in profile:\n                raw.setdefault(\"logging\", {})[\"level\"] = profile[\"logging_level\"]\n\n    canonical_hdf5 = [resolve_path(p, config_dir).as_posix() for p in raw[\"canonical_hdf5\"]]\n    output_root = resolve_path(raw[\"output_root\"], config_dir)\n\n    preprocessing_raw = raw[\"preprocessing\"]\n    preprocessing = PreprocessingConfig(\n        normalize_intensities=preprocessing_raw[\"normalize_intensities\"],\n        sort_mz=preprocessing_raw[\"sort_mz\"],\n        min_peaks=preprocessing_raw[\"min_peaks\"],\n        max_precursor_mz=preprocessing_raw[\"max_precursor_mz\"],\n        filter_nonfinite=preprocessing_raw[\"filter_nonfinite\"],\n        max_peaks=preprocessing_raw.get(\"max_peaks\", 4096),\n        max_input_peaks=preprocessing_raw.get(\"max_input_peaks\", 1_000_000),\n    )\n\n    quality = QualityConfig(\n        enable_ranking=raw[\"quality\"][\"enable_ranking\"],\n        ranker_model=raw[\"quality\"][\"ranker_model\"],\n    )\n\n    log_file = None\n    if raw[\"logging\"].get(\"log_file\"):\n        log_file = resolve_path(raw[\"logging\"][\"log_file\"], config_dir)\n\n    logging = LoggingConfig(\n        level=raw[\"logging\"][\"level\"],\n        log_file=log_file,\n    )\n\n    processing_raw = raw.get(\"processing\", {})\n    processing = ProcessingConfig(\n        use_rust_batch=processing_raw.get(\"use_rust_batch\", False),\n        batch_size_override=processing_raw.get(\"batch_size\"),\n        num_workers_override=processing_raw.get(\"num_workers\"),\n        max_peaks=processing_raw.get(\"max_peaks\"),\n        max_input_peaks=processing_raw.get(\"max_input_peaks\", preprocessing.max_input_peaks),\n    )\n\n    # Apply profile shard size if specified\n    max_shard_size = raw[\"max_shard_size_bytes\"]\n    if profile and \"shard_size_bytes\" in profile:\n        max_shard_size = profile[\"shard_size_bytes\"]\n\n    return PipelineConfig(\n        dataset_name=raw[\"dataset_name\"],\n        canonical_hdf5=canonical_hdf5,\n        output_root=output_root,\n        max_shard_size_bytes=max_shard_size,\n        schema_version=raw[\"schema_version\"],\n        max_spectra=raw.get(\"max_spectra\"),\n        preprocessing=preprocessing,\n        quality=quality,\n        logging=logging,\n        random_seed=raw[\"random_seed\"],\n        config_path=path,\n        processing=processing,\n    )",
+        "anchor_line": 103,
+        "encoding": "utf-8",
+        "symbol": "load_config",
+        "match_terms": [
+          "batch",
+          "config",
+          "size"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/optimization/resource.py",
+        "blob": "364388b063f3ed11907bd8bd05a590fb8a567222",
+        "start_line": 14,
+        "end_line": 40,
+        "text": "    def analyze_batch_size(\n        self,\n        gpu_util: float,\n        gpu_mem_mb: float,\n        gpu_mem_capacity_mb: float,\n        batch_size: int,\n    ) -> Optional[Dict[str, str]]:\n        \"\"\"Suggest batch size adjustments.\"\"\"\n        mem_util = gpu_mem_mb / gpu_mem_capacity_mb\n\n        if mem_util < 0.5 and gpu_util < 80:\n            new_bs = batch_size * 2\n            return {\n                \"action\": \"increase_batch_size\",\n                \"reason\": f\"Low memory utilization ({mem_util:.1%})\",\n                \"suggestion\": f\"Try increasing batch size to {new_bs}\",\n            }\n\n        if mem_util > 0.95:\n            new_bs = max(1, batch_size // 2)\n            return {\n                \"action\": \"decrease_batch_size\",\n                \"reason\": f\"Memory pressure critical ({mem_util:.1%})\",\n                \"suggestion\": f\"Decrease batch size to {new_bs}\",\n            }\n\n        return None",
+        "anchor_line": 14,
+        "encoding": "utf-8",
+        "symbol": "ResourceOptimizer.analyze_batch_size",
+        "match_terms": [
+          "batch",
+          "size"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 1154,
+        "end_line": 1155,
+        "text": "    def validate_batch(self, records: List[Dict]) -> List[Optional[str]]:\n        return [self.validate(record) for record in records]",
+        "anchor_line": 1154,
+        "encoding": "utf-8",
+        "symbol": "TieredValidator.validate_batch",
+        "match_terms": [
+          "batch",
+          "validator"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

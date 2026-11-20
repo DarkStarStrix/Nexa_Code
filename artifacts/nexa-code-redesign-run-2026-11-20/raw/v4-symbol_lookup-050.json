@@ -1,0 +1,74 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/distill/sample_gate.py\":31-34 (anchor 31, blob 183877ee19bb52c5333127d6cf0679bc71798a78)\n    def acceptance_rate(self) -> float:\n        if self.total_samples == 0:\n            return 0.0\n        return self.accepted / self.total_samples\nimplementation \"nexa_data/distill/sample_gate.py\":37-38 (anchor 37, blob 183877ee19bb52c5333127d6cf0679bc71798a78)\n    def rejection_rate(self) -> float:\n        return 1.0 - self.acceptance_rate"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/sample_gate.py",
+        "blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "start_line": 31,
+        "end_line": 34,
+        "text": "    def acceptance_rate(self) -> float:\n        if self.total_samples == 0:\n            return 0.0\n        return self.accepted / self.total_samples",
+        "anchor_line": 31,
+        "encoding": "utf-8",
+        "symbol": "FilterStats.acceptance_rate",
+        "match_terms": [
+          "accepted",
+          "filter",
+          "property",
+          "sample",
+          "stat",
+          "total"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/sample_gate.py",
+        "blob": "183877ee19bb52c5333127d6cf0679bc71798a78",
+        "start_line": 37,
+        "end_line": 38,
+        "text": "    def rejection_rate(self) -> float:\n        return 1.0 - self.acceptance_rate",
+        "anchor_line": 37,
+        "encoding": "utf-8",
+        "symbol": "FilterStats.rejection_rate",
+        "match_terms": [
+          "filter",
+          "property",
+          "sample",
+          "stat"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

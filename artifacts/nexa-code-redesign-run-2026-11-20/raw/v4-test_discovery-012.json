@@ -1,0 +1,82 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\ntest \"tests/core/test_core_units.py\":316-318 (anchor 316, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_invalid_failure_threshold(self):\n        with pytest.raises(ValueError, match=\"failure_threshold\"):\n            CircuitBreaker(failure_threshold=0)\ntest \"tests/core/test_core_units.py\":330-334 (anchor 330, blob 93a37787a0259a0c1e846cdf687b6507ff456610)\n    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()\ntest \"tests/test_resilience.py\":31-41 (anchor 31, blob f9d9474073a6c94d4a1be0a93d970596cfc63c6a)\ndef test_circuit_breaker_transitions():\n    breaker = CircuitBreaker(failure_threshold=2, recovery_timeout=0.1)\n    breaker.before_call()\n    breaker.on_failure(RuntimeError(\"fail\"))\n    breaker.before_call()\n    breaker.on_failure(RuntimeError(\"fail\"))\n    with pytest.raises(CircuitBreakerOpenError):\n        breaker.before_call()\n    time.sleep(0.11)\n    breaker.before_call()\n    breaker.on_success()"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 316,
+        "end_line": 318,
+        "text": "    def test_invalid_failure_threshold(self):\n        with pytest.raises(ValueError, match=\"failure_threshold\"):\n            CircuitBreaker(failure_threshold=0)",
+        "anchor_line": 316,
+        "encoding": "utf-8",
+        "symbol": "TestCircuitBreaker.test_invalid_failure_threshold",
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "threshold"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/core/test_core_units.py",
+        "blob": "93a37787a0259a0c1e846cdf687b6507ff456610",
+        "start_line": 330,
+        "end_line": 334,
+        "text": "    def test_before_call_raises_when_open(self):\n        cb = CircuitBreaker(failure_threshold=1, recovery_timeout=9999)\n        cb.on_failure(Exception())\n        with pytest.raises(CircuitBreakerOpenError):\n            cb.before_call()",
+        "anchor_line": 330,
+        "encoding": "utf-8",
+        "symbol": "TestCircuitBreaker.test_before_call_raises_when_open",
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "threshold"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "test",
+        "path": "tests/test_resilience.py",
+        "blob": "f9d9474073a6c94d4a1be0a93d970596cfc63c6a",
+        "start_line": 31,
+        "end_line": 41,
+        "text": "def test_circuit_breaker_transitions():\n    breaker = CircuitBreaker(failure_threshold=2, recovery_timeout=0.1)\n    breaker.before_call()\n    breaker.on_failure(RuntimeError(\"fail\"))\n    breaker.before_call()\n    breaker.on_failure(RuntimeError(\"fail\"))\n    with pytest.raises(CircuitBreakerOpenError):\n        breaker.before_call()\n    time.sleep(0.11)\n    breaker.before_call()\n    breaker.on_success()",
+        "anchor_line": 31,
+        "encoding": "utf-8",
+        "symbol": "test_circuit_breaker_transitions",
+        "match_terms": [
+          "breaker",
+          "circuit",
+          "threshold"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "test_source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

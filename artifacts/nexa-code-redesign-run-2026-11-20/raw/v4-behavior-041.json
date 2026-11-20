@@ -1,0 +1,66 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/core/training/recovery.py\":95-96 (anchor 95, blob ad5d490eba055a45506f0bfc414f174cf2330d01)\n    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)\nimplementation \"nexa_infra/pod/store.py\":91-94 (anchor 91, blob 3f0c8c140e4dfba2f833e41b4b793878a607b01d)\n    def load_workers(self) -> list[NodeProfile]:\n        with self._lock, self._connect() as conn:\n            rows = conn.execute(\"SELECT profile_json FROM workers WHERE status != 'draining'\").fetchall()\n        return [NodeProfile.from_payload(json.loads(row[\"profile_json\"])) for row in rows]"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/core/training/recovery.py",
+        "blob": "ad5d490eba055a45506f0bfc414f174cf2330d01",
+        "start_line": 95,
+        "end_line": 96,
+        "text": "    def restore(self, optimizer, state):\n        optimizer.load_state_dict(state)",
+        "anchor_line": 95,
+        "encoding": "utf-8",
+        "symbol": "NativeOptimizerState.restore",
+        "match_terms": [
+          "native"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/pod/store.py",
+        "blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+        "start_line": 91,
+        "end_line": 94,
+        "text": "    def load_workers(self) -> list[NodeProfile]:\n        with self._lock, self._connect() as conn:\n            rows = conn.execute(\"SELECT profile_json FROM workers WHERE status != 'draining'\").fetchall()\n        return [NodeProfile.from_payload(json.loads(row[\"profile_json\"])) for row in rows]",
+        "anchor_line": 91,
+        "encoding": "utf-8",
+        "symbol": "PodStateStore.load_workers",
+        "match_terms": [
+          "worker"
+        ],
+        "operations": [
+          "load"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "load"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

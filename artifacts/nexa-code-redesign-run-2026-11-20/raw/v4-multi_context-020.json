@@ -1,0 +1,107 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/data/quality.py\":26-66 (anchor 26, blob 2001a0fade2cb3b71dafe24ec730c417be1a5cfd)\n    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )\nimplementation \"nexa_evals/llm/toolproto.py\":180-187 (anchor 180, blob 962b0fcfde72aa60a80378bd045c02d6283dc5a2)\n    def _check_python_result(self, tool_result: ToolResult) -> bool:\n        if not isinstance(tool_result.data, dict):\n            return False\n        stdout = tool_result.data.get(\"stdout\", \"\")\n        if not isinstance(stdout, str):\n            return False\n        numbers = [float(value) for value in re.findall(r\"[-+]?\\d*\\.?\\d+\", stdout)]\n        return all(number > -1e3 for number in numbers)\nimplementation \"scripts/materials/build_nexamat_v27_force_comparison_benchmark.py\":237-261 (anchor 237, blob 1daef0e58852c8832de023d2243c2f006169d294)\ndef validate_v27_force_comparison_baseline(\n    baseline: Mapping[str, Any], benchmark_manifest: Mapping[str, Any]\n) -> dict[str, Any]:\n    \"\"\"Reject a historical metric unless it was measured on this exact surface.\"\"\"\n\n    expected_contract = str(benchmark_manifest.get(\"contract_id\") or \"\")\n    checks = {\n        \"benchmark_schema\": benchmark_manifest.get(\"schema\") == SCHEMA,\n        \"benchmark_source_disjoint\": bool(benchmark_manifest.get(\"source_disjoint\")),\n        \"baseline_contract_id_matches\": str(baseline.get(\"force_comparison_contract_id\") or \"\") == expected_contract,\n        \"baseline_metric_contract_matches\": baseline.get(\"metric_contract\") == METRIC_CONTRACT,\n        \"baseline_source_disjoint\": bool(baseline.get(\"source_disjoint\")),\n        \"baseline_force_units\": baseline.get(\"force_units\") == \"eV/angstrom\",\n        \"baseline_has_force_cosine\": isinstance(baseline.get(\"force_cosine\"), (int, float)),\n        \"baseline_has_force_mae\": isinstance(baseline.get(\"force_mae\"), (int, float)),\n        \"baseline_has_source_profile_metrics\": isinstance(baseline.get(\"source_profile_metrics\"), Mapping),\n    }\n    return {\n        \"schema\": \"nexamat.v27_force_comparison_baseline_validation.v1\",\n        \"passed\": all(checks.values()),\n        \"checks\": checks,\n        \"expected_contract_id\": expected_contract,\n        \"baseline_contract_id\": baseline.get(\"force_comparison_contract_id\"),\n        \"reason\": \"comparable\" if all(checks.values()) else \"historical_metric_not_proven_comparable\",\n    }\nimplementation \"nexa_compute/runtime/contracts.py\":161-167 (anchor 161, blob 756c296ce8e5099477104c01210f462603483d25)\n    def validate_overlay_requirements(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = Path(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"image.overlay_requirements must be a repository-relative path\")\n        return value"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/data/quality.py",
+        "blob": "2001a0fade2cb3b71dafe24ec730c417be1a5cfd",
+        "start_line": 26,
+        "end_line": 66,
+        "text": "    def validate_schema(\n        self,\n        data: pd.DataFrame,\n        schema: Dict[str, str],\n    ) -> ValidationResult:\n        \"\"\"Check if dataframe matches expected schema.\"\"\"\n        checks = {}\n        errors = []\n\n        # Check columns exist\n        missing_cols = set(schema.keys()) - set(data.columns)\n        if missing_cols:\n            checks[\"columns_exist\"] = False\n            errors.append(f\"Missing columns: {missing_cols}\")\n        else:\n            checks[\"columns_exist\"] = True\n\n        # Check types (simplified)\n        type_mismatches = []\n        for col, expected_type in schema.items():\n            if col not in data.columns:\n                continue\n\n            # Very basic type check mapping\n            actual = str(data[col].dtype)\n            if expected_type == \"int\" and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected int, got {actual}\")\n            elif expected_type == \"float\" and \"float\" not in actual and \"int\" not in actual:\n                type_mismatches.append(f\"{col}: expected float, got {actual}\")\n\n        if type_mismatches:\n            checks[\"types_match\"] = False\n            errors.extend(type_mismatches)\n        else:\n            checks[\"types_match\"] = True\n\n        return ValidationResult(\n            passed=all(checks.values()),\n            checks=checks,\n            errors=errors,\n        )",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "DataValidator.validate_schema",
+        "match_terms": [
+          "all",
+          "result",
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/toolproto.py",
+        "blob": "962b0fcfde72aa60a80378bd045c02d6283dc5a2",
+        "start_line": 180,
+        "end_line": 187,
+        "text": "    def _check_python_result(self, tool_result: ToolResult) -> bool:\n        if not isinstance(tool_result.data, dict):\n            return False\n        stdout = tool_result.data.get(\"stdout\", \"\")\n        if not isinstance(stdout, str):\n            return False\n        numbers = [float(value) for value in re.findall(r\"[-+]?\\d*\\.?\\d+\", stdout)]\n        return all(number > -1e3 for number in numbers)",
+        "anchor_line": 180,
+        "encoding": "utf-8",
+        "symbol": "ToolProtoEvaluator._check_python_result",
+        "match_terms": [
+          "all",
+          "result"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "scripts/materials/build_nexamat_v27_force_comparison_benchmark.py",
+        "blob": "1daef0e58852c8832de023d2243c2f006169d294",
+        "start_line": 237,
+        "end_line": 261,
+        "text": "def validate_v27_force_comparison_baseline(\n    baseline: Mapping[str, Any], benchmark_manifest: Mapping[str, Any]\n) -> dict[str, Any]:\n    \"\"\"Reject a historical metric unless it was measured on this exact surface.\"\"\"\n\n    expected_contract = str(benchmark_manifest.get(\"contract_id\") or \"\")\n    checks = {\n        \"benchmark_schema\": benchmark_manifest.get(\"schema\") == SCHEMA,\n        \"benchmark_source_disjoint\": bool(benchmark_manifest.get(\"source_disjoint\")),\n        \"baseline_contract_id_matches\": str(baseline.get(\"force_comparison_contract_id\") or \"\") == expected_contract,\n        \"baseline_metric_contract_matches\": baseline.get(\"metric_contract\") == METRIC_CONTRACT,\n        \"baseline_source_disjoint\": bool(baseline.get(\"source_disjoint\")),\n        \"baseline_force_units\": baseline.get(\"force_units\") == \"eV/angstrom\",\n        \"baseline_has_force_cosine\": isinstance(baseline.get(\"force_cosine\"), (int, float)),\n        \"baseline_has_force_mae\": isinstance(baseline.get(\"force_mae\"), (int, float)),\n        \"baseline_has_source_profile_metrics\": isinstance(baseline.get(\"source_profile_metrics\"), Mapping),\n    }\n    return {\n        \"schema\": \"nexamat.v27_force_comparison_baseline_validation.v1\",\n        \"passed\": all(checks.values()),\n        \"checks\": checks,\n        \"expected_contract_id\": expected_contract,\n        \"baseline_contract_id\": baseline.get(\"force_comparison_contract_id\"),\n        \"reason\": \"comparable\" if all(checks.values()) else \"historical_metric_not_proven_comparable\",\n    }",
+        "anchor_line": 237,
+        "encoding": "utf-8",
+        "symbol": "validate_v27_force_comparison_baseline",
+        "match_terms": [
+          "all",
+          "comparison",
+          "schema"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/runtime/contracts.py",
+        "blob": "756c296ce8e5099477104c01210f462603483d25",
+        "start_line": 161,
+        "end_line": 167,
+        "text": "    def validate_overlay_requirements(cls, value: str | None) -> str | None:\n        if value is None:\n            return None\n        path = Path(value)\n        if path.is_absolute() or \"..\" in path.parts:\n            raise ValueError(\"image.overlay_requirements must be a repository-relative path\")\n        return value",
+        "anchor_line": 161,
+        "encoding": "utf-8",
+        "symbol": "ImageSpec.validate_overlay_requirements",
+        "match_terms": [
+          "requirement"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

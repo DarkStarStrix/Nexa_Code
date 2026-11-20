@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/artifacts.py\":167-234 (anchor 167, blob 7862392a94b32494eed09a354fdd75b8b0f795ea)\ndef create_artifact(\n    destination: Path,\n    producer: Callable[[Path], ArtifactMeta | tuple[ArtifactMeta, MutableMapping[str, object]]],\n    *,\n    metadata: ArtifactMeta | None = None,\n) -> ArtifactMeta:\n    \"\"\"Create an artifact by materialising it into a temporary directory.\n\n    Parameters\n    ----------\n    destination:\n        Final directory where the artifact should reside.\n    producer:\n        Callable that receives the temporary directory and writes all payload\n        files. It must either return an :class:`ArtifactMeta` instance or a\n        tuple ``(meta, extra_paths)`` where ``extra_paths`` is a mapping of\n        relative destination path -> ``Path`` objects that should be hard-linked\n        or copied into the artifact before finalisation.\n    metadata:\n        Optional pre-computed metadata. If provided, the producer may return\n        ``None`` to signal that this metadata should be used verbatim.\n\n    Returns\n    -------\n    ArtifactMeta\n        Metadata associated with the written artifact.\n    \"\"\"\n\n    final_dir = destination.resolve()\n    tmp_dir = _tmp_path(final_dir)\n    _ensure_removed(tmp_dir)\n    tmp_dir.mkdir(parents=True, exist_ok=True)\n\n    produced_meta: ArtifactMeta | None = metadata\n    try:\n        result = producer(tmp_dir)\n        extra_assets: MutableMapping[str, object] | None = None\n        if isinstance(result, tuple):\n            produced_meta, extra_assets = result\n            if extra_assets:\n                for rel_path, source in extra_assets.items():\n                    target = tmp_dir / rel_path\n                    target.parent.mkdir(parents=True, exist_ok=True)\n                    if isinstance(source, Path):\n                        shutil.copy2(source, target)\n                    elif isinstance(source, (bytes, bytearray)):\n                        target.write_bytes(source)  # pragma: no cover - rarely used\n                    else:\n                        raise ArtifactError(f\"Unsupported extra asset type for {rel_path}: {type(source)}\")\n        elif isinstance(result, ArtifactMeta):\n            produced_meta = result\n        elif result is None and metadata is not None:\n            produced_meta = metadata\n        else:\n            raise ArtifactError(\n                \"producer must return ArtifactMeta, (ArtifactMeta, extra_assets) or None when metadata is provided\"\n            )\n    except Exception:\n        _ensure_removed(tmp_dir)\n        raise\n\n    if produced_meta is None:\n        raise ArtifactError(\"artifact metadata was not provided by producer and no metadata argument supplied\")\n\n    produced_meta = _augment_meta(produced_meta)\n    _write_meta(tmp_dir / META_FILENAME, produced_meta)\n    _finalise(tmp_dir, final_dir)\n    return produced_meta"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/artifacts.py",
+        "blob": "7862392a94b32494eed09a354fdd75b8b0f795ea",
+        "start_line": 167,
+        "end_line": 234,
+        "text": "def create_artifact(\n    destination: Path,\n    producer: Callable[[Path], ArtifactMeta | tuple[ArtifactMeta, MutableMapping[str, object]]],\n    *,\n    metadata: ArtifactMeta | None = None,\n) -> ArtifactMeta:\n    \"\"\"Create an artifact by materialising it into a temporary directory.\n\n    Parameters\n    ----------\n    destination:\n        Final directory where the artifact should reside.\n    producer:\n        Callable that receives the temporary directory and writes all payload\n        files. It must either return an :class:`ArtifactMeta` instance or a\n        tuple ``(meta, extra_paths)`` where ``extra_paths`` is a mapping of\n        relative destination path -> ``Path`` objects that should be hard-linked\n        or copied into the artifact before finalisation.\n    metadata:\n        Optional pre-computed metadata. If provided, the producer may return\n        ``None`` to signal that this metadata should be used verbatim.\n\n    Returns\n    -------\n    ArtifactMeta\n        Metadata associated with the written artifact.\n    \"\"\"\n\n    final_dir = destination.resolve()\n    tmp_dir = _tmp_path(final_dir)\n    _ensure_removed(tmp_dir)\n    tmp_dir.mkdir(parents=True, exist_ok=True)\n\n    produced_meta: ArtifactMeta | None = metadata\n    try:\n        result = producer(tmp_dir)\n        extra_assets: MutableMapping[str, object] | None = None\n        if isinstance(result, tuple):\n            produced_meta, extra_assets = result\n            if extra_assets:\n                for rel_path, source in extra_assets.items():\n                    target = tmp_dir / rel_path\n                    target.parent.mkdir(parents=True, exist_ok=True)\n                    if isinstance(source, Path):\n                        shutil.copy2(source, target)\n                    elif isinstance(source, (bytes, bytearray)):\n                        target.write_bytes(source)  # pragma: no cover - rarely used\n                    else:\n                        raise ArtifactError(f\"Unsupported extra asset type for {rel_path}: {type(source)}\")\n        elif isinstance(result, ArtifactMeta):\n            produced_meta = result\n        elif result is None and metadata is not None:\n            produced_meta = metadata\n        else:\n            raise ArtifactError(\n                \"producer must return ArtifactMeta, (ArtifactMeta, extra_assets) or None when metadata is provided\"\n            )\n    except Exception:\n        _ensure_removed(tmp_dir)\n        raise\n\n    if produced_meta is None:\n        raise ArtifactError(\"artifact metadata was not provided by producer and no metadata argument supplied\")\n\n    produced_meta = _augment_meta(produced_meta)\n    _write_meta(tmp_dir / META_FILENAME, produced_meta)\n    _finalise(tmp_dir, final_dir)\n    return produced_meta",
+        "anchor_line": 167,
+        "encoding": "utf-8",
+        "symbol": "create_artifact",
+        "match_terms": [
+          "artifact",
+          "core",
+          "create",
+          "nexa",
+          "py"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

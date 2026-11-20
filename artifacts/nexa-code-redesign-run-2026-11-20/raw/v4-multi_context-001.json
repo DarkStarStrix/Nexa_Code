@@ -1,0 +1,112 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/retry.py\":66-74 (anchor 66, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\ndef _compute_delay(policy: RetryPolicy, attempt: int, retry_after: Optional[float] = None) -> float:\n    \"\"\"Compute exponential backoff delay with optional jitter.\"\"\"\n    delay = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)\n    if retry_after is not None:\n        delay = max(delay, retry_after)\n    if policy.jitter:\n        jitter_amount = delay * policy.jitter\n        delay = delay - jitter_amount + random.uniform(0, jitter_amount * 2)\n    return float(max(delay, 0.0))\nimplementation \"nexa_compute/core/retry.py\":46-54 (anchor 46, blob cab4394399042c2dcbcb6cf7aa3a56c4a8c40084)\n    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")\nimplementation \"nexa_compute/workflows/control_plane.py\":103-152 (anchor 103, blob e76e14882428043ef6a13ecd17ac2d08e9e01994)\ndef evaluate_policy(project: ProjectManifest, task: TaskSpec, *, target: str) -> PolicyDecision:\n    privileged = (\n        target != \"local\"\n        or task.resources.gpus > 0\n        or task.resources.network\n        or task.budget.max_estimated_cost is not None\n    )\n    if not privileged and task.policy is None:\n        return PolicyDecision()\n    if task.policy is None:\n        raise ValueError(f\"task {task.name!r} is privileged and requires an explicit policy\")\n    policy = _policy(project, task.policy)\n    if target != \"local\" and not policy.allow_remote:\n        raise ValueError(f\"policy {policy.name!r} does not allow remote execution\")\n    if task.resources.gpus and not policy.allow_gpu:\n        raise ValueError(f\"policy {policy.name!r} does not allow GPU execution\")\n    if task.resources.network and not policy.allow_network:\n        raise ValueError(f\"policy {policy.name!r} does not allow network access\")\n    if policy.allowed_executors and task.executor not in policy.allowed_executors:\n        raise ValueError(f\"policy {policy.name!r} does not allow executor {task.executor.value!r}\")\n    if policy.allowed_image_roles and task.image_role not in policy.allowed_image_roles:\n        raise ValueError(f\"policy {policy.name!r} does not allow image role {task.image_role!r}\")\n    limits = policy.limits\n    requested_memory = memory_bytes(task.resources.memory)\n    if task.resources.gpus > limits.max_gpus or task.resources.cpu > limits.max_cpu:\n        raise ValueError(f\"task {task.name!r} exceeds policy resource limits\")\n    if limits.max_memory_bytes is not None and (requested_memory or 0) > limits.max_memory_bytes:\n        raise ValueError(f\"task {task.name!r} exceeds policy memory limit\")\n    if limits.max_walltime_seconds is not None and (task.resources.walltime_seconds or 0) > limits.max_walltime_seconds:\n        raise ValueError(f\"task {task.name!r} exceeds policy wall-time limit\")\n    if task.retry.max_attempts > limits.max_retries:\n        raise ValueError(f\"task {task.name!r} exceeds policy retry limit\")\n    card = _rate_card(project)\n    if task.budget.max_estimated_cost is not None and card is None:\n        raise ValueError(\"a budgeted task requires project.default_rate_card\")\n    estimated = estimate_cost(task, card) if task.budget.max_estimated_cost is not None and card is not None else None\n    maximum = (\n        min(value for value in (task.budget.max_estimated_cost, limits.max_estimated_cost) if value is not None)\n        if any(value is not None for value in (task.budget.max_estimated_cost, limits.max_estimated_cost))\n        else None\n    )\n    if maximum is not None and estimated is not None and estimated > maximum:\n        raise ValueError(f\"task {task.name!r} estimated cost {estimated} exceeds budget {maximum}\")\n    return PolicyDecision(\n        policy_name=policy.name,\n        policy_digest=_digest(policy),\n        rate_card_name=card.name if card else None,\n        rate_card_digest=_digest(card) if card else None,\n        estimated_cost=estimated,\n    )\nimplementation \"nexa_data/materials/metastability_teacher_v2.py\":268-298 (anchor 268, blob b5e7267f990dfa0bec219d5afd70805818165a56)\ndef _validate_policy(\n    *,\n    targets: Mapping[str, int],\n    profile_floors: Mapping[str, int],\n    scaling_levels: Sequence[ScalingLevel],\n    profiles: Sequence[str],\n    maximum_atoms: int,\n    minimum_trajectory_source_families: int,\n    quota_tolerance: float,\n) -> None:\n    if set(targets) != set(SURFACES) or any(int(targets[name]) <= 0 for name in SURFACES):\n        raise ValueError(f\"targets must contain positive counts for {SURFACES}\")\n    if set(profile_floors) != set(SURFACES) or any(int(profile_floors[name]) < 0 for name in SURFACES):\n        raise ValueError(f\"profile_floors must contain nonnegative counts for {SURFACES}\")\n    if not profiles:\n        raise ValueError(\"at least one required profile is required\")\n    if maximum_atoms <= 0:\n        raise ValueError(\"maximum_atoms must be positive\")\n    if minimum_trajectory_source_families <= 0:\n        raise ValueError(\"minimum_trajectory_source_families must be positive\")\n    if not 0.0 <= quota_tolerance <= 0.25:\n        raise ValueError(\"quota_tolerance must be in [0, 0.25]\")\n    previous = {surface: 0 for surface in SURFACES}\n    for level in scaling_levels:\n        for surface, count in level.targets().items():\n            if count < previous[surface] or count > int(targets[surface]):\n                raise ValueError(\"scaling levels must be nested and cannot exceed full targets\")\n            previous[surface] = count\n    for surface in SURFACES:\n        if int(targets[surface]) // len(profiles) < int(profile_floors[surface]):\n            raise ValueError(f\"{surface} target cannot satisfy its per-profile floor\")"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 66,
+        "end_line": 74,
+        "text": "def _compute_delay(policy: RetryPolicy, attempt: int, retry_after: Optional[float] = None) -> float:\n    \"\"\"Compute exponential backoff delay with optional jitter.\"\"\"\n    delay = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)\n    if retry_after is not None:\n        delay = max(delay, retry_after)\n    if policy.jitter:\n        jitter_amount = delay * policy.jitter\n        delay = delay - jitter_amount + random.uniform(0, jitter_amount * 2)\n    return float(max(delay, 0.0))",
+        "anchor_line": 66,
+        "encoding": "utf-8",
+        "symbol": "_compute_delay",
+        "match_terms": [
+          "delay",
+          "jitter",
+          "policy",
+          "retry"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/retry.py",
+        "blob": "cab4394399042c2dcbcb6cf7aa3a56c4a8c40084",
+        "start_line": 46,
+        "end_line": 54,
+        "text": "    def __post_init__(self) -> None:\n        if self.max_attempts < 1:\n            raise ValueError(\"max_attempts must be >= 1\")\n        if self.base_delay <= 0:\n            raise ValueError(\"base_delay must be > 0\")\n        if self.max_delay < self.base_delay:\n            self.max_delay = self.base_delay\n        if not 0 <= self.jitter <= 1:\n            raise ValueError(\"jitter must be between 0 and 1\")",
+        "anchor_line": 46,
+        "encoding": "utf-8",
+        "symbol": "RetryPolicy.__post_init__",
+        "match_terms": [
+          "delay",
+          "jitter",
+          "policy",
+          "retry"
+        ],
+        "operations": [
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/workflows/control_plane.py",
+        "blob": "e76e14882428043ef6a13ecd17ac2d08e9e01994",
+        "start_line": 103,
+        "end_line": 152,
+        "text": "def evaluate_policy(project: ProjectManifest, task: TaskSpec, *, target: str) -> PolicyDecision:\n    privileged = (\n        target != \"local\"\n        or task.resources.gpus > 0\n        or task.resources.network\n        or task.budget.max_estimated_cost is not None\n    )\n    if not privileged and task.policy is None:\n        return PolicyDecision()\n    if task.policy is None:\n        raise ValueError(f\"task {task.name!r} is privileged and requires an explicit policy\")\n    policy = _policy(project, task.policy)\n    if target != \"local\" and not policy.allow_remote:\n        raise ValueError(f\"policy {policy.name!r} does not allow remote execution\")\n    if task.resources.gpus and not policy.allow_gpu:\n        raise ValueError(f\"policy {policy.name!r} does not allow GPU execution\")\n    if task.resources.network and not policy.allow_network:\n        raise ValueError(f\"policy {policy.name!r} does not allow network access\")\n    if policy.allowed_executors and task.executor not in policy.allowed_executors:\n        raise ValueError(f\"policy {policy.name!r} does not allow executor {task.executor.value!r}\")\n    if policy.allowed_image_roles and task.image_role not in policy.allowed_image_roles:\n        raise ValueError(f\"policy {policy.name!r} does not allow image role {task.image_role!r}\")\n    limits = policy.limits\n    requested_memory = memory_bytes(task.resources.memory)\n    if task.resources.gpus > limits.max_gpus or task.resources.cpu > limits.max_cpu:\n        raise ValueError(f\"task {task.name!r} exceeds policy resource limits\")\n    if limits.max_memory_bytes is not None and (requested_memory or 0) > limits.max_memory_bytes:\n        raise ValueError(f\"task {task.name!r} exceeds policy memory limit\")\n    if limits.max_walltime_seconds is not None and (task.resources.walltime_seconds or 0) > limits.max_walltime_seconds:\n        raise ValueError(f\"task {task.name!r} exceeds policy wall-time limit\")\n    if task.retry.max_attempts > limits.max_retries:\n        raise ValueError(f\"task {task.name!r} exceeds policy retry limit\")\n    card = _rate_card(project)\n    if task.budget.max_estimated_cost is not None and card is None:\n        raise ValueError(\"a budgeted task requires project.default_rate_card\")\n    estimated = estimate_cost(task, card) if task.budget.max_estimated_cost is not None and card is not None else None\n    maximum = (\n        min(value for value in (task.budget.max_estimated_cost, limits.max_estimated_cost) if value is not None)\n        if any(value is not None for value in (task.budget.max_estimated_cost, limits.max_estimated_cost))\n        else None\n    )\n    if maximum is not None and estimated is not None and estimated > maximum:\n        raise ValueError(f\"task {task.name!r} estimated cost {estimated} exceeds budget {maximum}\")\n    return PolicyDecision(\n        policy_name=policy.name,\n        policy_digest=_digest(policy),\n        rate_card_name=card.name if card else None,\n        rate_card_digest=_digest(card) if card else None,\n        estimated_cost=estimated,\n    )",
+        "anchor_line": 103,
+        "encoding": "utf-8",
+        "symbol": "evaluate_policy",
+        "match_terms": [
+          "policy",
+          "retry"
+        ],
+        "operations": [
+          "compute",
+          "validate"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/metastability_teacher_v2.py",
+        "blob": "b5e7267f990dfa0bec219d5afd70805818165a56",
+        "start_line": 268,
+        "end_line": 298,
+        "text": "def _validate_policy(\n    *,\n    targets: Mapping[str, int],\n    profile_floors: Mapping[str, int],\n    scaling_levels: Sequence[ScalingLevel],\n    profiles: Sequence[str],\n    maximum_atoms: int,\n    minimum_trajectory_source_families: int,\n    quota_tolerance: float,\n) -> None:\n    if set(targets) != set(SURFACES) or any(int(targets[name]) <= 0 for name in SURFACES):\n        raise ValueError(f\"targets must contain positive counts for {SURFACES}\")\n    if set(profile_floors) != set(SURFACES) or any(int(profile_floors[name]) < 0 for name in SURFACES):\n        raise ValueError(f\"profile_floors must contain nonnegative counts for {SURFACES}\")\n    if not profiles:\n        raise ValueError(\"at least one required profile is required\")\n    if maximum_atoms <= 0:\n        raise ValueError(\"maximum_atoms must be positive\")\n    if minimum_trajectory_source_families <= 0:\n        raise ValueError(\"minimum_trajectory_source_families must be positive\")\n    if not 0.0 <= quota_tolerance <= 0.25:\n        raise ValueError(\"quota_tolerance must be in [0, 0.25]\")\n    previous = {surface: 0 for surface in SURFACES}\n    for level in scaling_levels:\n        for surface, count in level.targets().items():\n            if count < previous[surface] or count > int(targets[surface]):\n                raise ValueError(\"scaling levels must be nested and cannot exceed full targets\")\n            previous[surface] = count\n    for surface in SURFACES:\n        if int(targets[surface]) // len(profiles) < int(profile_floors[surface]):\n            raise ValueError(f\"{surface} target cannot satisfy its per-profile floor\")",
+        "anchor_line": 268,
+        "encoding": "utf-8",
+        "symbol": "_validate_policy",
+        "match_terms": [
+          "policy"
+        ],
+        "operations": [
+          "compute",
+          "validate"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute",
+      "validate"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_train/materials/backend.py\":4070-4078 (anchor 4070, blob ddafbfa51c78873a258808467394d8282c8c3415)\ndef _force_source_ids(batch: Any, *, torch: Any) -> tuple[Any, list[str]]:\n    source_keys = [_record_source_key(name, shard) for name, shard in _batch_source_pairs(batch)]\n    record_count = int(batch.atomic_numbers.shape[0])\n    if len(source_keys) < record_count:\n        source_keys.extend([\"unknown\"] * (record_count - len(source_keys)))\n    source_keys = source_keys[:record_count]\n    source_index = {key: index for index, key in enumerate(sorted(set(source_keys)))}\n    ids = [source_index.get(key, 0) for key in source_keys]\n    return torch.as_tensor(ids, dtype=torch.long, device=batch.force_mask.device), source_keys\nimplementation \"nexa_models/adapters/materials/model.py\":1679-1692 (anchor 1679, blob 55f1b912248460475e57d2a4aa7bb0a47549ce85)\ndef _source_condition_ids(batch: Any, *, buckets: int, torch: Any, device: Any) -> Any:\n    metadata = getattr(batch, \"metadata\", {}) or {}\n    source_names = list(metadata.get(\"source_name\", []))\n    source_shards = list(metadata.get(\"source_shard\", []))\n    compatibility = list(metadata.get(\"compatibility_class\", []))\n    batch_size = int(batch.atomic_numbers.shape[0])\n    values: list[int] = []\n    for index in range(batch_size):\n        source_name = source_names[index] if index < len(source_names) else \"unknown\"\n        source_shard = source_shards[index] if index < len(source_shards) else \"unknown\"\n        compat = compatibility[index] if index < len(compatibility) else \"unknown\"\n        key = f\"{source_name or 'unknown'}:{_source_group_from_shard(source_shard)}:{compat or 'unknown'}\"\n        values.append(_stable_bucket(key, buckets))\n    return torch.as_tensor(values, dtype=torch.long, device=device)\nimplementation \"nexa_compute/clients/openrouter.py\":59-67 (anchor 59, blob 81a12ebfa50097ad61616fd50cea88bd69654723)\n    def resolved_api_key(self) -> str:\n        \"\"\"Resolve API key, falling back to environment variable.\"\"\"\n\n        if self.api_key:\n            return self.api_key\n        env_key = os.getenv(\"OPENROUTER_API_KEY\")\n        if not env_key:\n            raise EnvironmentError(\"OPENROUTER_API_KEY is not set. Export it or pass api_key to OpenRouterConfig.\")\n        return env_key\nimplementation \"nexa_compute/research/core/report.py\":118-130 (anchor 118, blob 3df88b5900a999d29ba99d5800793f2a1dbb6f63)\n    def _referenced_source_ids(self) -> set[str]:\n        source_ids: set[str] = set()\n        for section in self.sections:\n            section_text = \"\\n\".join(\n                [\n                    section.body,\n                    section.research.latest_summary,\n                    \" \".join(section.review.supporting_source_ids),\n                ]\n            )\n            source_ids.update(_SOURCE_ID_RE.findall(section_text))\n            source_ids.update(source_id for source_id in section.review.supporting_source_ids if source_id)\n        return source_ids"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_train/materials/backend.py",
+        "blob": "ddafbfa51c78873a258808467394d8282c8c3415",
+        "start_line": 4070,
+        "end_line": 4078,
+        "text": "def _force_source_ids(batch: Any, *, torch: Any) -> tuple[Any, list[str]]:\n    source_keys = [_record_source_key(name, shard) for name, shard in _batch_source_pairs(batch)]\n    record_count = int(batch.atomic_numbers.shape[0])\n    if len(source_keys) < record_count:\n        source_keys.extend([\"unknown\"] * (record_count - len(source_keys)))\n    source_keys = source_keys[:record_count]\n    source_index = {key: index for index, key in enumerate(sorted(set(source_keys)))}\n    ids = [source_index.get(key, 0) for key in source_keys]\n    return torch.as_tensor(ids, dtype=torch.long, device=batch.force_mask.device), source_keys",
+        "anchor_line": 4070,
+        "encoding": "utf-8",
+        "symbol": "_force_source_ids",
+        "match_terms": [
+          "ids",
+          "key"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_models/adapters/materials/model.py",
+        "blob": "55f1b912248460475e57d2a4aa7bb0a47549ce85",
+        "start_line": 1679,
+        "end_line": 1692,
+        "text": "def _source_condition_ids(batch: Any, *, buckets: int, torch: Any, device: Any) -> Any:\n    metadata = getattr(batch, \"metadata\", {}) or {}\n    source_names = list(metadata.get(\"source_name\", []))\n    source_shards = list(metadata.get(\"source_shard\", []))\n    compatibility = list(metadata.get(\"compatibility_class\", []))\n    batch_size = int(batch.atomic_numbers.shape[0])\n    values: list[int] = []\n    for index in range(batch_size):\n        source_name = source_names[index] if index < len(source_names) else \"unknown\"\n        source_shard = source_shards[index] if index < len(source_shards) else \"unknown\"\n        compat = compatibility[index] if index < len(compatibility) else \"unknown\"\n        key = f\"{source_name or 'unknown'}:{_source_group_from_shard(source_shard)}:{compat or 'unknown'}\"\n        values.append(_stable_bucket(key, buckets))\n    return torch.as_tensor(values, dtype=torch.long, device=device)",
+        "anchor_line": 1679,
+        "encoding": "utf-8",
+        "symbol": "_source_condition_ids",
+        "match_terms": [
+          "ids",
+          "key"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/clients/openrouter.py",
+        "blob": "81a12ebfa50097ad61616fd50cea88bd69654723",
+        "start_line": 59,
+        "end_line": 67,
+        "text": "    def resolved_api_key(self) -> str:\n        \"\"\"Resolve API key, falling back to environment variable.\"\"\"\n\n        if self.api_key:\n            return self.api_key\n        env_key = os.getenv(\"OPENROUTER_API_KEY\")\n        if not env_key:\n            raise EnvironmentError(\"OPENROUTER_API_KEY is not set. Export it or pass api_key to OpenRouterConfig.\")\n        return env_key",
+        "anchor_line": 59,
+        "encoding": "utf-8",
+        "symbol": "OpenRouterConfig.resolved_api_key",
+        "match_terms": [
+          "key"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/research/core/report.py",
+        "blob": "3df88b5900a999d29ba99d5800793f2a1dbb6f63",
+        "start_line": 118,
+        "end_line": 130,
+        "text": "    def _referenced_source_ids(self) -> set[str]:\n        source_ids: set[str] = set()\n        for section in self.sections:\n            section_text = \"\\n\".join(\n                [\n                    section.body,\n                    section.research.latest_summary,\n                    \" \".join(section.review.supporting_source_ids),\n                ]\n            )\n            source_ids.update(_SOURCE_ID_RE.findall(section_text))\n            source_ids.update(source_id for source_id in section.review.supporting_source_ids if source_id)\n        return source_ids",
+        "anchor_line": 118,
+        "encoding": "utf-8",
+        "symbol": "ResearchReport._referenced_source_ids",
+        "match_terms": [
+          "ids"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

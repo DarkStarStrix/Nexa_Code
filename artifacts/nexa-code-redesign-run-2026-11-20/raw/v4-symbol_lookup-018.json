@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/compare.py\":29-53 (anchor 29, blob 09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3)\ndef compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:\n    reasons: list[str] = []\n    if len(results) < 2:\n        return Comparison(\n            spec, \"insufficient_evidence\", (\"at least two results are required\",), tuple(r.result_id for r in results)\n        )\n    if not spec.required_protocol:\n        reasons.append(\"comparison requires required_protocol\")\n    if not spec.required_population:\n        reasons.append(\"comparison requires required_population\")\n    if spec.paired and not spec.metadata.get(\"pairing_key\"):\n        reasons.append(\"paired comparison requires pairing_key\")\n    for result in results:\n        if result.status != \"sealed\":\n            reasons.append(f\"{result.result_id} is not sealed\")\n        if spec.required_protocol and result.protocol_id != spec.required_protocol:\n            reasons.append(f\"{result.result_id} has a different protocol\")\n        if spec.required_population and result.population_id != spec.required_population:\n            reasons.append(f\"{result.result_id} has a different population\")\n        missing = set(spec.required_metrics) - set(result.estimates)\n        if missing:\n            reasons.append(f\"{result.result_id} is missing metrics: {sorted(missing)}\")\n    return Comparison(\n        spec, \"eligible\" if not reasons else \"incompatible\", tuple(reasons), tuple(r.result_id for r in results)\n    )"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/compare.py",
+        "blob": "09ec42728ff95d62e5337dbc38e26d3c2ab8ebe3",
+        "start_line": 29,
+        "end_line": 53,
+        "text": "def compare(spec: ComparisonSpec, results: Sequence[EvaluationResult]) -> Comparison:\n    reasons: list[str] = []\n    if len(results) < 2:\n        return Comparison(\n            spec, \"insufficient_evidence\", (\"at least two results are required\",), tuple(r.result_id for r in results)\n        )\n    if not spec.required_protocol:\n        reasons.append(\"comparison requires required_protocol\")\n    if not spec.required_population:\n        reasons.append(\"comparison requires required_population\")\n    if spec.paired and not spec.metadata.get(\"pairing_key\"):\n        reasons.append(\"paired comparison requires pairing_key\")\n    for result in results:\n        if result.status != \"sealed\":\n            reasons.append(f\"{result.result_id} is not sealed\")\n        if spec.required_protocol and result.protocol_id != spec.required_protocol:\n            reasons.append(f\"{result.result_id} has a different protocol\")\n        if spec.required_population and result.population_id != spec.required_population:\n            reasons.append(f\"{result.result_id} has a different population\")\n        missing = set(spec.required_metrics) - set(result.estimates)\n        if missing:\n            reasons.append(f\"{result.result_id} is missing metrics: {sorted(missing)}\")\n    return Comparison(\n        spec, \"eligible\" if not reasons else \"incompatible\", tuple(reasons), tuple(r.result_id for r in results)\n    )",
+        "anchor_line": 29,
+        "encoding": "utf-8",
+        "symbol": "compare",
+        "match_terms": [
+          "comparison",
+          "metric",
+          "paired",
+          "population",
+          "protocol"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

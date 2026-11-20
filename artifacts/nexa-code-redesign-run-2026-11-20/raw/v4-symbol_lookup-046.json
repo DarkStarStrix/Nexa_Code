@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/research/services/exa_client.py\":37-38 (anchor 37, blob 604d32a074152422f9c0f3c474851881c87cfdeb)\ndef _collapse_whitespace(text: str) -> str:\n    return _WHITESPACE_RE.sub(\" \", text).strip()\nimplementation \"nexa_data/materials/supervised_collapse.py\":136-166 (anchor 136, blob 91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633)\ndef collapse_supervised_dataset(\n    *,\n    source_dataset_root: Path,\n    output_root: Path,\n    dataset_version: str = \"v0\",\n    supervised_only: bool = True,\n    include_splits: tuple[str, ...] = (\n        \"train\",\n        \"val_id\",\n        \"test_id\",\n        \"test_ood_composition\",\n        \"test_ood_element\",\n        \"test_wbm_holdout\",\n    ),\n    split_weights: dict[str, float] | None = None,\n    max_rows_per_shard: int = 10_000_000,\n    read_batch_size: int = 131_072,\n    progress: bool = False,\n) -> dict[str, Any]:\n    \"\"\"Write a clean Nexa_Mat v1 train/val/test view.\"\"\"\n    return collapse_supervised_datasets(\n        source_dataset_roots=[source_dataset_root],\n        output_root=output_root,\n        dataset_version=dataset_version,\n        supervised_only=supervised_only,\n        include_splits=include_splits,\n        split_weights=split_weights,\n        max_rows_per_shard=max_rows_per_shard,\n        read_batch_size=read_batch_size,\n        progress=progress,\n    )\nimplementation \"nexa_data/distill/to_sft.py\":49-64 (anchor 49, blob c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a)\ndef build_input_text(\n    row: pd.Series,\n    *,\n    prompt_column: str,\n    context_column: str,\n    task_type_column: str,\n) -> str:\n    \"\"\"Compose the input text for SFT.\"\"\"\n\n    prompt = normalize_whitespace(str(row.get(prompt_column, \"\")))\n    if prompt:\n        return prompt\n\n    context = normalize_whitespace(str(row.get(context_column, \"\")))\n    task_type = row.get(task_type_column, \"\").upper()\n    return f\"[TASK: {task_type}]\\n{context}\" if context else context\nimplementation \"nexa_data/distill/utils/texttools.py\":41-74 (anchor 41, blob 7962846f4e64669b10bc9207bb1fa749ceefc700)\ndef chunk_text(\n    text: str,\n    *,\n    max_tokens: int,\n    overlap_tokens: int = 0,\n    model: str = DEFAULT_MODEL,\n) -> List[str]:\n    \"\"\"Split ``text`` into approximate token chunks for teacher prompts.\"\"\"\n\n    if max_tokens <= 0:\n        raise ValueError(\"max_tokens must be positive\")\n    if overlap_tokens < 0:\n        raise ValueError(\"overlap_tokens must be non-negative\")\n\n    normalized = normalize_whitespace(text)\n    if not normalized:\n        return []\n\n    if tiktoken is None:\n        approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR\n        stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)\n        return [normalized[i : i + approx_chunk_chars] for i in range(0, len(normalized), stride)]\n\n    encoding = tiktoken.get_encoding(\"cl100k_base\")\n    tokens = encoding.encode(normalized)\n    chunks: List[str] = []\n    start = 0\n    stride = max(1, max_tokens - overlap_tokens)\n    while start < len(tokens):\n        end = min(len(tokens), start + max_tokens)\n        chunk = encoding.decode(tokens[start:end])\n        chunks.append(chunk)\n        start += stride\n    return chunks"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/research/services/exa_client.py",
+        "blob": "604d32a074152422f9c0f3c474851881c87cfdeb",
+        "start_line": 37,
+        "end_line": 38,
+        "text": "def _collapse_whitespace(text: str) -> str:\n    return _WHITESPACE_RE.sub(\" \", text).strip()",
+        "anchor_line": 37,
+        "encoding": "utf-8",
+        "symbol": "_collapse_whitespace",
+        "match_terms": [
+          "collapse",
+          "text",
+          "whitespace"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/materials/supervised_collapse.py",
+        "blob": "91fd0bcf33eb32e1b413f6a26d2ce3d02b75f633",
+        "start_line": 136,
+        "end_line": 166,
+        "text": "def collapse_supervised_dataset(\n    *,\n    source_dataset_root: Path,\n    output_root: Path,\n    dataset_version: str = \"v0\",\n    supervised_only: bool = True,\n    include_splits: tuple[str, ...] = (\n        \"train\",\n        \"val_id\",\n        \"test_id\",\n        \"test_ood_composition\",\n        \"test_ood_element\",\n        \"test_wbm_holdout\",\n    ),\n    split_weights: dict[str, float] | None = None,\n    max_rows_per_shard: int = 10_000_000,\n    read_batch_size: int = 131_072,\n    progress: bool = False,\n) -> dict[str, Any]:\n    \"\"\"Write a clean Nexa_Mat v1 train/val/test view.\"\"\"\n    return collapse_supervised_datasets(\n        source_dataset_roots=[source_dataset_root],\n        output_root=output_root,\n        dataset_version=dataset_version,\n        supervised_only=supervised_only,\n        include_splits=include_splits,\n        split_weights=split_weights,\n        max_rows_per_shard=max_rows_per_shard,\n        read_batch_size=read_batch_size,\n        progress=progress,\n    )",
+        "anchor_line": 136,
+        "encoding": "utf-8",
+        "symbol": "collapse_supervised_dataset",
+        "match_terms": [
+          "collapse"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/to_sft.py",
+        "blob": "c62bcb2fe8eb8c1ae1682cf4d8e0f239e9b3c36a",
+        "start_line": 49,
+        "end_line": 64,
+        "text": "def build_input_text(\n    row: pd.Series,\n    *,\n    prompt_column: str,\n    context_column: str,\n    task_type_column: str,\n) -> str:\n    \"\"\"Compose the input text for SFT.\"\"\"\n\n    prompt = normalize_whitespace(str(row.get(prompt_column, \"\")))\n    if prompt:\n        return prompt\n\n    context = normalize_whitespace(str(row.get(context_column, \"\")))\n    task_type = row.get(task_type_column, \"\").upper()\n    return f\"[TASK: {task_type}]\\n{context}\" if context else context",
+        "anchor_line": 49,
+        "encoding": "utf-8",
+        "symbol": "build_input_text",
+        "match_terms": [
+          "text",
+          "whitespace"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/distill/utils/texttools.py",
+        "blob": "7962846f4e64669b10bc9207bb1fa749ceefc700",
+        "start_line": 41,
+        "end_line": 74,
+        "text": "def chunk_text(\n    text: str,\n    *,\n    max_tokens: int,\n    overlap_tokens: int = 0,\n    model: str = DEFAULT_MODEL,\n) -> List[str]:\n    \"\"\"Split ``text`` into approximate token chunks for teacher prompts.\"\"\"\n\n    if max_tokens <= 0:\n        raise ValueError(\"max_tokens must be positive\")\n    if overlap_tokens < 0:\n        raise ValueError(\"overlap_tokens must be non-negative\")\n\n    normalized = normalize_whitespace(text)\n    if not normalized:\n        return []\n\n    if tiktoken is None:\n        approx_chunk_chars = max_tokens * TOKEN_FALLBACK_DIVISOR\n        stride = max(1, approx_chunk_chars - overlap_tokens * TOKEN_FALLBACK_DIVISOR)\n        return [normalized[i : i + approx_chunk_chars] for i in range(0, len(normalized), stride)]\n\n    encoding = tiktoken.get_encoding(\"cl100k_base\")\n    tokens = encoding.encode(normalized)\n    chunks: List[str] = []\n    start = 0\n    stride = max(1, max_tokens - overlap_tokens)\n    while start < len(tokens):\n        end = min(len(tokens), start + max_tokens)\n        chunk = encoding.decode(tokens[start:end])\n        chunks.append(chunk)\n        start += stride\n    return chunks",
+        "anchor_line": 41,
+        "encoding": "utf-8",
+        "symbol": "chunk_text",
+        "match_terms": [
+          "text",
+          "whitespace"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

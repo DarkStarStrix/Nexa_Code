@@ -1,0 +1,103 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_compute/core/classification_metrics.py\":44-47 (anchor 44, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\ndef rmse(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.squeeze().detach().cpu().numpy()\n    y_true = targets.squeeze().detach().cpu().numpy()\n    return float(sk_metrics.mean_squared_error(y_true, preds) ** 0.5)\nimplementation \"nexa_evals/llm/generate.py\":26-30 (anchor 26, blob dd4d0f2d6cf4555e9e3ef8671788a1df97fa1ae9)\ndef generate_predictions(\n    config_path: Path,\n    checkpoint: Optional[Path] = None,\n) -> Tuple[List[List[float]], List[int]]:\n    return _generate_predictions(config_path, checkpoint)\nimplementation \"nexa_inference/materials/controller_generate.py\":233-297 (anchor 233, blob d06455bd772a645ada18c11649644882d723c4ed)\ndef _generate_predictions(\n    rows: list[dict[str, Any]],\n    *,\n    model_id: str,\n    model_subfolder: str,\n    model_revision: str,\n    device: str,\n    precision: str,\n    max_new_tokens: int,\n    temperature: float,\n    top_p: float,\n) -> list[dict[str, Any]]:\n    import torch\n    from transformers import AutoModelForCausalLM, AutoTokenizer\n\n    token = os.getenv(\"HF_TOKEN\") or os.getenv(\"HUGGINGFACE_TOKEN\") or os.getenv(\"HUGGINGFACE_HUB_TOKEN\")\n    dtype = {\n        \"auto\": \"auto\",\n        \"bf16\": torch.bfloat16,\n        \"fp16\": torch.float16,\n        \"fp32\": torch.float32,\n    }[precision]\n    model_ref_kwargs: dict[str, Any] = {\n        \"token\": token,\n        \"trust_remote_code\": should_trust_remote_code(model_id),\n    }\n    if model_subfolder:\n        model_ref_kwargs[\"subfolder\"] = model_subfolder\n    if model_revision:\n        model_ref_kwargs[\"revision\"] = model_revision\n    tokenizer = AutoTokenizer.from_pretrained(model_id, **model_ref_kwargs)\n    model_kwargs: dict[str, Any] = dict(model_ref_kwargs)\n    if device == \"auto\":\n        model_kwargs[\"device_map\"] = \"auto\"\n    if dtype != \"auto\":\n        model_kwargs[\"torch_dtype\"] = dtype\n    model = AutoModelForCausalLM.from_pretrained(model_id, **model_kwargs)\n    if device != \"auto\":\n        model.to(device)\n    model.eval()\n\n    predictions: list[dict[str, Any]] = []\n    for row in rows:\n        prompt = _prompt_from_row(row, tokenizer=tokenizer)\n        inputs = tokenizer(prompt, return_tensors=\"pt\")\n        inputs = {key: value.to(model.device) for key, value in inputs.items()}\n        with torch.no_grad():\n            output_ids = model.generate(\n                **inputs,\n                do_sample=temperature > 0.0,\n                temperature=max(temperature, 1e-6) if temperature > 0.0 else None,\n                top_p=top_p,\n                max_new_tokens=max_new_tokens,\n                pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,\n            )\n        new_tokens = output_ids[0, inputs[\"input_ids\"].shape[1] :]\n        prediction = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()\n        predictions.append(\n            {\n                \"record_id\": row[\"record_id\"],\n                \"prediction\": prediction,\n                \"generator\": f\"{model_id}/{model_subfolder}\".rstrip(\"/\") if model_subfolder else model_id,\n            }\n        )\n    return predictions\nimplementation \"nexa_train/adapters/nexa_mol/information_limit.py\":521-561 (anchor 521, blob b44569bd3bd229cecff2281194f2d57f7343e06b)\ndef finalize_saved_predictions(data_dir: Path, parent: Path, run_dir: Path) -> dict:\n    if (\n        parent / \"exit_code\"\n    ).read_text().strip() != \"1\" or \"Out of range float values are not JSON compliant: nan\" not in (\n        parent / \"workload.log\"\n    ).read_text():\n        raise ValueError(\"Recovery requires the exact preserved constant-correlation serialization failure\")\n    if (parent / \"result.json\").exists():\n        raise ValueError(\"A completed evaluation cannot be replaced\")\n    claim = json.loads((parent / \"evaluation_claim.json\").read_text())\n    for key, expected in claim[\"checkpoints\"].items():\n        if hashlib.sha256((parent / f\"development/{key}/best.pt\").read_bytes()).hexdigest() != expected:\n            raise ValueError(\"Frozen evaluation checkpoint changed\")\n    frame, _, _ = load_inputs(data_dir)\n    _, _, _, mean, std = fit_features(frame, numeric_columns=NUMERIC, categorical_columns=CATEGORICAL)\n    run_dir.mkdir(parents=True, exist_ok=True)\n    with (run_dir / \"analysis_recovery.json\").open(\"x\") as handle:\n        json.dump(\n            {\n                \"parent\": str(parent),\n                \"model_evaluations_added\": 0,\n                \"reason\": \"Undefined constant correlation serialized as NaN\",\n                \"prediction_sha256\": {\n                    name: hashlib.sha256((parent / f\"{name}_predictions.csv\").read_bytes()).hexdigest()\n                    for name in (\"original-test\", \"external\")\n                },\n            },\n            handle,\n            indent=2,\n        )\n    for name in (\"analysis_protocol.json\", \"evaluation_claim.json\", \"metrics_by_seed.csv\"):\n        shutil.copy2(parent / name, run_dir / name)\n    benchmarks = {}\n    for name in (\"original-test\", \"external\"):\n        saved = pd.read_csv(parent / f\"{name}_predictions.csv\")\n        actual = saved[[f\"actual/{t}\" for t in TARGETS]].to_numpy()\n        pred = {arm: saved[[f\"{arm}/{t}\" for t in TARGETS]].to_numpy() for arm in (*ARMS, \"training-mean\")}\n        if not np.isfinite(actual).all() or any(not np.isfinite(p).all() for p in pred.values()):\n            raise ValueError(\"Saved predictions must be finite\")\n        benchmarks[name] = (saved[[\"peptide_id\", \"serial\"]], actual, pred)\n    return summarize_predictions(run_dir, benchmarks, mean, std)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 44,
+        "end_line": 47,
+        "text": "def rmse(outputs: torch.Tensor, targets: torch.Tensor) -> float:\n    preds = outputs.squeeze().detach().cpu().numpy()\n    y_true = targets.squeeze().detach().cpu().numpy()\n    return float(sk_metrics.mean_squared_error(y_true, preds) ** 0.5)",
+        "anchor_line": 44,
+        "encoding": "utf-8",
+        "symbol": "rmse",
+        "match_terms": [
+          "classification",
+          "rmse"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/llm/generate.py",
+        "blob": "dd4d0f2d6cf4555e9e3ef8671788a1df97fa1ae9",
+        "start_line": 26,
+        "end_line": 30,
+        "text": "def generate_predictions(\n    config_path: Path,\n    checkpoint: Optional[Path] = None,\n) -> Tuple[List[List[float]], List[int]]:\n    return _generate_predictions(config_path, checkpoint)",
+        "anchor_line": 26,
+        "encoding": "utf-8",
+        "symbol": "generate_predictions",
+        "match_terms": [
+          "prediction"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_inference/materials/controller_generate.py",
+        "blob": "d06455bd772a645ada18c11649644882d723c4ed",
+        "start_line": 233,
+        "end_line": 297,
+        "text": "def _generate_predictions(\n    rows: list[dict[str, Any]],\n    *,\n    model_id: str,\n    model_subfolder: str,\n    model_revision: str,\n    device: str,\n    precision: str,\n    max_new_tokens: int,\n    temperature: float,\n    top_p: float,\n) -> list[dict[str, Any]]:\n    import torch\n    from transformers import AutoModelForCausalLM, AutoTokenizer\n\n    token = os.getenv(\"HF_TOKEN\") or os.getenv(\"HUGGINGFACE_TOKEN\") or os.getenv(\"HUGGINGFACE_HUB_TOKEN\")\n    dtype = {\n        \"auto\": \"auto\",\n        \"bf16\": torch.bfloat16,\n        \"fp16\": torch.float16,\n        \"fp32\": torch.float32,\n    }[precision]\n    model_ref_kwargs: dict[str, Any] = {\n        \"token\": token,\n        \"trust_remote_code\": should_trust_remote_code(model_id),\n    }\n    if model_subfolder:\n        model_ref_kwargs[\"subfolder\"] = model_subfolder\n    if model_revision:\n        model_ref_kwargs[\"revision\"] = model_revision\n    tokenizer = AutoTokenizer.from_pretrained(model_id, **model_ref_kwargs)\n    model_kwargs: dict[str, Any] = dict(model_ref_kwargs)\n    if device == \"auto\":\n        model_kwargs[\"device_map\"] = \"auto\"\n    if dtype != \"auto\":\n        model_kwargs[\"torch_dtype\"] = dtype\n    model = AutoModelForCausalLM.from_pretrained(model_id, **model_kwargs)\n    if device != \"auto\":\n        model.to(device)\n    model.eval()\n\n    predictions: list[dict[str, Any]] = []\n    for row in rows:\n        prompt = _prompt_from_row(row, tokenizer=tokenizer)\n        inputs = tokenizer(prompt, return_tensors=\"pt\")\n        inputs = {key: value.to(model.device) for key, value in inputs.items()}\n        with torch.no_grad():\n            output_ids = model.generate(\n                **inputs,\n                do_sample=temperature > 0.0,\n                temperature=max(temperature, 1e-6) if temperature > 0.0 else None,\n                top_p=top_p,\n                max_new_tokens=max_new_tokens,\n                pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,\n            )\n        new_tokens = output_ids[0, inputs[\"input_ids\"].shape[1] :]\n        prediction = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()\n        predictions.append(\n            {\n                \"record_id\": row[\"record_id\"],\n                \"prediction\": prediction,\n                \"generator\": f\"{model_id}/{model_subfolder}\".rstrip(\"/\") if model_subfolder else model_id,\n            }\n        )\n    return predictions",
+        "anchor_line": 233,
+        "encoding": "utf-8",
+        "symbol": "_generate_predictions",
+        "match_terms": [
+          "prediction"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/adapters/nexa_mol/information_limit.py",
+        "blob": "b44569bd3bd229cecff2281194f2d57f7343e06b",
+        "start_line": 521,
+        "end_line": 561,
+        "text": "def finalize_saved_predictions(data_dir: Path, parent: Path, run_dir: Path) -> dict:\n    if (\n        parent / \"exit_code\"\n    ).read_text().strip() != \"1\" or \"Out of range float values are not JSON compliant: nan\" not in (\n        parent / \"workload.log\"\n    ).read_text():\n        raise ValueError(\"Recovery requires the exact preserved constant-correlation serialization failure\")\n    if (parent / \"result.json\").exists():\n        raise ValueError(\"A completed evaluation cannot be replaced\")\n    claim = json.loads((parent / \"evaluation_claim.json\").read_text())\n    for key, expected in claim[\"checkpoints\"].items():\n        if hashlib.sha256((parent / f\"development/{key}/best.pt\").read_bytes()).hexdigest() != expected:\n            raise ValueError(\"Frozen evaluation checkpoint changed\")\n    frame, _, _ = load_inputs(data_dir)\n    _, _, _, mean, std = fit_features(frame, numeric_columns=NUMERIC, categorical_columns=CATEGORICAL)\n    run_dir.mkdir(parents=True, exist_ok=True)\n    with (run_dir / \"analysis_recovery.json\").open(\"x\") as handle:\n        json.dump(\n            {\n                \"parent\": str(parent),\n                \"model_evaluations_added\": 0,\n                \"reason\": \"Undefined constant correlation serialized as NaN\",\n                \"prediction_sha256\": {\n                    name: hashlib.sha256((parent / f\"{name}_predictions.csv\").read_bytes()).hexdigest()\n                    for name in (\"original-test\", \"external\")\n                },\n            },\n            handle,\n            indent=2,\n        )\n    for name in (\"analysis_protocol.json\", \"evaluation_claim.json\", \"metrics_by_seed.csv\"):\n        shutil.copy2(parent / name, run_dir / name)\n    benchmarks = {}\n    for name in (\"original-test\", \"external\"):\n        saved = pd.read_csv(parent / f\"{name}_predictions.csv\")\n        actual = saved[[f\"actual/{t}\" for t in TARGETS]].to_numpy()\n        pred = {arm: saved[[f\"{arm}/{t}\" for t in TARGETS]].to_numpy() for arm in (*ARMS, \"training-mean\")}\n        if not np.isfinite(actual).all() or any(not np.isfinite(p).all() for p in pred.values()):\n            raise ValueError(\"Saved predictions must be finite\")\n        benchmarks[name] = (saved[[\"peptide_id\", \"serial\"]], actual, pred)\n    return summarize_predictions(run_dir, benchmarks, mean, std)",
+        "anchor_line": 521,
+        "encoding": "utf-8",
+        "symbol": "finalize_saved_predictions",
+        "match_terms": [
+          "prediction"
+        ],
+        "operations": [
+          "compute"
+        ],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [
+      "compute"
+    ],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/metrics.py\":62-65 (anchor 62, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)\nimplementation \"nexa_evals/core/metrics.py\":75-76 (anchor 75, blob 83a110e7858a460d7a8a5e04067c63c68e84d5e4)\n    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())\nimplementation \"nexa_compute/core/classification_metrics.py\":51-59 (anchor 51, blob b70a2344f7b4031b559660b9dcaec4febc313d6e)\n    def __init__(self) -> None:\n        self._metrics: Dict[str, MetricFn] = {\n            \"accuracy\": accuracy,\n            \"precision\": precision,\n            \"recall\": recall,\n            \"f1\": f1,\n            \"auroc\": auroc,\n            \"rmse\": rmse,\n        }\nimplementation \"nexa_compute/monitoring/metrics.py\":101-112 (anchor 101, blob a5e94f727f1418001ba6bd03acac9d2e7ab7659e)\n    def record_gpu_stats(stats: Dict[str, float], node_id: str = \"local\") -> None:\n        \"\"\"Record GPU utilization statistics.\"\"\"\n        # Expected format: {\"gpu_0_util\": 85.0, \"gpu_0_mem\": 4096.0}\n        for key, value in stats.items():\n            parts = key.split(\"_\")\n            if len(parts) >= 3 and parts[0] == \"gpu\":\n                device_id = parts[1]\n                metric_type = parts[2]  # util or mem\n                if metric_type.startswith(\"util\"):\n                    GPU_UTILIZATION.labels(device_id=device_id, node_id=node_id).set(value)\n                elif metric_type.startswith(\"mem\"):\n                    GPU_MEMORY_USED.labels(device_id=device_id, node_id=node_id).set(value)"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 62,
+        "end_line": 65,
+        "text": "    def __init__(self, metrics: Iterable[MetricDefinition] = ()) -> None:\n        self._metrics: dict[str, MetricDefinition] = {}\n        for metric in metrics:\n            self.register(metric)",
+        "anchor_line": 62,
+        "encoding": "utf-8",
+        "symbol": "ProtocolMetricRegistry.__init__",
+        "match_terms": [
+          "metric",
+          "protocol",
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_evals/core/metrics.py",
+        "blob": "83a110e7858a460d7a8a5e04067c63c68e84d5e4",
+        "start_line": 75,
+        "end_line": 76,
+        "text": "    def all(self) -> tuple[MetricDefinition, ...]:\n        return tuple(self._metrics.values())",
+        "anchor_line": 75,
+        "encoding": "utf-8",
+        "symbol": "ProtocolMetricRegistry.all",
+        "match_terms": [
+          "metric",
+          "protocol",
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/core/classification_metrics.py",
+        "blob": "b70a2344f7b4031b559660b9dcaec4febc313d6e",
+        "start_line": 51,
+        "end_line": 59,
+        "text": "    def __init__(self) -> None:\n        self._metrics: Dict[str, MetricFn] = {\n            \"accuracy\": accuracy,\n            \"precision\": precision,\n            \"recall\": recall,\n            \"f1\": f1,\n            \"auroc\": auroc,\n            \"rmse\": rmse,\n        }",
+        "anchor_line": 51,
+        "encoding": "utf-8",
+        "symbol": "MetricRegistry.__init__",
+        "match_terms": [
+          "metric",
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_compute/monitoring/metrics.py",
+        "blob": "a5e94f727f1418001ba6bd03acac9d2e7ab7659e",
+        "start_line": 101,
+        "end_line": 112,
+        "text": "    def record_gpu_stats(stats: Dict[str, float], node_id: str = \"local\") -> None:\n        \"\"\"Record GPU utilization statistics.\"\"\"\n        # Expected format: {\"gpu_0_util\": 85.0, \"gpu_0_mem\": 4096.0}\n        for key, value in stats.items():\n            parts = key.split(\"_\")\n            if len(parts) >= 3 and parts[0] == \"gpu\":\n                device_id = parts[1]\n                metric_type = parts[2]  # util or mem\n                if metric_type.startswith(\"util\"):\n                    GPU_UTILIZATION.labels(device_id=device_id, node_id=node_id).set(value)\n                elif metric_type.startswith(\"mem\"):\n                    GPU_MEMORY_USED.labels(device_id=device_id, node_id=node_id).set(value)",
+        "anchor_line": 101,
+        "encoding": "utf-8",
+        "symbol": "MetricsRegistry.record_gpu_stats",
+        "match_terms": [
+          "metric",
+          "registry"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}

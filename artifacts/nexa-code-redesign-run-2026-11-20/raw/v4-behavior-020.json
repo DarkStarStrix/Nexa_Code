@@ -1,0 +1,96 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_data/adapters/materials/input_manifest.py\":118-119 (anchor 118, blob 843ca870cb4279a1c0ff0eff5a1d050887ae7207)\ndef _existing(paths: list[Path]) -> list[Path]:\n    return [Path(path).expanduser() for path in paths if Path(path).expanduser().exists()]\nimplementation \"nexa_data/msms/utils.py\":195-206 (anchor 195, blob 12e708047da303d44eec69a86ac1e4c762666fb6)\n    def _load_existing_ids(self) -> None:\n        if not self.bloom_filter:\n            return\n        try:\n            cursor = self.conn.execute(\"SELECT sample_id FROM seen_ids\")\n            count = 0\n            for (sample_id,) in cursor:\n                self.bloom_filter.add(sample_id)\n                count += 1\n            logger.info(f\"Loaded {count} existing IDs into Bloom filter\")\n        except Exception as e:\n            logger.warning(f\"Failed to load existing IDs: {e}\")\nimplementation \"nexa_infra/pod/store.py\":127-136 (anchor 127, blob 3f0c8c140e4dfba2f833e41b4b793878a607b01d)\n    def _existing_job_result(self, row: sqlite3.Row, job: JobDescriptor) -> JobResult:\n        canonical = JobDescriptor.from_payload(json.loads(row[\"descriptor_json\"]))\n        if canonical.dedup_fingerprint() != job.dedup_fingerprint():\n            raise ValueError(\"idempotency key conflict: workload or execution policy differs\")\n        if row[\"result_json\"]:\n            return JobResult.from_payload(json.loads(row[\"result_json\"]))\n        status = JobStatus(row[\"status\"])\n        if status not in {JobStatus.PENDING, JobStatus.RUNNING}:\n            raise RuntimeError(\"terminal job has no persisted result\")\n        return JobResult(job_id=canonical.job_id, status=status, quorum_decision=\"in_progress\")\nimplementation \"nexa_train/adapters/llm/task_data.py\":40-44 (anchor 40, blob 4d413573c525f077763c289d87209985f8cc7b87)\n    def target_count(self, index: int) -> int:\n        if not 0 <= index < len(self):\n            raise IndexError(index)\n        offset = index * self.sequence_length\n        return int(self.masks[offset + 1 : offset + self.sequence_length + 1].sum())"
+    }
+  ],
+  "structuredContent": {
+    "repo": "nexa",
+    "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+    "scope": "",
+    "status": "source_evidence",
+    "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+    "excerpts": [
+      {
+        "role": "implementation",
+        "path": "nexa_data/adapters/materials/input_manifest.py",
+        "blob": "843ca870cb4279a1c0ff0eff5a1d050887ae7207",
+        "start_line": 118,
+        "end_line": 119,
+        "text": "def _existing(paths: list[Path]) -> list[Path]:\n    return [Path(path).expanduser() for path in paths if Path(path).expanduser().exists()]",
+        "anchor_line": 118,
+        "encoding": "utf-8",
+        "symbol": "_existing",
+        "match_terms": [
+          "exist",
+          "existing"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_data/msms/utils.py",
+        "blob": "12e708047da303d44eec69a86ac1e4c762666fb6",
+        "start_line": 195,
+        "end_line": 206,
+        "text": "    def _load_existing_ids(self) -> None:\n        if not self.bloom_filter:\n            return\n        try:\n            cursor = self.conn.execute(\"SELECT sample_id FROM seen_ids\")\n            count = 0\n            for (sample_id,) in cursor:\n                self.bloom_filter.add(sample_id)\n                count += 1\n            logger.info(f\"Loaded {count} existing IDs into Bloom filter\")\n        except Exception as e:\n            logger.warning(f\"Failed to load existing IDs: {e}\")",
+        "anchor_line": 195,
+        "encoding": "utf-8",
+        "symbol": "DiskBackedDuplicateWatchdog._load_existing_ids",
+        "match_terms": [
+          "exist",
+          "existing"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_infra/pod/store.py",
+        "blob": "3f0c8c140e4dfba2f833e41b4b793878a607b01d",
+        "start_line": 127,
+        "end_line": 136,
+        "text": "    def _existing_job_result(self, row: sqlite3.Row, job: JobDescriptor) -> JobResult:\n        canonical = JobDescriptor.from_payload(json.loads(row[\"descriptor_json\"]))\n        if canonical.dedup_fingerprint() != job.dedup_fingerprint():\n            raise ValueError(\"idempotency key conflict: workload or execution policy differs\")\n        if row[\"result_json\"]:\n            return JobResult.from_payload(json.loads(row[\"result_json\"]))\n        status = JobStatus(row[\"status\"])\n        if status not in {JobStatus.PENDING, JobStatus.RUNNING}:\n            raise RuntimeError(\"terminal job has no persisted result\")\n        return JobResult(job_id=canonical.job_id, status=status, quorum_decision=\"in_progress\")",
+        "anchor_line": 127,
+        "encoding": "utf-8",
+        "symbol": "PodStateStore._existing_job_result",
+        "match_terms": [
+          "exist",
+          "existing"
+        ],
+        "operations": [],
+        "context_truncated": false
+      },
+      {
+        "role": "implementation",
+        "path": "nexa_train/adapters/llm/task_data.py",
+        "blob": "4d413573c525f077763c289d87209985f8cc7b87",
+        "start_line": 40,
+        "end_line": 44,
+        "text": "    def target_count(self, index: int) -> int:\n        if not 0 <= index < len(self):\n            raise IndexError(index)\n        offset = index * self.sequence_length\n        return int(self.masks[offset + 1 : offset + self.sequence_length + 1].sum())",
+        "anchor_line": 40,
+        "encoding": "utf-8",
+        "symbol": "AnswerTokenDataset.target_count",
+        "match_terms": [
+          "dataset",
+          "target"
+        ],
+        "operations": [],
+        "context_truncated": false
+      }
+    ],
+    "requested_operations": [],
+    "excluded_operations": [],
+    "unmatched_terms": [],
+    "link": null,
+    "server_version": "0.5.4",
+    "retrieval_route": "source_search_v3",
+    "search_intent": "source",
+    "source_mode": "committed_snapshot",
+    "runtime_verified": false,
+    "test_relationship_verified": false,
+    "coverage_complete": false
+  }
+}
