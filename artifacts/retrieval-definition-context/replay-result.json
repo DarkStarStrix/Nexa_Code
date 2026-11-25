@@ -1,0 +1,117 @@
+[
+  {
+    "question": "In committed Nexa_Compute code, what does LockedProtocol.acquisition_view hide from acquisition adapters? Return the implementation evidence.",
+    "milliseconds": 65.99529201048426,
+    "result": {
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "status": "source_evidence",
+      "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+      "excerpts": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/protocol.py",
+          "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+          "start_line": 59,
+          "end_line": 71,
+          "text": "    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)",
+          "anchor_line": 59,
+          "encoding": "utf-8",
+          "symbol": "LockedProtocol.acquisition_view",
+          "match_terms": [
+            "acquisition",
+            "adapter",
+            "locked",
+            "nexa",
+            "protocol",
+            "return",
+            "view"
+          ],
+          "operations": [],
+          "context_truncated": false
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/protocol.py",
+          "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+          "start_line": 15,
+          "end_line": 26,
+          "text": "@dataclass(frozen=True)\nclass Protocol:\n    claim: str\n    population: Mapping[str, Any]\n    subject: Mapping[str, Any]\n    trials: tuple[Mapping[str, Any], ...]\n    metrics: tuple[Mapping[str, Any], ...]\n    references: Mapping[str, Any] = field(default_factory=dict)\n    acceptance: Mapping[str, Any] = field(default_factory=dict)\n    inputs: tuple[str, ...] = ()\n    code_identity: str = \"unknown\"\n    version: str = \"1\"",
+          "symbol": "Protocol",
+          "anchor_line": 16,
+          "context_truncated": false,
+          "relationship_hint": "bound_record_projection_schema; runtime dispatch unverified"
+        }
+      ],
+      "requested_operations": [],
+      "excluded_operations": [],
+      "unmatched_terms": [],
+      "link": null,
+      "server_version": "0.5.5",
+      "retrieval_route": "source_search_v3",
+      "search_intent": "source",
+      "source_mode": "committed_snapshot",
+      "runtime_verified": false,
+      "test_relationship_verified": false,
+      "coverage_complete": false
+    }
+  },
+  {
+    "question": "What material is hidden from acquisition adapters by LockedProtocol.acquisition_view?",
+    "milliseconds": 15.26274997740984,
+    "result": {
+      "repo": "nexa",
+      "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+      "scope": "",
+      "status": "source_evidence",
+      "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+      "excerpts": [
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/protocol.py",
+          "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+          "start_line": 59,
+          "end_line": 71,
+          "text": "    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)",
+          "anchor_line": 59,
+          "encoding": "utf-8",
+          "symbol": "LockedProtocol.acquisition_view",
+          "match_terms": [
+            "acquisition",
+            "adapter",
+            "locked",
+            "material",
+            "protocol",
+            "view"
+          ],
+          "operations": [],
+          "context_truncated": false
+        },
+        {
+          "role": "implementation",
+          "path": "nexa_evals/core/protocol.py",
+          "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+          "start_line": 15,
+          "end_line": 26,
+          "text": "@dataclass(frozen=True)\nclass Protocol:\n    claim: str\n    population: Mapping[str, Any]\n    subject: Mapping[str, Any]\n    trials: tuple[Mapping[str, Any], ...]\n    metrics: tuple[Mapping[str, Any], ...]\n    references: Mapping[str, Any] = field(default_factory=dict)\n    acceptance: Mapping[str, Any] = field(default_factory=dict)\n    inputs: tuple[str, ...] = ()\n    code_identity: str = \"unknown\"\n    version: str = \"1\"",
+          "symbol": "Protocol",
+          "anchor_line": 16,
+          "context_truncated": false,
+          "relationship_hint": "bound_record_projection_schema; runtime dispatch unverified"
+        }
+      ],
+      "requested_operations": [],
+      "excluded_operations": [],
+      "unmatched_terms": [],
+      "link": null,
+      "server_version": "0.5.5",
+      "retrieval_route": "source_search_v3",
+      "search_intent": "source",
+      "source_mode": "committed_snapshot",
+      "runtime_verified": false,
+      "test_relationship_verified": false,
+      "coverage_complete": false
+    }
+  }
+]

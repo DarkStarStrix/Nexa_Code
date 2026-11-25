@@ -1,0 +1,103 @@
+--- a/nexa_code/reference_source.py
++++ b/nexa_code/reference_source.py
+@@ -600,7 +600,7 @@
+     return dotted(expression)
+ 
+ 
+-def record_projection_group(source, record, view_terms):
++def record_projection_group(source, record, view_terms, *, selected_method=None):
+     """Link a dataclass declaration to a returned, field-preserving projection."""
+     imports, stable, names = bindings(source.tree, source.path)
+     if record.name not in stable or record.bases or record.keywords or len(record.decorator_list) != 1:
+@@ -634,6 +634,8 @@
+             continue
+         _, member_names, _ = bindings(owner, source.path)
+         for method in owner.body:
++            if selected_method is not None and method is not selected_method:
++                continue
+             if (not isinstance(method, ast.FunctionDef) or method.name not in member_names
+                     or method.decorator_list or not method.args.args):
+                 continue
+--- a/nexa_code/source_search.py
++++ b/nexa_code/source_search.py
+@@ -3971,6 +3971,53 @@
+     return query.finish("source_evidence", reason, **fields)
+ 
+ 
++def retain_projection_definitions(query, result, max_bytes):
++    """Keep the schema needed to interpret an admitted record projection.
++
++    Lexical novelty cannot establish whether omitted constructor arguments have
++    defaults. Reuse the static projection binding rather than admitting nearby
++    classes merely because their names appear in the same file.
++    """
++    if result.get("status") != "source_evidence" or result.get("search_intent") != "source":
++        return result
++    excerpts = list(result["excerpts"])
++    for hit in result["excerpts"]:
++        if hit["role"] != "implementation" or hit.get("context_truncated"):
++            continue
++        source = query.cited_sources.get((hit["path"], hit["blob"]))
++        if source is None or source.tree is None:
++            continue
++        method = definitions(source.tree).get(hit.get("symbol", ""))
++        if not isinstance(method, ast.FunctionDef):
++            continue
++        constructors = {dotted(node.func) for node in local_nodes(method) if isinstance(node, ast.Call)}
++        for record in source.tree.body:
++            if not isinstance(record, ast.ClassDef) or record.name not in constructors:
++                continue
++            bound = record_projection_group(source, record, set(), selected_method=method)
++            if not bound:
++                continue
++            last_field, _, _ = bound
++            first = min([record.lineno, *(d.lineno for d in record.decorator_list)])
++            if any(other["path"] == hit["path"] and other["blob"] == hit["blob"]
++                   and other["start_line"] <= first and other["end_line"] >= last_field
++                   for other in excerpts):
++                continue
++            schema = source.cite(first, "implementation", last_field)
++            schema.update(symbol=record.name, anchor_line=record.lineno, context_truncated=False,
++                          relationship_hint="bound_record_projection_schema; runtime dispatch unverified")
++            excerpts.append(schema)
++    expanded = dict(result, excerpts=excerpts)
++    if result_size(expanded) <= max_bytes:
++        return expanded
++    fields = {key: result[key] for key in (
++        "link", "server_version", "retrieval_route", "search_intent", "source_mode",
++        "runtime_verified", "test_relationship_verified", "coverage_complete",
++    ) if key in result}
++    query.excerpts.clear()
++    return query.finish("budget_exceeded", "The projection and required field declarations exceed max_bytes.", **fields)
++
++
+ def hinted_source_rows(query, symbols):
+     """Nominate exact definitions and committed, statically bound neighbors."""
+     if not symbols:
+@@ -4129,7 +4176,8 @@
+         result = add_verified_relationship_context(q, question, result)
+         result = retain_cited_decorators(q.cited_sources, result, max_bytes)
+         result = retain_source_separators(q.cited_sources, result, max_bytes)
+-        return append_requirement_evidence(q, result, max_bytes)
++        result = append_requirement_evidence(q, result, max_bytes)
++        return retain_projection_definitions(q, result, max_bytes)
+ 
+ 
+ def _source_search(q, revision, question, scope, max_bytes, *, restrict_write_discovery,
+--- a/nexa_code/_version.py
++++ b/nexa_code/_version.py
+@@ -1,3 +1,3 @@
+ """Package and MCP protocol version."""
+ 
+-__version__ = "0.5.5"
++__version__ = "0.5.6"
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [project]
+ name = "nexa-code"
+-version = "0.5.5"
++version = "0.5.6"
+ description = "Standalone local code evidence MCP with one retrieval tool"
+ readme = "README.md"
+ requires-python = ">=3.11"

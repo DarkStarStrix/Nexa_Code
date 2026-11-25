@@ -1,0 +1,72 @@
+test_each_selected_projection_binds_its_own_schema (test_projection_context.ProjectionContextTests.test_each_selected_projection_binds_its_own_schema) ... FAIL
+test_existing_schema_is_not_duplicated (test_projection_context.ProjectionContextTests.test_existing_schema_is_not_duplicated) ... ok
+test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) ... 
+  test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=None, question='What does LockedRecord.adapter_view hide from acquisition adapters?') ... FAIL
+  test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=None, question='What does LockedRecord.adapter_view expose to acquisition adapters?') ... FAIL
+  test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=['LockedRecord.adapter_view'], question='What does LockedRecord.adapter_view hide from acquisition adapters?') ... FAIL
+  test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=['LockedRecord.adapter_view'], question='What does LockedRecord.adapter_view expose to acquisition adapters?') ... FAIL
+test_required_schema_cannot_be_silently_dropped_for_budget (test_projection_context.ProjectionContextTests.test_required_schema_cannot_be_silently_dropped_for_budget) ... FAIL
+test_scope_and_proof_boundaries_are_preserved (test_projection_context.ProjectionContextTests.test_scope_and_proof_boundaries_are_preserved) ... ok
+test_unrelated_class_and_shadowed_constructor_are_not_dependencies (test_projection_context.ProjectionContextTests.test_unrelated_class_and_shadowed_constructor_are_not_dependencies) ... ok
+
+======================================================================
+FAIL: test_each_selected_projection_binds_its_own_schema (test_projection_context.ProjectionContextTests.test_each_selected_projection_binds_its_own_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/exports/Nexa_Code/artifacts/retrieval-definition-context/tests/test_projection_context.py", line 93, in test_each_selected_projection_binds_its_own_schema
+    self.assertIn('Record', symbols)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Record' not found in ['LockedRecord.adapter_view']
+
+======================================================================
+FAIL: test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=None, question='What does LockedRecord.adapter_view hide from acquisition adapters?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/exports/Nexa_Code/artifacts/retrieval-definition-context/tests/test_projection_context.py", line 54, in test_hidden_fields_include_committed_schema_and_defaults
+    self.assertIn('Record', hits)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'Record' not found in {'LockedRecord.adapter_view': {'role': 'implementation', 'path': 'records.py', 'blob': 'b236f64e7c94702f6b28bfd478f365e2bd45efbc', 'start_line': 16, 'end_line': 23, 'text': '    def adapter_view(self):\n        """Expose subject-visible material to acquisition adapters."""\n        visible = Record(\n            title=self.record.title,\n            items=tuple(dict(x) for x in self.record.items),\n            revision=self.record.revision,\n        )\n        return LockedRecord(visible, self.record_id)', 'anchor_line': 16, 'encoding': 'utf-8', 'symbol': 'LockedRecord.adapter_view', 'match_terms': ['acquisition', 'adapter', 'locked', 'record', 'view'], 'operations': [], 'context_truncated': False}}
+
+======================================================================
+FAIL: test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=None, question='What does LockedRecord.adapter_view expose to acquisition adapters?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/exports/Nexa_Code/artifacts/retrieval-definition-context/tests/test_projection_context.py", line 54, in test_hidden_fields_include_committed_schema_and_defaults
+    self.assertIn('Record', hits)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'Record' not found in {'LockedRecord.adapter_view': {'role': 'implementation', 'path': 'records.py', 'blob': 'b236f64e7c94702f6b28bfd478f365e2bd45efbc', 'start_line': 16, 'end_line': 23, 'text': '    def adapter_view(self):\n        """Expose subject-visible material to acquisition adapters."""\n        visible = Record(\n            title=self.record.title,\n            items=tuple(dict(x) for x in self.record.items),\n            revision=self.record.revision,\n        )\n        return LockedRecord(visible, self.record_id)', 'anchor_line': 16, 'encoding': 'utf-8', 'symbol': 'LockedRecord.adapter_view', 'match_terms': ['acquisition', 'adapter', 'expose', 'locked', 'record', 'view'], 'operations': [], 'context_truncated': False}}
+
+======================================================================
+FAIL: test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=['LockedRecord.adapter_view'], question='What does LockedRecord.adapter_view hide from acquisition adapters?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/exports/Nexa_Code/artifacts/retrieval-definition-context/tests/test_projection_context.py", line 54, in test_hidden_fields_include_committed_schema_and_defaults
+    self.assertIn('Record', hits)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'Record' not found in {'LockedRecord.adapter_view': {'role': 'implementation', 'path': 'records.py', 'blob': 'b236f64e7c94702f6b28bfd478f365e2bd45efbc', 'start_line': 16, 'end_line': 23, 'text': '    def adapter_view(self):\n        """Expose subject-visible material to acquisition adapters."""\n        visible = Record(\n            title=self.record.title,\n            items=tuple(dict(x) for x in self.record.items),\n            revision=self.record.revision,\n        )\n        return LockedRecord(visible, self.record_id)', 'anchor_line': 16, 'encoding': 'utf-8', 'symbol': 'LockedRecord.adapter_view', 'match_terms': ['acquisition', 'adapter', 'locked', 'record', 'view'], 'operations': [], 'context_truncated': False}}
+
+======================================================================
+FAIL: test_hidden_fields_include_committed_schema_and_defaults (test_projection_context.ProjectionContextTests.test_hidden_fields_include_committed_schema_and_defaults) (hint=['LockedRecord.adapter_view'], question='What does LockedRecord.adapter_view expose to acquisition adapters?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/exports/Nexa_Code/artifacts/retrieval-definition-context/tests/test_projection_context.py", line 54, in test_hidden_fields_include_committed_schema_and_defaults
+    self.assertIn('Record', hits)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 'Record' not found in {'LockedRecord.adapter_view': {'role': 'implementation', 'path': 'records.py', 'blob': 'b236f64e7c94702f6b28bfd478f365e2bd45efbc', 'start_line': 16, 'end_line': 23, 'text': '    def adapter_view(self):\n        """Expose subject-visible material to acquisition adapters."""\n        visible = Record(\n            title=self.record.title,\n            items=tuple(dict(x) for x in self.record.items),\n            revision=self.record.revision,\n        )\n        return LockedRecord(visible, self.record_id)', 'anchor_line': 16, 'encoding': 'utf-8', 'symbol': 'LockedRecord.adapter_view', 'match_terms': ['acquisition', 'adapter', 'expose', 'locked', 'record', 'view'], 'operations': [], 'context_truncated': False}}
+
+======================================================================
+FAIL: test_required_schema_cannot_be_silently_dropped_for_budget (test_projection_context.ProjectionContextTests.test_required_schema_cannot_be_silently_dropped_for_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/allanmurimiwandia/Documents/ChatGPT/Nexa_Local/exports/Nexa_Code/artifacts/retrieval-definition-context/tests/test_projection_context.py", line 70, in test_required_schema_cannot_be_silently_dropped_for_budget
+    self.assertEqual(r['status'], 'budget_exceeded')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'source_evidence' != 'budget_exceeded'
+- source_evidence
++ budget_exceeded
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.266s
+
+FAILED (failures=6)

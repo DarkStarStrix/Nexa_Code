@@ -1,0 +1,172 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": "2025-06-18",
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "Nexa_Code",
+        "version": "0.5.6"
+      },
+      "instructions": "Use read_evidence for code questions. Include exact symbols when known. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior."
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "read_evidence",
+          "description": "Search the codebase with a natural-language question. Ask for the implementation, wiring, or test evidence you need. Supply exact symbols when known as starting points. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the configured default repository and its current HEAD unless repo or a full commit sha is supplied. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "symbols": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$"
+                },
+                "description": "Optional exact Python definition names to guide source discovery. Qualify ambiguous names with the module or class. Proof still requires the existing test verifier."
+              },
+              "repo": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional registered repository name"
+              },
+              "sha": {
+                "type": "string",
+                "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$",
+                "description": "Optional full commit SHA; defaults to HEAD resolved once per call"
+              },
+              "scope": {
+                "type": "string",
+                "description": "Optional repository-relative directory"
+              },
+              "max_bytes": {
+                "type": "integer",
+                "minimum": 1024,
+                "maximum": 65536
+              }
+            },
+            "required": [
+              "question"
+            ],
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | source_evidence\nRelevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.\nimplementation \"nexa_evals/core/protocol.py\":59-71 (anchor 59, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)\nimplementation \"nexa_evals/core/protocol.py\":15-26 (anchor 16, blob 8562c65bc795e5174bb2fe72bf85742528138f7f)\n@dataclass(frozen=True)\nclass Protocol:\n    claim: str\n    population: Mapping[str, Any]\n    subject: Mapping[str, Any]\n    trials: tuple[Mapping[str, Any], ...]\n    metrics: tuple[Mapping[str, Any], ...]\n    references: Mapping[str, Any] = field(default_factory=dict)\n    acceptance: Mapping[str, Any] = field(default_factory=dict)\n    inputs: tuple[str, ...] = ()\n    code_identity: str = \"unknown\"\n    version: str = \"1\""
+        }
+      ],
+      "structuredContent": {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "status": "source_evidence",
+        "reason": "Relevant source passages, not a complete behavioral answer or test proof. Multiple API variants may differ; inspect the cited conditions and callers.",
+        "excerpts": [
+          {
+            "role": "implementation",
+            "path": "nexa_evals/core/protocol.py",
+            "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "start_line": 59,
+            "end_line": 71,
+            "text": "    def acquisition_view(self) -> \"LockedProtocol\":\n        \"\"\"Expose only subject-visible protocol material to acquisition adapters.\"\"\"\n        visible = Protocol(\n            claim=self.protocol.claim,\n            population=dict(self.protocol.population),\n            subject=dict(self.protocol.subject),\n            trials=tuple(dict(x) for x in self.protocol.trials),\n            metrics=tuple(dict(x) for x in self.protocol.metrics),\n            inputs=tuple(self.protocol.inputs),\n            code_identity=self.protocol.code_identity,\n            version=self.protocol.version,\n        )\n        return LockedProtocol(visible, self.protocol_id)",
+            "anchor_line": 59,
+            "encoding": "utf-8",
+            "symbol": "LockedProtocol.acquisition_view",
+            "match_terms": [
+              "acquisition",
+              "adapter",
+              "locked",
+              "nexa",
+              "protocol",
+              "return",
+              "view"
+            ],
+            "operations": [],
+            "context_truncated": false
+          },
+          {
+            "role": "implementation",
+            "path": "nexa_evals/core/protocol.py",
+            "blob": "8562c65bc795e5174bb2fe72bf85742528138f7f",
+            "start_line": 15,
+            "end_line": 26,
+            "text": "@dataclass(frozen=True)\nclass Protocol:\n    claim: str\n    population: Mapping[str, Any]\n    subject: Mapping[str, Any]\n    trials: tuple[Mapping[str, Any], ...]\n    metrics: tuple[Mapping[str, Any], ...]\n    references: Mapping[str, Any] = field(default_factory=dict)\n    acceptance: Mapping[str, Any] = field(default_factory=dict)\n    inputs: tuple[str, ...] = ()\n    code_identity: str = \"unknown\"\n    version: str = \"1\"",
+            "symbol": "Protocol",
+            "anchor_line": 16,
+            "context_truncated": false,
+            "relationship_hint": "bound_record_projection_schema; runtime dispatch unverified"
+          }
+        ],
+        "requested_operations": [],
+        "excluded_operations": [],
+        "unmatched_terms": [],
+        "link": null,
+        "server_version": "0.5.6",
+        "retrieval_route": "source_search_v3",
+        "search_intent": "source",
+        "source_mode": "committed_snapshot",
+        "runtime_verified": false,
+        "test_relationship_verified": false,
+        "coverage_complete": false
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "nexa@c5f2c31f70b754d02bdd2b0e257477e90018c90e | insufficient_evidence\nNo verified test assertion establishes the requested behavior."
+        }
+      ],
+      "structuredContent": {
+        "repo": "nexa",
+        "sha": "c5f2c31f70b754d02bdd2b0e257477e90018c90e",
+        "scope": "",
+        "parser_failure_count": 0,
+        "excerpts": [],
+        "status": "insufficient_evidence",
+        "link": null,
+        "reason": "No verified test assertion establishes the requested behavior.",
+        "server_version": "0.5.6",
+        "retrieval_route": "strict_relationship",
+        "source_mode": "committed_snapshot"
+      }
+    }
+  }
+]
