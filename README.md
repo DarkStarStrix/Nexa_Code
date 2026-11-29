@@ -9,7 +9,10 @@
 Ask about your codebase. Get relevant source, symbols, and commit-backed citations.<br>
 Use that context to make the next change.
 
-<img src="assets/brand/badge-local.svg" alt="Local first" height="34"> <img src="assets/brand/badge-mcp.svg" alt="One MCP tool" height="34"> <img src="assets/brand/badge-git.svg" alt="Committed source" height="34"> <img src="assets/brand/badge-snapshot.svg" alt="Snapshot 0.5.6" height="34">
+<img src="https://img.shields.io/badge/Workflow-Query%20%E2%86%92%20Inspect%20%E2%86%92%20Build-0C8E76" alt="Query, inspect, and build" />
+<img src="https://img.shields.io/badge/Interface-read__evidence%20MCP-1F6FEB" alt="read_evidence MCP interface" />
+<img src="https://img.shields.io/badge/Source-Committed%20Git-67E8D2" alt="Committed Git source" />
+<img src="https://img.shields.io/badge/Status-Development-orange" alt="Development status" />
 
 [Quick start](#quick-start) · [Query examples](#query-examples) · [Agent workflow](#agent-workflow) · [Evidence](#evidence) · [Brand assets](docs/BRAND.md)
 
