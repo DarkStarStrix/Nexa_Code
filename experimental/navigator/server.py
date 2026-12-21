@@ -229,7 +229,7 @@ class Navigator(McpServer):
         if method == "initialize":
             response = super().handle(request)
             response["result"].update(
-                serverInfo=dict(name="Nexa_Code_Interactive", version="0.6.0"),
+                serverInfo=dict(name="Nexa_Code_Interactive", version="0.6.1.dev1"),
                 instructions="Start with compact=true, limit=8 and reserve_bytes=2560. Use follow guide, then compact inspect on chosen ranges. Use discover passages=true for a slower independent source lookup when needed. Use related for missing files and compact outlines for other definitions. Set a small first budget. Committed source only. Static links are not proof of execution.",
             )
             return response

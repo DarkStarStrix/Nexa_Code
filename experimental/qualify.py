@@ -25,13 +25,13 @@ def fingerprint(data):
 def source():
     import nexa_code
 
-    if Path(nexa_code.__file__).resolve().parent != HERE / ".runtime" / "nexa_code":
+    if Path(nexa_code.__file__).resolve().parent != HERE / ".runtime-pin" / "nexa_code":
         raise ValueError("Use the bootstrapped runtime for release checks")
-    verify_runtime(HERE / ".runtime")
+    verify_runtime(HERE / ".runtime-pin")
     return fingerprint(
         {
             str(p.relative_to(HERE)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for folder in (HERE / "navigator", HERE / ".runtime" / "nexa_code")
+            for folder in (HERE / "navigator", HERE / ".runtime-pin" / "nexa_code")
             for p in sorted(folder.rglob("*.py"))
         }
     )
