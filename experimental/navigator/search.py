@@ -1,0 +1,212 @@
+"""Candidate discovery from a published snapshot. No answer planner or proof claims."""
+
+from collections import defaultdict
+from dataclasses import dataclass
+import json
+import math
+import os
+import re
+
+from .references import References
+from .projection import restore
+from nexa_code.extract import module_name, words as extract_words
+from nexa_code.index import SOURCE_FACTS_TABLE, db_path, identity
+from nexa_code.retrieval import (
+    STOP,
+    find_symbols_at,
+    is_test_path,
+    ranked_candidates,
+    revision_snapshot,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Location:
+    path: str
+    blob: str
+    name: str
+    start: int
+    end: int
+    definition: tuple[int, int] | None = None
+
+
+def words(text):
+    return set(extract_words(re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", " ", text))) - STOP
+
+
+def generation(rev):
+    """Invalidate on database replacement or writes, including WAL-only commits."""
+    path = db_path(rev.config)
+
+    def stamp(p):
+        try:
+            stat = os.stat(p)
+        except FileNotFoundError:
+            return None
+        if stat.st_size:
+            return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
+
+    return stamp(path), stamp(str(path) + "-wal")
+
+
+class Catalog:
+    """Pilot projection of existing definition facts, reusable for one revision."""
+
+    def __init__(self, rev, *, prepared=True):
+        self.key = identity(rev)
+        self._rev = rev
+        self.generation = generation(rev)
+        self._references = None
+        self.postings = defaultdict(list)
+        self.nodes = []
+        self.by_path = defaultdict(list)
+        self.penalty = []
+        self.modules = defaultdict(list)
+        self.modules_only = {}
+        self.prepared = restore(self) if prepared else None
+        if self.prepared:
+            self.validate(rev)
+            return
+        with revision_snapshot(rev, "", 1, include_failures=False) as (db, params, _):
+            rows = db.execute(
+                f"""
+                SELECT v.path,v.oid,v.module,s.name,s.start,s.end,f.facts
+                FROM members m JOIN variants v ON v.id=m.variant
+                JOIN spans s ON s.key=v.key AND s.kind='definition'
+                LEFT JOIN {SOURCE_FACTS_TABLE} f ON f.key=v.key AND f.name=s.name
+                WHERE m.snapshot=? ORDER BY v.path,s.start,s.end,s.name
+            """,
+                (params[0],),
+            )
+            for raw, oid, module, name, start, end, facts in rows:
+                path = os.fsdecode(raw)
+                fields = dict.fromkeys(json.loads(facts)[0], 1) if facts else {}
+                for term in words(module):
+                    fields[term] = 1.4 if term in fields else 1.1
+                owner, _, leaf = name.rpartition(".")
+                fields.update(dict.fromkeys(words(owner), 1.62))
+                fields.update(dict.fromkeys(words(leaf), 1.95))
+                i = len(self.nodes)
+                for term, weight in fields.items():
+                    self.postings[term].append((i, weight))
+                self.add(path, oid, name, start, end)
+            for raw, oid, module, a, b in db.execute(
+                """
+                SELECT v.path,v.oid,v.module,s.start,s.end FROM members m JOIN variants v ON v.id=m.variant
+                JOIN spans s ON s.key=v.key AND s.start=1 AND s.kind='text'
+                WHERE m.snapshot=? AND CAST(v.path AS TEXT) GLOB '*.py'
+                AND NOT EXISTS (SELECT 1 FROM spans h WHERE h.key=v.key AND h.kind='definition')
+                ORDER BY v.path""",
+                (params[0],),
+            ):
+                self.add_module(os.fsdecode(raw), oid, a, b)
+        self.validate(rev)
+
+    def add_module(self, path, oid, a, b):
+        self.modules[module_name(path)].append(path)
+        self.modules_only[path] = Location(path, oid, "<module>", a, b)
+
+    def add(self, path, oid, name, start, end):
+        node = Location(path, oid, name, start, end)
+        self.nodes.append(node)
+        if not self.by_path[path]:
+            self.modules[module_name(path)].append(path)
+        self.by_path[path].append(node)
+        size = end - start
+        self.penalty.append(1 + 0.15 * math.log1p(size / 20) + max(0, size - 70) / 220)
+
+    def current(self, rev):
+        return self.key == identity(rev) and self.generation == generation(rev)
+
+    def validate(self, rev):
+        if not self.current(rev):
+            raise ValueError("Snapshot or index changed. Start a fresh discovery.")
+
+    @property
+    def references(self):
+        if self._references is None:
+            self.validate(self._rev)
+            with revision_snapshot(self._rev, "", 1, include_failures=False) as (
+                db,
+                params,
+                _,
+            ):
+                refs = References(db, params[0], self.nodes)
+            self.validate(self._rev)
+            self._references = refs
+        return self._references
+
+    def match(self, rev, scope, terms, limit):
+        if self.key != identity(rev):
+            raise ValueError("Wrong catalog for this repository, commit or policy")
+        prefix = scope + "/" if scope else ""
+        scores = defaultdict(float)
+        postings = self.prepared.terms(terms) if self.prepared else self.postings
+        for term in sorted(terms):
+            rows = postings.get(term, ())
+            weight = (
+                min(6, 1 + math.log((1 + len(self.nodes)) / (1 + len(rows)))) ** 0.65
+            )
+            for i, field in rows:
+                if self.nodes[i].path.startswith(prefix):
+                    scores[i] += weight * field
+
+        def rank(i):
+            test = is_test_path(self.nodes[i].path)
+            return (
+                -scores[i]
+                / self.penalty[i]
+                * (0.6 if test and "test" not in terms else 1),
+                i,
+            )
+
+        return [self.nodes[i] for i in sorted(scores, key=rank)[:limit]]
+
+
+def search(rev, scope, question, symbols, limit, catalog=None, text=False):
+    """Keep exact lookups and alternatives. Use FTS for text and cold sessions."""
+    if not isinstance(question, str) or not question.strip() or len(question) > 4096:
+        raise ValueError("Expected a nonempty question of at most 4096 characters")
+    if (
+        not isinstance(symbols, (tuple, list))
+        or len(symbols) > 4
+        or any(not isinstance(s, str) or not 1 <= len(s) <= 256 for s in symbols)
+    ):
+        raise ValueError("Expected at most four symbol names")
+    terms = words(question) - set(
+        "if that then this with for after before be by do has will an".split()
+    )
+    hits = {}
+    for matches in find_symbols_at(rev, symbols, scope, limit).values():
+        for row in matches["matches"]:
+            loc = Location(
+                row["path"],
+                row["blob"],
+                row["qualified_name"],
+                row["start_line"],
+                row["end_line"],
+            )
+            hits[loc.path, loc.start, loc.end] = (loc, "symbol")
+    if catalog and catalog.key != identity(rev):
+        raise ValueError("Catalog does not match pinned snapshot")
+    if catalog and not text:
+        for loc in catalog.match(rev, scope, terms, limit):
+            hits.setdefault((loc.path, loc.start, loc.end), (loc, "definition"))
+    if terms and (text or not catalog or len(hits) < limit):
+        # FTS retains unsplit identifiers even if Python parsing failed.
+        literal = {
+            s.lower()
+            for s in re.findall(r"[a-zA-Z0-9]+", question)
+            if not s.islower() and not s.isupper() and not s.istitle()
+        }
+        query = " OR ".join(f'"{w}"' for w in sorted(terms | literal)[:48])
+        with revision_snapshot(rev, scope, limit, include_failures=False) as (
+            db,
+            params,
+            _,
+        ):
+            rows = ranked_candidates(db, params, query, limit, include_body=False)
+        for raw, oid, kind, name, start, end, _ in rows:
+            loc = Location(os.fsdecode(raw), oid, name, start, end)
+            hits.setdefault((loc.path, start, end), (loc, kind))
+    return list(hits.values())
