@@ -1,0 +1,408 @@
+--- a/nexa_code/_version.py
++++ b/nexa_code/_version.py
+@@ -1,3 +1,3 @@
+ """Package and MCP protocol version."""
+
+-__version__ = "0.5.6"
++__version__ = "0.5.7"
+--- a/nexa_code/cli.py
++++ b/nexa_code/cli.py
+@@ -19,7 +19,9 @@
+     query.add_argument("question")
+     query.add_argument("--repo")
+     query.add_argument("--sha")
++    query.add_argument("--workspace")
+     query.add_argument("--scope", default="")
++    commands.add_parser("install-hooks").add_argument("repo")
+     commands.add_parser("serve")
+     args = parser.parse_args()
+     from pathlib import Path
+@@ -27,11 +29,17 @@
+     if args.command == "serve":
+         McpServer(config).serve_stdio()
+         return
+-    if args.command == "index":
++    if args.command == "install-hooks":
++        import os
++        from .config import DEFAULT_CONFIG_PATH
++        from .hooks import install_hooks
++        path = Path(args.config or os.environ.get("NEXA_CODE_CONFIG", DEFAULT_CONFIG_PATH)).expanduser()
++        result = install_hooks(config, args.repo, path)
++    elif args.command == "index":
+         result = (build_index(config, args.repo, args.sha) if args.enrich_limit is None
+                   else enrich_index(config, args.repo, args.sha, args.enrich_limit))
+     else:
+-        result = retrieve(config, args.question, repo=args.repo, sha=args.sha, scope=args.scope)
++        result = retrieve(config, args.question, repo=args.repo, sha=args.sha, scope=args.scope, workspace=args.workspace)
+     print(json.dumps(result, indent=2))
+
+ def serve():
+--- /dev/null
++++ b/nexa_code/decision_context.py
+@@ -0,0 +1,103 @@
++"""Rank branch decisions and include directly related source for navigation."""
++import ast
++import os
++import re
++
++from .extract import direct_definitions, source_links, words
++from .navigation import FUNCTION, Stop, target_for_call
++from .pairing import bindings, dotted, local_nodes
++from .receivers import replaced_method
++from .retrieval import is_test_path
++from .source_operations import operation_words
++
++# Active choice verbs and passive questions. Adjectives such as "selected"
++# and incidental nouns such as "selection" do not establish the main action.
++CHOICE = re.compile(
++    r"\b(?:select(?:s|ing)?|choos(?:e|es|ing)|pick(?:s|ing)?|decide[sd]?|"
++    r"(?:is|are|gets?) (?:[\w-]+ ){0,4}(?:selected|chosen|picked)"
++    r"(?=\s+(?:when|if|for|from|on|by|during|in|at|to|using|and)\b|[?.!,]|$)|takes precedence)\b", re.I,
++)
++SELECTORS = {"select", "choose", "pick", "resolve", "decide", "prefer", "latest", "best"}
++
++
++def prioritize_decisions(ranked, materialize, topics):
++    """Reward decisions over loaders only within the existing relevance shortlist."""
++    adjusted = []
++    for key, entry in ranked[:12]:
++        leaf = set(words(key[1].split(".")[-1]))
++        if not leaf & SELECTORS or not (leaf - SELECTORS) & topics:
++            adjusted.append((key, entry))
++            continue
++        score, src, node, subject, ops = materialize(key, entry)
++        if isinstance(node, FUNCTION):
++            nodes = list(local_nodes(node))
++            if any(isinstance(n, (ast.If, ast.IfExp, ast.Match)) for n in nodes) and any(
++                isinstance(n, ast.Return) and n.value is not None for n in nodes
++            ):
++                score += 16
++        adjusted.append((key, (score, src, node, subject, ops)))
++    return sorted(adjusted + ranked[12:], key=lambda pair: -pair[1][0])
++
++
++def related_calls(query, source, name, node, topics, choice, operations):
++    """Follow result calls and assignments that directly name a requested computation."""
++    nodes = list(local_nodes(node))
++    results = [n.value for n in nodes if isinstance(n, ast.Return)]
++    calls = [r for r in results if isinstance(r, ast.Call)]
++    # When branches pass different arguments into the same formatter the
++    # distinguishing evidence is already present in the primary excerpt.
++    if len(calls) > 1 and len({dotted(c.func) for c in calls}) == 1:
++        return
++    assigned = {}
++    top_level = set(node.body)
++    for statement in sorted(nodes, key=lambda n: getattr(n, "lineno", 0)):
++        if isinstance(statement, ast.Return) and isinstance(statement.value, ast.Name):
++            calls.extend(assigned.get(statement.value.id, ()))
++        if not isinstance(statement, (ast.Assign, ast.AnnAssign)):
++            continue
++        targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
++        for target in targets:
++            if not isinstance(target, ast.Name):
++                continue
++            if statement in top_level:
++                assigned[target.id] = []
++            if not isinstance(statement.value, ast.Call):
++                continue
++            assigned.setdefault(target.id, []).append(statement.value)
++            leaf = dotted(statement.value.func).split(".")[-1]
++            if (set(words(target.id)) & topics & set(words(leaf))
++                    and operations & operation_words(leaf)):
++                calls.append(statement.value)
++    if not calls:
++        return
++    local = direct_definitions(source.tree)
++    params = node.args.posonlyargs + node.args.args
++
++    def relevance(call):
++        tokens = set(words(dotted(call.func).split(".")[-1]))
++        return len(tokens & topics) + (2 if choice and tokens & SELECTORS else 0)
++
++    for call in sorted(dict.fromkeys(calls), key=relevance, reverse=True)[:4]:
++        target = dotted(call.func)
++        leaf = target.split(".")[-1]
++        if not target or not relevance(call):
++            continue
++        if params and target == params[0].arg + "." + leaf and "." in name:
++            owner = name.rpartition(".")[0]
++            cls = local.get(owner)
++            symbol = owner + "." + leaf
++            if (not isinstance(cls, ast.ClassDef) or leaf not in bindings(cls, source.path)[1]
++                    or replaced_method(node, leaf, call.lineno, params[0].arg)
++                    or replaced_method(source.tree, leaf, float("inf"), owner)
++                    or (name, "call", "", symbol) not in source_links(source.tree, only=name)):
++                continue
++            src, helper = source, local[symbol]
++        else:
++            try:
++                src, helper = target_for_call(query, source, call, cite_bindings=False)
++            except Stop:
++                continue
++            symbol = helper.name
++        if (isinstance(helper, FUNCTION) and helper is not node and not helper.decorator_list
++                and not is_test_path(os.fsencode(src.path))):
++            yield symbol, src, helper
+--- /dev/null
++++ b/nexa_code/hooks.py
+@@ -0,0 +1,36 @@
++"""Optional asynchronous cache warming for a registered repository and its worktrees."""
++import os
++from pathlib import Path
++from shlex import quote
++import sys
++
++from .repository import Revision
++
++
++def install_hooks(config, repo, config_path):
++    registered = Revision.at_head(config, repo)
++    common = Path(os.fsdecode(registered.git("rev-parse", "--path-format=absolute", "--git-common-dir").rstrip(b"\n")))
++    hooks = Path(os.fsdecode(registered.git("rev-parse", "--path-format=absolute", "--git-path", "hooks").rstrip(b"\n")))
++    if hooks.resolve() != common.resolve() / "hooks":
++        raise ValueError("Custom hook directory detected. Leave existing hooks in charge.")
++    hooks.mkdir(exist_ok=True)
++    paths = [hooks / event for event in ("post-commit", "post-checkout", "post-merge")]
++    if any(os.path.lexists(path) for path in paths):
++        raise FileExistsError("Refusing to replace existing Git hooks.")
++    exports = "\n".join(f"export {key}={quote(os.environ[key])}"
++                        for key in ("NEXA_CODE_INDEX_PATH", "NEXA_CODE_GIT_EXECUTABLE") if key in os.environ)
++    # Capture the event's commit before returning control to Git. The worker
++    # reads immutable objects through Revision, which drops inherited GIT_*.
++    script = f"""#!/bin/sh
++# Nexa_Code snapshot refresh
++[ "$3" = "0" ] && exit 0
++sha=$(git rev-parse --verify HEAD) || exit 0
++{exports}
++{quote(sys.executable)} -I -m nexa_code.cli --config {quote(str(config_path.resolve()))} index {quote(repo)} "$sha" </dev/null >/dev/null 2>>{quote(str(common / 'nexa-code-refresh.log'))} &
++exit 0
++"""
++    for path in paths:
++        with path.open("x") as file:
++            file.write(script)
++        path.chmod(0o755)
++    return [str(path) for path in paths]
+--- a/nexa_code/mcp_server.py
++++ b/nexa_code/mcp_server.py
+@@ -12,7 +12,7 @@
+ SUPPORTED_PROTOCOLS = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
+ TOOL = {
+     "name": "read_evidence",
+-    "description": "Search the codebase with a natural-language question. Ask for the implementation, wiring, or test evidence you need. Supply exact symbols when known as starting points. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the configured default repository and its current HEAD unless repo or a full commit sha is supplied. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
++    "description": "Search the codebase with a natural-language question. Ask for the implementation, wiring, or test evidence you need. Supply exact symbols when known as starting points. Returns relevant Git-verified source passages and metadata, not a complete behavioral answer. Requests for test-backed proof abstain unless the relationship is established. Uses the active registered worktree HEAD, falling back to the configured repository outside registered checkouts. A full sha pins a revision. Prepares missing local snapshot indexes internally. Uncommitted code is excluded. Evidence limits remain explicit.",
+     "inputSchema": {
+         "type": "object",
+         "properties": {
+@@ -23,6 +23,7 @@
+                           "pattern": r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$"},
+                 "description": "Optional exact Python definition names to guide source discovery. Qualify ambiguous names with the module or class. Proof still requires the existing test verifier.",
+             },
++            "workspace": {"type": "string", "minLength": 1, "description": "Absolute active worktree directory. Defaults to the server working directory. Pass when the client and target checkout differ."},
+             "repo": {"type": "string", "minLength": 1, "description": "Optional registered repository name"},
+             "sha": {"type": "string", "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$", "description": "Optional full commit SHA; defaults to HEAD resolved once per call"},
+             "scope": {"type": "string", "description": "Optional repository-relative directory"},
+@@ -62,7 +63,7 @@
+                 "protocolVersion": requested if isinstance(requested, str) and requested in SUPPORTED_PROTOCOLS else "2025-06-18",
+                 "capabilities": {"tools": {"listChanged": False}},
+                 "serverInfo": {"name": "Nexa_Code", "version": __version__},
+-                "instructions": "Use read_evidence for code questions. Include exact symbols when known. One call returns cited code or insufficient evidence. The repository default and HEAD are resolved internally. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior.",
++                "instructions": "Use read_evidence for code questions. Include exact symbols when known. One call returns cited code or insufficient evidence. Linked worktrees are detected from the server working directory. Pass workspace when targeting a different checkout. Results distinguish source relevance from test-backed proof. Inspect source_mode, server_version and retrieval_route. Committed code only; source inspection does not prove runtime behavior.",
+             })
+         if method == "ping":
+             return self.result(request_id, {})
+--- a/nexa_code/service.py
++++ b/nexa_code/service.py
+@@ -14,6 +14,7 @@
+ from .navigation import Query
+ from .query_intent import intent, unresolved_subject
+ from .repository import Revision, valid_scope
++from .workspace import workspace_revision
+ from .retrieval import limit_to_file, request_index, resolve_source_file
+ from .sequence_comparison import sequence_comparison
+ from .source_search import request as source_requirements, source_search, symbol_anchored_source
+@@ -115,7 +116,7 @@
+ _PYTHON_SYMBOL = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
+
+
+-def retrieve(config, question, repo=None, sha=None, scope="", max_bytes=8192, *, symbols=None):
++def retrieve(config, question, repo=None, sha=None, scope="", max_bytes=8192, *, symbols=None, workspace=None):
+     if not isinstance(question, str) or not question.strip() or len(question) > 4096:
+         raise ValueError("question must contain 1 to 4096 characters")
+     if type(max_bytes) is not int or not 1024 <= max_bytes <= 65536:
+@@ -131,6 +132,10 @@
+     anchored = bool(symbols) and not split_document_request(question) and any(
+         intent(part) == "source" for part in (compound_clauses(question) or (question,))
+     )
++    if workspace is not None or sha is None or repo is None:
++        repo, detected = workspace_revision(config, repo, workspace)
++        if sha is None:
++            sha = detected
+     if repo is None:
+         repo = config.default_repo
+         if repo is None and len(config.sources) == 1:
+--- a/nexa_code/source_search.py
++++ b/nexa_code/source_search.py
+@@ -19,6 +19,7 @@
+ import re
+
+ from ._version import __version__
++from .decision_context import CHOICE, SELECTORS, prioritize_decisions, related_calls
+ from .callback_source import callback_group, callback_request, operator_callback_group, operator_callback_request
+ from .conversion_source import (
+     SERIALIZATION_DESCRIPTORS, conversion_request, mapping_serialization_request, receiver_text_method,
+@@ -5035,6 +5036,11 @@
+     )
+     request_clauses = source_clauses(positive_question, parts=request_parts)
+     clauses = operation_clauses(positive_question, parsed=request_clauses)
++    choice = bool(search_intent == "source" and not (excluded or clauses or _EXCLUSION.search(question))
++                  and CHOICE.search(positive_question))
++    if choice:
++        # The verb describes the desired behavior, not a required subject noun.
++        topics -= {term for term in topics if CHOICE.fullmatch(term)}
+     if search_intent == "source" and not (excluded or requires_mechanism) and (
+         grid_count := grid_count_request(request_parts, request_clauses)
+     ):
+@@ -5707,7 +5713,7 @@
+         )
+     pending_verification = {}
+     supports_prepared_operations = operations <= {"validate", "compute", "load", "save"}
+-    if allow_prepared and plain_source and supports_prepared_operations and len(request_parts) == 1 and not (
++    if allow_prepared and not choice and plain_source and supports_prepared_operations and len(request_parts) == 1 and not (
+         input_contrast or single_action or serialization or allow_false_guard or requires_stream_digest
+         or question_subtypes or exception_condition or atomic_request or known_identifiers
+         or required_groups or extra_rows or named_test or module_level or implementation_required
+@@ -5958,6 +5964,9 @@
+         )
+         node_name_words = words(node.name)
+         declared_ops = operation_words(node_name_words[0]) if node_name_words else set()
++        # A selector can name the operation in its object (resolve_resume_...).
++        if choice and node_name_words and node_name_words[0] in SELECTORS:
++            declared_ops |= operation_words(" ".join(node_name_words[1:]))
+         # An explicit subject's clause can require an operation that differs
+         # from the global query's operations.
+         exact_subjects = [
+@@ -6453,6 +6462,9 @@
+             **fields,
+         )
+
++    if choice:
++        ranked = prioritize_decisions(ranked, materialize, topics)
++
+     if input_contrast and (group := input_contrast_group(ranked, input_contrast)):
+         result = finish_bound_source(q, group, fields)
+         if result["status"] != "budget_exceeded":
+@@ -6521,6 +6533,7 @@
+     counts = Counter()
+     selected = []
+     selected_keys = set()
++    weak_context = set()
+     covered_subjects, covered_ops, covered_identifiers, covered_roles = (
+         set(),
+         set(),
+@@ -6685,10 +6698,11 @@
+         # Words from a condition describe when the return applies. A separate
+         # passage matching only those words cannot establish the return value.
+         shares_subject = context_subject not in covered_subjects or context_subject in subject
++        lexical = (allow_lexical_context or (path, name) in named_context) and (
++            not conditional_return and shares_subject and subject - covered_subjects
++        )
+         contributes = (
+-            ((allow_lexical_context or (path, name) in named_context)
+-             and not conditional_return and shares_subject and subject - covered_subjects)
+-            or (observed_ops & operations) - covered_ops
++            (observed_ops & operations) - covered_ops
+             or ids - covered_identifiers
+             or (search_intent == "source_and_tests" and role not in covered_roles)
+             or (path, name) in relationships
+@@ -6699,7 +6713,7 @@
+                 and operations <= observed_ops
+             )
+         )
+-        if selected and not contributes and not new_clauses:
++        if selected and not (lexical or contributes or new_clauses):
+             continue
+         if src is None:
+             score, src, node, subject, observed_ops = materialize((path, name), candidates[(path, name)])
+@@ -6762,6 +6776,10 @@
+             over_budget_roles.add(role)
+             continue
+         linked_context_over_budget = False
++        if (selected and not (contributes or new_clauses or counts[path] or subject & covered_subjects)
++                and (path, name) not in named_context
++                and len(subject) < min(3, len(q.excerpts[0].get("match_terms", ())))):
++            weak_context.add((path, name))
+         counts[path] += 1
+         selected.append(name)
+         priorities.clear()
+@@ -6870,6 +6888,30 @@
+                 if group:
+                     q.excerpts.clear()
+                     return finish_bound_source(q, group, fields)
++    # Filter after selection so an even weaker keyword match cannot backfill
++    # the slot. Preserve complete groups and any independently required hits.
++    if weak_context and not (clauses or required_symbols or linked_context):
++        drop = {key for key in weak_context if counts[key[0]] == 1}
++        q.excerpts[:] = [hit for hit in q.excerpts if (hit["path"], hit.get("symbol")) not in drop]
++        selected_keys.difference_update(drop)
++    if (search_intent == "source" and len(q.excerpts) == 1 and not (excluded or clauses)
++            and not _EXCLUSION.search(question) and not q.excerpts[0].get("context_truncated")):
++        hit = q.excerpts[0]
++        key = hit["path"], hit["symbol"]
++        _, src, node, _, _ = candidates[key]
++        if isinstance(node, FUNCTION):
++            context_ops = operations
++            if re.search(r"\b(?:calculated|calculating)\b", positive_question, re.I):
++                context_ops = operations | {"compute"}
++            for entry in related_calls(q, src, key[1], node, topics, choice, context_ops):
++                if requested_file(revision) and str(entry[1].path) != hit["path"]:
++                    continue
++                add_bound_source(q, entry, "implementation")
++                q.excerpts[-1]["relationship_hint"] = "direct call; runtime dispatch unverified"
++                if finish_source()["status"] != "budget_exceeded":
++                    break
++                q.excerpts.pop()
++                linked_context_over_budget = True
+     if search_intent == "source":
+         add_owner_context(
+             q, ((name, candidates[path, name][1], candidates[path, name][2]) for path, name in selected_keys),
+--- /dev/null
++++ b/nexa_code/workspace.py
+@@ -0,0 +1,38 @@
++"""Resolve linked worktrees without treating caller paths as registered repositories."""
++import os
++from pathlib import Path
++
++from .repository import Revision
++
++
++def workspace_revision(config, repo, workspace):
++    explicit = workspace is not None
++    if explicit and (not isinstance(workspace, str) or not Path(workspace).is_absolute()):
++        raise ValueError("workspace must be an absolute directory")
++    current = Path(workspace if explicit else Path.cwd()).resolve(strict=True)
++    if not current.is_dir():
++        raise ValueError("workspace must be an absolute directory")
++    root = next((p for p in (current, *current.parents) if (p / ".git").exists()), None)
++    if root is not None:
++        for source in config.sources:
++            if repo is not None and source.name != repo:
++                continue
++            if source.kind != "repository" or not source.path.is_dir():
++                continue
++            if root == source.path.resolve():
++                return source.name, None
++            if not (root / ".git").is_file():
++                continue
++            # Git's own list binds the working tree and HEAD in one read.
++            # Never run Git in a caller-supplied directory.
++            registered = Revision.at_head(config, source.name)
++            records = registered.git("worktree", "list", "--porcelain", "-z")
++            for block in records.split(b"\0\0"):
++                fields = dict(item.partition(b" ")[::2] for item in block.split(b"\0"))
++                if fields.get(b"worktree") == os.fsencode(root):
++                    if b"prunable" in fields or b"HEAD" not in fields:
++                        raise ValueError("Worktree has no usable HEAD")
++                    return source.name, fields[b"HEAD"].decode("ascii")
++    if explicit:
++        raise ValueError("workspace is outside the selected registered repository")
++    return repo, None

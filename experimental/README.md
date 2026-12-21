@@ -1,0 +1,208 @@
+# Nexa_Code Interactive
+
+The 0.6.0 interactive MCP server runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+
+## 0.6.0 pilot decision
+
+The [local pilot](results/production-0.6.json) passed the recorded checks. The experiment covers a single frozen repository and a repeated maintenance task. The maintenance task also informed client design. Treat this as a reason to expand testing before a broader rollout.
+
+| Check | Measured result |
+|---|---|
+| [Independent decisions](results/decisions-0.6.json) | 33/40 complete, 15/22 multi-hop, 3/9 cross-module, 100/102 final citations relevant |
+| [Historical replay](results/release-0.6.json) | All 2,697 protected reference lines reachable. Ordered responses repeated on 400/400 questions. No proof claims on 100 adversarial questions. |
+| [Single-call compatibility](results/passages-0.6.json) | 431 verified bodies returned. All 2,697 protected lines present in the actual text. 124.63 ms p95. |
+| [Read capacity](results/related-audit-0.6.json) | 38/40 missing files recovered, 22/40 complete ranges, 22/40 actual complete reads with the answer key, up from 10/40 |
+| Initial response | Frozen median 48.28 ms, p95 60.23 ms. First query p95 46.78 ms over ten initialized processes. Launch through first candidates p95 153.34 ms. |
+
+The four-call mechanical workflow took 325.57 ms p95 on the frozen questions. It exposed 36/40 full sets of anchor ranges, down from 37/40. Automatically inspecting the alternate reader's suggestions covered 11/40 sets of anchors. In the historical replay that fixed inspection left 250 protected lines unread in 11 cases. Use the independent decisions to evaluate an agent choosing its own ranges. Use single-call passages without compact mode for the original reader's source delivery. These are separate workflows.
+
+### Verified edit timing
+
+Each arm used fresh participants on the same pinned 0.5.7 edit fixture, eight calls, 16,384 structured bytes and 240 seconds. Times include all attempts through the successful verifier. The cache challenge ran independently afterward.
+
+| Client | Local only | Nexa_Code only | Nexa_Code first |
+|---|---:|---:|---:|
+| [Separate requests](results/trial-0.6.json) | 14.402 s | 33.806 s | 30.100 s |
+| [Bundled fixed windows](results/trial-lookup-0.6.json) | 13.376 s | 16.261 s | 16.581 s |
+| [Bundled structural windows](results/trial-expanded-0.6.json) | 14.130 s | 10.939 s | 12.404 s |
+
+The first row includes one hybrid budget overrun in the descriptive timing. In the final row one local control exceeded the cap by 651 bytes. We retained it and ran one fresh additional control. The original local median including the overrun was 13.671 s. The integrated median beat both comparisons. CLI byte counts were participant-reported. All nine in-budget final edits passed both checks. All three integrated participants used local search for gaps. One exclusive participant needed four verification attempts. Independent review found all 43 edit citation groups relevant, including partial support for three groups in the additional local control. Relevance alone cannot certify complete edits.
+
+Use `experimental/run -m experimental.lookup 'search terms' --repo nexa --sha "$PINNED_COMMIT" --max-bytes 12288` for a single local interaction that retrieves actual source with line numbers. It bundles compact discovery, an outline when useful and an inspection. It prefers whole short definitions and merges overlapping reads. `--definitions` uses definition discovery directly. The default is 8,192 bytes. The 12,288-byte setting above is the first request allowance in the separate 16,384-byte edit trial. The frozen 40- and 400-question runs retained their 8,192-byte cap.
+
+## Run locally
+
+Use the same Python minor version as the existing index. These checks used Python 3.14 with SQLite FTS5. In a full checkout, from the repository root, run
+
+```sh
+python3 -I -B experimental/bootstrap.py
+experimental/run -m unittest discover -s experimental/tests
+experimental/run
+```
+
+The last command starts a standalone JSON-RPC server on stdio. Bootstrap applies the 0.5.7 delta to a copy of the tracked 0.5.6 sources. It verifies a combined digest of all 88 Python files before publishing the ignored local directory. For sparse checkouts, supply a path to the archived `artifacts/retrieval-definition-context/source` as the bootstrap argument. Alternatively, set `NEXA_CODE_057_SOURCE` to a trusted 0.5.7 source root. The repository's default package is older.
+
+Use an existing registered repository with a prepared index. Missing snapshots fail explicitly. Indexing and hooks remain owned by the 0.5.7 installation. For tests with real code, set `NEXA_CODE_INDEX_PATH` to an absolute path to a consistent private copy. No changes to the user's MCP configuration are required.
+
+### Optional startup preparation
+
+Bootstrap also compiles checked-hash bytecode in the private runtime. For a published snapshot, run the following once before starting the server.
+
+```sh
+experimental/run -m experimental.prepare --repo nexa --sha "$PINNED_COMMIT"
+```
+
+This writes an owner-only SQLite file beside the index. It stores definition locations and term postings, bound to the repository, revision, policy and database generation. The server reads only the requested posting lists. An absent or stale file uses the in-memory builder. A damaged database can fail the request. Re-run preparation after index updates. Preparation is explicit and separate from the installed commit hook. Serving never writes a projection.
+
+## Budgeting for source reads
+
+Interactive 0.6 supports a session-level `reserve_bytes` on the first discovery. It defaults to zero for existing clients. Discovery and follow requests cannot spend that reserve. Each inspection reduces the outstanding reserve by its actual structured response size. Reserve a call as well as bytes. The four-call limit still applies.
+
+Start with a compact page and inspect immediately when the implementation is clear. Use a guide when several files or helpers compete. An optional second discovery with `passages=true` runs the pinned 0.5.7 source lookup on the question. It is slower and rechecks Git identities. It returns candidate source only, including when the underlying implementation checked a test relationship. With `compact=true`, passages return addresses only. Otherwise a null text value means the address is available for inspection but its body was omitted. A truncated guide or passage page represents a partial search.
+
+A four-call example, using session and reference values from the actual responses
+
+```json
+{"question":"Where does the trainer take and clear a checkpoint request?","repo":"nexa","compact":true,"limit":8,"reserve_bytes":2560}
+{"session":"<session>","question":"Where does the trainer take and clear a checkpoint request?","passages":true,"compact":true}
+{"session":"<session>","direction":"guide","refs":["<first discovery ref>"]}
+{"session":"<session>","compact":true,"refs":[{"ref":"<selected ref>","start":105,"end":107}]}
+```
+
+Compact responses declare columns. Discovery retains the same ranked definitions and preview lines while omitting call lists. The guide combines local alternatives, imports, other ranked paths and neighboring definitions. Its file column uses a zero-based position in the supplied refs for known files and −1, −2, … for entries in the new files list. Use the returned handle verbatim. Compact inspection identifies each input by its zero-based position and returns inclusive lines, exact text and encoding. Keep the original request and path mapping with each read. All modes use the same session pin and byte accounting.
+
+## Workflow
+
+1. Start `discover` with a concrete engineering decision, an absolute registered `workspace` when needed and a small first `budget`. The returned session pins repository, policy, SHA and scope. An explicit full commit wins. Read dirty edits separately.
+2. Check the caller and distinguish adjacent implementations. Use `follow` with `direction="outline"` and one or more whole refs to list alternate definitions, decorators and module setup in those files. Set `compact=true` on an outline to save space for reads. The five columns are the zero-based position in the supplied refs, the new reference, inclusive start, inclusive end and name. Use that position to recover the original path. Use `mentions` and an `identifier` present in the selected span for literal field uses, including imports. These hits can include unrelated bindings, comments or strings. They cover up to 100 ranked indexed spans per ref.
+3. If a file is missing, use `follow` with `direction="related"` and whole discovery refs. It interleaves Python imports, distinct definition matches and full-text hits within scope. Each additional path appears once per search. Compact rows contain path, ref, inclusive start, inclusive end, name and match channel. A matching import is a lead. Check the binding and inspect the relevant code before relying on it.
+4. For Python call paths use `callees` or `callers`. Check static edges against the caller. Dynamic targets can remain unresolved. Partial inventories and text-only results carry no guarantee of exhaustive coverage.
+5. Use `inspect` for exact lines. A whole reference can be narrowed with inclusive `start` and `end`. If a requested span is omitted, use `omitted_indices` to identify the input positions and retry smaller ranges. Repeat the same request with the returned `next_offset` to continue a page. Use a new question in the session for another lead. Verify claims against the source before editing. Use local inspection for gaps.
+6. A static edge cannot prove runtime behavior. Run the relevant tests. Report missing evidence and distinguish it from evidence of absence.
+
+Example tool arguments, replacing the session and ref with actual values
+
+```json
+{"question":"Where does the trainer take and clear a checkpoint request?","repo":"nexa","budget":2800,"max_bytes":8192}
+{"session":"<session>","direction":"related","compact":true,"refs":["<ref>"],"budget":1400}
+{"session":"<session>","direction":"outline","compact":true,"refs":["<ref>"],"budget":1500}
+{"session":"<session>","refs":[{"ref":"<ref>","start":105,"end":107}]}
+```
+
+Limits are per session, defaulting to 8,192 structured JSON bytes, four calls and 300 seconds over MCP. Choose the total up front. Use a small first reply to leave room for source. MCP framing, mirrored text and model thinking cost extra. Up to four active sessions share a serial process. New discoveries resolve HEAD again. A detected database or WAL change can conservatively expire a session even if a different snapshot changed. Time checks occur at operation boundaries and during traversal. They do not interrupt an in-flight Git or SQLite operation.
+
+## Interactive 0.5.0 release decision
+
+**Blocked.** The [release screen](results/release-0.5.json) failed historical preservation and frozen discovery median. This is a separate experiment. The installed 0.5.7 package and MCP configuration are unchanged.
+
+| Pinned Nexa_Compute workload | Prior interactive workflow | With optional related navigation |
+|---|---:|---:|
+| Required files found | 185/225 | 219/225 |
+| All required ranges reachable | 185/225 | 201/225 |
+| Protected 0.5.7 lines missing | 208 across 16 cases | 99 across 8 cases |
+| Warm discovery p95 | 74.42 ms | 64.82 and 66.12 ms |
+| First request p95 after initialize | 237.04 ms | 56.64 ms |
+| Process launch through first candidates p95 | 337.44 ms | 161.25 ms |
+
+The [historical comparison](results/real-0.4.json) starts from the same ordered discovery digest. Both new runs returned identical ordered responses on 400 questions including 100 adversarial cases, ignoring session tokens. Checks covered 3,200 Git previews and 27,607 candidate range bounds. No proof fields were returned in these operations. The extra related request cost 51.82–54.17 ms p95. All navigation calls together took 132.12–140.15 ms p95. Cold measurements compare [0.4.1](results/cold-0.4.1.json) and 0.5.0 on ten matching starts each with a precompiled runtime. The new projection used 8,122,368 bytes and took about 328 ms to build once.
+
+Of 40 missing files, eight were displaced by repeats, 15 ranked 9–32, 15 ranked lower and two had no indexed definitions. The [four-call read audit](results/related-audit-0.5.json) recovered files for **34/40**, exposed complete ranges for **17/40** and returned all exact lines for **10/40** within 8,192 bytes even with the final ranges supplied by the answer key. Its mixed outline reserves an inspection call, so it tests a different allocation from the table above.
+
+On the 40 frozen questions, initial candidates covered all anchors for 23. Expanded navigation covered 37, including 19/22 multi-hop and 6/9 cross-module. Warm discovery median was 54.50 ms against 50 ms, with 86.85 ms p95. Total navigation p95 was 180.93 ms. These counts describe addresses available to the client. They do not measure answer precision or verified task completion. The [open pilot replay](results/stdio-0.5.json) reproduced all eight earlier request sequences with unchanged items and complete source coverage. No new timed edit trial was run after the machine gate failed.
+
+## The 51 same-file misses
+
+The [0.4 replay](results/real-0.4.json) retained the exact 0.3 discovery digest. In a single 400-question run, warm discovery p95 was 74.42 ms, first discovery was 232.01 ms and outline p95 rose from 1.56 to 3.73 ms. At the original limits of 8 results for discovery, 32 for outline and 8,192 bytes combined, the outline exposed every required range in **185/225** cases, up from **134/225**. It preserved every previously reachable required line. The remaining 40 cases lack at least one required file. Compared with the historical single-response baseline, 208 protected lines are still unreachable in 16 cases.
+
+The [per-case trace](results/outline-trace.json) uses hashed IDs, with no source or prompts. We captured 0.3 before editing and verified the reconstructed page against each of the 225 scored responses, allowing for random session IDs. For alternative reference sets, classify the smallest remaining gap among groups with all files present. The same historical workload informed the changes, so this is regression evidence.
+
+| Root cause | Cases | Change |
+| --- | ---: | --- |
+| Decorators start before the indexed declaration | 25 | Derive context from Python syntax and retain declaration coordinates for reverse resolution. |
+| Module setup, imports or assignments outside definitions | 12 | Expose bounded runs of adjacent module statements. |
+| Indexed target fell beyond the byte or item limit | 6 | Prefer local helper calls up to two hops, matching names and nearby definitions. Keep alternatives pageable. |
+| Both module setup and a paged target | 1 | Combine both changes. |
+| Only blank separators absent | 7 | Permit contiguous reads of nearby selected declarations. Report these separately from code gains. |
+
+### Source delivery
+
+The evaluator selected exact subranges using the answer key **after** retrieval. It independently compared all 99 ranges against Git. The [full outline](results/inspect-full.json) left enough space in 4/51 cases. [Compact rows](results/inspect-compact.json) reduced median address bytes from 8,050 to 5,133. [Strict stdio replay](results/inspect-strict.json) confirmed 50/51 complete reads under 8,192 structured bytes. The remaining request would cost 12,390 bytes in this workflow. These results measure whether a client can read known targets. They do not establish which ranges Codex would select or final answer precision.
+
+Reproduce with the private inputs described below. The first command emits both the current benchmark and the trace. The remaining commands use the saved case IDs.
+
+```sh
+experimental/run -m experimental.outline_trace ../Nexa_Code/artifacts
+experimental/run -m experimental.inspect_audit ../Nexa_Code/artifacts experimental/results/outline-trace.json
+experimental/run -m experimental.inspect_audit ../Nexa_Code/artifacts experimental/results/outline-trace.json --compact
+experimental/run -m experimental.inspect_audit ../Nexa_Code/artifacts experimental/results/outline-trace.json --compact --strict
+```
+
+### Fresh edit trials
+
+The [0.4 rerun](results/trial-0.4.json) used the same nine-session order, task, fixture commit and limits as the original pilot. Every edit passed both checks. The independent cache check ran separately after the timed verifier.
+
+| Discovery | Previous pass count | New pass count | Previous median | New median |
+| --- | ---: | ---: | ---: | ---: |
+| Local tools | 3/3 | 3/3 | 22.21 s | 21.44 s |
+| Interactive only | 2/3 | 3/3 | 33.27 s | 31.78 s |
+| Interactive with local fallback allowed | 3/3 | 3/3 | 33.51 s | 41.50 s |
+
+All six navigation sessions used mentions. One also used the outline. No hybrid participant needed local discovery. The sample covers one maintenance task, and the updated instructions explained the new tools. The 0.4.1 compact format and omission positions were tested separately. The edit trials do not isolate an outline effect or demonstrate a speed advantage.
+
+## Release checks
+
+```sh
+experimental/run -m experimental.qualify ../Nexa_Code/artifacts
+experimental/run -m experimental.related_audit ../Nexa_Code/artifacts
+experimental/run -m experimental.passage_replay ../Nexa_Code/artifacts
+experimental/run -m experimental.production
+```
+
+Run serially on a prepared private index. Qualification verifies the runtime, frozen inputs, Git previews, range bounds, scope, ordered results and total bytes. Two stdio processes replay 400 questions with different hash seeds. Ten new processes time the same ten fixed questions, one per launch. These are process starts with ordinary OS file caching. Launch time starts at Python process creation. It excludes the client and model.
+
+For 0.6, the replay separately checks the original first-page digest. It runs two fresh processes through compact discovery, compact passage lookup, the guide and a reserved inspection. The selected reads in this mechanical replay are the passage list or a short window around the first preview when no passage was available. The full workflow includes the cost of the slower lookup. `navigation` counts reachable ranges. `inspected` counts only returned Git-checked source. Neither score measures decision quality.
+
+The 40-case missing-file audit uses the same discovery, passage lookup and guide. Only its final inspection uses reference labels to select exact lines. It checks returned bytes against Git. It is a capacity diagnostic. The independent decision workflow instead uses `experimental.decisions` to show participants questions and numbered candidate menus. Participants select their own reads, submit answers and cite only ranges they received. `experimental.decision_review` validates those citations and binds independent marks to frozen packets. Keep all prompts, menus, source, submissions and review files private.
+
+The production command checks the recorded reports against the current server, client and fixture verifier source identities. It does not run the participants again. The earlier machine-only qualification exits 1 for a failed machine check and 2 for pending independent review after machine checks pass. No automated run authorizes promotion. The frozen 40-case report gives aggregate anchor coverage only. The baseline returned excerpts, while navigation returns candidate ranges. Relevance, completeness, exception review and a repeated controlled comparison on the current build remain separate.
+
+## Earlier measurements
+
+The historical replay uses the pinned Nexa_Compute revision `c5f2c31f70b754d02bdd2b0e257477e90018c90e`. It includes 400 questions, of which 100 are adversarial and 225 have required line groups. All initial searches use only the question and the same repo and revision, with eight candidates and 4,096 bytes. The process starts cold after MCP initialization. Each pass then has 399 new warm discoveries. Scoring checks the cited previews against Git separately.
+
+| Experiment | Cold first call | Warm p95 | Evidence |
+| --- | --- | --- | --- |
+| [Interactive 0.1](results/real-0.1.json) | 718 / 306 ms | 113.01 / 107.17 ms | 111/225 complete sets reachable in initial spans |
+| [Interactive 0.2](results/real-0.2.json) | 242 / 256 ms | 72.78 / 74.23 ms | 111/225, 3,200 previews checked, identical ordered results across seeds |
+| [Interactive 0.3](results/real-0.3.json) | 236 ms | 75.46 ms | Same first-page digest as 0.2 in one pass. With one outline, 134/225 complete sets reachable. |
+
+The 0.3 replay added one outline of up to 32 other definitions across the returned files. Both replies shared 8,192 bytes. This made 23 additional complete sets reachable and reduced missing prior reference lines from 613 to 343 across 47 cases. The second call took 0.99 ms median and 1.56 ms p95. This is availability of locations. No credit is implied for actually reading or understanding them, and full follow-up inspection may require more budget.
+
+0.2 reuses the bounded 0.5.7 verified source and parse caches, walks each cached syntax tree once for calls and defers reverse lookup initialization. The first page included every required file in 185 cases. It lacked 613 previously covered lines across 68 cases. A candidate span only indicates what could be read. The separate [compatibility run](results/compatibility-0.5.7.json) checked the original 0.5.7 server. Its zero-loss result applies only to that original implementation.
+
+On the [open question pilot](results/pilot.json), one agent using interactive discovery obtained all required lines on 8/8 questions, including 6/6 cross-module. The single 0.5.7 response achieved 1/8. Each task allowed 8,192 bytes. The [0.3 stdio replay](results/stdio-0.3.json) reproduced the 22 choices. This small open exercise does not establish held-out precision. The [synthetic capacity check](results/scale.json) used repeated Python modules with explicit symbol queries. It cannot predict natural-language performance on one million distinct lines.
+
+## Controlled maintenance trial
+
+[One isolated policy edit](results/trial.json) ran in nine fresh sessions using a fixed order, identical source, task and verifier. Timings are participant-reported medians in seconds, measured from the first tool command. They include launching the navigation client when used. Conventional output bytes were self-reported. Local fallback byte totals in the hybrid arm were not independently verified.
+
+| Discovery workflow | First useful evidence | Original verifier | Passed both checks |
+| --- | ---: | ---: | ---: |
+| Local tools | 2.62 s | 22.21 s | 3/3 |
+| Interactive 0.1 only | 4.57 s | 33.27 s | 2/3 |
+| Interactive 0.1 plus local fallback | 4.84 s | 33.51 s | 3/3 |
+
+All nine passed the original verifier. One exclusive trial missed the separate in-memory membership key. The [additional challenge](check_policy.py) reused a process across policies at one SHA and exposed the stale result. It was added after observing trial 3B and applied separately to every fixture. Timings end at the original verifier. The task was small, participants could use blind edits, and the navigation client ran via terminal. These measurements do not establish a general speedup. The subsequent mentions operation found both keys when following the existing field. Fresh end-to-end trials of that change are still required.
+
+## Reproduce the checks
+
+```sh
+experimental/run -m experimental.real ../Nexa_Code/artifacts
+experimental/run -m experimental.scale
+```
+
+The real benchmark requires the private frozen archive and registered checkout. It starts separate stdio processes and sleeps between searches. The scorer checks input digests, uses the rubric only outside the server, and writes aggregate JSON to stdout. A second argument of 1 requests a single pass.
+
+For the open pilot, freeze inputs into an empty private directory with `experimental.freeze ARCHIVE/context-quality/development DIR`. Run `experimental.control DIR` and use `experimental.pilot DIR/tasks.json DIR/interactive.jsonl` with a fresh participant. Keep the rubric isolated. Use `experimental.score DIR` and `experimental.replay DIR` for offline grading and protocol replay. Invoke these modules with `experimental/run -m`. For an isolated edit trial, use `experimental.trial prepare DIR` once, then `experimental.trial navigate FIXTURE` in groups B and C. Run `experimental.trial verify FIXTURE` and `experimental.check_policy FIXTURE` independently. Keep task fixtures separate from the product.
+
+The local pilot does not deploy or authorize production changes. Repeat on additional tasks and repositories before making broader performance claims. Current structural coverage focuses on Python. Other eligible text is searchable with `text=true`. Native call resolution, background preparation and cross-process sessions remain outside this pilot.

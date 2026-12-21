@@ -1,0 +1,455 @@
+"""A private, bounded discovery session. Handles are capabilities local to this object."""
+
+import ast
+from hashlib import sha256
+import json
+import time
+
+from nexa_code.evidence import result_size
+from nexa_code.index import identity
+from nexa_code.navigation import Stop, target_for_call
+from nexa_code.prepared_source import PreparedQuery
+from nexa_code.repository import Revision, valid_scope
+from nexa_code.retrieval import request_index
+from nexa_code.workspace import workspace_revision
+
+from . import budget as packing
+from .mentions import mentions
+from .related import cross_file
+from .outline import outline
+from .references import calls, reverse
+from .search import Location, search, words
+
+
+def digest(value):
+    return sha256(json.dumps(value, ensure_ascii=True).encode()).hexdigest()[:20]
+
+
+class Session:
+    """Pin the search once. No path, symbol, commit or scope overrides on expansion."""
+
+    def __init__(
+        self,
+        config,
+        *,
+        repo=None,
+        sha=None,
+        workspace=None,
+        scope="",
+        max_bytes=8192,
+        max_calls=4,
+        reserve_bytes=0,
+        seconds=30,
+        catalog=None,
+    ):
+        if type(max_calls) is not int or not 1 <= max_calls <= 64:
+            raise ValueError("Invalid call cap")
+        if type(max_bytes) is not int or not 1024 <= max_bytes <= 65536:
+            raise ValueError("Invalid byte cap")
+        if type(seconds) not in (float, int) or not 0 < seconds <= 3600:
+            raise ValueError("Invalid time cap")
+        if repo is not None and (not isinstance(repo, str) or not repo):
+            raise ValueError("Expected a repository name")
+        if sha is not None and not sha:
+            raise ValueError("Expected a full SHA")
+        if workspace is not None or repo is None or sha is None:
+            repo, head = workspace_revision(config, repo, workspace)
+            sha = head if sha is None else sha
+        if repo is None:
+            repo = config.default_repo
+        self.rev = (
+            Revision.at_head(config, repo)
+            if sha is None
+            else Revision(config, repo, sha)
+        )
+        self.scope = valid_scope(scope)
+        self.q = PreparedQuery(
+            config, repo, self.rev.sha, scope, max_bytes, revision=self.rev
+        )
+        self.key = identity(self.rev)
+        self.snapshot = digest([str(v) for v in self.key] + [self.scope])
+        if type(reserve_bytes) is not int or not 0 <= reserve_bytes <= max_bytes - 256:
+            raise ValueError("Invalid read reserve")
+        self.reserve_bytes = reserve_bytes
+        self.remaining = max_bytes
+        self.calls_left = max_calls
+        self.deadline = time.monotonic() + seconds
+        self.locations = {}
+        self.terms = {}
+        self.pages = set()
+        self.catalog = catalog
+
+    def _read(self, loc):
+        src = self.q.origin(loc.path, loc.start, python=False)
+        if src.entry.oid != loc.blob or loc.end > len(src.lines) - int(
+            not src.lines[-1]
+        ):
+            raise ValueError("Location does not match the committed blob")
+        return src
+
+    def _handle(self, loc):
+        return digest((self.snapshot, loc.path, loc.blob, loc.start, loc.end))
+
+    def _preview(self, loc, reason, terms, compact):
+        if compact:
+            # Preview committed bytes without parsing every candidate into a syntax tree.
+            entry = self.q.entries.get(loc.path)
+            if not entry or entry.oid != loc.blob:
+                raise ValueError("Preview does not match the pinned tree")
+            raw = self.q._read_verified_entry(entry).split(b"\n")
+            if not 1 <= loc.start <= loc.end <= len(raw) - int(not raw[-1]):
+                raise ValueError("Invalid preview range")
+        else:
+            src = self._read(loc)
+            raw = src.lines
+        lines = range(loc.start, loc.end + 1)
+
+        def priority(i):
+            line = raw[i - 1].decode("utf-8", "replace")
+            return len(words(line) & terms), int(i != loc.start), -i
+
+        anchor = max(lines, key=priority)
+        ref = self._handle(loc)
+        item = dict(
+            ref=ref,
+            path=loc.path,
+            name=loc.name,
+            span=[loc.start, loc.end],
+            match=reason,
+            line=anchor,
+            preview=raw[anchor - 1].decode("utf-8", "replace")[:144],
+        )
+        if compact:
+            return item
+        sites = calls(src, loc)
+        if not src.tree:
+            item["coverage"] = "unparsed" if loc.path.endswith(".py") else "text"
+        if sites:
+            names = {}
+            for n in sites:
+                names.setdefault(ast.unparse(n.func)[:64], n.lineno)
+            item["calls"] = dict(list(names.items())[:8])
+            item["call_count"] = len(sites)
+        return item
+
+    def _dereference(self, ref):
+        if not isinstance(ref, str) or ref not in self.locations:
+            raise ValueError("Unknown reference for this session")
+        return self.locations[ref]
+
+    def _follow(self, ref, loc):
+        src = self._read(loc)
+        for node in calls(src, loc):
+            if time.monotonic() >= self.deadline:
+                raise ValueError("Time limit reached")
+            edge = dict(origin=ref, line=node.lineno, call=ast.unparse(node.func)[:80])
+            try:
+                dest, fn = target_for_call(self.q, src, node, cite_bindings=False)
+            except Stop:
+                yield dict(edge, status="unresolved"), None
+                continue
+            target = Location(
+                str(dest.path), dest.entry.oid, fn.name, fn.lineno, fn.end_lineno
+            )
+            yield (
+                dict(
+                    edge,
+                    status="static",
+                    path=target.path,
+                    name=fn.name,
+                    span=[target.start, target.end],
+                    ref=self._handle(target),
+                ),
+                target,
+            )
+
+    def _items(
+        self, op, question, symbols, refs, direction, text, identifier, offset, limit
+    ):
+        if op == "discover":
+            with request_index(self.rev):
+                candidates = search(
+                    self.rev, self.scope, question, symbols, 32, self.catalog, text
+                )
+            self.q.locate(*(loc.path for loc, _ in candidates[offset : offset + limit]))
+            for loc, reason in candidates:
+                yield reason, loc
+            return
+        if (
+            op not in ("inspect", "follow")
+            or not isinstance(refs, list)
+            or not 1 <= len(refs) <= 16
+        ):
+            raise ValueError("Specify one to sixteen references for inspect or follow")
+        if direction == "related":
+            yield from cross_file(self, refs)
+            return
+        if direction == "outline":
+            yield from outline(self, refs)
+            return
+        for request in refs:
+            ref = (
+                request
+                if isinstance(request, str)
+                else request.get("ref")
+                if isinstance(request, dict)
+                else None
+            )
+            loc = self._dereference(ref)
+            if isinstance(request, dict):
+                if set(request) != {"ref", "start", "end"}:
+                    raise ValueError("Expected ref, start and end")
+                a, b = request["start"], request["end"]
+                if (
+                    type(a) is not int
+                    or type(b) is not int
+                    or not loc.start <= a <= b <= loc.end
+                ):
+                    raise ValueError("Requested range is outside the reference")
+                loc = Location(loc.path, loc.blob, loc.name, a, b)
+            if op == "follow":
+                if direction == "mentions":
+                    yield from mentions(self, ref, loc, identifier)
+                elif direction == "callers":
+                    if isinstance(request, dict):
+                        raise ValueError(
+                            "Caller lookup requires a complete definition reference"
+                        )
+                    yield from reverse(self, ref, loc)
+                else:
+                    yield from self._follow(ref, loc)
+            else:
+                src = self._read(loc)
+                excerpt = src.cite(loc.start, "source", loc.end)
+                # Preserve the legacy decoder's fallback without losing byte identity.
+                if excerpt["text"].encode() != b"\n".join(
+                    src.lines[loc.start - 1 : loc.end]
+                ):
+                    excerpt["encoding"] = "latin-1"
+                yield dict(ref=ref, **excerpt), None
+
+    def check_time(self):
+        if time.monotonic() >= self.deadline:
+            raise ValueError("Time limit reached")
+
+    def run(
+        self,
+        op,
+        *,
+        question="",
+        symbols=(),
+        refs=None,
+        budget=None,
+        offset=0,
+        limit=None,
+        direction="callees",
+        identifier=None,
+        compact=False,
+        text=False,
+        session_id=None,
+        passages=False,
+    ):
+        if identity(self.rev) != self.key or time.monotonic() >= self.deadline:
+            raise ValueError("Expired session or changed policy")
+        if self.catalog:
+            self.catalog.validate(self.rev)
+        if not self.calls_left or self.remaining < 256:
+            raise ValueError("Investigation limit reached")
+        if (
+            (limit is not None and (type(limit) is not int or not 1 <= limit <= 32))
+            or type(offset) is not int
+            or offset < 0
+        ):
+            raise ValueError("Invalid page")
+        if limit is None:
+            limit = 80 if direction == "guide" else 16
+        if type(passages) is not bool or (
+            passages and (op != "discover" or symbols or text or offset)
+        ):
+            raise ValueError("Passages require an unhinted discovery")
+        cap = self.remaining if op == "inspect" else self.remaining - self.reserve_bytes
+        if budget is None:
+            budget = cap
+        if type(budget) is not int or not 256 <= budget <= cap:
+            raise ValueError("Invalid response budget")
+        if (
+            not isinstance(question, str)
+            or len(question) > 4096
+            or (op == "discover" and not question.strip())
+        ):
+            raise ValueError("Invalid question")
+        if (op == "discover" and refs is not None) or (
+            op != "discover" and (symbols or question)
+        ):
+            raise ValueError("Invalid operation arguments")
+        if direction not in (
+            "callers",
+            "callees",
+            "mentions",
+            "outline",
+            "related",
+            "guide",
+        ) or (direction != "callees" and op != "follow"):
+            raise ValueError("Invalid direction")
+        if type(text) is not bool or (text and op != "discover"):
+            raise ValueError("Invalid text search")
+        if identifier is not None and (
+            direction != "mentions"
+            or not isinstance(identifier, str)
+            or not identifier.isidentifier()
+        ):
+            raise ValueError("Use an identifier only for mentions")
+        if type(compact) is not bool or (
+            compact and op == "follow" and direction not in ("outline", "related")
+        ):
+            raise ValueError("Compact rows require outline or related")
+        query = digest(
+            (op, question, symbols, refs, direction, text, identifier, compact)
+        )
+        if offset and (query, offset) not in self.pages:
+            raise ValueError("Continue the same query with its returned next_offset")
+        terms = words(question)
+        result = dict(
+            repo=self.rev.repo,
+            sha=self.rev.sha,
+            scope=self.scope,
+            operation=op,
+            items=[],
+            omitted=[],
+        )
+        if session_id:
+            # A session already identifies its pinned snapshot. Keep the
+            # explicit repo, SHA and scope without a second opaque identifier.
+            result["session"] = session_id
+        else:
+            result["snapshot"] = self.snapshot
+        if direction == "related":
+            result["coverage"] = "candidate_files_only"
+        if direction == "outline":
+            result["coverage"] = "source_outline"
+        if compact and op == "discover" and not passages:
+            result["columns"] = [
+                "path",
+                "ref",
+                "start",
+                "end",
+                "name",
+                "line",
+                "preview",
+                "match",
+            ]
+        elif compact and op == "inspect":
+            result["columns"] = ["input", "start", "end", "text", "encoding"]
+        elif compact and op == "follow":
+            result["columns"] = (
+                ["path", "ref", "start", "end", "name", "match"]
+                if direction == "related"
+                else ["input_ref_index", "ref", "start", "end", "name"]
+            )
+        if direction == "mentions":
+            result["coverage"] = "lexical_only_top_100_spans_per_ref"
+        if direction == "callers":
+            if self.catalog is None:
+                raise ValueError("Caller search requires a prepared catalog")
+            prefix = self.scope + "/" if self.scope else ""
+            incomplete = any(
+                p.startswith(prefix) for p in self.catalog.references.incomplete
+            )
+            result["coverage"] = "partial_index" if incomplete else "static_calls_only"
+        self.calls_left -= 1
+        available = {}
+        with self.q.batch_blobs():
+            if direction == "guide":
+                if offset:
+                    raise ValueError("Guide has no continuation")
+                packing.guide(self, result, refs, budget, available, limit)
+            elif passages:
+                packing.passages(
+                    self, result, question, budget, available, limit, compact
+                )
+            else:
+                for i, (item, loc) in enumerate(
+                    self._items(
+                        op,
+                        question,
+                        symbols,
+                        refs,
+                        direction,
+                        text,
+                        identifier,
+                        offset,
+                        limit,
+                    )
+                ):
+                    if time.monotonic() >= self.deadline:
+                        raise ValueError("Time limit reached")
+                    if i < offset:
+                        continue
+                    if len(result["items"]) >= limit:
+                        result["next_offset"] = i
+                        break
+                    if op == "discover":
+                        item = self._preview(loc, item, terms, compact)
+                    row = item
+                    if compact and op == "discover":
+                        row = [
+                            loc.path,
+                            item["ref"],
+                            loc.start,
+                            loc.end,
+                            loc.name,
+                            item["line"],
+                            item["preview"],
+                            item["match"],
+                        ]
+                    elif compact and op == "inspect":
+                        row = [
+                            i,
+                            item["start_line"],
+                            item["end_line"],
+                            item["text"],
+                            item.get("encoding", "utf-8"),
+                        ]
+                    elif compact:
+                        coords = [item["ref"], *item["span"], item["name"]]
+                        if direction == "related":
+                            row = [item["path"], *coords, item["match"]]
+                        else:
+                            row = [refs.index(item["origin"]), *coords]
+                    result["items"].append(row)
+                    if result_size(result) + 32 > budget:
+                        result["items"].pop()
+                        if op == "inspect":
+                            # Several subranges may use the same reference. The input
+                            # position identifies precisely which one did not fit.
+                            result["omitted"].append(item["ref"])
+                            result.setdefault("omitted_indices", []).append(i)
+                            if result_size(result) + 32 <= budget:
+                                continue
+                            result["omitted"].pop()
+                            result["omitted_indices"].pop()
+                            if not result["omitted_indices"]:
+                                del result["omitted_indices"]
+                        result["next_offset"] = i
+                        break
+                    if loc:
+                        available[item["ref"]] = loc
+        size = result_size(result)
+        if size > budget:
+            raise ValueError("No space for response metadata")
+        if time.monotonic() >= self.deadline:
+            raise ValueError("Time limit reached")
+        if self.catalog:
+            self.catalog.validate(self.rev)
+        if "next_offset" in result:
+            self.pages.add((query, result["next_offset"]))
+        if direction in ("related", "guide"):
+            terms = set().union(*(self.terms.get(r, set()) for r in refs))
+        if op == "discover" or direction in ("related", "guide"):
+            for ref in available:
+                self.terms.setdefault(ref, terms)
+        self.locations.update(available)
+        if op == "inspect":
+            self.reserve_bytes = max(0, self.reserve_bytes - size)
+        self.remaining -= size
+        return result
