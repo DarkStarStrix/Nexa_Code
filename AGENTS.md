@@ -32,6 +32,21 @@ Use `agents/index/REPO_INDEX.md` for entrypoints when available. These maps can 
 
 Before editing, identify any contract still unsupported. Before answering, cite the lines that connect the caller to its dependency as well as the lines that implement the behavior. Report gaps explicitly. Verify the actual change with focused tests.
 
+## Trace a dependency gap
+
+For a clear call, use `follow` with `direction="callees"` on its line. For several Python callers or an unresolved method, the optional local helper batches selected call sites without changing the MCP server. Use the same registry, index, workspace, SHA and scope as discovery. From this repository, substitute actual caller locations for the example paths.
+
+```sh
+experimental/run -m experimental.dependencies --repo "$repo" --workspace "$workspace" \
+  --sha "$sha" --scope "$scope" app/run.py:22-26 app/worker.py:91
+```
+
+- Select the lines where calls start. The helper accepts up to 16 ranges. Each page returns at most 32 calls and defaults to 8,192 JSON bytes. Count every page against the investigation budget. Use `--depth 2` for automatic expansion of statically linked functions.
+- Read `site` as path, line and zero-based byte column. Targets and candidates list path, first line, last line and name. Check `via` for imports and construction. For an unresolved method, check `receiver_line_hint` and `receiver_hint` against the declaration, factory and possible overrides. A type hint alone cannot establish dispatch.
+- If `truncated` is true and more evidence matters, repeat the same command with `--cursor "$next_cursor"`. Keep the SHA, workspace, scope, ordered ranges, depth and any confirmation fixed. A call and its candidates travel together. Increase `--max-bytes` only if one call cannot fit.
+- To explore a first-hop candidate at depth two, inspect the pinned caller, binding and candidate body first. Repeat the original depth-two command without a cursor and add `--confirm "$choice"`, using the entry in `choices` at the same index as the reviewed candidate. This starts a separate traversal of that function or method only. Keep the confirmation on subsequent pages. The parent remains unresolved in `agent_choice`. Cite the review evidence separately from static links inside the body.
+- Check `no_call_indices` for zero-based inputs without a call and `ambiguous` for more than four matches. Narrow a broad scope or inspect the source directly. The map covers only the selected Python calls. Verify configuration, callbacks and runtime wiring separately.
+
 ## Maintaining this repository
 
 The interactive implementation lives in `experimental/navigator/`. The root package is historical. Bootstrap and test using the [quick start](README.md#quick-start). Keep raw prompts, source reads, local indexes, credentials and participant records out of Git. Preserve frozen receipts. After runtime changes, stale results cannot qualify a new build.

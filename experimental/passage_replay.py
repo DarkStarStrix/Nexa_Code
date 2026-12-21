@@ -7,9 +7,9 @@ import time
 from nexa_code.config import load_config
 from nexa_code.evidence import result_size
 from nexa_code.repository import Revision
-from experimental.qualify import server, source, verify, pace
+from experimental.qualify import source, verify, pace
 from experimental.real import BASE, MANIFEST, coverage, inputs, metrics
-from experimental.replay import rpc
+from experimental.replay import rpc, server
 
 
 def replay(root):

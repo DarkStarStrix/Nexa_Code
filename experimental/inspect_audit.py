@@ -2,7 +2,6 @@
 
 from contextlib import contextmanager
 from hashlib import sha256
-import subprocess
 import json
 from pathlib import Path
 import sys
@@ -14,7 +13,7 @@ from nexa_code.repository import Revision
 from nexa_code.retrieval import index_reader_session
 from experimental.navigator.server import Navigator
 from experimental.real import inputs
-from experimental.replay import rpc
+from experimental.replay import rpc, server
 
 
 def select(group, items):
@@ -50,25 +49,14 @@ def transport(config, strict):
         with index_reader_session():
             yield Navigator(config).call
         return
-    with subprocess.Popen(
-        [sys.executable, "-P", "-B", "-m", "experimental.navigator"],
-        text=True,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-    ) as child:
-        try:
-            rpc(child, "initialize")
+    with server() as (child, _):
 
-            def invoke(name, arguments):
-                return rpc(child, "tools/call", name=name, arguments=arguments)[
-                    "structuredContent"
-                ]
+        def invoke(name, arguments):
+            return rpc(child, "tools/call", name=name, arguments=arguments)[
+                "structuredContent"
+            ]
 
-            yield invoke
-        finally:
-            child.stdin.close()
-    if child.returncode:
-        raise RuntimeError("Server exited unsuccessfully")
+        yield invoke
 
 
 def audit(root, trace, compact=False, strict=False):

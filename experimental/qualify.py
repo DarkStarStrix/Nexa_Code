@@ -1,11 +1,8 @@
 """Run the read-only release screen. Navigation coverage cannot certify engineering work."""
 
-from contextlib import contextmanager
 import hashlib
 import json
-import os
 from pathlib import Path
-import subprocess
 import sys
 import time
 
@@ -14,7 +11,7 @@ from nexa_code.evidence import result_size, verified_blob
 from nexa_code.repository import Revision
 from experimental.bootstrap import verify as verify_runtime
 from experimental.real import MANIFEST, BASE, checked, coverage, inputs, metrics
-from experimental.replay import rpc
+from experimental.replay import rpc, server
 
 FRESH = "3df1610e1bbb8a79c59932b5889eef5bcfda9f7123c66b75f22530694163ff87"
 PRIOR = "c272477ed678130425e97b1b9fe9eb44922c7a2fbb8cafe3c05be2750d716202"
@@ -38,24 +35,6 @@ def source():
             for p in sorted(folder.rglob("*.py"))
         }
     )
-
-
-@contextmanager
-def server(seed):
-    with subprocess.Popen(
-        [sys.executable, "-P", "-B", "-m", "experimental.navigator"],
-        env=dict(os.environ, PYTHONHASHSEED=str(seed)),
-        text=True,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-    ) as child:
-        try:
-            info = rpc(child, "initialize")["serverInfo"]
-            yield child, info
-        finally:
-            child.stdin.close()
-    if child.returncode:
-        raise RuntimeError("Server exited unsuccessfully")
 
 
 RESERVE = 2560
