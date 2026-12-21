@@ -17,7 +17,17 @@
 
 ---
 
-Nexa_Code is a local code navigation server for developers and coding agents. Ask a question about a registered Git worktree. The server finds candidate definitions and verifies selected lines against Git. The agent decides which lines answer the question and checks the actual checkout before editing.
+Nexa_Code is a local code navigation server for developers and coding agents. **Interactive 0.6.0** adds three MCP tools alongside the existing `read_evidence` reader. Each investigation stays on one Git commit, even if the worktree changes while you search.
+
+> **Try a cross-module question**
+>
+> *If I set the training step limit to zero, which value reaches the trainer?*
+>
+> 1. **`discover`** searches for the argument parser and training backend. Use compact previews and reserve bytes for reading source.
+> 2. **`follow`** helps locate the resolver between them. If the project has a file inventory such as `agents/index/REPO_FILES.txt`, the agent can use it to find other configuration paths.
+> 3. **`inspect`** returns Git-verified lines for the default, the override and the value passed to the trainer. Cite all three before changing the behavior.
+
+The [agent workflow](AGENTS.md) covers worktree selection, source budgets and when to inspect the checkout directly.
 
 <a name="results"></a>
 
