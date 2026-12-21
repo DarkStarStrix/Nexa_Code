@@ -313,73 +313,63 @@ class Pilot(unittest.TestCase):
         )
 
     def test_stdio_worktree_switch(self):
-        import sys
-        from experimental.replay import rpc
+        import json
+        from experimental.replay import rpc, server
 
-        # Inject a private fixture registry in the child without touching the user's config.
-        code = """import sys
-from pathlib import Path
-from nexa_code.config import CodeConfig, RegistrySource
-from experimental.navigator.server import Navigator
-Navigator(CodeConfig(sources=[RegistrySource("fixture",Path(sys.argv[1]))], default_repo="fixture")).serve_stdio()
-"""
-        with subprocess.Popen(
-            [sys.executable, "-P", "-B", "-c", code, str(self.root)],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            text=True,
-        ) as child:
+        # Exercise the normal launcher with a private registry and fixture index.
+        config = self.root.parent / "stdio.toml"
+        config.write_text(
+            'default_repo="fixture"\n[repositories.fixture]\n'
+            f"path={json.dumps(str(self.root))}\n"
+        )
+        with (
+            patch.dict(os.environ, NEXA_CODE_CONFIG=str(config)),
+            server() as (child, info),
+        ):
+            self.assertEqual(info["name"], "Nexa_Code_Interactive")
 
             def call(name, **args):
                 return rpc(child, "tools/call", name=name, arguments=args)[
                     "structuredContent"
                 ]
 
-            try:
-                rpc(child, "initialize")
-                args = dict(
-                    question="choose", symbols=["choose"], limit=1, scope="east"
+            args = dict(question="choose", symbols=["choose"], limit=1, scope="east")
+            main = call("discover", workspace=str(self.root), **args)
+            self.assertEqual(main["sha"], self.b)
+            source = call(
+                "inspect", session=main["session"], refs=[main["items"][0]["ref"]]
+            )
+            self.assertIn('return "next"', source["items"][0]["text"])
+            self.git("-C", str(self.other), "switch", "-c", "fixture-linked", self.a)
+            self.addCleanup(
+                self.git, "-C", str(self.other), "switch", "--detach", self.a
+            )
+            old = call("discover", workspace=str(self.other), **args)
+            self.git("-C", str(self.other), "switch", "--detach", self.b)
+            new = call("discover", workspace=str(self.other), **args)
+            pinned = call("discover", workspace=str(self.other), sha=self.a, **args)
+            self.assertEqual(
+                [old["sha"], new["sha"], pinned["sha"]], [self.a, self.b, self.a]
+            )
+            source = call(
+                "inspect", session=old["session"], refs=[old["items"][0]["ref"]]
+            )
+            self.assertIn('return "east"', source["items"][0]["text"])
+            self.assertNotIn("dirty", str(source))
+            evidence = call(
+                "discover",
+                workspace=str(self.other),
+                question="Prove choose passed its test",
+            )
+            self.assertFalse(
+                set(evidence).intersection(
+                    {
+                        "test_relationship_verified",
+                        "runtime_verified",
+                        "behavior_proof",
+                    }
                 )
-                main = call("discover", workspace=str(self.root), **args)
-                self.assertEqual(main["sha"], self.b)
-                source = call(
-                    "inspect", session=main["session"], refs=[main["items"][0]["ref"]]
-                )
-                self.assertIn('return "next"', source["items"][0]["text"])
-                self.git(
-                    "-C", str(self.other), "switch", "-c", "fixture-linked", self.a
-                )
-                self.addCleanup(
-                    self.git, "-C", str(self.other), "switch", "--detach", self.a
-                )
-                old = call("discover", workspace=str(self.other), **args)
-                self.git("-C", str(self.other), "switch", "--detach", self.b)
-                new = call("discover", workspace=str(self.other), **args)
-                pinned = call("discover", workspace=str(self.other), sha=self.a, **args)
-                self.assertEqual(
-                    [old["sha"], new["sha"], pinned["sha"]], [self.a, self.b, self.a]
-                )
-                source = call(
-                    "inspect", session=old["session"], refs=[old["items"][0]["ref"]]
-                )
-                self.assertIn('return "east"', source["items"][0]["text"])
-                self.assertNotIn("dirty", str(source))
-                evidence = call(
-                    "discover",
-                    workspace=str(self.other),
-                    question="Prove choose passed its test",
-                )
-                self.assertFalse(
-                    set(evidence).intersection(
-                        {
-                            "test_relationship_verified",
-                            "runtime_verified",
-                            "behavior_proof",
-                        }
-                    )
-                )
-            finally:
-                child.stdin.close()
+            )
         self.assertEqual(child.returncode, 0)
 
     def test_outline_alternatives_are_inspectable(self):

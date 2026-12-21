@@ -70,7 +70,7 @@ The interactive server uses local search and Git. No external inference provider
 
 ## ↗ Quick start
 
-Use a full checkout, Git and Python with SQLite FTS5. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap reconstructs the 0.5.7 dependency from the tracked archive and checks its digest.
+Use Git and Python with SQLite FTS5. For a sparse checkout, include `experimental/` and `artifacts/retrieval-definition-context/source/`. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap reconstructs the 0.5.7 dependency from the tracked archive and checks its digest.
 
 ```sh
 python3 -I -B experimental/bootstrap.py
@@ -134,12 +134,23 @@ Pass the returned session and reference IDs to `follow` or `inspect`. See the [a
 
 ## ⊞ Explore the repository
 
-- **Retained patch:** [`artifacts/retrieval-definition-context/`](artifacts/retrieval-definition-context/) — `0.5.6` source and focused evidence.
-- **Historical root:** [`nexa_code/`](nexa_code/) and [`tests/`](tests/) — the archived root implementation and tests.
-- **Experiments:** [`artifacts/`](artifacts/) — candidates, benchmark inputs, results, and reports.
-- **Earlier history:** [`history/legacy-worktree/`](history/legacy-worktree/) and [`verification/`](verification/) — previous source and migration records.
-- **Visual library:** [brand assets](docs/BRAND.md) and [historical visuals](docs/VISUALS.md).
-- **Archive provenance:** [`archive/export-manifest.json`](archive/export-manifest.json) and [`archive/git-fixture-bundles/`](archive/git-fixture-bundles/).
+| Purpose | Where to look |
+|---|---|
+| Interactive navigation | [Implementation](experimental/navigator/), [tests](experimental/tests/) and [local dependency workflow](AGENTS.md#trace-a-dependency-gap) |
+| Reader and indexer | [Bootstrap source](artifacts/retrieval-definition-context/) and [0.5.7 patch](experimental/runtime-0.5.7.patch) |
+| Evaluation | [Pilot results](experimental/results/), [frozen cases](artifacts/nexa-code-qualification-v4/evaluation/frozen/) and [earlier decisions](experimental/ITERATIONS.md) |
+| Historical 0.5.4 package | [Source](nexa_code/), [tests](tests/) and [installation metadata](pyproject.toml) |
+| Visuals | [Brand assets](docs/BRAND.md) and [historical charts](docs/VISUALS.md) |
+
+### Recover an earlier experiment
+
+The [archive snapshot](https://github.com/DarkStarStrix/Nexa_Code/tree/53e5b130811f73379099fbafeab018a33a01f727) preserves the original experiment source trees, launchers and scripts alongside their results. Reports, run logs, manifests and [fixture bundles](archive/git-fixture-bundles/) remain here. Paths in historical instructions and the [export manifest](archive/export-manifest.json) refer to that snapshot.
+
+To inspect or reproduce an earlier experiment, use a separate checkout from a clone containing that commit. This keeps the current installation and any local work intact.
+
+```sh
+git worktree add --detach ../Nexa_Code-archive 53e5b130811f73379099fbafeab018a33a01f727
+```
 
 <details>
 <summary><strong>Historical benchmarks and reproducibility</strong></summary>
