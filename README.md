@@ -4,48 +4,73 @@
 
 # Nexa_Code
 
-**Code navigation for developers and coding agents.**
+**Find the implementation, follow its dependencies and read the exact committed lines.**
 
-Ask about your codebase. Get relevant source, symbols, and commit-backed citations.<br>
-Use that context to make the next change.
-
-<img src="https://img.shields.io/badge/Workflow-Query%20%E2%86%92%20Inspect%20%E2%86%92%20Build-0C8E76" alt="Query, inspect, and build" />
-<img src="https://img.shields.io/badge/Interface-read__evidence%20MCP-1F6FEB" alt="read_evidence MCP interface" />
+<img src="https://img.shields.io/badge/Interactive-0.6.0-0C8E76" alt="Interactive 0.6.0" />
+<img src="https://img.shields.io/badge/Interface-MCP-1F6FEB" alt="MCP interface" />
 <img src="https://img.shields.io/badge/Source-Committed%20Git-67E8D2" alt="Committed Git source" />
-<img src="https://img.shields.io/badge/Status-Development-orange" alt="Development status" />
+<img src="https://img.shields.io/badge/Qualification-Local%20pilot-45556C" alt="Local pilot passed" />
 
-[Quick start](#quick-start) · [Query examples](#query-examples) · [Agent workflow](#agent-workflow) · [Evidence](#evidence) · [Brand assets](docs/BRAND.md)
+[Results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Agent workflow](AGENTS.md) · [Measurement details](docs/interactive-0.6.md)
 
 </div>
 
 ---
 
-## ⌕ Find your way through a growing codebase
+Nexa_Code is a local code navigation server for developers and coding agents. Ask a question about a registered Git worktree. The server finds candidate definitions and verifies selected lines against Git. The agent decides which lines answer the question and checks the actual checkout before editing.
 
-Nexa_Code is a local source-retrieval MCP server. It searches registered, committed Git snapshots and returns bounded excerpts with file paths, line numbers, symbols, blob IDs, and the resolved commit.
+<a name="results"></a>
 
-- **Discover implementations** with a natural-language question, or anchor the search with exact Python symbols.
-- **Follow the context** through relevant callers, helpers, and supported structural relationships. The `0.5.6` snapshot also retains schema defaults for statically bound, same-file dataclass projections.
-- **Stay local.** Retrieval uses a local lexical and structural engine, with no external inference provider or code upload.
-- **Keep the evidence attached.** Results identify the snapshot, server version, retrieval route, and evidence limits.
+## ◇ What changed in 0.6.0
 
-This private repository also preserves the development history: source snapshots, experiments, benchmarks, failed cases, and verification receipts.
+On 40 frozen questions from one repository, the interactive workflow supported **18 more complete decisions** than the 0.5.7 reader. Both used the same commit and an 8,192-byte structured response budget per question.
 
-> **Choose the right source.** The latest retained patch snapshot is **[0.5.6](artifacts/retrieval-definition-context/)**. The root [`nexa_code/`](nexa_code/) package is the historical **0.5.4** source. The quick start below installs the retained `0.5.6` snapshot. Focused verification is recorded; broader quality and performance qualification remain open.
+| Reviewed outcome | 0.5.7 reader | 0.6.0 interactive | Percentage points | Relative increase |
+|---|---:|---:|---:|---:|
+| Complete decisions | 15/40 · 37.5% | **33/40 · 82.5%** | +45.0 | +120% |
+| Complete multi-hop decisions | 2/22 · 9.1% | **15/22 · 68.2%** | +59.1 | +650% |
+| Complete cross-module decisions | 0/9 · 0% | **3/9 · 33.3%** | +33.3 | Undefined from zero |
+| Relevant evidence | 30/81 · 37.0% | **100/102 · 98.0%** | +61.0 | +164.7% |
+
+The last row compares returned excerpts with agent-selected final citations. It measures the change in the **whole workflow**. Initial candidate precision was not measured by that row.
+
+**Time to first candidates** was 48.28 ms median and 60.23 ms p95. The four-call workflow took 325.57 ms p95. In one repeated maintenance task, the median time to a verified edit fell from 14.130 s with local tools to 12.404 s with Nexa_Code first and local follow-up, a **12.2% reduction**.
+
+**The main remaining gap is cross-module work.** Five of the six misses already had both files available. A separate investigation recovered the required lines for all six over multiple attempts. The independent score remains 3/9. See the [comparison and limitations](docs/interactive-0.6.md) and [aggregate counts](experimental/results/comparison-0.6.json).
+
+<a name="how-it-works"></a>
+
+## ⌕ How it works
+
+1. **Pin the code.** The 0.5.7 indexer records committed source in local SQLite. Interactive discovery resolves the registered worktree HEAD or accepts a full SHA. Each session keeps that commit, policy and directory scope fixed.
+2. **Find candidates.** Search names, modules and indexed text. Compact previews leave room for source reads. The strongest structural support is for Python.
+3. **Trace the connection.** Follow imports, callers or nearby definitions. Check where a dependency is constructed and which defaults reach it.
+4. **Read and verify.** Inspect exact lines by reference. Cite the lines that establish each claim. Test the change against the working tree, including local edits that Git snapshots omit.
+
+| Need | Tool | What to use |
+|---|---|---|
+| Find a starting point | `discover` | A question, ranked previews and a session ID |
+| Explore alternatives | `follow` | A guide, file outline, callers, callees or related files |
+| Read the implementation | `inspect` | Selected references or inclusive line ranges |
+| Look up a known definition or check a test relationship | `read_evidence` | The separate 0.5.7 reader with optional symbol hints |
+
+The interactive server uses local search and Git. No external inference provider is required. The MCP client controls what happens to returned source.
 
 <a name="quick-start"></a>
 
 ## ↗ Quick start
 
-Requires **Python 3.11+** and **Git**. From this repository's root:
+Use a full checkout, Git and Python with SQLite FTS5. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap reconstructs the 0.5.7 dependency from the tracked archive and checks its digest.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install ./artifacts/retrieval-definition-context/source
+python3 -I -B experimental/bootstrap.py
+experimental/run -m unittest discover -s experimental/tests
+experimental/run -m experimental.production
 ```
 
-Create `~/.config/nexa-code/config.toml` with an absolute path to a local Git repository:
+The last command checks the stored pilot results against the current build. Replaying the original questions requires private inputs.
+
+Register the repository you want to search in `~/.config/nexa-code/config.toml`. Preserve existing entries.
 
 ```toml
 default_repo = "example"
@@ -54,89 +79,48 @@ default_repo = "example"
 path = "/absolute/path/to/your/repository"
 ```
 
-Try a source query:
+Build the index for that commit and optionally prepare the faster startup catalog. Existing users can reuse a matching index. Set the same `NEXA_CODE_CONFIG` and `NEXA_CODE_INDEX_PATH` in the shell and MCP client if you use custom paths.
 
 ```sh
-nexa-code query 'Which implementation restores training state?'
+rev=$(git -C /absolute/path/to/your/repository rev-parse HEAD)
+experimental/run -m nexa_code.cli index example "$rev"
+experimental/run -m experimental.prepare --repo example --sha "$rev"
+experimental/run -m experimental.lookup 'Where is training state restored?' --repo example --sha "$rev"
 ```
 
-For an MCP client, use the absolute path to **`.venv/bin/nexa-code-mcp`** as the stdio server command. The server exposes one retrieval tool: **`read_evidence`**. Configuration can also be selected with `NEXA_CODE_CONFIG`.
+Interactive sessions require an indexed commit. Keep your existing refresh hook or re-run indexing after a commit. The prepared catalog is optional and tied to the index generation.
 
-A missing snapshot index is prepared internally; the first query may take longer. Keep following queries on the returned `sha` when investigating the same committed revision.
+### Connect an MCP client
 
-<details>
-<summary><strong>Historical root package</strong></summary>
+For Codex, add the missing entries to `~/.codex/config.toml`. Use an absolute path to the launcher and ensure `python3` is available to the client. Keep an existing 0.5.7 reader registration if you have one.
 
-To reproduce the archived `0.5.4` root package in a separate environment, install with `python -m pip install -e .` from the repository root. Its original documentation is preserved in [serving-version-README.md](docs/serving-version-README.md). The `symbols` examples below target the retained `0.5.6` snapshot.
+```toml
+[mcp_servers.nexa_code_interactive]
+command = "/absolute/path/to/Nexa_Code/experimental/run"
+enabled_tools = ["discover", "follow", "inspect"]
 
-</details>
+[mcp_servers.nexa_code]
+command = "/absolute/path/to/Nexa_Code/experimental/run"
+args = ["-m", "nexa_code.cli", "serve"]
+enabled_tools = ["read_evidence"]
+```
 
-<a name="query-examples"></a>
-
-## ⌘ One tool. A clear question.
-
-Start with the behavior you need to understand:
+Reload the client. In a fresh session, check that all three interactive tools appear. Start with a concrete decision.
 
 ```json
 {
-  "name": "read_evidence",
-  "arguments": {
-    "question": "Which implementation restores training state?"
-  }
+  "question": "When resuming training, which checkpoint is selected if the latest one is incomplete?",
+  "repo": "example",
+  "workspace": "/absolute/path/to/your/repository",
+  "compact": true,
+  "limit": 8,
+  "budget": 2800,
+  "reserve_bytes": 2560,
+  "max_bytes": 8192
 }
 ```
 
-When you know a symbol, give retrieval a precise starting point. This example targets the registered Nexa_Compute codebase:
-
-```json
-{
-  "name": "read_evidence",
-  "arguments": {
-    "repo": "nexa",
-    "question": "What does LockedProtocol.acquisition_view hide from acquisition adapters?",
-    "symbols": ["LockedProtocol.acquisition_view"]
-  }
-}
-```
-
-Only `question` is required. Add `repo` to select a registered repository, a full commit `sha` for a fixed snapshot, a repository-relative **directory** in `scope`, or `max_bytes` for the response budget. The default budget is 8,192 bytes; supported budgets range from 1,024 to 65,536 bytes. `symbols` accepts one to four distinct Python definition names.
-
-<a name="agent-workflow"></a>
-
-## → Query. Find. Build.
-
-1. **Query first.** Find the relevant implementation before manually searching a large repository.
-2. **Use the useful context.** Read the evidence and fill important gaps with a targeted query or direct file inspection, whichever is quicker.
-3. **Make the change.** Inspect the actual checkout and its diff, edit the relevant code, and run appropriate verification.
-
-Nexa_Code helps with navigation; perfect retrieval is not a prerequisite for continuing work. Uncommitted edits belong to the checkout and are outside the retrieved snapshot.
-
-<a name="evidence"></a>
-
-## ◇ Evidence you can inspect
-
-For the acquisition-view example, the retained `0.5.6` receipt contains both the method and the original `Protocol` field declarations. Together they show which constructor arguments are omitted and what defaults apply.
-
-- **[Patch and source snapshot](artifacts/retrieval-definition-context/)** — the focused change, complete package, and reproduction instructions.
-- **[73-test verification log](artifacts/retrieval-definition-context/verification.log)** — the recorded passing fixture regression run.
-- **[Installed MCP exchange](artifacts/retrieval-definition-context/installed-stdio-result.json)** — method plus schema retrieval, one-tool inventory, and a proof-abstention control.
-- **[Committed-source replay](artifacts/retrieval-definition-context/replay-result.json)** — the retrieved passages and pinned source revision.
-
-These records establish the tested cases. They do not establish general retrieval completeness or production readiness.
-
-<details>
-<summary><strong>Read the result at the right evidence level</strong></summary>
-
-- `source_evidence` means relevant source passages were retrieved. It does not establish a complete answer or correct runtime behavior.
-- `definition` identifies a source definition; inspect its context limits.
-- `insufficient_evidence` means the requested evidence could not be established. It does not prove the implementation or behavior is absent.
-- `budget_exceeded` means the required evidence could not fit the response budget.
-
-Explicit test-proof requests use a separate strict relationship path. A retrieved test, a verified test relationship, and a test actually executed are different forms of evidence. Consult `runtime_verified`, `test_relationship_verified`, and `coverage_complete` where present.
-
-The primary source-navigation path focuses on Python. Broad cross-language and documentation retrieval remain incomplete. Git verification establishes correspondence to the selected source snapshot; it does not establish semantic completeness.
-
-</details>
+Pass the returned session and reference IDs to `follow` or `inspect`. See the [agent instructions](AGENTS.md) for cross-module checks and the [protocol examples](experimental/README.md#budgeting-for-source-reads) for complete argument shapes.
 
 ## ⊞ Explore the repository
 
@@ -154,7 +138,7 @@ The earlier fixed serving-runtime benchmark recorded 1,200 successful calls with
 
 Start with the [serving-runtime report](artifacts/nexa-code-production-benchmark-2026-11-17/REPORT.md), [pause checkpoint](artifacts/nexa-code-qualification-v8/CHECKPOINT.md), [retained candidate results](artifacts/nexa-code-qualification-v7/RESULTS.md), [frozen evaluation](artifacts/nexa-code-qualification-v4/evaluation/frozen/), and [inherited-failure audit](artifacts/nexa-code-qualification-v4/legacy-resolution-review.json). Later focused fixes do not supersede those broader qualification boundaries.
 
-Historical records retain original absolute paths, source commits, hashes, and failed receipts. Source-backed replays require the separately registered repository at the recorded revision. Virtual environments, credential files, bytecode, and rebuildable SQLite indexes are excluded from the archive. Fixture repositories are preserved as Git bundles. No license or production qualification is implied by this private archive.
+Historical records retain original absolute paths, source commits, hashes, and failed receipts. Source-backed replays require the separately registered repository at the recorded revision. Virtual environments, credential files, bytecode, and rebuildable SQLite indexes are excluded from the archive. Fixture repositories are preserved as Git bundles. No license or production qualification is implied by this archive.
 
 </details>
 
@@ -165,6 +149,6 @@ Historical records retain original absolute paths, source commits, hashes, and f
 <img src="assets/brand/nexa-code-mark.png" alt="Nexa_Code bracket-N logo" width="64">
 
 **Find the code. Keep the context.**<br>
-Local source navigation · Git-backed citations · One MCP tool
+Local source navigation · Git-backed citations · Interactive MCP
 
 </div>

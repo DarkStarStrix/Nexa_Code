@@ -1,10 +1,10 @@
 # Nexa_Code Interactive
 
-Experimental MCP server on `codex/interactive-discovery`, based on `c64ffd2`. The installed server and its single `read_evidence` endpoint remain unchanged. See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+The 0.6.0 interactive MCP server runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
 
 ## 0.6.0 pilot decision
 
-The [local pilot](results/production-0.6.json) passed the recorded checks. The installed service remains unchanged. The experiment covers a single frozen repository and a repeated maintenance task. The maintenance task also informed client design. Treat this as a reason to expand testing before a broader rollout.
+The [local pilot](results/production-0.6.json) passed the recorded checks. The experiment covers a single frozen repository and a repeated maintenance task. The maintenance task also informed client design. Treat this as a reason to expand testing before a broader rollout.
 
 | Check | Measured result |
 |---|---|
