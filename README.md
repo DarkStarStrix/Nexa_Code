@@ -6,12 +6,12 @@
 
 **Find the implementation, follow its dependencies and read the exact committed lines.**
 
-<img src="https://img.shields.io/badge/Interactive-0.6.0-0C8E76" alt="Interactive 0.6.0" />
+<img src="https://img.shields.io/badge/Stable-0.6.0-0C8E76" alt="Stable 0.6.0" />
 <img src="https://img.shields.io/badge/Interface-MCP-1F6FEB" alt="MCP interface" />
 <img src="https://img.shields.io/badge/Source-Committed%20Git-67E8D2" alt="Committed Git source" />
 <img src="https://img.shields.io/badge/Qualification-Local%20pilot-45556C" alt="Local pilot passed" />
 
-[Results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Agent workflow](AGENTS.md) · [Measurement details](docs/interactive-0.6.md)
+[Everyday index](#everyday-index) · [Pilot results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Agent workflow](AGENTS.md) · [Measurement details](docs/interactive-0.6.md)
 
 </div>
 
@@ -28,6 +28,22 @@ Nexa_Code is a local code navigation server for developers and coding agents. **
 > 3. **`inspect`** returns Git-verified lines for the default, the override and the value passed to the trainer. Cite all three before changing the behavior.
 
 The [agent workflow](AGENTS.md) covers worktree selection, source budgets and when to inspect the checkout directly.
+
+<a name="everyday-index"></a>
+
+## Everyday index · 0.6.1.dev1
+
+**Cold first-request p95 fell 80.3%** on a 296-snapshot index. The 400-case replay and 40-question holdout both reproduced the frozen 0.6.0 workflow results. Previously, adding other commits could change the scores of code already indexed for a specific commit.
+
+| Same everyday index | Previous | 0.6.1.dev1 |
+|---|---:|---:|
+| Automated checks passed | 5/7 | **7/7** |
+| Source bodies verified against Git | 429 | **431** |
+| First request after initialization, p95 | 263.35 ms | **51.98 ms** |
+| Process launch through first results, p95 | 374.50 ms | **158.31 ms** |
+| Four-call workflow, first pass p95 | 270.60 ms | **187.64 ms** |
+
+The indexer now prepares navigation after a successful refresh. Word frequencies and BM25 scores use only the selected commit. The [benchmark record](experimental/README.md#everyday-index-replay) covers the preparation cost, a small holdout latency increase and the limits of the replay. The [stable 0.6.0 release](https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.0) retains the original independent engineering review.
 
 <a name="results"></a>
 
@@ -70,15 +86,14 @@ The interactive server uses local search and Git. No external inference provider
 
 ## ↗ Quick start
 
-Use Git and Python with SQLite FTS5. For a sparse checkout, include `experimental/` and `artifacts/retrieval-definition-context/source/`. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap reconstructs the 0.5.7 dependency from the tracked archive and checks its digest.
+Use Git and Python with SQLite FTS5. For a sparse checkout, include `experimental/` and `artifacts/retrieval-definition-context/source/`. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap verifies the archived 0.5.7 dependency and the 0.6.1.dev1 candidate separately.
 
 ```sh
 python3 -I -B experimental/bootstrap.py
 experimental/run -m unittest discover -s experimental/tests
-experimental/run -m experimental.production
 ```
 
-The last command checks the stored pilot results against the current build. Replaying the original questions requires private inputs.
+The stored pilot results belong to 0.6.0. The production check rejects them for a changed build. Replaying the original questions requires private inputs.
 
 Register the repository you want to search in `~/.config/nexa-code/config.toml`. Preserve existing entries.
 
@@ -89,16 +104,15 @@ default_repo = "example"
 path = "/absolute/path/to/your/repository"
 ```
 
-Build the index for that commit and optionally prepare the faster startup catalog. Existing users can reuse a matching index. Set the same `NEXA_CODE_CONFIG` and `NEXA_CODE_INDEX_PATH` in the shell and MCP client if you use custom paths.
+Index the commit to prepare the startup catalog and commit-specific ranking data automatically. Existing users can reuse a matching index. Set the same `NEXA_CODE_CONFIG` and `NEXA_CODE_INDEX_PATH` in the shell and MCP client if you use custom paths.
 
 ```sh
 rev=$(git -C /absolute/path/to/your/repository rev-parse HEAD)
 experimental/run -m nexa_code.cli index example "$rev"
-experimental/run -m experimental.prepare --repo example --sha "$rev"
 experimental/run -m experimental.lookup 'Where is training state restored?' --repo example --sha "$rev"
 ```
 
-Interactive sessions require an indexed commit. Keep your existing refresh hook or re-run indexing after a commit. The prepared catalog is optional and tied to the index generation.
+Interactive sessions require an indexed commit. Existing hooks keep their original launcher. See [preparing a commit](experimental/README.md#preparing-a-commit) for background refresh and how to prepare a previously indexed revision.
 
 ### Connect an MCP client
 

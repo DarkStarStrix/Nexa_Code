@@ -67,7 +67,10 @@ class ReleaseChecks(unittest.TestCase):
             p = folder / "decisions-0.6.json"
             review = json.loads(p.read_bytes())
             p.write_text(json.dumps(dict(review, multi=14)))
-            self.assertEqual(assess(folder)["status"], "blocked")
+            # The fixture belongs to the archived 0.6 build. Exercise its decision
+            # gate separately from the live candidate's source mismatch above.
+            with patch("experimental.production.source", return_value=review["source"]):
+                self.assertEqual(assess(folder)["status"], "blocked")
 
     def test_review_requests_and_context_ranges(self):
         from experimental.decisions import requests

@@ -17,6 +17,7 @@ from nexa_code.retrieval import (
     is_test_path,
     ranked_candidates,
     revision_snapshot,
+    open_revision_index,
 )
 
 
@@ -67,7 +68,7 @@ class Catalog:
         if self.prepared:
             self.validate(rev)
             return
-        with revision_snapshot(rev, "", 1, include_failures=False) as (db, params, _):
+        with open_revision_index(rev, ranking=False) as (db, snapshot):
             rows = db.execute(
                 f"""
                 SELECT v.path,v.oid,v.module,s.name,s.start,s.end,f.facts
@@ -76,7 +77,7 @@ class Catalog:
                 LEFT JOIN {SOURCE_FACTS_TABLE} f ON f.key=v.key AND f.name=s.name
                 WHERE m.snapshot=? ORDER BY v.path,s.start,s.end,s.name
             """,
-                (params[0],),
+                (snapshot,),
             )
             for raw, oid, module, name, start, end, facts in rows:
                 path = os.fsdecode(raw)
@@ -97,7 +98,7 @@ class Catalog:
                 WHERE m.snapshot=? AND CAST(v.path AS TEXT) GLOB '*.py'
                 AND NOT EXISTS (SELECT 1 FROM spans h WHERE h.key=v.key AND h.kind='definition')
                 ORDER BY v.path""",
-                (params[0],),
+                (snapshot,),
             ):
                 self.add_module(os.fsdecode(raw), oid, a, b)
         self.validate(rev)

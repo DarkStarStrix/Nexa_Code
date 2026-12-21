@@ -1,6 +1,36 @@
 # Nexa_Code Interactive
 
-The 0.6.0 interactive MCP server runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+The 0.6.1.dev1 interactive MCP server runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+
+## Everyday index replay
+
+The previous everyday run was deterministic across two hash seeds, yet its results differed from the frozen 0.6.0 pilot. SQLite scored 267,747 documents across 296 snapshots before filtering by membership. The benchmark commit contained 116,311 documents. Other commits could make terms common enough to discard or change BM25 ordering.
+
+This build uses a per-commit full-text index alongside the shared incremental store. The refresh command also prepares the navigation catalog before the first query. Newly generated Git hooks run that command in the background. See [preparing a commit](#preparing-a-commit) for existing installations.
+
+### Replay results
+
+Both everyday runs used Nexa_Compute commit `c5f2c31f70b754d02bdd2b0e257477e90018c90e`, the same questions, definition facts and an 8,192-byte workflow limit. The candidate ran serially on an isolated copy of the everyday database. The earlier run lacked a prepared catalog for this historical commit. The timing comparison captures both changes together.
+
+| Measurement | Previous | 0.6.1.dev1 | p95 change |
+|---|---:|---:|---:|
+| First request after initialization | 263.35 ms | 51.98 ms | −80.3% |
+| Launch through first results | 374.50 ms | 158.31 ms | −57.7% |
+| Warm discovery, first pass | 60.50 ms | 55.99 ms | −7.5% |
+| Warm discovery, second pass | 60.19 ms | 55.90 ms | −7.1% |
+| Four calls, first pass | 270.60 ms | 187.64 ms | −30.7% |
+| Four calls, second pass | 262.15 ms | 180.02 ms | −31.3% |
+| Single-call passages | 165.15 ms | 121.84 ms | −26.2% |
+| Discovery on 40 held-out questions | 60.19 ms | 61.82 ms | +2.7% |
+
+The 40-question discovery median fell from 51.96 to 45.74 ms. That cleared the 50 ms median gate. The first-request improvement cleared the 100 ms cold gate. All seven automated checks passed. Cold p95 is the slowest of ten fresh processes with ordinary OS caching. Preparing the historical commit took 7.70 seconds and 27.9 MiB. Each additional prepared commit uses more storage.
+
+- Ordered workflow digests for both sets matched the frozen pilot. Both hash seeds gave identical responses on 400/400 cases. All 100 adversarial cases stayed free of proof claims.
+- Checked ranges rose from 25,504 to 25,556. The separate passage replay restored two missing bodies, returning 431 Git-verified bodies covering all 2,697 protected lines. The four-call workflow could reach all those lines and its fixed inspection actually read 2,447.
+- The regression suite passed 57/57 tests. A disposable Git repository exercised the post-commit hook. A separate main → historical → main check returned the correct commit each time and repeated the initial results.
+- Independent citation review and timed edit trials belong to the original pilot. They have not been repeated for this prerelease.
+
+Compare the [paired measurements and build digests](results/everyday-0.6.1.dev1.json) with the [frozen workflow](results/release-0.6.json) and [frozen passage replay](results/passages-0.6.json). To reproduce with the private inputs, prepare the benchmark commit on a consistent copy of the shared index, then run `experimental.qualify` and `experimental.passage_replay` as described below.
 
 ## 0.6.0 pilot decision
 
@@ -40,19 +70,25 @@ experimental/run -m unittest discover -s experimental/tests
 experimental/run
 ```
 
-The last command starts a standalone JSON-RPC server on stdio. Bootstrap applies the 0.5.7 delta to a copy of the tracked 0.5.6 sources. It verifies a combined digest of all 88 Python files before publishing the ignored local directory. For sparse checkouts, supply a path to the archived `artifacts/retrieval-definition-context/source` as the bootstrap argument. Alternatively, set `NEXA_CODE_057_SOURCE` to a trusted 0.5.7 source root. The repository's default package is older.
+The last command starts a standalone JSON-RPC server on stdio. Bootstrap reconstructs the frozen 0.5.7 dependency, verifies its digest, applies `runtime-pin.patch` and verifies the candidate separately in `.runtime-pin`. For sparse checkouts, supply the archived `artifacts/retrieval-definition-context/source` directory as the bootstrap argument. Alternatively, set `NEXA_CODE_057_SOURCE` to the trusted 0.5.7 source root **at bootstrap**. The launcher always uses the verified candidate directory.
 
-Use an existing registered repository with a prepared index. Missing snapshots fail explicitly. Indexing and hooks remain owned by the 0.5.7 installation. For tests with real code, set `NEXA_CODE_INDEX_PATH` to an absolute path to a consistent private copy. No changes to the user's MCP configuration are required.
+### Preparing a commit
 
-### Optional startup preparation
+The 0.6.1.dev1 candidate uses the shared index. Set `NEXA_CODE_INDEX_PATH` to an absolute path to a consistent private copy for an isolated trial. A missing snapshot still fails explicitly.
 
-Bootstrap also compiles checked-hash bytecode in the private runtime. For a published snapshot, run the following once before starting the server.
+```sh
+experimental/run -m nexa_code.cli index nexa "$PINNED_COMMIT"
+```
+
+The command indexes or reuses the commit and then prepares navigation. The same step runs after successful enrichment. New hooks created by `experimental/run -m nexa_code.cli install-hooks nexa` use this launcher in the background. Installation refuses existing hooks. Older hooks continue to run their original commands. For an already indexed commit, prepare just the navigation data with
 
 ```sh
 experimental/run -m experimental.prepare --repo nexa --sha "$PINNED_COMMIT"
 ```
 
-This writes an owner-only SQLite file beside the index. It stores definition locations and term postings, bound to the repository, revision, policy and database generation. The server reads only the requested posting lists. An absent or stale file uses the in-memory builder. A damaged database can fail the request. Re-run preparation after index updates. Preparation is explicit and separate from the installed commit hook. Serving never writes a projection.
+Writers serialize preparation and publish one private SQLite file per pin by atomic replacement. It holds definition locations, postings and a commit-specific full-text index. Document counts, term frequency, MATCH and BM25 use the same corpus. Scope still filters eligible paths. Other commits can share immutable blobs without changing these scores. Reuse checks the repository, policy, commit, database identity, membership and Python call inventory. Active sessions retain their database and WAL generation checks.
+
+Preparation costs disk space and runs outside the query path. A missing or stale projection can mean a slow first read while the server builds temporary ranking data. Serving never publishes a projection. Preparation failures surface after the shared snapshot has been committed. Rerun preparation after correcting the cause. Existing 0.6.0 catalogs and release receipts remain separate.
 
 ## Budgeting for source reads
 

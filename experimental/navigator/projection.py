@@ -8,27 +8,69 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from nexa_code.index import db_path, identity
+from nexa_code.index import CALL_INVENTORY_TABLE, db_path, identity
+from nexa_code.retrieval import open_revision_index
+from .corpus import build
 
-VERSION = 2
+VERSION = 3
 
 
 def path_for(rev):
     base = db_path(rev.config)
     key = sha256(repr(identity(rev)).encode()).hexdigest()
-    return base.with_name(f"{base.name}.navigator-{key}.sqlite")
+    return base.with_name(f"{base.name}.navigator-v{VERSION}-{key}.sqlite")
 
 
-def stamp(catalog):
-    return repr((VERSION, catalog.key, catalog.generation))
+def stamp(rev, db, snapshot):
+    # Variants, spans and memberships are immutable after publication. Backfill
+    # can still populate definition facts for an existing blob with no call inventory.
+    base = db_path(rev.config).stat()
+    digest = sha256(
+        repr((VERSION, identity(rev), base.st_dev, base.st_ino, snapshot)).encode()
+    )
+    for row in db.execute(
+        f"""SELECT m.variant,v.key,v.path,c.key IS NOT NULL
+        FROM members m JOIN variants v ON v.id=m.variant
+        LEFT JOIN {CALL_INVENTORY_TABLE} c ON c.key=v.key
+        WHERE m.snapshot=? ORDER BY m.variant""",
+        (snapshot,),
+    ):
+        digest.update(repr(row).encode())
+    return digest.hexdigest()
+
+
+def prepared_for(rev, db, snapshot):
+    path = path_for(rev)
+    if not path.is_file():
+        return None
+    prepared = Prepared(path, stamp(rev, db, snapshot))
+    with closing(sqlite3.connect(prepared.uri, uri=True)) as cache:
+        if cache.execute("SELECT stamp FROM meta").fetchone() == (prepared.key,):
+            return prepared
+    return None
 
 
 def publish(catalog):
-    """Only the explicit preparation command writes. Readers see an entire generation."""
+    """Publish after indexing or on explicit preparation. Readers see an entire generation."""
+    catalog.validate(catalog._rev)
+    if catalog.prepared:
+        raise ValueError("Publication requires complete postings")
     path = path_for(catalog._rev)
     with tempfile.TemporaryDirectory(dir=path.parent) as directory:
         temp = Path(directory) / "index"
-        with closing(sqlite3.connect(temp)) as db, db:
+        with closing(sqlite3.connect(temp, uri=True)) as db, db:
+            rev = catalog._rev
+            db.execute(
+                "ATTACH DATABASE ? AS src", (db_path(rev.config).as_uri() + "?mode=ro",)
+            )
+            db.execute("BEGIN")
+            (snapshot,) = db.execute(
+                "SELECT id FROM src.snapshots WHERE (repo,root,sha,policy)=(?,?,?,?)",
+                catalog.key,
+            ).fetchone()
+            key = stamp(rev, db, snapshot)
+            catalog.validate(rev)
+            build(db, snapshot, background=True)
             db.execute("CREATE TABLE meta (stamp TEXT, nodes BLOB)")
             db.execute(
                 "CREATE TABLE terms (term TEXT PRIMARY KEY, hits BLOB) WITHOUT ROWID"
@@ -40,7 +82,7 @@ def publish(catalog):
             db.execute(
                 "INSERT INTO meta VALUES (?,?)",
                 (
-                    stamp(catalog),
+                    key,
                     encode(
                         [
                             groups,
@@ -56,7 +98,12 @@ def publish(catalog):
                 "INSERT INTO terms VALUES (?,?)",
                 ((k, encode(v)) for k, v in sorted(catalog.postings.items())),
             )
-        catalog.validate(catalog._rev)
+        # A worker may have indexed a different worktree during the build.
+        # Only changes to this pin make the outgoing projection stale.
+        if not catalog.current(rev):
+            with open_revision_index(rev, ranking=False) as (source, current):
+                if key != stamp(rev, source, current):
+                    raise ValueError("Snapshot changed during preparation")
         temp.chmod(0o600)
         os.replace(temp, path)
     return path
@@ -87,10 +134,10 @@ class Prepared:
 
 
 def restore(catalog):
-    path = path_for(catalog._rev)
-    if not path.is_file():
+    with open_revision_index(catalog._rev, ranking=False) as (source, snapshot):
+        prepared = prepared_for(catalog._rev, source, snapshot)
+    if prepared is None:
         return None
-    prepared = Prepared(path, stamp(catalog))
     with closing(sqlite3.connect(prepared.uri, uri=True)) as db:
         row = db.execute(
             "SELECT nodes FROM meta WHERE stamp=?", (prepared.key,)

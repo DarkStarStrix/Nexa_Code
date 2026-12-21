@@ -1,0 +1,71 @@
+--- a/nexa_code/cli.py
++++ b/nexa_code/cli.py
+@@ -38,6 +38,8 @@
+     elif args.command == "index":
+         result = (build_index(config, args.repo, args.sha) if args.enrich_limit is None
+                   else enrich_index(config, args.repo, args.sha, args.enrich_limit))
++        from experimental.prepare import prepare
++        result["navigation"] = prepare(config, repo=args.repo, sha=result["sha"])
+     else:
+         result = retrieve(config, args.question, repo=args.repo, sha=args.sha, scope=args.scope, workspace=args.workspace)
+     print(json.dumps(result, indent=2))
+--- a/nexa_code/hooks.py
++++ b/nexa_code/hooks.py
+@@ -2,7 +2,7 @@
+ import os
+ from pathlib import Path
+ from shlex import quote
+-import sys
++from experimental import prepare
+
+ from .repository import Revision
+
+@@ -26,7 +26,7 @@
+ [ "$3" = "0" ] && exit 0
+ sha=$(git rev-parse --verify HEAD) || exit 0
+ {exports}
+-{quote(sys.executable)} -I -m nexa_code.cli --config {quote(str(config_path.resolve()))} index {quote(repo)} "$sha" </dev/null >/dev/null 2>>{quote(str(common / 'nexa-code-refresh.log'))} &
++nice -n 15 {quote(str(Path(prepare.__file__).with_name("run")))} -m nexa_code.cli --config {quote(str(config_path.resolve()))} index {quote(repo)} "$sha" </dev/null >/dev/null 2>>{quote(str(common / 'nexa-code-refresh.log'))} &
+ exit 0
+ """
+     for path in paths:
+--- a/nexa_code/retrieval.py
++++ b/nexa_code/retrieval.py
+@@ -149,7 +149,8 @@
+     finally:
+         if healthy and readers is not None:
+             try:
+-                db.rollback()
++                # Main and attached files are read-only. Keep TEMP ranking objects.
++                db.commit()
+             except sqlite3.Error:
+                 db.close()
+                 raise
+@@ -164,7 +165,7 @@
+
+
+ @contextmanager
+-def open_revision_index(rev):
++def open_revision_index(rev, *, ranking=True):
+     config, repo, sha = rev.config, rev.repo, rev.sha
+     path = db_path(config)
+     try:
+@@ -172,7 +173,8 @@
+     except FileNotFoundError:
+         raise missing(repo, sha)
+     file_identity = stat.st_dev, stat.st_ino, stat.st_mode, stat.st_ctime_ns
+-    with lease_index(path, file_identity) as reader:
++    from experimental.navigator.corpus import bind, reader_key
++    with lease_index(path, (file_identity, reader_key(rev, ranking))) as reader:
+         db = reader.db
+         try:
+             reusable = _index_readers.get() is not None
+@@ -191,6 +193,8 @@
+         ).fetchone()
+         if not row:
+             raise missing(repo, sha)
++        if ranking and reader.version is None:
++            bind(db, rev, row[0])
+         cache = None
+         if reusable:
+             current = db.execute("PRAGMA main.data_version").fetchone()[0]
