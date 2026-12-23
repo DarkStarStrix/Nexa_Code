@@ -4,6 +4,7 @@ from unittest.mock import Mock, patch
 
 from nexa_code.evidence import result_size
 from nexa_code.repository import Revision
+from experimental.navigator.intent import prioritize_topic
 from experimental.navigator.context import ContextNavigator
 from experimental.navigator.context_index import prepare, observation
 from experimental.tests import test_connect
@@ -179,6 +180,55 @@ class Context(unittest.TestCase):
             fail=True,
         )
         memory.search.assert_not_called()
+
+    def test_discovery_prefers_topic_over_incidental_terms(self):
+        self.server = ContextNavigator(self.base, self.cfg, route=True)
+        question = (
+            "How does recovery worker launch handle stale inventory during retry?"
+        )
+        wrong = dict(
+            path="docs/output.md", heading="Inventory", quote="Retry stale exports."
+        )
+        right = dict(
+            path="docs/workers.md",
+            heading="Recovery worker launch",
+            quote="Retry once.",
+        )
+        with patch(
+            "experimental.navigator.context.lookup",
+            return_value=("generation", {"recall": [wrong, right]}),
+        ) as query:
+            data = self.invoke(
+                "discover",
+                self.args | dict(question=question, context=["recall"], budget=2800),
+            )
+        query.assert_called_once()
+        self.assertEqual(data["context"]["recall"][0], right)
+        self.assertLessEqual(result_size(data), 2800)
+
+    def test_discovery_keeps_order_without_stronger_topic(self):
+        weak = dict(heading="", quote="Inventory retry stale")
+        strong = dict(heading="Recovery worker launch", quote="Retry once")
+        question = "Recovery worker launch during stale inventory after retry"
+        for topic, rows in (
+            ("worker launch retry", [weak, strong]),
+            (question, [strong, weak]),
+            (question, [weak, dict(heading="", quote="Recovery worker launch")]),
+            (
+                question,
+                [
+                    weak,
+                    dict(
+                        path="recovery-worker-launch.md", heading="", quote="Retry once"
+                    ),
+                ],
+            ),
+            (
+                question,
+                [dict(heading="", quote="Recovery retry stale inventory"), strong],
+            ),
+        ):
+            self.assertEqual(prioritize_topic(topic, rows), rows)
 
     def test_intent_receipt(self):
         self.server = ContextNavigator(self.base, self.cfg, route=True)

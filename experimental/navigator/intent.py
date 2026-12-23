@@ -5,7 +5,7 @@ import json
 import re
 import time
 
-from .context_index import key
+from .context_index import key, tokens, topic_terms
 
 CONTRACT = re.compile(
     r"\b(docs?|documentation|documented|guide|contract|architecture|policy|adr|"
@@ -25,6 +25,34 @@ def providers(question):
         for name, pattern in (("recall", CONTRACT), ("evidence", OBSERVATION))
         if pattern.search(question)
     ]
+
+
+def prioritize_topic(question, rows):
+    """Reorder only verified discovery leads, leaving the retrieval pool intact."""
+    if len(rows) < 2:
+        return rows
+    words = [
+        w
+        for w in topic_terms(question)
+        if w not in {"an", "if", "or", "can", "do", "be"}
+    ]
+    if len(words) < 4:
+        return rows
+
+    # Require a group of neighboring query terms plus independent support.
+    # Paths and aliases alone cannot promote a passage.
+    terms = set(words)
+    groups = [set(words[i : i + 3]) for i in range(len(words) - 2)]
+    for i, row in enumerate(rows):
+        hit = terms.intersection(tokens(row["heading"] + " " + row["quote"]))
+        if i == 0:
+            minimum = max(4, len(hit) + 1)
+            if any(group <= hit for group in groups):
+                break
+        elif len(hit) >= minimum and any(group <= hit for group in groups):
+            # Preserve BM25 order among alternatives, including the original leader.
+            return [row, *rows[:i], *rows[i + 1 :]]
+    return rows
 
 
 def namespace(rev, generation):

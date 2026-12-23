@@ -270,6 +270,8 @@ class ContextNavigator(Navigator):
                 dict(topic=topic, limit=7),
                 deadline,
             )
+            if "recall" in found:
+                found["recall"] = intent.prioritize_topic(topic, found["recall"])
             pack(extra, found, 3, cap - size - 24)
             session.context_generation = generation
         except (TimeoutError, sqlite3.OperationalError):
@@ -476,7 +478,7 @@ class ContextNavigator(Navigator):
                             description="First call only. Choose local context for this decision, [] for code only, or omit for automatic routing. Combined budget minimum 2048 bytes.",
                         )
         if method == "initialize" and "result" in reply:
-            reply["result"]["serverInfo"]["version"] = "0.6.1.dev2"
+            reply["result"]["serverInfo"]["version"] = "0.6.1.dev3"
             reply["result"]["instructions"] = (
                 "Discover compact code previews with limit=8, budget=2800 and reserve_bytes=2560. "
                 "Inspect promising ranges directly. Follow guide or related only for missing definitions. "

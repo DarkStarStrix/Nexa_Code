@@ -238,34 +238,17 @@ def prepare(root, rev, paths, *, aliases=None):
     return generation
 
 
+def topic_terms(topic):
+    ignored = set(
+        "the and what is in does how why for of from to on are it with when which".split()
+    )
+    return [word for word in tokens(topic) if word not in ignored][:16]
+
+
 def lookup(root, rev, scope, kinds, args, deadline):
     """Search prepared terms, then verify each returned record against Git."""
     path = location(root, rev)
-    terms = [
-        t
-        for t in tokens(args["topic"])
-        if t
-        not in {
-            "the",
-            "and",
-            "what",
-            "is",
-            "in",
-            "does",
-            "how",
-            "why",
-            "for",
-            "of",
-            "from",
-            "to",
-            "on",
-            "are",
-            "it",
-            "with",
-            "when",
-            "which",
-        }
-    ][:16]
+    terms = topic_terms(args["topic"])
     if time.monotonic() >= deadline:
         raise TimeoutError
     if not terms or not path.is_file():
