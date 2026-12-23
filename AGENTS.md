@@ -16,6 +16,12 @@ Use this workflow in a registered target repository. If the repository you are e
 3. Keep the path and reference mapping. Compact inspect rows point back to the zero-based input position. Narrow large reads to inclusive ranges. Check omitted indices and truncation before using a partial result.
 4. Use a new discovery pinned to the same SHA when changing scope. If the source remains unclear, inspect the specific files directly and continue. Keep retrieval proportional to the decision.
 
+## When the experimental context tools are available
+
+Check the advertised schema before using [adaptive discovery](experimental/CONTEXT.md#route-an-engineering-question-on-the-first-page). Choose only what the decision requires. Use `context=[]` for code alone, `["recall"]` for a documented contract, `["evidence"]` for a recorded result, or both when needed. Omit the field for automatic routing. Use `connect` at an inspected call line for an unresolved binding. Combine only the missing facts in decision mode. Stop once the evidence supports the change. Flag contradictions and missing verification.
+
+Use explicit `recall(memory=true)` only when local passages leave terminology or rationale unclear and the topic is approved for local memory. Check the returned Git passages. Treat historical guidance and measured outcomes separately from current behavior.
+
 ## Check the connection across files
 
 When a project maintains a file inventory, filter it locally at the selected commit. For example, in Nexa_Compute run the following from the target checkout, using the SHA returned by discovery.
@@ -33,6 +39,8 @@ Use `agents/index/REPO_INDEX.md` for entrypoints when available. These maps can 
 Before editing, identify any contract still unsupported. Before answering, cite the lines that connect the caller to its dependency as well as the lines that implement the behavior. Report gaps explicitly. Verify the actual change with focused tests.
 
 ## Trace a dependency gap
+
+If the experimental server advertises `connect` with `session`, use it for a specific missing Python call after discovery. Check the caller's path first. An archived copy may have the same name as the live implementation. If all candidates are copies, narrow discovery to the implementation directory at the same SHA. Pass the existing session, caller ref and call's starting line. Add `callee` when several calls share the line. Check the import or construction in `via` and inspect the implementation before inferring behavior. A definition without a static edge is a lead only. For ordinary source reads use `inspect`.
 
 For a clear call, use `follow` with `direction="callees"` on its line. For several Python callers or an unresolved method, the optional local helper batches selected call sites without changing the MCP server. Use the same registry, index, workspace, SHA and scope as discovery. From this repository, substitute actual caller locations for the example paths.
 

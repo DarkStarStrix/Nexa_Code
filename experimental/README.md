@@ -2,6 +2,12 @@
 
 The 0.6.1.dev1 interactive MCP server runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
 
+## Opt-in connected evidence
+
+The separate [local engineering context server](CONTEXT.md) adds Recall, Evidence and an optional selected-call Connect mode. It uses a private prepared collection of committed documents and receipts.
+
+For decisions spanning a Python caller, a value selection and an effect, see the [connect.v1 experiment](CONNECT.md). The tool is disabled by default. The installed reader, navigation defaults and commit hooks are unchanged.
+
 ## Everyday index replay
 
 The previous everyday run was deterministic across two hash seeds, yet its results differed from the frozen 0.6.0 pilot. SQLite scored 267,747 documents across 296 snapshots before filtering by membership. The benchmark commit contained 116,311 documents. Other commits could make terms common enough to discard or change BM25 ordering.
@@ -229,6 +235,35 @@ On the [open question pilot](results/pilot.json), one agent using interactive di
 | Interactive 0.1 plus local fallback | 4.84 s | 33.51 s | 3/3 |
 
 All nine passed the original verifier. One exclusive trial missed the separate in-memory membership key. The [additional challenge](check_policy.py) reused a process across policies at one SHA and exposed the stale result. It was added after observing trial 3B and applied separately to every fixture. Timings end at the original verifier. The task was small, participants could use blind edits, and the navigation client ran via terminal. These measurements do not establish a general speedup. The subsequent mentions operation found both keys when following the existing field. Fresh end-to-end trials of that change are still required.
+
+## Benchmark storage
+
+Use a single prepared index and its matching navigation projections for
+read-only comparisons at a fixed commit and policy. Keep the original paths
+and verify the saved input digests before and after testing. Use a separate
+scratch copy for any candidate allowed to mutate the index. Never point
+fixture builds at a release or change a frozen input to satisfy a check.
+
+New scale scratch and edit trials use the private local directory
+`~/.local/share/nexa-code/benchmarks/active/` by default. Run
+`experimental/run -m experimental.trial prepare` to allocate a trial.
+The directory is printed to stderr. Keep it until all worktrees are reviewed.
+An explicit fresh `prepare DIR` still works. Scale scratch is temporary.
+
+The launcher rejects historical `.local-benchmark-runs` index paths and
+checks explicit index overrides and their SQLite sidecars for placeholders.
+On macOS it disables file materialization for the process and children.
+Use the launcher for development commands, including local verification
+scripts. This policy does not change the installed MCP, Finder or unrelated
+processes. Stage a compatible resident input separately if a check fails.
+Never recursively copy the archive to prepare a run.
+
+Admission allows 1 GiB for a fixture above a 10 GiB free-space reserve.
+Within active storage, allocated files plus the fixture must also fit the
+6 GiB budget. The overrides `NEXA_BENCHMARK_FREE_GIB` and
+`NEXA_BENCHMARK_LIMIT_GIB` take positive whole GiB. An explicit directory
+outside active storage gets the free-space check only. These are startup
+checks. Run one job at a time.
 
 ## Reproduce the checks
 

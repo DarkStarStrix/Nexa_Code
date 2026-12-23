@@ -148,12 +148,24 @@ SCHEMAS = {item["name"]: item["inputSchema"] for item in TOOLS}
 class Navigator(McpServer):
     """Serial stdio only. Expired or evicted handles never switch to HEAD."""
 
-    def __init__(self, config=None):
+    def __init__(self, config=None, *, enable_connect=False):
         super().__init__(config)
+        self.enable_connect = enable_connect
         self.sessions = OrderedDict()
         self.catalog = None
 
+    def _serve_stdio(self):
+        if self.enable_connect:
+            from .connect_protocol import serve
+
+            return serve(self)
+        return super()._serve_stdio()
+
     def call(self, name, arguments):
+        if self.enable_connect and name == "connect":
+            from .connect_protocol import start
+
+            return start(self, arguments)
         if (
             not isinstance(name, str)
             or name not in SCHEMAS
@@ -232,12 +244,25 @@ class Navigator(McpServer):
                 serverInfo=dict(name="Nexa_Code_Interactive", version="0.6.1.dev1"),
                 instructions="Start with compact=true, limit=8 and reserve_bytes=2560. Use follow guide, then compact inspect on chosen ranges. Use discover passages=true for a slower independent source lookup when needed. Use related for missing files and compact outlines for other definitions. Set a small first budget. Committed source only. Static links are not proof of execution.",
             )
+            if self.enable_connect:
+                response["result"]["instructions"] += (
+                    " For a missing Python dependency use connect with the same "
+                    "session, caller ref and call line. Keep the inspection reserve."
+                )
             return response
         if method == "tools/list":
+            if self.enable_connect:
+                from .connect_protocol import TOOL as CONNECT
+
+                return self.result(rid, dict(tools=[*TOOLS, CONNECT]))
             return self.result(rid, dict(tools=TOOLS))
         if method != "tools/call":
             return super().handle(request)
         params = request.get("params", {})
+        if self.enable_connect and params.get("name") == "connect":
+            from .connect_protocol import response
+
+            return self.result(rid, response(self, params.get("arguments")))
         try:
             data = self.call(params.get("name"), params.get("arguments", {}))
         except MissingIndex:

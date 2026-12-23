@@ -53,7 +53,7 @@ def generation(rev):
 class Catalog:
     """Pilot projection of existing definition facts, reusable for one revision."""
 
-    def __init__(self, rev, *, prepared=True):
+    def __init__(self, rev, *, prepared=True, require_prepared=False):
         self.key = identity(rev)
         self._rev = rev
         self.generation = generation(rev)
@@ -68,6 +68,8 @@ class Catalog:
         if self.prepared:
             self.validate(rev)
             return
+        if require_prepared:
+            raise ValueError("Prepare a matching navigation catalog before priming")
         with open_revision_index(rev, ranking=False) as (db, snapshot):
             rows = db.execute(
                 f"""
