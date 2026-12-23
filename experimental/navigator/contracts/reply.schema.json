@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "connect.v1"
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{21}$"
+    },
+    "status": {
+      "enum": [
+        "linked",
+        "partial",
+        "insufficient"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blob": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+          }
+        },
+        "required": [
+          "path",
+          "blob"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "spans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-f0-9]{20}$"
+          },
+          "file": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "origin",
+                "binding",
+                "guard",
+                "effect",
+                "test"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "encoding": {
+            "enum": [
+              "utf-8",
+              "latin-1"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "file",
+          "start",
+          "end",
+          "roles",
+          "encoding",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 24,
+      "uniqueItems": true
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "dst": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "kind": {
+            "enum": [
+              "call",
+              "local_value",
+              "guard",
+              "module_arg",
+              "field_match",
+              "test_call"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "static",
+              "candidate"
+            ]
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            },
+            "minItems": 0,
+            "maxItems": 6,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "src",
+          "dst",
+          "kind",
+          "basis",
+          "via"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "origin",
+              "binding",
+              "guard",
+              "effect",
+              "test"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "no_match",
+              "ambiguous",
+              "dynamic",
+              "unresolved_binding",
+              "out_of_scope",
+              "work_cap",
+              "byte_cap",
+              "unsupported",
+              "missing_link"
+            ]
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "reason",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "version",
+    "repo",
+    "sha",
+    "scope",
+    "session",
+    "status",
+    "files",
+    "spans",
+    "edges",
+    "gaps",
+    "truncated"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "linked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gaps": {
+            "maxItems": 0
+          },
+          "edges": {
+            "minItems": 1,
+            "items": {
+              "properties": {
+                "basis": {
+                  "const": "static"
+                }
+              }
+            }
+          },
+          "spans": {
+            "minItems": 2
+          },
+          "truncated": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "partial"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gaps": {
+            "minItems": 1
+          },
+          "spans": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "insufficient"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gaps": {
+            "minItems": 1
+          },
+          "files": {
+            "maxItems": 0
+          },
+          "spans": {
+            "maxItems": 0
+          },
+          "edges": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

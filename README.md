@@ -31,6 +31,12 @@ The [agent workflow](AGENTS.md) covers worktree selection, source budgets and wh
 
 <a name="everyday-index"></a>
 
+## Adaptive context · 0.6.1.dev2 preview
+
+The [six-tool MCP server](experimental/CONTEXT.md) lets an agent choose the evidence it needs for one decision. Start with **discover**, read committed lines with **inspect**, and use **follow** for missing definitions. **Connect** traces a Python call, **recall** finds documented intent, and **evidence** checks recorded outcomes. Each source answers a different question.
+
+After bootstrap, prepare a local collection using the [setup instructions](experimental/CONTEXT.md#prepare-locally). Launch `experimental/run -m experimental.navigator.context --root "$root" --route-intent` and allow all six lowercase tool names in your MCP client. Supermemory is optional and requires an explicit recall request. The default launcher still exposes three tools. The measurements below apply to earlier versions. This preview awaits independent decision and latency testing.
+
 ## Everyday index · 0.6.1.dev1
 
 **Cold first-request p95 fell 80.3%** on a 296-snapshot index. The 400-case replay and 40-question holdout both reproduced the frozen 0.6.0 workflow results. Previously, adding other commits could change the scores of code already indexed for a specific commit.

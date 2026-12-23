@@ -453,3 +453,60 @@ class Session:
             self.reserve_bytes = max(0, self.reserve_bytes - size)
         self.remaining -= size
         return result
+
+    def connect(self, sid, question, symbols, tests, *, site=None):
+        """Publish only the final authorized locations, after a fresh Git check."""
+        from copy import copy
+        from .connect import Planner
+        from .connect_source import TraceQuery
+        from .connect_protocol import Failure
+        from nexa_code.repository import blob_matches
+
+        if not self.calls_left:
+            raise Failure("E_BUDGET")
+        limit = self.remaining - self.reserve_bytes
+        if site:
+            limit = min(limit, site.get("budget", 3072))
+        if limit < 1024:
+            raise Failure("E_BUDGET")
+        self.check_time()
+        if identity(self.rev) != self.key:
+            raise Failure("E_STALE")
+        if self.catalog is None or self.catalog.prepared is None:
+            raise Failure("E_SNAPSHOT")
+        self.catalog.validate(self.rev)
+        # Resolver scratch state must never replace the live inspection query,
+        # even on a failed read or a stale snapshot.
+        view = copy(self)
+        view.q = TraceQuery(self, tests)
+        with view.q.batch_blobs(), request_index(self.rev):
+            planner = Planner(view, sid, question, symbols, tests)
+            if site:
+                from .connect_site import read_site
+
+                result, locations = read_site(planner, site, limit)
+            else:
+                result, locations = planner.plan()
+        size = result_size(result)
+        if size > limit:
+            raise Failure("E_BUDGET")
+        files = {f["path"]: f["blob"] for f in result["files"]}
+        if files:
+            entries = {entry.path: entry for entry in self.rev.entries(*files)}
+            if {p: e.oid for p, e in entries.items()} != files:
+                raise Failure("E_STALE")
+            with self.rev.reader() as read:
+                for entry in entries.values():
+                    if not blob_matches(entry, read(entry)):
+                        raise Failure("E_STALE")
+        self.catalog.validate(self.rev)
+        self.check_time()
+        if identity(self.rev) != self.key:
+            raise Failure("E_STALE")
+        terms = self.terms.get(site["ref"], set()) if site else words(question)
+        for ref, loc in locations.items():
+            self.locations.setdefault(ref, loc)
+            self.terms.setdefault(ref, terms)
+        self.remaining -= size
+        self.calls_left -= 1
+        return result
