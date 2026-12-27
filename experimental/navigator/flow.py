@@ -2,7 +2,6 @@
 
 import ast
 from collections import Counter, defaultdict
-from dataclasses import replace
 from functools import cached_property
 
 from nexa_code.evidence import result_size
@@ -193,6 +192,7 @@ def _gaps(session, origins, rows):
     """Finish clipped reads in the leading files before exploring other definitions."""
     files = {loc.path for _, loc in origins[:2]}
     clipped = set()
+    gaps = []
     for (i, start, end, *_), (ref, loc) in zip(rows, origins):
         if loc.path not in files or not loc.path.endswith(".py"):
             continue
@@ -200,11 +200,14 @@ def _gaps(session, origins, rows):
             continue
         clipped.add(ref)
         if end < loc.end:
-            yield i, "continuation", None, "", loc, end + 1, loc.end
+            gaps.append((i, "continuation", None, "", loc, end + 1, loc.end))
         if start > loc.start:
-            yield i, "prefix", None, "", loc, loc.start, start - 1
+            gaps.append((i, "prefix", None, "", loc, loc.start, start - 1))
         if len(clipped) == 2:
             break
+
+    # Try short continuations before a cropped preview consumes the remaining bytes.
+    yield from sorted(gaps, key=lambda gap: (gap[1] == "prefix", gap[-1] - gap[-2]))
 
     # One busy test should never fill the entire page with its helpers.
     tests_only = all(is_test_path(loc.path) for _, loc in origins)
@@ -234,6 +237,50 @@ def _gaps(session, origins, rows):
         yield seeds[ref], kind, line, via, loc, loc.start, loc.end
 
 
+EXTRA_LINES = 12
+
+
+def _focus(lines, loc, start, end, kind, line, terms):
+    """Keep a short, contiguous excerpt within the original search horizon."""
+    if end - start + 1 <= EXTRA_LINES:
+        return start, end
+    if kind == "caller":
+        # Only caller links have a call line inside the target definition.
+        first = max(start, min(line - EXTRA_LINES // 2, end - EXTRA_LINES + 1))
+        return first, first + EXTRA_LINES - 1
+
+    # Search no farther than the previous preview would have read.
+    if kind == "prefix":
+        start = max(start, end - 31)
+    else:
+        end = min(end, start + 63)
+    last = end - EXTRA_LINES + 1
+
+    # Prefer a condition and its consequence over incidental matches in a
+    # signature, comments or repeated class names. Otherwise keep the edge
+    # adjoining the requested range.
+    specific = terms - words(loc.path) - words(loc.name)
+    first = last if kind == "prefix" else start
+    best = (0, 0)
+    for n in range(start, end + 1):
+        raw = lines[n - 1][:512].lstrip()
+        if not raw.startswith(
+            (b"if ", b"elif ", b"except ", b"assert ", b"raise ", b"return ")
+        ):
+            continue
+        hits = words(raw.decode("utf-8", "replace")) & specific
+        if not hits:
+            continue
+        left = max(start, min(n - EXTRA_LINES // 2, last))
+        context = b"\n".join(
+            raw_line[:512] for raw_line in lines[left - 1 : left - 1 + EXTRA_LINES]
+        )
+        score = (len(hits), len(specific & words(context.decode("utf-8", "replace"))))
+        if score > best:
+            best, first = score, left
+    return first, first + EXTRA_LINES - 1
+
+
 def expand_reads(session, result, refs, budget):
     """Only append supplemental source. Never evict an explicit inspection."""
     if budget - result_size(result) < 512 or session.catalog is None:
@@ -250,11 +297,10 @@ def expand_reads(session, result, refs, budget):
     for i, kind, line, via, loc, start, end in _gaps(session, origins, result["items"]):
         session.check_time()
         requested = (start, end)
-        if kind == "prefix":
-            start = max(start, end - 31)
-        elif kind == "caller":
-            start = max(start, min(line - 31, end - 63))
-        end = min(end, start + 63)
+        lines = session._lines(loc)
+        start, end = _focus(
+            lines, loc, start, end, kind, line, session.terms.get(origins[i][0], set())
+        )
         if requested != (start, end):
             extra["truncated"] = True
         row = dict(
@@ -265,7 +311,7 @@ def expand_reads(session, result, refs, budget):
             span=[loc.start, loc.end],
             start=start,
             end=end,
-            **session._excerpt(replace(loc, start=start, end=end)),
+            **session._excerpt(lines, start, end),
         )
         if line is not None:
             row.update(line=line, via=via)
@@ -276,5 +322,11 @@ def expand_reads(session, result, refs, budget):
         if len(extra["items"]) == 4 or budget - result_size(result) < 256:
             extra["truncated"] = True
             break
+    # Preserve input order for admitted gaps and rank order for links.
+    extra["items"].sort(
+        key=lambda row: row["input"]
+        if row["match"] in ("continuation", "prefix")
+        else len(origins)
+    )
     if not extra["items"] and not extra["truncated"]:
         del result["expansion"]

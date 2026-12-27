@@ -110,6 +110,94 @@ class Flow(unittest.TestCase):
         self.assertNotIn("expansion", tiny)
         self.assertNotIn("expansion", self.server.call("inspect", req))
 
+    def test_tight_budget_preserves_shorter_gap_behind_long_candidate(self):
+        self.setup_repo(
+            "def launch(x):\n"
+            + "    normalize(x)\n" * 40
+            + "def commit(x):\n"
+            + "    validate(x)\n" * 11
+            + "    publish(x)\n"
+        )
+        d = self.server.call(
+            "discover",
+            self.args
+            | dict(compact=True, symbols=["app.launch", "app.commit"], limit=2),
+        )
+        rows = sorted(d["items"], key=lambda x: x[2])
+        refs = [dict(ref=x[1], start=x[2], end=x[2]) for x in rows]
+        args = dict(session=d["session"], refs=refs, compact=True)
+        base = self.server.call("inspect", args)
+        budget = result_size(base) + 550
+        out = self.server.call("inspect", args | dict(budget=budget, expand="flow"))
+        self.assertLessEqual(result_size(out), budget)
+        self.assertEqual(out["items"], base["items"])
+        self.assertTrue(out["expansion"]["truncated"])
+        self.assertEqual([x["input"] for x in out["expansion"]["items"]], [1])
+        self.assertIn("publish(x)", out["expansion"]["items"][0]["text"])
+
+    def test_long_continuation_focuses_on_late_condition_and_preserves_primary(self):
+        code = (
+            "def launch(x):\n"
+            + "    x = normalize(x)\n" * 40
+            + "    if quota_exceeded(x):\n        return deny(x)\n"
+            + "    x = normalize(x)\n" * 30
+        )
+        self.setup_repo(code)
+        req = self.start(question="When is launch denied for an exceeded quota?")
+        window = dict(ref=req["refs"][0], start=1, end=3)
+        args = req | dict(refs=[window], compact=True)
+        original = self.server.call("inspect", args)
+        out = self.server.call("inspect", args | dict(expand="flow"))
+        self.assertEqual(original["items"], out["items"])
+        self.assertTrue(out["expansion"]["truncated"])
+        row = out["expansion"]["items"][0]
+        self.assertLessEqual(row["end"] - row["start"] + 1, 12)
+        self.assertGreater(row["start"], window["end"])
+        self.assertIn("if quota_exceeded(x):\n        return deny(x)", row["text"])
+        self.assertEqual(
+            row["text"], "\n".join(code.splitlines()[row["start"] - 1 : row["end"]])
+        )
+
+    def test_long_caller_keeps_call_even_if_question_terms_match_elsewhere(self):
+        self.setup_repo(
+            "def launch(x):\n    validate(x)\n    return send(x)\n"
+            "def execute(x):\n    quota_exceeded(x)\n"
+            + "    x = normalize(x)\n" * 36
+            + "    return launch(x)\n"
+        )
+        req = self.start(question="When is launch denied for an exceeded quota?")
+        out = self.server.call(
+            "inspect",
+            req
+            | dict(
+                refs=[dict(ref=req["refs"][0], start=1, end=2)],
+                compact=True,
+                expand="flow",
+            ),
+        )
+        caller = next(x for x in out["expansion"]["items"] if x["match"] == "caller")
+        self.assertLessEqual(caller["end"] - caller["start"] + 1, 12)
+        self.assertEqual(
+            caller["text"].splitlines()[caller["line"] - caller["start"]],
+            "    return launch(x)",
+        )
+
+    def test_no_signal_keeps_both_sides_adjacent_and_marks_truncation(self):
+        self.setup_repo(
+            "def launch(x):\n" + "    x = process(x)\n" * 70 + "    return x\n"
+        )
+        req = self.start()
+        pivot = dict(ref=req["refs"][0], start=35, end=36)
+        out = self.server.call(
+            "inspect", req | dict(refs=[pivot], compact=True, expand="flow")
+        )
+        extra = out["expansion"]
+        self.assertTrue(extra["truncated"])
+        ranges = {x["match"]: (x["start"], x["end"]) for x in extra["items"]}
+        self.assertEqual(ranges, {"prefix": (23, 34), "continuation": (37, 48)})
+        full = self.server.call("inspect", req | dict(compact=True))
+        self.assertEqual(full["items"][0][1:3], [1, 72])
+
     def test_guard_and_effect_are_separate_candidates(self):
         self.setup_repo(
             "def check():\n    return probe()\n"

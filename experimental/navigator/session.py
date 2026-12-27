@@ -103,8 +103,9 @@ class Session:
             raise ValueError("Invalid source range")
         return raw
 
-    def _excerpt(self, loc):
-        data = b"\n".join(self._lines(loc)[loc.start - 1 : loc.end])
+    @staticmethod
+    def _excerpt(lines, start, end):
+        data = b"\n".join(lines[start - 1 : end])
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError:
@@ -247,7 +248,7 @@ class Session:
                         blob=loc.blob,
                         start_line=loc.start,
                         end_line=loc.end,
-                        **self._excerpt(loc),
+                        **self._excerpt(self._lines(loc), loc.start, loc.end),
                     ),
                     None,
                 )
