@@ -1,5 +1,6 @@
 """Publish the lexical catalog separately from serving. No executable cache format."""
 
+from collections import OrderedDict
 from contextlib import closing
 from hashlib import sha256
 import json
@@ -122,21 +123,43 @@ def encode(rows):
 class Prepared:
     """Read only postings needed by this request, bound to the exact source generation."""
 
+    MAX_HITS = 65536
+    MAX_TERMS = 256
+
     def __init__(self, path, key):
         self.uri = path.as_uri() + "?mode=ro&immutable=1"
         self.key = key
+        self._postings = OrderedDict()
+        self._hits = 0
 
     def terms(self, keys):
+        # Repeatedly decoding common terms creates thousands of tracked
+        # objects per query. Keep only this validated projection's hot rows.
+        result = {}
         with closing(sqlite3.connect(self.uri, uri=True)) as db:
             if db.execute("SELECT stamp FROM meta").fetchone() != (self.key,):
                 raise ValueError("Projection changed. Start a fresh discovery.")
-            return {
-                term: json.loads(data)
-                for term in keys
-                for (data,) in db.execute(
+            for term in sorted(keys):
+                if term in self._postings:
+                    self._postings.move_to_end(term)
+                    result[term] = self._postings[term]
+                    continue
+                row = db.execute(
                     "SELECT hits FROM terms WHERE term=?", (term,)
-                )
-            }
+                ).fetchone()
+                if row is None:
+                    continue
+                hits = json.loads(row[0])
+                result[term] = hits
+                if len(hits) > self.MAX_HITS:
+                    continue
+                self._postings[term] = hits
+                self._hits += len(hits)
+                while (
+                    self._hits > self.MAX_HITS or len(self._postings) > self.MAX_TERMS
+                ):
+                    self._hits -= len(self._postings.popitem(last=False)[1])
+        return result
 
 
 def restore(catalog):

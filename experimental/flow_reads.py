@@ -15,6 +15,29 @@ def _test(path):
     )
 
 
+def window_request(discovery, *, radius=14):
+    """Build one dev8 compact inspection, preserving the discovery input order."""
+    if type(radius) is not int or radius < 0:
+        raise ValueError("Expected a nonnegative line radius")
+    rows = discovery["items"]
+    if not rows:
+        return None
+    if len(rows) > 16 or discovery.get("columns", [])[:6] != [
+        "path",
+        "ref",
+        "start",
+        "end",
+        "name",
+        "line",
+    ]:
+        raise ValueError("Expected up to 16 compact discovery previews")
+    refs = [
+        dict(ref=ref, start=max(start, line - radius), end=min(end, line + radius))
+        for _, ref, start, end, _, line, *_ in rows
+    ]
+    return dict(session=discovery["session"], refs=refs, compact=True, expand="flow")
+
+
 def flow_request(question, discovery):
     """Plan one optional follow call after an eight-candidate compact discovery."""
     rows = discovery["items"]

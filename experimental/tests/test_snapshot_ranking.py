@@ -76,6 +76,36 @@ class SnapshotRanking(unittest.TestCase):
         )
         return self.commit()
 
+    def test_definition_search_does_not_rebuild_unused_ranked_corpus(self):
+        from experimental.navigator.server import Navigator
+        from experimental.navigator.corpus import build
+
+        build_index(self.cfg, "demo", self.first.sha)
+        build_index(self.cfg, "demo", self.add_noise().sha)
+        args = dict(repo="demo", sha=self.first.sha, question="routine", compact=True)
+        server = Navigator(self.cfg)
+        with patch("experimental.navigator.corpus.build", wraps=build) as rebuild:
+            d = server.call("discover", args)
+            self.assertTrue(d["items"])
+            rebuild.assert_not_called()
+            server.call("discover", args | {"text": True})
+            rebuild.assert_called_once()
+
+    def test_hot_postings_respect_limits_and_recheck_generation(self):
+        a = self.first
+        build_index(self.cfg, "demo", a.sha)
+        prepare(self.cfg, repo="demo", sha=a.sha)
+        prepared = Catalog(a).prepared
+        prepared.MAX_TERMS = 1
+        hits = prepared.terms(["routine"])["routine"]
+        self.assertIs(hits, prepared.terms(["routine"])["routine"])
+        self.assertTrue(prepared.terms(["rollback"]))
+        self.assertIsNot(hits, prepared.terms(["routine"])["routine"])
+        with closing(sqlite3.connect(path_for(a))) as db, db:
+            db.execute("UPDATE meta SET stamp='invalid'")
+        with self.assertRaisesRegex(ValueError, "Projection changed"):
+            prepared.terms(["routine"])
+
     def test_scores_and_terms_are_stable_with_and_without_projection(self):
         a = self.first
         build_index(self.cfg, "demo", a.sha)

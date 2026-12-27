@@ -2,8 +2,10 @@
 
 import ast
 from collections import Counter, defaultdict
+from dataclasses import replace
 from functools import cached_property
 
+from nexa_code.evidence import result_size
 from nexa_code.retrieval import is_test_path
 
 from .references import calls
@@ -138,7 +140,7 @@ class _Candidates:
                 yield 0, matches[0], "method_name", node.lineno, ""
 
 
-def flow(session, refs):
+def _ranked(session, refs):
     """Return deterministic, inspectable ranges with call lines in the input file."""
     if session.catalog is None:
         raise ValueError("Flow requires a prepared catalog")
@@ -165,11 +167,13 @@ def flow(session, refs):
             if key not in leads or score < leads[key][0]:
                 leads[key] = score, ref, kind, line, via, target
 
-    for _, ref, kind, line, via, target in sorted(
-        leads.values(), key=lambda row: row[0]
-    ):
+    return sorted(leads.values(), key=lambda row: row[0])
+
+
+def flow(session, refs):
+    for _, ref, kind, line, via, target in _ranked(session, refs):
         session.check_time()
-        session._read(target)
+        session._lines(target)
         yield (
             dict(
                 origin=ref,
@@ -183,3 +187,94 @@ def flow(session, refs):
             ),
             target,
         )
+
+
+def _gaps(session, origins, rows):
+    """Finish clipped reads in the leading files before exploring other definitions."""
+    files = {loc.path for _, loc in origins[:2]}
+    clipped = set()
+    for (i, start, end, *_), (ref, loc) in zip(rows, origins):
+        if loc.path not in files or not loc.path.endswith(".py"):
+            continue
+        if start == loc.start and end == loc.end:
+            continue
+        clipped.add(ref)
+        if end < loc.end:
+            yield i, "continuation", None, "", loc, end + 1, loc.end
+        if start > loc.start:
+            yield i, "prefix", None, "", loc, loc.start, start - 1
+        if len(clipped) == 2:
+            break
+
+    # One busy test should never fill the entire page with its helpers.
+    tests_only = all(is_test_path(loc.path) for _, loc in origins)
+    seeds = {
+        ref: i
+        for i, (ref, loc) in enumerate(origins[:2])
+        if loc.path.endswith(".py")
+        and (tests_only or (not is_test_path(loc.path) and ref in clipped))
+    }
+    if not seeds:
+        return
+    known = {session._handle(loc) for _, loc in origins}
+    leads = _ranked(session, list(seeds))
+    if tests_only:
+        leads.sort(key=lambda x: seeds[x[1]])
+    used = set()
+    for score, ref, kind, line, via, loc in leads:
+        if session._handle(loc) in known or is_test_path(loc.path):
+            continue
+        if tests_only:
+            if ref in used or kind not in ("import", "method_name"):
+                continue
+            used.add(ref)
+        elif kind != "caller" and not (kind == "sibling" and score[0] == 0):
+            # A sibling on another line might have no bearing on this call.
+            continue
+        yield seeds[ref], kind, line, via, loc, loc.start, loc.end
+
+
+def expand_reads(session, result, refs, budget):
+    """Only append supplemental source. Never evict an explicit inspection."""
+    if budget - result_size(result) < 512 or session.catalog is None:
+        return
+    origins = []
+    for request in refs:
+        ref = request if isinstance(request, str) else request["ref"]
+        origins.append((ref, session._dereference(ref)))
+    # Two ranges of the same definition can overlap a proposed continuation.
+    if len({ref for ref, _ in origins}) < len(refs):
+        return
+    extra = dict(coverage="lexical_candidates_only", items=[], truncated=False)
+    result["expansion"] = extra
+    for i, kind, line, via, loc, start, end in _gaps(session, origins, result["items"]):
+        session.check_time()
+        requested = (start, end)
+        if kind == "prefix":
+            start = max(start, end - 31)
+        elif kind == "caller":
+            start = max(start, min(line - 31, end - 63))
+        end = min(end, start + 63)
+        if requested != (start, end):
+            extra["truncated"] = True
+        row = dict(
+            input=i,
+            match=kind,
+            path=loc.path,
+            name=loc.name,
+            span=[loc.start, loc.end],
+            start=start,
+            end=end,
+            **session._excerpt(replace(loc, start=start, end=end)),
+        )
+        if line is not None:
+            row.update(line=line, via=via)
+        extra["items"].append(row)
+        if result_size(result) > budget:
+            extra["items"].pop()
+            extra["truncated"] = True
+        if len(extra["items"]) == 4 or budget - result_size(result) < 256:
+            extra["truncated"] = True
+            break
+    if not extra["items"] and not extra["truncated"]:
+        del result["expansion"]

@@ -300,7 +300,23 @@ For the open pilot, freeze inputs into an empty private directory with `experime
 
 The local pilot does not deploy or authorize production changes. Repeat on additional tasks and repositories before making broader performance claims. Current structural coverage focuses on Python. Other eligible text is searchable with `text=true`. Native call resolution, background preparation and cross-process sessions remain outside this pilot.
 
-### Follow Python behavior across definitions (dev5 candidate)
+### Preserve inspection windows and fill gaps (dev8 candidate)
+
+Use whole definitions for a focused read. When several plausible candidates compete, keep the original windows and pass `expand="flow"` to compact `inspect` on the first page. Check that the server advertises this option. Python clients with a structured result from compact discovery can call
+
+```python
+from experimental.flow_reads import window_request
+
+request = window_request(discovery, radius=14)
+if request:
+    source = call("inspect", **request)
+```
+
+The input order still maps to `items`. Discovery and inspection share one session budget. Set `budget` on inspection if a later call needs space. Expansion runs only after every requested read fits, with distinct refs and at least 512 bytes to spare. It can finish two clipped definitions in the leading files. For a clipped operation it can add callers or operations on the same call line. For a test-only page it can seek one possible implementation per leading test. The first two inputs drive link selection.
+
+Read optional `expansion.items` separately. Each additional excerpt identifies its input index, match, target path, definition span and exact returned range. For links, `line` is in the originating file. The limit is four supplemental excerpts, up to 64 lines each or 32 for a prefix. Treat `truncated` as a prompt to check remaining gaps. A missing expansion or empty list cannot establish completeness. These are lexical leads. Verify bindings before inferring behavior.
+
+### Follow Python behavior across definitions
 
 When a preview stops before an effect, try compact inspection of the whole definition first. If the caller controls the effect or discovery found tests alone, use the optional candidate page.
 

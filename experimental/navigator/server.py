@@ -110,6 +110,10 @@ TOOLS = [
         {
             "session": SESSION,
             "refs": REQUESTS,
+            "expand": {
+                "const": "flow",
+                "description": "Compact inspection only. Preserve the requested reads, then use spare bytes for clipped definitions and possible Python links. Check expansion separately.",
+            },
             "compact": {
                 "type": "boolean",
                 "description": "Rows identify zero-based input index, lines, text and encoding.",

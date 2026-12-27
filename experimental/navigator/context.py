@@ -588,10 +588,12 @@ class ContextNavigator(Navigator):
                             description="First call only. Choose local context for this decision, [] for code only, or omit for automatic routing. Combined budget minimum 2048 bytes.",
                         )
         if method == "initialize" and "result" in reply:
-            reply["result"]["serverInfo"]["version"] = "0.6.1.dev7"
+            reply["result"]["serverInfo"]["version"] = "0.6.1.dev8"
             reply["result"]["instructions"] = (
                 "Discover compact code previews with limit=8, budget=2800 and reserve_bytes=2560. "
-                "Inspect whole focused definitions through effects and assertions. For missing Python links "
+                "Inspect whole focused definitions through effects and assertions. "
+                "For clipped or test-only pages keep compact inspection ranges and use expand=flow "
+                "to add leads within the remaining budget. For specific missing Python links "
                 "follow direction=flow with whole refs and compact=true. Its leads require verification. "
                 "Use pinned Git for literal lockfile pins when available. "
                 "For an unresolved Python binding use connect with the actual caller ref and call line. "

@@ -1,6 +1,7 @@
 """A private, bounded discovery session. Handles are capabilities local to this object."""
 
 import ast
+from contextlib import nullcontext
 from hashlib import sha256
 import json
 import time
@@ -14,7 +15,7 @@ from nexa_code.retrieval import request_index
 from nexa_code.workspace import workspace_revision
 
 from . import budget as packing
-from .flow import flow
+from .flow import expand_reads, flow
 from .mentions import mentions
 from .related import cross_file
 from .outline import outline
@@ -91,15 +92,28 @@ class Session:
     def _handle(self, loc):
         return digest((self.snapshot, loc.path, loc.blob, loc.start, loc.end))
 
+    def _lines(self, loc):
+        """Verify the pinned bytes without populating the Python syntax cache."""
+        self.q.locate(loc.path)
+        entry = self.q.entries.get(loc.path)
+        if not entry or entry.oid != loc.blob:
+            raise ValueError("Source does not match the pinned tree")
+        raw = self.q._read_verified_entry(entry).split(b"\n")
+        if not 1 <= loc.start <= loc.end <= len(raw) - int(not raw[-1]):
+            raise ValueError("Invalid source range")
+        return raw
+
+    def _excerpt(self, loc):
+        data = b"\n".join(self._lines(loc)[loc.start - 1 : loc.end])
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            return dict(text=data.decode("latin-1"), encoding="latin-1")
+        return dict(text=text)
+
     def _preview(self, loc, reason, terms, compact):
         if compact:
-            # Preview committed bytes without parsing every candidate into a syntax tree.
-            entry = self.q.entries.get(loc.path)
-            if not entry or entry.oid != loc.blob:
-                raise ValueError("Preview does not match the pinned tree")
-            raw = self.q._read_verified_entry(entry).split(b"\n")
-            if not 1 <= loc.start <= loc.end <= len(raw) - int(not raw[-1]):
-                raise ValueError("Invalid preview range")
+            raw = self._lines(loc)
         else:
             src = self._read(loc)
             raw = src.lines
@@ -168,7 +182,9 @@ class Session:
         self, op, question, symbols, refs, direction, text, identifier, offset, limit
     ):
         if op == "discover":
-            with request_index(self.rev):
+            # Symbol and FTS reads share a transaction. Without symbols the
+            # FTS fallback opens its own snapshot only if the catalog runs out.
+            with request_index(self.rev) if symbols else nullcontext():
                 candidates = search(
                     self.rev, self.scope, question, symbols, 32, self.catalog, text
                 )
@@ -223,14 +239,18 @@ class Session:
                 else:
                     yield from self._follow(ref, loc)
             else:
-                src = self._read(loc)
-                excerpt = src.cite(loc.start, "source", loc.end)
-                # Preserve the legacy decoder's fallback without losing byte identity.
-                if excerpt["text"].encode() != b"\n".join(
-                    src.lines[loc.start - 1 : loc.end]
-                ):
-                    excerpt["encoding"] = "latin-1"
-                yield dict(ref=ref, **excerpt), None
+                yield (
+                    dict(
+                        ref=ref,
+                        role="source",
+                        path=loc.path,
+                        blob=loc.blob,
+                        start_line=loc.start,
+                        end_line=loc.end,
+                        **self._excerpt(loc),
+                    ),
+                    None,
+                )
 
     def check_time(self):
         if time.monotonic() >= self.deadline:
@@ -252,6 +272,7 @@ class Session:
         text=False,
         session_id=None,
         passages=False,
+        expand=None,
         decorate=None,
     ):
         if identity(self.rev) != self.key or time.monotonic() >= self.deadline:
@@ -311,6 +332,10 @@ class Session:
             and direction not in ("outline", "related", "flow")
         ):
             raise ValueError("Compact rows require outline, related or flow")
+        if expand is not None and (
+            op != "inspect" or not compact or expand != "flow" or offset
+        ):
+            raise ValueError("Flow expansion requires a first compact inspection")
         query = digest(
             (op, question, symbols, refs, direction, text, identifier, compact)
         )
@@ -467,6 +492,8 @@ class Session:
                         break
                     if loc:
                         available[item["ref"]] = loc
+            if expand and len(result["items"]) == len(refs):
+                expand_reads(self, result, refs, budget)
         if decorate is not None:
             # Charge only the context actually returned. Never issue handles
             # or skip continuation rows for previews that did not fit.

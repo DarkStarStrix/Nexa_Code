@@ -183,11 +183,14 @@ class Catalog:
             return (
                 -scores[i]
                 / self.penalty[i]
-                * (0.6 if test and "test" not in terms else 1),
-                i,
+                * (0.6 if test and "test" not in terms else 1)
             )
 
-        return [self.nodes[i] for i in sorted(scores, key=rank)[:limit]]
+        # Keep the node index as the stable tiebreaker without allocating a
+        # GC-tracked (score, index) tuple for every matching definition.
+        ordered = sorted(scores)
+        ordered.sort(key=rank)
+        return [self.nodes[i] for i in ordered[:limit]]
 
 
 def search(rev, scope, question, symbols, limit, catalog=None, text=False):

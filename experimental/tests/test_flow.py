@@ -1,6 +1,7 @@
 """Exercise candidate navigation against real pinned Git trees and prepared catalogs."""
 
 import unittest
+from unittest.mock import patch
 
 from nexa_code.evidence import result_size
 from experimental.tests import test_connect
@@ -19,6 +20,95 @@ class Flow(unittest.TestCase):
 
     def follow(self, request, **opts):
         return self.server.call("follow", request | dict(direction="flow") | opts)
+
+    def test_byte_only_inspection_skips_parsing_and_preserves_encoding(self):
+        self.setup_repo()
+        d = self.server.call("discover", self.args | dict(compact=True))
+        with patch(
+            "nexa_code.prepared_source.PreparedQuery._file", side_effect=AssertionError
+        ):
+            r = self.server.call(
+                "inspect",
+                dict(session=d["session"], refs=[d["items"][0][1]], compact=True),
+            )
+        self.assertEqual(
+            r["items"][0][3:], ["def launch(value):\n    return value", "utf-8"]
+        )
+
+    def test_flow_expansion_preserves_all_reads_before_adding_the_missing_effect(self):
+        self.setup_repo(
+            "def guard():\n    return allowed()\n"
+            "def launch(x):\n    stage(x)\n    publish(x)\n"
+            "def caller(x):\n    return guard() and launch(x)\n"
+            + "".join(f"def launch_extra_{i}():\n    return {i}\n" for i in range(7))
+        )
+        d = self.server.call(
+            "discover", self.args | dict(compact=True, limit=8, max_bytes=16384)
+        )
+        rows = d["items"]
+        self.assertEqual(len(rows), 8)
+        from experimental.flow_reads import window_request
+
+        request = window_request(d, radius=0)
+        self.assertEqual([x["ref"] for x in request["refs"]], [r[1] for r in rows])
+        self.assertEqual(request.pop("expand"), "flow")
+        args = request
+        base = self.server.call("inspect", args)
+        self.assertEqual(len(base["items"]), 8)
+        full = self.server.call("inspect", args | dict(expand="flow", budget=4096))
+        self.assertEqual(full["items"], base["items"])
+        self.assertLessEqual(result_size(full), 4096)
+        self.assertEqual(full["expansion"]["coverage"], "lexical_candidates_only")
+        self.assertIn("publish(x)", str(full["expansion"]))
+        tight = self.server.call(
+            "inspect", args | dict(expand="flow", budget=result_size(base) + 32)
+        )
+        self.assertEqual(tight, base)
+
+    def test_flow_expansion_test_only_page_reads_implementation_in_scope(self):
+        self.setup_repo(
+            "def unused(): pass\n",
+            **{
+                "east/test_job.py": "from east import job\ndef test_launch():\n    assert job.launch()\n",
+                "east/job.py": "def launch():\n    return 123\n",
+                "west/job.py": "def launch():\n    return 456\n",
+            },
+        )
+        req = self.start(scope="east", symbols=["east.test_job.test_launch"])
+        out = self.server.call("inspect", req | dict(compact=True, expand="flow"))
+        self.assertIn("return 123", str(out["expansion"]))
+        self.assertNotIn("456", str([x["text"] for x in out["expansion"]["items"]]))
+        with self.assertRaises(ValueError):
+            self.server.call("inspect", req | dict(expand="flow"))
+        with self.assertRaises(ValueError):
+            self.server.call("inspect", req | dict(compact=True, expand="other"))
+
+    def test_two_clipped_definitions_in_one_file_and_no_duplicate_ref_expansion(self):
+        self.setup_repo("def launch():\n    commit()\ndef commit():\n    publish()\n")
+        d = self.server.call(
+            "discover",
+            self.args
+            | dict(symbols=["app.launch", "app.commit"], limit=2, compact=True),
+        )
+        refs = [dict(ref=x[1], start=x[2], end=x[2]) for x in d["items"]]
+        req = dict(session=d["session"], refs=refs, compact=True, expand="flow")
+        out = self.server.call("inspect", req)
+        extra = out["expansion"]["items"]
+        self.assertEqual(
+            [(x["input"], x["text"]) for x in extra],
+            [(0, "    commit()"), (1, "    publish()")],
+        )
+        self.assertNotIn(
+            "expansion", self.server.call("inspect", req | dict(refs=refs[:1] * 2))
+        )
+
+    def test_no_expansion_on_omission_or_unclipped_read(self):
+        self.setup_repo("def launch():\n    return " + repr("z" * 1100) + "\n")
+        req = self.start() | dict(compact=True, expand="flow")
+        tiny = self.server.call("inspect", req | dict(budget=640))
+        self.assertEqual(tiny["omitted_indices"], [0])
+        self.assertNotIn("expansion", tiny)
+        self.assertNotIn("expansion", self.server.call("inspect", req))
 
     def test_guard_and_effect_are_separate_candidates(self):
         self.setup_repo(
