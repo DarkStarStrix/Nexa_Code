@@ -11,13 +11,21 @@
 <img src="https://img.shields.io/badge/Source-Committed%20Git-67E8D2" alt="Committed Git source" />
 <img src="https://img.shields.io/badge/Qualification-Local%20pilot-45556C" alt="Local pilot passed" />
 
-[Everyday index](#everyday-index) · [Pilot results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Agent workflow](AGENTS.md) · [Measurement details](docs/interactive-0.6.md)
+[Developer guide](docs/developer-workflow.md) · [Markdown and Supermemory](docs/developer-workflow.md#how-markdown-and-supermemory-fit-together) · [Everyday index](#everyday-index) · [Pilot results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Agent workflow](AGENTS.md) · [Measurement details](docs/interactive-0.6.md)
 
 </div>
 
 ---
 
-Nexa_Code is a local code navigation server for developers and coding agents. **Interactive 0.6.0** adds three MCP tools alongside the existing `read_evidence` reader. Each investigation stays on one Git commit, even if the worktree changes while you search.
+Nexa_Code helps developers and coding agents trace a change from its entry point to the code that determines the outcome. It searches locally and keeps each investigation on one Git commit, even if the worktree changes while you search.
+
+**Use it before an edit** to find the implementation, its callers and the contract a change must preserve. **Use it during review** to show which lines support a decision and which behavior still needs a test.
+
+**[Download the dev7 MCP server](https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.1.dev7)** · [Install and verify](docs/dev7/README.md) · [Local results](docs/dev7/README.md#results)
+
+The six-tool server runs locally over stdio. It is a pre-release. The stable release remains 0.6.0.
+
+[**From 0.5 to dev7 — the developer workflow**](docs/developer-workflow.md) follows a real checkpoint recovery question through code, design decisions and run records. It also covers debugging configuration, adding adapters, reviewing refactors and checking rollouts.
 
 > **Try a cross-module question**
 >
@@ -29,13 +37,17 @@ Nexa_Code is a local code navigation server for developers and coding agents. **
 
 The [agent workflow](AGENTS.md) covers worktree selection, source budgets and when to inspect the checkout directly.
 
+## Adaptive context · 0.6.1.dev7
+
+Ask a question about one decision. For example, if the latest checkpoint is corrupt, which earlier step can the trainer use?
+
+- **Find and read** with `discover`, `inspect` and `follow`. Trace an effect past its guard and check the relevant test.
+- **Check the connection** with `connect`. Resolve a selected call or report an uncertain binding.
+- **Check the contract and prior results** with `recall` and `evidence`. Search reviewed Markdown and run records at the selected revision. Specify a project or opt into history when needed.
+
+Dev7 starts document lookup while the cold code catalog opens. In a controlled delay test the previous build dropped the documents. Dev7 returned both under the same deadline. [See the paired timings and limitations](docs/dev7/README.md#results). The independent study below covers 0.6.0.
+
 <a name="everyday-index"></a>
-
-## Adaptive context · 0.6.1.dev2 preview
-
-The [six-tool MCP server](experimental/CONTEXT.md) lets an agent choose the evidence it needs for one decision. Start with **discover**, read committed lines with **inspect**, and use **follow** for missing definitions. **Connect** traces a Python call, **recall** finds documented intent, and **evidence** checks recorded outcomes. Each source answers a different question.
-
-After bootstrap, prepare a local collection using the [setup instructions](experimental/CONTEXT.md#prepare-locally). Launch `experimental/run -m experimental.navigator.context --root "$root" --route-intent` and allow all six lowercase tool names in your MCP client. Supermemory is optional and requires an explicit recall request. The default launcher still exposes three tools. The measurements below apply to earlier versions. This preview awaits independent decision and latency testing.
 
 ## Everyday index · 0.6.1.dev1
 
@@ -84,6 +96,9 @@ The last row compares returned excerpts with agent-selected final citations. It 
 | Find a starting point | `discover` | A question, ranked previews and a session ID |
 | Explore alternatives | `follow` | A guide, file outline, callers, callees or related files |
 | Read the implementation | `inspect` | Selected references or inclusive line ranges |
+| Resolve a Python binding (preview) | `connect` | A caller reference and call line, with static links and unresolved gaps |
+| Check intended behavior (preview) | `recall` | Committed guidance from a prepared collection |
+| Check a recorded outcome (preview) | `evidence` | A receipt with its backend, tested revision and limitations when available |
 | Look up a known definition or check a test relationship | `read_evidence` | The separate 0.5.7 reader with optional symbol hints |
 
 The interactive server uses local search and Git. No external inference provider is required. The MCP client controls what happens to returned source.
@@ -92,7 +107,7 @@ The interactive server uses local search and Git. No external inference provider
 
 ## ↗ Quick start
 
-Use Git and Python with SQLite FTS5. For a sparse checkout, include `experimental/` and `artifacts/retrieval-definition-context/source/`. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap verifies the archived 0.5.7 dependency and the 0.6.1.dev1 candidate separately.
+Use Git and Python with SQLite FTS5. For a sparse checkout, include `experimental/` and `artifacts/retrieval-definition-context/source/`. The pilot used Python 3.14. Run these commands from the Nexa_Code repository root. The root Python package is historical. Bootstrap verifies the archived 0.5.7 dependency and the patched runtime separately. The [downloadable server](docs/dev7/README.md) already includes the verified runtime.
 
 ```sh
 python3 -I -B experimental/bootstrap.py
@@ -135,7 +150,22 @@ args = ["-m", "nexa_code.cli", "serve"]
 enabled_tools = ["read_evidence"]
 ```
 
-Reload the client. In a fresh session, check that all three interactive tools appear. Start with a concrete decision.
+### Six-tool preview
+
+For adaptive context, [prepare the approved documents and receipts](experimental/CONTEXT.md#prepare-locally) for your indexed commit. Replace only the interactive block above with this one. Use the same absolute collection directory during preparation and serving.
+
+```toml
+[mcp_servers.nexa_code_interactive]
+command = "/absolute/path/to/Nexa_Code/experimental/serve"
+args = ["--root", "/absolute/path/to/context"]
+enabled_tools = ["discover", "follow", "inspect", "connect", "recall", "evidence"]
+```
+
+This setup works offline. [Local Supermemory](experimental/CONTEXT.md#optional-local-supermemory-reranking) requires additional configuration and an explicit Recall request. For a new Git revision, prepare the matching collection before relying on context results.
+
+### Verify your setup
+
+Reload the client. Check for three interactive tools with the standard launcher or six with the preview. The preview supports `"context": ["recall"]` on initial discovery to include documentation. Start with a concrete decision.
 
 ```json
 {

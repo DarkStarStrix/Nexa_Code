@@ -13,7 +13,6 @@ from nexa_code.index import MissingIndex
 from nexa_code.repository import valid_scope, Revision
 from nexa_code.workspace import workspace_revision
 from .session import Session
-from .search import Catalog
 
 
 def schema(name):
@@ -172,9 +171,7 @@ def start(server, args):
         )
     except ValueError as exc:
         raise Failure("E_SNAPSHOT") from exc
-    catalog = server.catalog
-    if catalog is None or not catalog.current(session.rev):
-        catalog = Catalog(session.rev)
+    catalog = server.catalog_for(session.rev)
     if catalog.prepared is None:
         raise Failure("E_SNAPSHOT")
     session.catalog = catalog
@@ -185,7 +182,6 @@ def start(server, args):
     for key in list(server.sessions):
         if server.sessions[key].deadline <= time.monotonic():
             del server.sessions[key]
-    server.catalog = catalog
     server.sessions[sid] = session
     if len(server.sessions) > 4:
         server.sessions.popitem(last=False)

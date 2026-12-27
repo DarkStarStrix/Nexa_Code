@@ -12,9 +12,13 @@ from nexa_code.evidence import result_size
 from nexa_code.repository import Revision, valid_scope
 from nexa_code.workspace import workspace_revision
 from . import connect_protocol as protocol
-from .context_index import lookup
+from .collection import PROJECT
+from .context_index import lookup, topic_terms
 from .server import Navigator
+from .search import Catalog
 from . import intent
+
+CONTEXT_SECONDS = 0.165
 
 BASE = {
     "topic": dict(type="string", minLength=1, maxLength=512),
@@ -27,6 +31,11 @@ PIN = {
 }
 OPTIONS = {
     "history": dict(type="boolean"),
+    "project": dict(
+        type="string",
+        pattern=f"^{PROJECT}$",
+        description="Exact registry ID, adds this project to shared guidance for this call only.",
+    ),
     "backend": dict(type="string", maxLength=160),
 }
 KINDS = ("recall", "evidence")
@@ -79,7 +88,7 @@ def tools():
         (
             "recall",
             "history",
-            "Find committed decision and contract excerpts. Archived guidance requires history=true.",
+            "Find committed decision and contract excerpts. Shared by default. Set project to an exact registry ID. Archived guidance requires history=true.",
         ),
         (
             "evidence",
@@ -89,6 +98,7 @@ def tools():
     ):
         props = {**BASE, option: OPTIONS[option]}
         if kind == "recall":
+            props["project"] = OPTIONS["project"]
             props["memory"] = dict(
                 type="boolean",
                 default=False,
@@ -151,7 +161,12 @@ def validate(name, args):
         if type(args.get("memory", False)) is not bool:
             raise ValueError
     if "recall" in kinds:
-        allowed.add("history")
+        allowed.update(("history", "project"))
+        if "project" in args and (
+            not isinstance(args["project"], str)
+            or not re.fullmatch(PROJECT, args["project"])
+        ):
+            raise ValueError
     if "evidence" in kinds:
         allowed.add("backend")
     if (
@@ -181,7 +196,28 @@ def validate(name, args):
     return kinds
 
 
-def pack(data, found, limit, cap):
+def preview_sentence(row, topic):
+    """Keep a complete matching source sentence as a discovery lead only."""
+    lines = row["quote"].split("\n")
+    if not 2 <= len(lines) <= 64:
+        return None
+    terms = set(topic_terms(topic))
+    best = None
+    score = 1
+    for i, line in enumerate(lines):
+        if i and not lines[i - 1].rstrip().endswith((".", "!", "?")):
+            continue
+        if not line.rstrip().endswith((".", "!", "?")):
+            continue
+        support = len(terms.intersection(topic_terms(line)))
+        if support > score:
+            number = row["lines"][0] + i
+            best = dict(row, lines=[number, number], quote=line, partial=True)
+            score = support
+    return best
+
+
+def pack(data, found, limit, cap, *, preview_topic=None):
     gaps = data["gaps"]
     for kind, rows in found.items():
         data[kind] = []
@@ -190,15 +226,26 @@ def pack(data, found, limit, cap):
         elif len(rows) > limit:
             gaps.append(kind + ":more")
     # Give every requested provider a chance before spending on alternatives.
-    for i in range(limit):
+    attempts = max(limit, len(found.get("recall", []))) if preview_topic else limit
+    for i in range(attempts):
         for kind, rows in found.items():
-            if i >= len(rows):
+            if i >= len(rows) or len(data[kind]) >= limit:
+                continue
+            if i >= limit and kind != "recall":
                 continue
             data[kind].append(rows[i])
             if result_size(data) > cap - 100:
                 data[kind].pop()
                 if kind + ":budget" not in gaps:
                     gaps.append(kind + ":budget")
+                if kind == "recall" and preview_topic:
+                    preview = preview_sentence(rows[i], preview_topic)
+                    if preview:
+                        data[kind].append(preview)
+                        if result_size(data) > cap - 100:
+                            data[kind].pop()
+                        elif "recall:partial" not in gaps:
+                            gaps.append("recall:partial")
     observations = data.get("evidence", [])
     if any(row["revision_match"] is not True for row in observations):
         gaps.append("evidence:revision_unverified")
@@ -214,6 +261,8 @@ class ContextNavigator(Navigator):
         self.root = root
         self.route = route
         self.memory = memory
+        self._reader = None
+        self._pending = None
 
     def call(self, name, arguments):
         requested = None
@@ -255,24 +304,89 @@ class ContextNavigator(Navigator):
             return super().call(name, arguments)
 
         start = time.monotonic()
-        room = min(2048, cap * 45 // 100)
-        data = super().call(name, dict(arguments, budget=cap - room))
-        session = self.sessions[data["session"]]
-        size = result_size(data)
-        deadline = min(start + 0.165, session.deadline)
+        pending = None
+
+        def on_cold(session):
+            # Only immutable, pinned inputs cross the thread boundary. The
+            # serial server retains ownership of handles and response budgets.
+            nonlocal pending
+            deadline = min(start + CONTEXT_SECONDS, session.deadline)
+            if time.monotonic() >= deadline:
+                return
+            if self._pending is not None and not self._pending.done():
+                # Never queue another lookup behind a stalled Git read.
+                return
+            try:
+                if self._reader is None:
+                    from concurrent.futures import ThreadPoolExecutor
+
+                    self._reader = ThreadPoolExecutor(max_workers=1)
+                pending = self._pending = self._reader.submit(
+                    self._cold_lookup,
+                    session.rev,
+                    session.scope,
+                    kinds,
+                    topic,
+                    deadline,
+                )
+            except RuntimeError:
+                # A process unable to start a worker still has the serial path.
+                return
+
+        def decorate(session, page):
+            # Reconstruct the old preview boundary, including the unused
+            # tail of a row that didn't fit. Keep that space for citations.
+            cutoff = cap - min(2048, cap * 45 // 100)
+            original = dict(page, items=page["items"].copy())
+            if arguments.get("passages"):
+                original = dict(original, items=[row.copy() for row in page["items"]])
+                for row in reversed(original["items"]):
+                    if result_size(original) <= cutoff:
+                        break
+                    row[-1] = None
+                while original["items"] and result_size(original) + 20 > cutoff:
+                    original["items"].pop()
+                    original["truncated"] = True
+            else:
+                original.pop("next_offset", None)
+                while original["items"] and result_size(original) + 32 > cutoff:
+                    original["items"].pop()
+                if len(original["items"]) < len(page["items"]) or "next_offset" in page:
+                    original["next_offset"] = len(original["items"])
+            return self._context_page(
+                session, topic, kinds, cap - result_size(original) - 24, start, pending
+            )
+
+        return super().call(name, arguments, decorate=decorate, on_cold=on_cold)
+
+    def _cold_lookup(self, rev, scope, kinds, topic, deadline):
+        result = lookup(
+            self.root, rev, scope, kinds, dict(topic=topic, limit=7), deadline
+        )
+        if time.monotonic() >= deadline:
+            raise TimeoutError
+        return result
+
+    def _context_page(self, session, topic, kinds, room, start, pending):
+        deadline = min(start + CONTEXT_SECONDS, session.deadline)
         extra = dict(relation="topic_candidates_only", gaps=[])
         try:
-            generation, found = lookup(
-                self.root,
-                session.rev,
-                session.scope,
-                kinds,
-                dict(topic=topic, limit=7),
-                deadline,
-            )
+            if pending is None:
+                generation, found = lookup(
+                    self.root,
+                    session.rev,
+                    session.scope,
+                    kinds,
+                    dict(topic=topic, limit=7),
+                    deadline,
+                )
+            else:
+                generation, found = pending.result(
+                    timeout=max(0, deadline - time.monotonic())
+                )
             if "recall" in found:
                 found["recall"] = intent.prioritize_topic(topic, found["recall"])
-            pack(extra, found, 3, cap - size - 24)
+            pack(extra, found, 3, room, preview_topic=topic)
             session.context_generation = generation
         except (TimeoutError, sqlite3.OperationalError):
             extra = dict(
@@ -290,11 +404,7 @@ class ContextNavigator(Navigator):
             protocol.Failure,
         ):
             extra = dict(gaps=["context:unavailable"])
-        data["context"] = extra
-        if result_size(data) > cap:
-            data["context"] = dict(gaps=["context:budget"])
-        session.remaining -= result_size(data) - size
-        return data
+        return extra
 
     def prime(self, repo, workspace):
         """Explicit startup cost. Never construct a missing projection."""
@@ -304,7 +414,7 @@ class ContextNavigator(Navigator):
             if head
             else Revision.at_head(self.config, repo)
         )
-        self.catalog = protocol.Catalog(rev, require_prepared=True)
+        self.remember(Catalog(rev, require_prepared=True))
 
     def context(self, name, args):
         start = time.monotonic()
@@ -478,10 +588,12 @@ class ContextNavigator(Navigator):
                             description="First call only. Choose local context for this decision, [] for code only, or omit for automatic routing. Combined budget minimum 2048 bytes.",
                         )
         if method == "initialize" and "result" in reply:
-            reply["result"]["serverInfo"]["version"] = "0.6.1.dev3"
+            reply["result"]["serverInfo"]["version"] = "0.6.1.dev7"
             reply["result"]["instructions"] = (
                 "Discover compact code previews with limit=8, budget=2800 and reserve_bytes=2560. "
-                "Inspect promising ranges directly. Follow guide or related only for missing definitions. "
+                "Inspect whole focused definitions through effects and assertions. For missing Python links "
+                "follow direction=flow with whole refs and compact=true. Its leads require verification. "
+                "Use pinned Git for literal lockfile pins when available. "
                 "For an unresolved Python binding use connect with the actual caller ref and call line. "
                 "Use recall for intended contracts and evidence for recorded outcomes. "
                 "Combine a binding and missing context with connect mode=decision. "

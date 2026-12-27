@@ -1,0 +1,6 @@
+#!/bin/sh
+# Six-tool stdio entry point. Pass --root with the prepared context directory.
+set -eu
+umask 077
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$here/run" -m experimental.navigator.context --route-intent "$@"

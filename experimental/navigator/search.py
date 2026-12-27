@@ -8,7 +8,7 @@ import os
 import re
 
 from .references import References
-from .projection import restore
+from .projection import restore, prepared_for, path_for
 from nexa_code.extract import module_name, words as extract_words
 from nexa_code.index import SOURCE_FACTS_TABLE, db_path, identity
 from nexa_code.retrieval import (
@@ -50,6 +50,14 @@ def generation(rev):
     return stamp(path), stamp(str(path) + "-wal")
 
 
+def publication(path):
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
 class Catalog:
     """Pilot projection of existing definition facts, reusable for one revision."""
 
@@ -64,6 +72,8 @@ class Catalog:
         self.penalty = []
         self.modules = defaultdict(list)
         self.modules_only = {}
+        self.path = path_for(rev)
+        self.publication = publication(self.path)
         self.prepared = restore(self) if prepared else None
         if self.prepared:
             self.validate(rev)
@@ -119,7 +129,21 @@ class Catalog:
         self.penalty.append(1 + 0.15 * math.log1p(size / 20) + max(0, size - 70) / 220)
 
     def current(self, rev):
-        return self.key == identity(rev) and self.generation == generation(rev)
+        if self.key != identity(rev) or self.publication != publication(self.path):
+            return False
+        now = generation(rev)
+        if now == self.generation:
+            return True
+        # A different checkout may have committed to this database. Only
+        # reuse a prepared catalog after rechecking the exact pinned inputs.
+        if not self.prepared:
+            return False
+        with open_revision_index(rev, ranking=False) as (db, snapshot):
+            latest = prepared_for(rev, db, snapshot)
+        if not latest or latest.key != self.prepared.key or generation(rev) != now:
+            return False
+        self.generation = now
+        return True
 
     def validate(self, rev):
         if not self.current(rev):

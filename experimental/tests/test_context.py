@@ -65,8 +65,21 @@ class Context(unittest.TestCase):
         self.assertNotIn("isError", r)
         data = r["structuredContent"]
         self.assertEqual(data, json.loads(r["content"][0]["text"]))
-        self.assertEqual(data["sha"], self.sha)
+        self.assertEqual(data["sha"], args.get("sha", self.sha))
         return data
+
+    def test_reuse_only_same_collection(self):
+        from experimental.navigator.context_index import location
+
+        path = location(self.base, self.rev)
+        inode = path.stat().st_ino
+        first = prepare(self.base, self.rev, self.paths)
+        self.assertEqual(path.stat().st_ino, inode)
+        second = prepare(self.base, self.rev, ["docs/a.md"])
+        self.assertNotEqual(first, second)
+        path.write_bytes(b"invalid")
+        self.assertEqual(prepare(self.base, self.rev, ["docs/a.md"]), second)
+        self.assertTrue(self.invoke("recall", self.pin)["recall"])
 
     def test_intent_discovery(self):
         memory = Mock()
@@ -126,6 +139,76 @@ class Context(unittest.TestCase):
         failed = self.invoke("recall", request)
         self.assertEqual(failed["memory"], "unavailable")
         self.assertEqual(failed["recall"], local["recall"])
+
+    def test_cold_context_starts_before_catalog_and_stays_pinned(self):
+        from threading import Event
+        from experimental.navigator.context_index import lookup
+
+        self.server = ContextNavigator(self.base, self.cfg, route=True)
+        started = Event()
+        ready = Event()
+        catalog = self.server.catalog_for
+
+        def read(root, rev, scope, *args):
+            self.assertEqual((rev.sha, scope), (self.sha, ""))
+            started.set()
+            self.assertTrue(ready.wait(2))
+            return lookup(root, rev, scope, *args)
+
+        def build(rev):
+            self.assertTrue(started.wait(2))
+            ready.set()
+            return catalog(rev)
+
+        args = self.args | dict(
+            context=["recall"], budget=2800, question="Recovery contract for launch?"
+        )
+        with (
+            patch("experimental.navigator.context.lookup", side_effect=read),
+            patch.object(self.server, "catalog_for", side_effect=build),
+        ):
+            cold = self.invoke("discover", args)
+        with patch.object(self.server._reader, "submit", side_effect=AssertionError):
+            warm = self.invoke("discover", args)
+        self.assertTrue(cold["context"]["recall"])
+        self.assertEqual(cold["context"], warm["context"])
+        self.assertEqual(cold["items"], warm["items"])
+
+    def test_stalled_cold_lookup_preserves_code_and_discards_late_results(self):
+        from threading import Event
+
+        self.server = ContextNavigator(self.base, self.cfg, route=True)
+        release = Event()
+
+        def stall(*args):
+            release.wait(2)
+            return "late", {"recall": []}
+
+        args = self.args | dict(
+            context=["recall"], budget=2800, question="Recovery contract for launch?"
+        )
+        with patch("experimental.navigator.context.lookup", side_effect=stall):
+            try:
+                page = self.invoke("discover", args)
+                self.assertEqual(page["context"]["gaps"], ["context:timeout"])
+                self.assertTrue(page["items"])
+                session = self.server.sessions[page["session"]]
+                self.assertEqual(session.remaining, 8192 - result_size(page))
+            finally:
+                release.set()
+        with self.assertRaises(TimeoutError):
+            self.server._pending.result(timeout=2)
+        self.assertFalse(hasattr(session, "context_generation"))
+        again = self.invoke("discover", args)
+        self.assertTrue(again["context"]["recall"])
+
+    def test_code_only_cold_does_not_start_context(self):
+        self.server = ContextNavigator(self.base, self.cfg, route=True)
+        with patch("experimental.navigator.context.lookup", side_effect=AssertionError):
+            page = self.invoke("discover", self.args | dict(context=[], budget=2800))
+        self.assertTrue(page["items"])
+        self.assertIsNone(self.server._reader)
+        self.assertNotIn("context", page)
 
     def test_agent_context_choice(self):
         self.server = ContextNavigator(self.base, self.cfg, route=True)
@@ -384,6 +467,43 @@ class Context(unittest.TestCase):
         prepare(self.base, self.rev, ["docs/a.md"])
         self.invoke("recall", query, True)
 
+    def test_pinned_collection_expansion(self):
+        from experimental.navigator.context_index import prepare_manifest, location
+
+        source = self.base / "collection.json"
+        entries = dict(
+            repo="demo",
+            sha=self.sha,
+            documents=[p for p in self.paths if p.endswith(".md")],
+            receipts=[p for p in self.paths if p.endswith(".json")],
+        )
+        prepare(self.base, self.rev, ["docs/a.md", *entries["receipts"]])
+        source.write_text(json.dumps(entries))
+        prepare_manifest(self.base, self.rev, source)
+        self.assertTrue(
+            self.invoke("recall", self.pin | dict(history=True, scope="docs/history"))[
+                "recall"
+            ]
+        )
+        self.assertTrue(self.invoke("evidence", self.pin)["evidence"])
+        snapshot = location(self.base, self.rev)
+        original = snapshot.read_bytes()
+        for change in [
+            dict(repo="other"),
+            dict(sha="0" * 40),
+            dict(receipts=[]),
+            dict(documents=["docs/a.md"]),
+            dict(documents=entries["documents"] + ["missing.md"]),
+            dict(receipts=entries["receipts"] + ["broken.json"]),
+            dict(documents=["docs/a.md"] * 2),
+            dict(documents=["broken.json"]),
+        ]:
+            with self.subTest(change=change):
+                source.write_text(json.dumps(entries | change))
+                with self.assertRaises(ValueError):
+                    prepare_manifest(self.base, self.rev, source)
+                self.assertEqual(snapshot.read_bytes(), original)
+
     def test_validation(self):
         for fields in (
             dict(repo="other"),
@@ -456,13 +576,16 @@ class Context(unittest.TestCase):
         )
         query = self.pin | dict(topic="oldterm")
         self.assertEqual(self.invoke("recall", query)["recall"], [])
-        manifest = dict(snapshot=key(self.rev), hints=[hint])
+        generation = prepare(self.base, self.rev, self.paths)
+        manifest = dict(snapshot=key(self.rev), generation=generation, hints=[hint])
         prepare(self.base, self.rev, self.paths, aliases=manifest)
         data = self.invoke("recall", query)
         self.assertEqual(data["recall"][0]["quote"], "Retain two recovery positions.")
         self.assertNotIn("oldterm", json.dumps(data))
         for invalid in (
             manifest | dict(snapshot="other"),
+            manifest | dict(generation="stale"),
+            manifest | dict(hints=[hint, hint | dict(line=2)]),
             manifest | dict(hints=[hint | dict(line=100)]),
             manifest | dict(hints=[hint | dict(blob="0" * 40)]),
         ):

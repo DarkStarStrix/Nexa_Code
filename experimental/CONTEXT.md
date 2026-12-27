@@ -2,6 +2,8 @@
 
 Experimental opt-in stdio server for one selected code relationship and a small set of source-backed leads. The default navigator and installed services stay separate. There is no hosted client or automatic capture.
 
+[How Markdown and Supermemory fit together](../docs/developer-workflow.md#how-markdown-and-supermemory-fit-together) walks through a recovery decision and shows how to diagnose a missing rule.
+
 ## Prepare locally
 
 From the Nexa_Code development checkout, use the same bootstrapped runtime, configuration and prepared code index as [interactive navigation](README.md). Set NEXA_CODE_INDEX_PATH to the approved active database if required. Replace the example paths with approved, committed documents and supported receipts in your registered repository. Use the same root for preparation and serving.
@@ -21,6 +23,29 @@ experimental/run -m experimental.navigator.context \
 The last command launches the server. Optionally add --prime "$repo" "$workspace" to restore an existing catalog at startup. Priming restores an existing prepared projection and fails if unavailable. Switching to an unprimed code revision retains the existing navigator's discovery behavior. Stop this instance and return to the default launcher to roll back.
 
 Preparation replaces exactly one local snapshot's allowlist, using an atomic rename after successful construction. Supply the full desired list every time. Each snapshot has its own sidecar. There is no automatic retention or background refresh. Keep this directory private and separate from releases and benchmarks. Limits are 2,000 explicit committed files, 256 KiB each and 32 MiB total input. Git source policy applies. No network, untracked files or linked payloads are read. The command prints the commit, snapshot key and generation.
+
+### Prepare a reviewed shared collection
+
+For a repeatable expansion, keep a private `collection.json` outside the checkout. Use the registered repository name, full Git commit ID and explicit repository-relative paths. Include every approved Markdown document and JSON receipt. Use an empty receipts array when none are approved.
+
+~~~json
+{
+  "repo": "registered-name",
+  "sha": "<full Git commit ID>",
+  "documents": ["docs/recovery.md", "docs/platform/runtime.md"],
+  "receipts": ["results/preflight.json"]
+}
+~~~
+
+The reference expansion retains all 36 decision records and pipeline documents and both observations. Its reviewed additions cover retention, model lineage, conventions, operating procedures, runtime architecture, deployment and testing. The resulting 60-document list lives in the private manifest. No directory scan or fixed count determines eligibility.
+
+~~~sh
+experimental/run -m experimental.navigator.context_index \
+  --root "$root" --workspace "$workspace" --repo "$repo" --sha "$sha" \
+  --manifest "$root/collection.json"
+~~~
+
+Use a separate development root for a new collection. Supply either the manifest or positional paths. Manifest preparation rejects an incorrect repository or revision, duplicate paths, missing inputs and removal of already indexed paths at that snapshot. Preparation checks committed blobs and supported receipt formats before publication. Serialize preparations for the same root. A new commit has a separate snapshot, so recheck the full list and update its pin before preparing again. Explicit positional paths still allow a deliberate replacement. Keep private manifests out of version control.
 
 ## Route one decision
 
@@ -45,16 +70,32 @@ The nested trace retains connect.v1 semantics. Read its own gaps independently o
 
 The default cap is 2,048 structured bytes for standalone providers and 4,096 for decision mode, always bounded by remaining unreserved session bytes. Limit is per provider, 1–4, default 2. A combined call consumes one session call. Budget omissions are explicit. The local timer reserves 35 ms for overhead. It is cooperative, including SQLite progress checks, and cannot preempt every Git read or OS stall. The host still owns the end-to-end timeout.
 
+## Project and historical guidance
+
+Discovery uses shared guidance. For a project-specific decision, call Recall with an exact registry ID in `project` and a focused `topic`. This also works in Connect decision mode when requesting a contract. The ID applies to one call. Shared documents remain eligible within the requested scope. A topic mentioning a project does not opt in. Unknown IDs fail. Use the returned project, SHA, blob and line range to check applicability.
+
+For a project collection add `"registry": "projects/registry.toml"` to the collection manifest and list the approved Markdown paths under `documents`. The registry at the pinned SHA maps project IDs to `documentation_root`, `executable_root` and `lifecycle`. Active and incubating projects require explicit selection. Archived and retired projects also require `history=true`. Missing lifecycle, overlapping ownership and unowned files under `projects/` or `docs/projects/` fail preparation. Check paths outside those namespaces manually against the registry before approval.
+
+For ordinary paths, annotate dated reports and obsolete material in the manifest, for example `"history": {"docs/results.md": "report", "docs/old.md": "superseded"}`. These records require `history=true`. Archive directories and leading status markers also restrict retrieval. An unknown document status establishes no approval. A Markdown report stays in Recall and cannot become an Evidence receipt.
+
+To change membership, prepare the full reviewed manifest offline. For removals build in a fresh context root, verify the new collection and point the launcher there. Keep the prior root for rollback. Requests never build collections. No code index rebuild is needed. Exact matches on distinctive filename words can route to a document. Inspect the cited text before treating it as an answer.
+
 ## Supported inputs and enrichment
 
-Markdown is indexed by nonempty body line and current heading. Supported JSON observations are NexaCFD runtime preflight v1 with explicit limitations, campaign gate_summary.json with a stop decision, and a local observation fixture with schema nexa.observation.v1 and required subject, backend, run, attempt, check, status, tested_sha and synthetic fields. Supported observation states are passed, failed, interrupted and unknown. No receipt independently proves qualification. When the tested commit is unavailable, revision_match is null.
+The development index keeps line matches and separately searches Markdown headings and wrapped paragraphs before the candidate limit. A strong, unambiguous heading can introduce a document. Multiple terms spread across a paragraph can outweigh a weaker single line. Neither path widens the requested scope or opts into history.
 
-Optional --aliases accepts a local reviewed JSON manifest with snapshot set to the preparation key and hints containing path, blob, line and alias. Each hint must resolve to a selected Markdown body line at the same snapshot. This allows offline vocabulary experiments with synthetic terms. It neither calls Supermemory nor accepts its output as fact. Omit --aliases on re-preparation to remove hints. Changed generations invalidate existing context sessions.
+Recall returns inclusive Git line ranges and heading ancestry. It groups wrapped prose and list continuations, keeping table rows and fenced example lines separate. If a whole passage cannot fit, check `recall:budget` and narrow the topic or increase the available bytes. Only routed discovery may fall back to a single matching line with sentence boundaries. It marks the row `partial=true` and reports `recall:partial`. Use standalone Recall to check the whole rule before acting. Read neighboring paragraphs when a condition spans multiple blocks. The parser recognizes hash-prefixed headings, not every Markdown dialect.
+
+**Upgrade.** Prepare a new version 4 context collection with the complete approved list. The version changes the snapshot key. Keep the dev3 version 2 collection for rollback. Regenerate snapshot-bound aliases if used. No code index rebuild is required.
+
+Supported JSON observations are NexaCFD runtime preflight v1 with explicit limitations, campaign gate_summary.json with a stop decision, and a local observation fixture with schema nexa.observation.v1 and required subject, backend, run, attempt, check, status, tested_sha and synthetic fields. Supported observation states are passed, failed, interrupted and unknown. No receipt independently proves qualification. When the tested commit is unavailable, revision_match is null.
+
+Optional --aliases accepts a local reviewed JSON manifest with snapshot set to the preparation key, generation set to the unhinted preparation generation, and hints containing path, blob, line and alias. Each hint must resolve to a selected Markdown body line at the same snapshot. This allows offline vocabulary experiments with synthetic terms. It neither calls Supermemory nor accepts its output as fact. Omit --aliases on re-preparation to remove hints. Changed generations invalidate existing context sessions.
 
 ## Development check
 
 ~~~sh
-experimental/run -m unittest experimental.tests.test_context
+experimental/run -m unittest experimental.tests.test_collection experimental.tests.test_context experimental.tests.test_passages
 experimental/run -m unittest experimental.tests.test_connect
 ~~~
 

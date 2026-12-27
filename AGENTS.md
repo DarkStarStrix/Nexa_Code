@@ -2,6 +2,14 @@
 
 Use this workflow in a registered target repository. If the repository you are editing is unregistered, inspect its checkout directly. A search of the default repository cannot establish facts about another checkout.
 
+## Frame one decision
+
+Ask “In [workflow], when [condition] happens, what does [owner] do, what changes downstream, and what verifies it?” Start with the smallest part still unknown. Check the returned SHA against the intended worktree. Inspect dirty changes separately.
+
+For a consequential decision, try to disprove the proposed answer once. For example, if the newest checkpoint is corrupt, trace selection through the actual restore and check the assertion for the older checkpoint. A save receipt alone cannot establish recovery. Stop when the evidence covers the effect and relevant failure path. State any remaining gap and distinguish an inspected test from an executed one.
+
+For evaluations, keep the original task fixed. Compare broad, workflow-specific and condition-plus-effect wording at the same SHA and budget. Keep answers, target lines and grading keys out of discovery. Record wrong confident conclusions separately from explicit gaps. Count time and calls through the verified decision, including Git fallback.
+
 ## Choose the shortest useful route
 
 - For a known Python definition, call `nexa_code.read_evidence` with the qualified name in `symbols`. Use this reader for explicit test-relationship requests. Run tests separately.
@@ -58,3 +66,10 @@ experimental/run -m experimental.dependencies --repo "$repo" --workspace "$works
 ## Maintaining this repository
 
 The interactive implementation lives in `experimental/navigator/`. The root package is historical. Bootstrap and test using the [quick start](README.md#quick-start). Keep raw prompts, source reads, local indexes, credentials and participant records out of Git. Preserve frozen receipts. After runtime changes, stale results cannot qualify a new build.
+
+## Trace an effect or a failure path
+
+- For an exact version pin, use a fixed-string Git lookup at the selected SHA within the authorized scope. Keep conflicting lockfiles separate. Confirm which manifest the consumer installs.
+- Prefer inspecting a focused whole definition to clipping an arbitrary window around a preview. Read from the guard through the mutation, failure handling and observable result. For a large definition, request explicit ranges and check omissions.
+- When the live schema offers `follow(direction="flow")`, use it for missing Python callers, companion operations or implementations behind tests. Start with whole discovery refs, `compact=true`, `limit=4` and `budget=1100`. Keep space for inspection. The call line is in the input file. Inspect the enclosing caller and confirm execution order, receiver identity and the relevant assertion before drawing conclusions. Use `connect` or static callers to verify bindings.
+- Check the success, negative and failed-lookup paths separately. A failed check may fall through to the same mutation as a genuine negative result. A test that calls a method does not establish which outcomes it asserts.

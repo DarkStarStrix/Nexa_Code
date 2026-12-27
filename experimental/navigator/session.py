@@ -14,6 +14,7 @@ from nexa_code.retrieval import request_index
 from nexa_code.workspace import workspace_revision
 
 from . import budget as packing
+from .flow import flow
 from .mentions import mentions
 from .related import cross_file
 from .outline import outline
@@ -181,6 +182,9 @@ class Session:
             or not 1 <= len(refs) <= 16
         ):
             raise ValueError("Specify one to sixteen references for inspect or follow")
+        if direction == "flow":
+            yield from flow(self, refs)
+            return
         if direction == "related":
             yield from cross_file(self, refs)
             return
@@ -248,6 +252,7 @@ class Session:
         text=False,
         session_id=None,
         passages=False,
+        decorate=None,
     ):
         if identity(self.rev) != self.key or time.monotonic() >= self.deadline:
             raise ValueError("Expired session or changed policy")
@@ -289,6 +294,7 @@ class Session:
             "outline",
             "related",
             "guide",
+            "flow",
         ) or (direction != "callees" and op != "follow"):
             raise ValueError("Invalid direction")
         if type(text) is not bool or (text and op != "discover"):
@@ -300,9 +306,11 @@ class Session:
         ):
             raise ValueError("Use an identifier only for mentions")
         if type(compact) is not bool or (
-            compact and op == "follow" and direction not in ("outline", "related")
+            compact
+            and op == "follow"
+            and direction not in ("outline", "related", "flow")
         ):
-            raise ValueError("Compact rows require outline or related")
+            raise ValueError("Compact rows require outline, related or flow")
         query = digest(
             (op, question, symbols, refs, direction, text, identifier, compact)
         )
@@ -325,6 +333,8 @@ class Session:
             result["snapshot"] = self.snapshot
         if direction == "related":
             result["coverage"] = "candidate_files_only"
+        if direction == "flow":
+            result["coverage"] = "lexical_candidates_only"
         if direction == "outline":
             result["coverage"] = "source_outline"
         if compact and op == "discover" and not passages:
@@ -340,6 +350,18 @@ class Session:
             ]
         elif compact and op == "inspect":
             result["columns"] = ["input", "start", "end", "text", "encoding"]
+        elif compact and direction == "flow":
+            result["columns"] = [
+                "input",
+                "match",
+                "line",
+                "via",
+                "path",
+                "ref",
+                "start",
+                "end",
+                "name",
+            ]
         elif compact and op == "follow":
             result["columns"] = (
                 ["path", "ref", "start", "end", "name", "match"]
@@ -410,6 +432,17 @@ class Session:
                             item["text"],
                             item.get("encoding", "utf-8"),
                         ]
+                    elif compact and direction == "flow":
+                        row = [
+                            refs.index(item["origin"]),
+                            item["match"],
+                            item["line"],
+                            item["via"],
+                            item["path"],
+                            item["ref"],
+                            *item["span"],
+                            item["name"],
+                        ]
                     elif compact:
                         coords = [item["ref"], *item["span"], item["name"]]
                         if direction == "related":
@@ -434,6 +467,24 @@ class Session:
                         break
                     if loc:
                         available[item["ref"]] = loc
+        if decorate is not None:
+            # Charge only the context actually returned. Never issue handles
+            # or skip continuation rows for previews that did not fit.
+            result["context"] = decorate(self, result)
+            if passages and not compact:
+                # Keep the source addresses ahead of optional inline bodies.
+                for row in reversed(result["items"]):
+                    if result_size(result) <= budget:
+                        break
+                    row[-1] = None
+            while result_size(result) > budget and result["items"]:
+                row = result["items"].pop()
+                ref = row[1] if passages or compact else row["ref"]
+                available.pop(ref, None)
+                if passages:
+                    result["truncated"] = True
+                else:
+                    result["next_offset"] = len(result["items"])
         size = result_size(result)
         if size > budget:
             raise ValueError("No space for response metadata")
@@ -443,9 +494,9 @@ class Session:
             self.catalog.validate(self.rev)
         if "next_offset" in result:
             self.pages.add((query, result["next_offset"]))
-        if direction in ("related", "guide"):
+        if direction in ("related", "guide", "flow"):
             terms = set().union(*(self.terms.get(r, set()) for r in refs))
-        if op == "discover" or direction in ("related", "guide"):
+        if op == "discover" or direction in ("related", "guide", "flow"):
             for ref in available:
                 self.terms.setdefault(ref, terms)
         self.locations.update(available)
