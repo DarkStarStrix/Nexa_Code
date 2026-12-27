@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from functools import cached_property
 
 from nexa_code.evidence import result_size
+from nexa_code.pairing import local_nodes
 from nexa_code.retrieval import is_test_path
 
 from .references import calls
@@ -139,13 +140,13 @@ class _Candidates:
                 yield 0, matches[0], "method_name", node.lineno, ""
 
 
-def _ranked(session, refs):
+def _ranked(session, refs, candidates=None):
     """Return deterministic, inspectable ranges with call lines in the input file."""
     if session.catalog is None:
         raise ValueError("Flow requires a prepared catalog")
     origins = [(ref, session._dereference(ref)) for ref in refs]
     selected = {session._handle(loc) for _, loc in origins}
-    candidates = _Candidates(session)
+    candidates = candidates or _Candidates(session)
     leads = {}
     for index, (ref, origin) in enumerate(origins):
         terms = session.terms.get(ref, set())
@@ -188,6 +189,109 @@ def flow(session, refs):
         )
 
 
+def _guard_inputs(src, origin):
+    """Simple local call results used in later conditions, as lexical leads only."""
+    function = next(
+        (
+            node
+            for node in src.tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.lineno == origin.start
+        ),
+        None,
+    )
+    if function is None:
+        return
+    assigned = {}
+    for node in local_nodes(function):
+        if isinstance(node, (ast.If, ast.IfExp, ast.While)):
+            for use in ast.walk(node.test):
+                if isinstance(use, ast.Name) and use.id in assigned:
+                    yield assigned[use.id]
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    if isinstance(node.value, ast.Call) and isinstance(
+                        node.value.func, ast.Name
+                    ):
+                        assigned[target.id] = node.value
+                    else:
+                        assigned.pop(target.id, None)
+
+
+def _guard_link(session, src, origin, known, terms):
+    # A launcher can make many checks. Require a question-specific term in
+    # the helper body rather than choosing whichever call happened first.
+    specific = (
+        terms
+        - words(origin.path)
+        - words(origin.name)
+        - {"if", "before", "after", "with", "for", "return"}
+    )
+    local = defaultdict(list)
+    for target in session.catalog.by_path.get(origin.path, ()):
+        local[target.name].append(target)
+    best = None
+    score = 0
+    seen = set()
+    for call in _guard_inputs(src, origin):
+        session.check_time()
+        if call.func.id in seen:
+            continue
+        seen.add(call.func.id)
+        targets = local[call.func.id]
+        if len(targets) != 1 or session._handle(targets[0]) in known:
+            continue
+        target = targets[0]
+        body = src.lines[target.start - 1 : min(target.end, target.start + 63)]
+        hits = specific & words(
+            b"\n".join(line[:512] for line in body).decode("utf-8", "replace")
+        )
+        if len(hits) > score:
+            score = len(hits)
+            best = target, "local", call.lineno, ""
+    return best
+
+
+def _clipped_link(session, origins, clipped, known, tests_only, candidates):
+    """Use one spare slot for a link from a continuation beyond the leading seeds."""
+    for i, (ref, origin) in enumerate(origins[2:], 2):
+        if ref not in clipped or is_test_path(origin.path) != tests_only:
+            continue
+        session.check_time()
+        src = session._read(origin)
+        if not src.tree:
+            continue
+        if tests_only:
+            # A direct import can surface several owners of the same method.
+            methods = defaultdict(list)
+            for _, target, kind, line, via in candidates.callees(src, origin):
+                if (
+                    kind in ("method_name", "import")
+                    and "." in target.name
+                    and not is_test_path(target.path)
+                ):
+                    methods[line, target.name.rsplit(".", 1)[-1]].append(
+                        (target, kind, line, via)
+                    )
+            link = next(
+                (
+                    group[0]
+                    for group in methods.values()
+                    if len(group) == 1 and session._handle(group[0][0]) not in known
+                ),
+                None,
+            )
+        else:
+            link = _guard_link(
+                session, src, origin, known, session.terms.get(ref, set())
+            )
+        if link:
+            target, kind, line, via = link
+            yield i, kind, line, via, target, target.start, target.end
+            return
+
+
 def _gaps(session, origins, rows):
     """Finish clipped reads in the leading files before exploring other definitions."""
     files = {loc.path for _, loc in origins[:2]}
@@ -217,10 +321,9 @@ def _gaps(session, origins, rows):
         if loc.path.endswith(".py")
         and (tests_only or (not is_test_path(loc.path) and ref in clipped))
     }
-    if not seeds:
-        return
     known = {session._handle(loc) for _, loc in origins}
-    leads = _ranked(session, list(seeds))
+    candidates = _Candidates(session)
+    leads = _ranked(session, list(seeds), candidates) if seeds else []
     if tests_only:
         leads.sort(key=lambda x: seeds[x[1]])
     used = set()
@@ -234,7 +337,10 @@ def _gaps(session, origins, rows):
         elif kind != "caller" and not (kind == "sibling" and score[0] == 0):
             # A sibling on another line might have no bearing on this call.
             continue
+        known.add(session._handle(loc))
         yield seeds[ref], kind, line, via, loc, loc.start, loc.end
+
+    yield from _clipped_link(session, origins, clipped, known, tests_only, candidates)
 
 
 EXTRA_LINES = 12
@@ -264,12 +370,17 @@ def _focus(lines, loc, start, end, kind, line, terms):
     best = (0, 0)
     for n in range(start, end + 1):
         raw = lines[n - 1][:512].lstrip()
-        if not raw.startswith(
+        guard = raw.startswith(
             (b"if ", b"elif ", b"except ", b"assert ", b"raise ", b"return ")
+        )
+        # A receiver method can implement an operation in a straight-line
+        # statement. Require a stronger match to move away from a guard.
+        if not guard and (
+            kind != "method_name" or raw.startswith((b"#", b"def ", b"async def "))
         ):
             continue
         hits = words(raw.decode("utf-8", "replace")) & specific
-        if not hits:
+        if not hits or (not guard and len(hits) < 2):
             continue
         left = max(start, min(n - EXTRA_LINES // 2, last))
         context = b"\n".join(

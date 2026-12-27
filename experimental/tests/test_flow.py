@@ -21,6 +21,144 @@ class Flow(unittest.TestCase):
     def follow(self, request, **opts):
         return self.server.call("follow", request | dict(direction="flow") | opts)
 
+    def test_literal_requirement_is_exact_scoped_and_pinned(self):
+        self.setup_repo(
+            "def lock_version(): return 'noise'\n",
+            **{
+                "dep/requirements.lock": "# user_lib==2\nuser-lib-extra==3\nUser_Lib==4.2\n",
+                "dep/requirements-dev.lock": "user-lib==5\nuser-lib==6.*\n",
+                "other/requirements.lock": "user-lib==6\n",
+            },
+        )
+        (self.root / "dep/requirements.lock").write_text("user-lib==7\n")
+        args = dict(
+            repo="demo",
+            workspace=str(self.root),
+            question="Which user-lib version is pinned in the requirements lock?",
+            scope="dep",
+            compact=True,
+        )
+        d = self.server.call("discover", args)
+        self.assertEqual(
+            [(r[0], r[5], r[6]) for r in d["items"]],
+            [
+                ("dep/requirements.lock", 3, "User_Lib==4.2"),
+                ("dep/requirements-dev.lock", 1, "user-lib==5"),
+            ],
+        )
+        out = self.server.call(
+            "inspect", dict(session=d["session"], refs=[d["items"][0][1]], compact=True)
+        )
+        self.assertEqual(out["items"][0][1:4], [3, 3, "User_Lib==4.2"])
+        named = self.server.call(
+            "discover",
+            args
+            | dict(question="What version of User.Lib is in requirements-dev.lock?"),
+        )
+        self.assertEqual(
+            [(r[0], r[6]) for r in named["items"]],
+            [("dep/requirements-dev.lock", "user-lib==5")],
+        )
+        for opts in [
+            dict(symbols=["app.lock_version"]),
+            dict(
+                question="How does lock_version check the user-lib version in the requirements lock?"
+            ),
+        ]:
+            other = self.server.call("discover", args | dict(scope="") | opts)
+            self.assertEqual(other["items"][0][0], "app.py")
+
+    def _inspect_third(self, question, path):
+        d = self.server.call(
+            "discover",
+            dict(
+                repo="demo",
+                workspace=str(self.root),
+                question=question,
+                limit=16,
+                compact=True,
+            ),
+        )
+        refs = sorted(
+            (x for x in d["items"] if x[0] == path and x[7] == "definition"),
+            key=lambda x: x[2],
+        )
+        self.assertGreaterEqual(len(refs), 3)
+        args = dict(
+            session=d["session"],
+            compact=True,
+            refs=[x[1] for x in refs[:2]]
+            + [dict(ref=refs[2][1], start=refs[2][2], end=refs[2][2] + 2)],
+        )
+        base = self.server.call("inspect", args)
+        out = self.server.call("inspect", args | dict(expand="flow"))
+        self.assertEqual(base["items"], out["items"])
+        return out["expansion"]["items"]
+
+    def test_late_clipped_caller_follows_guard_input(self):
+        self.setup_repo(
+            "def publish(): return 1\ndef report(): return 2\n"
+            "def launch():\n    noise = unused()\n    files = retrieve()\n    ok = report() if 'metrics' in files else False\n    if ok: publish()\n"
+            "def unused(): return 0\n"
+            "def retrieve():\n    if transfer('metrics'):\n        return ['metrics']\n    return []\n"
+        )
+        rows = self._inspect_third(
+            "Can launch publish the metrics report when retrieve or unused fails?",
+            "app.py",
+        )
+        self.assertEqual(
+            [(x["input"], x["name"], x["line"]) for x in rows if x["match"] == "local"],
+            [(2, "retrieve", 5)],
+        )
+        self.assertIn("if transfer('metrics')", rows[-1]["text"])
+
+    def test_late_clipped_test_follows_receiver_to_guard_and_effect(self):
+        self.setup_repo(
+            "class BatchRunner:\n    def finalize(self):\n"
+            + "        prepare()\n" * 22
+            + "        if normalize:\n            scale()\n        if quota:\n            enforce_quota()\n"
+            + "        finish()\n" * 12,
+            **{
+                "tests/test_batches.py": "from app import BatchRunner\ndef test_init(): assert True\ndef test_step(): assert True\ndef test_finish():\n    runner = BatchRunner()\n    runner.begin()\n    runner.finalize()\n    assert runner.finished\n"
+            },
+        )
+        rows = self._inspect_third(
+            "Which test checks finish and where does the runner normalize and enforce quota in finalize?",
+            "tests/test_batches.py",
+        )
+        matches = [x for x in rows if x["match"] == "import"]
+        self.assertEqual(
+            [(r["input"], r["name"], r["line"]) for r in matches],
+            [(2, "BatchRunner.finalize", 7)],
+        )
+        self.assertIn("enforce_quota()", matches[0]["text"])
+
+    def test_late_link_does_not_promote_ambiguous_methods(self):
+        self.setup_repo(
+            "class First:\n    def send(self): return 1\n"
+            "class Second:\n    def send(self): return 2\n",
+            **{
+                "tests/test_batch.py": "from app import First, Second\n"
+                "def test_read(): pass\ndef test_prepare(): pass\n"
+                "def test_send(worker):\n    worker.setup()\n    worker.prepare()\n    worker.send()\n"
+            },
+        )
+        rows = self._inspect_third(
+            "Which test checks read, prepare and send?", "tests/test_batch.py"
+        )
+        self.assertEqual([row["match"] for row in rows], ["continuation"])
+
+    def test_reassigned_guard_input_does_not_add_stale_helper(self):
+        self.setup_repo(
+            "def publish(): pass\ndef report(): pass\n"
+            "def launch():\n    files = retrieve()\n    files = []\n    if files: publish()\n"
+            "def retrieve(): return ['metrics']\n"
+        )
+        rows = self._inspect_third(
+            "Can launch publish the metrics report when retrieve fails?", "app.py"
+        )
+        self.assertEqual([row["match"] for row in rows], ["continuation"])
+
     def test_byte_only_inspection_skips_parsing_and_preserves_encoding(self):
         self.setup_repo()
         d = self.server.call("discover", self.args | dict(compact=True))

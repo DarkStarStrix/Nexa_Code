@@ -193,6 +193,58 @@ class Catalog:
         return [self.nodes[i] for i in ordered[:limit]]
 
 
+def _requirement_pins(rev, scope, question, limit):
+    """Locate literal pip pins in the scoped snapshot, ahead of Python lookalikes."""
+    # Treat punctuation as package separators, never as FTS operators.
+    tokens = re.findall(r"[a-z0-9]+(?:[._-]+[a-z0-9]+)*", question.lower())
+    requested = {
+        token
+        for token in tokens
+        if token.startswith("requirements") and token.endswith(".lock")
+    }
+    common = set(
+        "a an and are dependency for in is lock of package pin pinned requirements requirements.lock the version what where which".split()
+    )
+    names = {
+        re.sub(r"[-_.]+", "-", token)
+        for token in tokens
+        if token not in common | requested
+    }
+    if not names or len(names) > 4 or any(len(name) > 128 for name in names):
+        return []
+    phrases = " OR ".join('"' + name.replace("-", " ") + '"' for name in sorted(names))
+    query = f'path : "requirements" AND body : ({phrases})'
+    pins = []
+    with revision_snapshot(rev, scope, limit, include_failures=False) as (
+        db,
+        params,
+        _,
+    ):
+        rows = ranked_candidates(db, params, query, limit, kind="text")
+    for raw, oid, kind, _, start, _, body in rows:
+        path = os.fsdecode(raw)
+        filename = os.path.basename(path).lower()
+        if requested and filename not in requested:
+            continue
+        if not re.fullmatch(r"requirements(?:[-_.][a-z0-9_.-]+)?\.lock", filename):
+            continue
+        for line, content in enumerate(body.split("\n"), start):
+            match = re.match(
+                r"\s*([\w.-]+)(?:\[[^\]]+\])?\s*==\s*[a-zA-Z0-9!+._-]+(?=\s|;|$)",
+                content,
+            )
+            if match and re.sub(r"[-_.]+", "-", match[1].lower()) in names:
+                pins.append((Location(path, oid, "", line, line), kind))
+    pins.sort(
+        key=lambda item: (
+            os.path.basename(item[0].path) != "requirements.lock",
+            item[0].path,
+            item[0].start,
+        )
+    )
+    return pins[:limit]
+
+
 def search(rev, scope, question, symbols, limit, catalog=None, text=False):
     """Keep exact lookups and alternatives. Use FTS for text and cold sessions."""
     if not isinstance(question, str) or not question.strip() or len(question) > 4096:
@@ -219,6 +271,16 @@ def search(rev, scope, question, symbols, limit, catalog=None, text=False):
             hits[loc.path, loc.start, loc.end] = (loc, "symbol")
     if catalog and catalog.key != identity(rev):
         raise ValueError("Catalog does not match pinned snapshot")
+    if (
+        not symbols
+        and not text
+        and not re.match(r"\s*(?:how|why|when|can|does|who)\b", question, re.I)
+        and {"requirement", "lock"} <= terms
+        and terms & {"version", "pin", "pinned"}
+    ):
+        pins = _requirement_pins(rev, scope, question, limit)
+        if pins:
+            return pins
     if catalog and not text:
         for loc in catalog.match(rev, scope, terms, limit):
             hits.setdefault((loc.path, loc.start, loc.end), (loc, "definition"))
