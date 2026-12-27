@@ -20,7 +20,7 @@ from .mentions import mentions
 from .related import cross_file
 from .outline import outline
 from .references import calls, reverse
-from .search import Location, search, words
+from .search import Location, candidates, words
 
 
 def digest(value):
@@ -179,20 +179,7 @@ class Session:
                 target,
             )
 
-    def _items(
-        self, op, question, symbols, refs, direction, text, identifier, offset, limit
-    ):
-        if op == "discover":
-            # Symbol and FTS reads share a transaction. Without symbols the
-            # FTS fallback opens its own snapshot only if the catalog runs out.
-            with request_index(self.rev) if symbols else nullcontext():
-                candidates = search(
-                    self.rev, self.scope, question, symbols, 32, self.catalog, text
-                )
-            self.q.locate(*(loc.path for loc, _ in candidates[offset : offset + limit]))
-            for loc, reason in candidates:
-                yield reason, loc
-            return
+    def _items(self, op, refs, direction, identifier):
         if (
             op not in ("inspect", "follow")
             or not isinstance(refs, list)
@@ -416,19 +403,27 @@ class Session:
                     self, result, question, budget, available, limit, compact
                 )
             else:
-                for i, (item, loc) in enumerate(
-                    self._items(
-                        op,
-                        question,
-                        symbols,
-                        refs,
-                        direction,
-                        text,
-                        identifier,
-                        offset,
-                        limit,
+                if op == "discover":
+                    with request_index(self.rev) if symbols else nullcontext():
+                        matches, preferred = candidates(
+                            self.rev,
+                            self.scope,
+                            question,
+                            symbols,
+                            32,
+                            self.catalog,
+                            text,
+                            focus=compact,
+                        )
+                    if not offset:
+                        limit = min(limit, preferred)
+                    self.q.locate(
+                        *(loc.path for loc, _ in matches[offset : offset + limit])
                     )
-                ):
+                    items = ((reason, loc) for loc, reason in matches)
+                else:
+                    items = self._items(op, refs, direction, identifier)
+                for i, (item, loc) in enumerate(items):
                     if time.monotonic() >= self.deadline:
                         raise ValueError("Time limit reached")
                     if i < offset:

@@ -588,7 +588,7 @@ class ContextNavigator(Navigator):
                             description="First call only. Choose local context for this decision, [] for code only, or omit for automatic routing. Combined budget minimum 2048 bytes.",
                         )
         if method == "initialize" and "result" in reply:
-            reply["result"]["serverInfo"]["version"] = "0.6.1.dev8"
+            reply["result"]["serverInfo"]["version"] = "0.6.1.dev9"
             reply["result"]["instructions"] = (
                 "Discover compact code previews with limit=8, budget=2800 and reserve_bytes=2560. "
                 "Inspect whole focused definitions through effects and assertions. "

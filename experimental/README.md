@@ -300,6 +300,23 @@ For the open pilot, freeze inputs into an empty private directory with `experime
 
 The local pilot does not deploy or authorize production changes. Repeat on additional tasks and repositories before making broader performance claims. Current structural coverage focuses on Python. Other eligible text is searchable with `text=true`. Native call resolution, background preparation and cross-process sessions remain outside this pilot.
 
+### Compact discovery (dev9 candidate)
+
+For a natural-language question with several competing definitions, the first
+compact page can return fewer than eight previews. The server keeps the two
+leading inspection seeds, favors strong matches in the implementation and
+uses up to two places for linked Python definitions. Links come from the
+same indexed commit and scope. Several references to the same target in one
+definition count once. A test-only result keeps the existing flow inspection
+route. Explicit symbols, literal lock pins, text search and noncompact pages
+keep their original search behavior.
+
+Inspect likely results immediately. If the needed definition is missing,
+repeat discovery with the same session, question and compact mode using the
+returned `next_offset`. The remaining lexical alternatives are still available.
+A linked definition is a candidate. Inspect the caller and binding before
+making a claim about runtime behavior.
+
 ### Preserve inspection windows and fill gaps (dev8 candidate)
 
 Use whole definitions for a focused read. When several plausible candidates compete, keep the original windows and pass `expand="flow"` to compact `inspect` on the first page. Check that the server advertises this option. Python clients with a structured result from compact discovery can call

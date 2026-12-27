@@ -8,6 +8,7 @@ import os
 import re
 
 from .references import References
+from .discovery import first_page
 from .projection import restore, prepared_for, path_for
 from nexa_code.extract import module_name, words as extract_words
 from nexa_code.index import SOURCE_FACTS_TABLE, db_path, identity
@@ -164,10 +165,14 @@ class Catalog:
         return self._references
 
     def match(self, rev, scope, terms, limit):
+        return [loc for loc, _, _ in self.ranked(rev, scope, terms, limit)]
+
+    def ranked(self, rev, scope, terms, limit):
         if self.key != identity(rev):
             raise ValueError("Wrong catalog for this repository, commit or policy")
         prefix = scope + "/" if scope else ""
         scores = defaultdict(float)
+        overlap = defaultdict(int)
         postings = self.prepared.terms(terms) if self.prepared else self.postings
         for term in sorted(terms):
             rows = postings.get(term, ())
@@ -177,6 +182,8 @@ class Catalog:
             for i, field in rows:
                 if self.nodes[i].path.startswith(prefix):
                     scores[i] += weight * field
+                    if field == 1:
+                        overlap[i] += 1
 
         def rank(i):
             test = is_test_path(self.nodes[i].path)
@@ -190,7 +197,7 @@ class Catalog:
         # GC-tracked (score, index) tuple for every matching definition.
         ordered = sorted(scores)
         ordered.sort(key=rank)
-        return [self.nodes[i] for i in ordered[:limit]]
+        return [(self.nodes[i], -rank(i), overlap[i]) for i in ordered[:limit]]
 
 
 def _requirement_pins(rev, scope, question, limit):
@@ -246,6 +253,13 @@ def _requirement_pins(rev, scope, question, limit):
 
 
 def search(rev, scope, question, symbols, limit, catalog=None, text=False):
+    matches, _ = candidates(
+        rev, scope, question, symbols, limit, catalog, text, focus=False
+    )
+    return matches
+
+
+def candidates(rev, scope, question, symbols, limit, catalog, text, *, focus):
     """Keep exact lookups and alternatives. Use FTS for text and cold sessions."""
     if not isinstance(question, str) or not question.strip() or len(question) > 4096:
         raise ValueError("Expected a nonempty question of at most 4096 characters")
@@ -280,9 +294,20 @@ def search(rev, scope, question, symbols, limit, catalog=None, text=False):
     ):
         pins = _requirement_pins(rev, scope, question, limit)
         if pins:
-            return pins
+            return pins, limit
+    preferred = limit
     if catalog and not text:
-        for loc in catalog.match(rev, scope, terms, limit):
+        if focus and not symbols:
+            # Keep an acronym intact as well as its camel-case parts.
+            terms = terms | {
+                w.lower() for w in re.findall(r"\b[a-z]+[A-Z]{2,}\b", question)
+            }
+            locations, preferred = first_page(
+                catalog, scope, catalog.ranked(rev, scope, terms, limit), terms
+            )
+        else:
+            locations = catalog.match(rev, scope, terms, limit)
+        for loc in locations:
             hits.setdefault((loc.path, loc.start, loc.end), (loc, "definition"))
     if terms and (text or not catalog or len(hits) < limit):
         # FTS retains unsplit identifiers even if Python parsing failed.
@@ -301,4 +326,4 @@ def search(rev, scope, question, symbols, limit, catalog=None, text=False):
         for raw, oid, kind, name, start, end, _ in rows:
             loc = Location(os.fsdecode(raw), oid, name, start, end)
             hits.setdefault((loc.path, start, end), (loc, kind))
-    return list(hits.values())
+    return list(hits.values()), preferred or limit
