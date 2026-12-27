@@ -1,6 +1,34 @@
 # Nexa_Code Interactive
 
-The 0.6.1.dev1 interactive MCP server runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+The [dev7 six-tool server](../docs/dev7/README.md) runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+
+## Opt-in connected evidence
+
+The [developer guide](../docs/developer-workflow.md) traces the changes from the 0.5 reader to the 0.6.1.dev7 preview, including a worked recovery example and measured limitations.
+
+The separate [local engineering context server](CONTEXT.md) adds Recall, Evidence and an optional selected-call Connect mode. It uses a private prepared collection of committed documents and receipts.
+
+For decisions spanning a Python caller, a value selection and an effect, see the [connect.v1 experiment](CONNECT.md). The tool is disabled by default. The installed reader, navigation defaults and commit hooks are unchanged.
+
+## Prepare active worktrees
+
+Run maintenance separately from the MCP server. Use the same registered configuration and index as the server. Run this after adding or switching worktrees if their commits are cold. The command processes one distinct commit at a time and can run in the background. Existing hooks are unchanged.
+
+```sh
+experimental/run -m experimental.prepare --repo "$repo" --worktrees
+```
+
+For approved context add `--context-root "$context_root" --manifests "$manifest_dir"`. Supply one reviewed `<full-sha>.json` per commit. A missing manifest reports `no_manifest` and leaves any existing collection alone. The optional absolute `NEXA_CODE_NAVIGATION_ROOT` selects a separate navigation directory for both preparation and serving. The shared source index still receives any missing snapshots. The server reuses the two most recent catalogs, rechecking pinned inputs after database writes. Open sessions keep their original commit. A context gap returns space to code previews. Check the gap and continue at the reported offset as needed.
+
+### Evaluate Nexa_Code on itself
+
+From this checkout, use an unused local path outside Git. Keep the generated registry private.
+
+```sh
+experimental/run -m experimental.evaluation_policy "$PWD" --sha "$sha" --output "$registry"
+```
+
+Use this registry with the same commit and unset any `NEXA_CODE_INDEX_PATH` override to use the separate SQLite path beside it. This checks Git filenames before indexing. It excludes known evaluation scripts, reports and archives, including mixed guides with results. Review new fixtures and renamed inputs before a blind run. Filename filtering cannot detect copied answers inside ordinary source. Keep question sets, answer keys, traces and grading outside all searchable collections and the agent session.
 
 ## Everyday index replay
 
@@ -230,6 +258,35 @@ On the [open question pilot](results/pilot.json), one agent using interactive di
 
 All nine passed the original verifier. One exclusive trial missed the separate in-memory membership key. The [additional challenge](check_policy.py) reused a process across policies at one SHA and exposed the stale result. It was added after observing trial 3B and applied separately to every fixture. Timings end at the original verifier. The task was small, participants could use blind edits, and the navigation client ran via terminal. These measurements do not establish a general speedup. The subsequent mentions operation found both keys when following the existing field. Fresh end-to-end trials of that change are still required.
 
+## Benchmark storage
+
+Use a single prepared index and its matching navigation projections for
+read-only comparisons at a fixed commit and policy. Keep the original paths
+and verify the saved input digests before and after testing. Use a separate
+scratch copy for any candidate allowed to mutate the index. Never point
+fixture builds at a release or change a frozen input to satisfy a check.
+
+New scale scratch and edit trials use the private local directory
+`~/.local/share/nexa-code/benchmarks/active/` by default. Run
+`experimental/run -m experimental.trial prepare` to allocate a trial.
+The directory is printed to stderr. Keep it until all worktrees are reviewed.
+An explicit fresh `prepare DIR` still works. Scale scratch is temporary.
+
+The launcher rejects historical `.local-benchmark-runs` index paths and
+checks explicit index overrides and their SQLite sidecars for placeholders.
+On macOS it disables file materialization for the process and children.
+Use the launcher for development commands, including local verification
+scripts. This policy does not change the installed MCP, Finder or unrelated
+processes. Stage a compatible resident input separately if a check fails.
+Never recursively copy the archive to prepare a run.
+
+Admission allows 1 GiB for a fixture above a 10 GiB free-space reserve.
+Within active storage, allocated files plus the fixture must also fit the
+6 GiB budget. The overrides `NEXA_BENCHMARK_FREE_GIB` and
+`NEXA_BENCHMARK_LIMIT_GIB` take positive whole GiB. An explicit directory
+outside active storage gets the free-space check only. These are startup
+checks. Run one job at a time.
+
 ## Reproduce the checks
 
 ```sh
@@ -242,3 +299,28 @@ The real benchmark requires the private frozen archive and registered checkout. 
 For the open pilot, freeze inputs into an empty private directory with `experimental.freeze ARCHIVE/context-quality/development DIR`. Run `experimental.control DIR` and use `experimental.pilot DIR/tasks.json DIR/interactive.jsonl` with a fresh participant. Keep the rubric isolated. Use `experimental.score DIR` and `experimental.replay DIR` for offline grading and protocol replay. Invoke these modules with `experimental/run -m`. For an isolated edit trial, use `experimental.trial prepare DIR` once, then `experimental.trial navigate FIXTURE` in groups B and C. Run `experimental.trial verify FIXTURE` and `experimental.check_policy FIXTURE` independently. Keep task fixtures separate from the product.
 
 The local pilot does not deploy or authorize production changes. Repeat on additional tasks and repositories before making broader performance claims. Current structural coverage focuses on Python. Other eligible text is searchable with `text=true`. Native call resolution, background preparation and cross-process sessions remain outside this pilot.
+
+### Follow Python behavior across definitions (dev5 candidate)
+
+When a preview stops before an effect, try compact inspection of the whole definition first. If the caller controls the effect or discovery found tests alone, use the optional candidate page.
+
+```json
+{"session":"<session>","direction":"flow","refs":["<whole ref>"],"compact":true,"limit":4,"budget":1100}
+```
+
+Send this to `follow`. Compact rows contain input index, match, call line, enclosing caller for a sibling, target path, target ref, start, end and name. The line belongs to the input file. The range belongs to the target. Use the returned ref in `inspect`. Resume with the same inputs and `next_offset` as `offset`. Honor the session reserve. A small result may omit other relevant paths.
+
+`caller` and `sibling` locate bare calls in the same file and operations sharing their enclosing definition. `local` and `import` match call spellings. `method_name` suggests a single in-scope implementation when receiver vocabulary and an imported class name agree. These are lexical candidates only. Shadowing, decorators, aliasing, nested definitions and dynamic dispatch can mislead them. No row proves execution, relative order or test coverage. Inspect the source and use static binding checks where available. Use guide or related for broader alternatives. All prior follow directions and exact inspection requests remain available.
+
+Python MCP clients can opt into [flow_reads.py](flow_reads.py) for compact discovery pages. Use the same session, leave at least 1,100 bytes beyond the inspection reserve for the optional call, and retain the ordered pairs to interpret returned rows and omissions.
+
+```python
+request = flow_request(question, discovery)
+page = call("follow", **request) if request else None
+ordered = inspect_order(discovery, page)
+if ordered:
+    source = call("inspect", session=discovery["session"],
+                  refs=[ref for path, ref in ordered], compact=True)
+```
+
+The helper assumes a client returning structured content and a server advertising flow. For large functions or omitted refs choose explicit ranges. Literal package pins are a separate agent-side Git lookup at the same SHA within the authorized scope.

@@ -15,6 +15,8 @@ from unittest.mock import patch
 from nexa_code import index
 from nexa_code.config import CodeConfig, RegistrySource
 from nexa_code.repository import Revision
+from experimental.fixture_storage import check_fixture_space
+from experimental.local_storage import active_root
 from experimental.navigator import Session
 from experimental.navigator.search import Catalog
 
@@ -58,6 +60,7 @@ def module(family):
 
 
 def run(root):
+    check_fixture_space(root, "index.sqlite")
     repo = root / "project"
     repo.mkdir()
     config = CodeConfig(
@@ -155,5 +158,5 @@ def run(root):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(dir=active_root(), prefix="scale-") as directory:
         print(json.dumps(run(Path(directory).resolve()), indent=2))

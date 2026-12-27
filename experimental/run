@@ -3,13 +3,13 @@
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 root=$(dirname "$here")
-base="$here/.runtime-pin"
-if [ ! -f "$base/nexa_code/_version.py" ]; then
+nexa_runtime="$here/.runtime-pin"
+if [ ! -f "$nexa_runtime/nexa_code/_version.py" ]; then
     echo 'Run python3 -I experimental/bootstrap.py first.' >&2
     exit 2
 fi
-export PYTHONPATH="$base:$root"
+export PYTHONPATH="$nexa_runtime:$root"
 if [ "$#" -eq 0 ]; then
     set -- -m experimental.navigator
 fi
-exec python3 -P -B "$@"
+exec python3 -P -B -m experimental.fixture_storage --launch "$@"

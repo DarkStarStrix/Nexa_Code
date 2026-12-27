@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "sha": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "scope": {
+      "type": "string",
+      "default": ""
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "\\S"
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^[A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*$"
+      },
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "tests": {
+      "type": "boolean",
+      "default": false
+    },
+    "max_bytes": {
+      "type": "integer",
+      "minimum": 2048,
+      "maximum": 8192,
+      "default": 8192
+    }
+  },
+  "required": [
+    "repo",
+    "workspace",
+    "question"
+  ],
+  "additionalProperties": false
+}

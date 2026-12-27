@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 import time
 
-from nexa_code.index import MissingIndex
+from nexa_code.index import MissingIndex, identity
 from nexa_code.mcp_server import McpServer, TOOL
 
 from .search import Catalog
@@ -119,13 +119,13 @@ TOOLS = [
     ),
     tool(
         "follow",
-        "Use guide for a single compact page of local and related ranges. File index i>=0 refers to input refs[i], -1 to files[0], -2 to files[1] and so on. Use related on discovery refs to find other files, including imports and alternative matches. Inspect these leads before drawing conclusions. Follow static call sites. Use outline to list decorators, imports, module statements and other definitions in the same files. For callers or outline pass whole reference IDs. For mentions select an identifier in the source to find literal uses, including imports. These are unverified leads.",
+        "Use flow with whole Python refs for lexical callers, sibling operations and possible implementations. Line refers to the input file, via names a sibling’s enclosing caller. Verify bindings separately. Use guide for a single compact page of local and related ranges. File index i>=0 refers to input refs[i], -1 to files[0], -2 to files[1] and so on. Use related on discovery refs to find other files, including imports and alternative matches. Inspect these leads before drawing conclusions. Follow static call sites. Use outline to list decorators, imports, module statements and other definitions in the same files. For callers or outline pass whole reference IDs. For mentions select an identifier in the source to find literal uses, including imports. These are unverified leads.",
         {
             "session": SESSION,
             "refs": REQUESTS,
             "compact": {
                 "type": "boolean",
-                "description": "For outline or related. Rows start with the input ref index for outline or the new path for related.",
+                "description": "For flow, outline or related. Rows start with the input ref index for outline or the new path for related.",
             },
             "identifier": {"type": "string", "minLength": 1, "maxLength": 256},
             "direction": {
@@ -136,6 +136,7 @@ TOOLS = [
                     "outline",
                     "related",
                     "guide",
+                    "flow",
                 ]
             },
         },
@@ -148,12 +149,41 @@ SCHEMAS = {item["name"]: item["inputSchema"] for item in TOOLS}
 class Navigator(McpServer):
     """Serial stdio only. Expired or evicted handles never switch to HEAD."""
 
-    def __init__(self, config=None):
+    def __init__(self, config=None, *, enable_connect=False):
         super().__init__(config)
+        self.enable_connect = enable_connect
         self.sessions = OrderedDict()
         self.catalog = None
+        self._catalogs = OrderedDict()
 
-    def call(self, name, arguments):
+    def catalog_for(self, rev):
+        # Serial stdio. Sessions own their original pins even after LRU eviction.
+        key = identity(rev)
+        catalog = self._catalogs.get(key)
+        if catalog is None or not catalog.current(rev):
+            catalog = Catalog(rev)
+        self.remember(catalog)
+        return catalog
+
+    def remember(self, catalog):
+        self.catalog = catalog
+        self._catalogs[catalog.key] = catalog
+        self._catalogs.move_to_end(catalog.key)
+        while len(self._catalogs) > 2:
+            self._catalogs.popitem(last=False)
+
+    def _serve_stdio(self):
+        if self.enable_connect:
+            from .connect_protocol import serve
+
+            return serve(self)
+        return super()._serve_stdio()
+
+    def call(self, name, arguments, *, decorate=None, on_cold=None):
+        if self.enable_connect and name == "connect":
+            from .connect_protocol import start
+
+            return start(self, arguments)
         if (
             not isinstance(name, str)
             or name not in SCHEMAS
@@ -199,9 +229,9 @@ class Navigator(McpServer):
             opts = {k: args.pop(k) for k in START if k in args}
             opts.setdefault("seconds", 300)
             session = Session(self.config, **opts)
-            if self.catalog is None or not self.catalog.current(session.rev):
-                self.catalog = Catalog(session.rev)
-            session.catalog = self.catalog
+            if on_cold is not None and session.key not in self._catalogs:
+                on_cold(session)
+            session.catalog = self.catalog_for(session.rev)
             sid = secrets.token_hex(11)[:21]
         else:
             if not isinstance(sid, str) or sid not in self.sessions:
@@ -209,7 +239,7 @@ class Navigator(McpServer):
             if START.intersection(args):
                 raise ValueError("Cannot change a pinned investigation")
             session = self.sessions[sid]
-        response = session.run(name, session_id=sid, **args)
+        response = session.run(name, session_id=sid, decorate=decorate, **args)
         self.sessions[sid] = session
         self.sessions.move_to_end(sid)
         while len(self.sessions) > 4:
@@ -232,12 +262,25 @@ class Navigator(McpServer):
                 serverInfo=dict(name="Nexa_Code_Interactive", version="0.6.1.dev1"),
                 instructions="Start with compact=true, limit=8 and reserve_bytes=2560. Use follow guide, then compact inspect on chosen ranges. Use discover passages=true for a slower independent source lookup when needed. Use related for missing files and compact outlines for other definitions. Set a small first budget. Committed source only. Static links are not proof of execution.",
             )
+            if self.enable_connect:
+                response["result"]["instructions"] += (
+                    " For a missing Python dependency use connect with the same "
+                    "session, caller ref and call line. Keep the inspection reserve."
+                )
             return response
         if method == "tools/list":
+            if self.enable_connect:
+                from .connect_protocol import TOOL as CONNECT
+
+                return self.result(rid, dict(tools=[*TOOLS, CONNECT]))
             return self.result(rid, dict(tools=TOOLS))
         if method != "tools/call":
             return super().handle(request)
         params = request.get("params", {})
+        if self.enable_connect and params.get("name") == "connect":
+            from .connect_protocol import response
+
+            return self.result(rid, response(self, params.get("arguments")))
         try:
             data = self.call(params.get("name"), params.get("arguments", {}))
         except MissingIndex:

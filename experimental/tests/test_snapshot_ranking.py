@@ -118,6 +118,100 @@ class SnapshotRanking(unittest.TestCase):
         self.assertFalse(prepare(self.cfg, **target)["reused"])
         self.assertIsNotNone(Catalog(a).prepared)
 
+    def test_worktrees_refresh_and_catalog_invalidation(self):
+        from experimental.prepare import worktrees
+        from experimental.navigator.server import Navigator
+
+        a = self.first
+        self.git("worktree", "add", "--detach", str(self.root.parent / "linked"), a.sha)
+        self.assertEqual([r["sha"] for r in worktrees(self.cfg, "demo")], [a.sha])
+        server = Navigator(self.cfg)
+        original = server.catalog_for(a)
+        b = self.add_noise()
+        rows = list(worktrees(self.cfg, "demo"))
+        self.assertEqual(
+            {r["sha"]: r["reused"] for r in rows}, {a.sha: True, b.sha: False}
+        )
+        server.catalog_for(b)
+        self.assertIs(server.catalog_for(a), original)
+        self.assertTrue(all(r["reused"] for r in worktrees(self.cfg, "demo")))
+        path_for(b).unlink()
+        self.assertEqual(
+            [r["sha"] for r in worktrees(self.cfg, "demo") if not r["reused"]], [b.sha]
+        )
+        with closing(sqlite3.connect(self.index)) as db, db:
+            db.execute(f"DELETE FROM {CALL_INVENTORY_TABLE}")
+        self.assertFalse(original.current(a))
+
+    def test_isolated_registry(self):
+        from experimental.evaluation_policy import policy, preflight
+
+        for name in (
+            "results/scores.py",
+            "archive/trials.py",
+            "cases.py",
+            "docs/design.md",
+            "tests/check.py",
+        ):
+            file = self.root / name
+            file.parent.mkdir(exist_ok=True)
+            file.write_text("fixture")
+        rev = self.commit()
+        with self.assertRaises(ValueError):
+            preflight(rev)
+        isolated = Revision(policy(self.root), "self", rev.sha)
+        self.assertEqual(preflight(isolated), 3)
+        self.assertEqual(
+            {e.path for e in isolated.entries()},
+            {"docs/design.md", "tests/check.py", "handler.py"},
+        )
+
+    def test_reclaim_and_continue(self):
+        from experimental.navigator.context import ContextNavigator
+        from nexa_code.evidence import result_size
+
+        build_index(self.cfg, "demo", self.first.sha)
+        server = ContextNavigator(self.root.parent, self.cfg, route=True)
+        args = dict(
+            repo="demo",
+            sha=self.first.sha,
+            question="routine",
+            limit=32,
+            compact=True,
+            budget=2048,
+            reserve_bytes=2560,
+            context=["recall"],
+        )
+        legacy = server.call(
+            "discover", dict(args, context=[], budget=2048 - 2048 * 45 // 100)
+        )
+        with patch.object(
+            server, "_context_page", wraps=server._context_page
+        ) as lookup:
+            data = server.call("discover", args)
+        self.assertEqual(lookup.call_args.args[3], 2048 - result_size(legacy) - 24)
+        self.assertGreater(len(data["items"]), len(legacy["items"]))
+        self.assertEqual(data["context"]["gaps"], ["context:unavailable"])
+        self.assertGreater(result_size(data), 1350)
+        self.assertLessEqual(result_size(data), 2048)
+        session = server.sessions[data["session"]]
+        self.assertEqual(session.remaining, 8192 - result_size(data))
+        refs = {r[1] for r in data["items"]}
+        self.assertEqual(set(session.locations), refs)
+        self.assertEqual(data["next_offset"], len(refs))
+        page = server.call(
+            "discover",
+            dict(
+                session=data["session"],
+                question="routine",
+                limit=32,
+                compact=True,
+                offset=data["next_offset"],
+            ),
+        )
+        self.assertTrue(page["items"])
+        self.assertFalse(refs.intersection(r[1] for r in page["items"]))
+
     def test_cli_and_real_post_commit_refresh(self):
         def cli(*args):
             return subprocess.run(

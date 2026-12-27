@@ -119,3 +119,108 @@ def passages(session, result, question, budget, available, limit, compact):
             continue  # use inspect for a lossless encoding declaration
         if result_size(result) > budget:
             item[-1] = None
+
+
+def component(edges, roots, *, directed=False, candidates=False):
+    """Via sites participate in the path in citation order."""
+    reached = set(roots)
+    links = {}
+    for edge in edges:
+        if not candidates and edge["basis"] != "static":
+            continue
+        chain = [edge["src"], *edge["via"], edge["dst"]]
+        for a, b in zip(chain, chain[1:]):
+            links.setdefault(a, set()).add(b)
+            if not directed:
+                links.setdefault(b, set()).add(a)
+    pending = list(reached)
+    while pending:
+        new = links.get(pending.pop(), set()) - reached
+        pending.extend(new)
+        reached.update(new)
+    return reached
+
+
+def connected_reply(base, required, blocks, relations, problems, truncated):
+    """Remap the selected evidence atomically. Never retain dangling indices."""
+    files = {}
+    spans = []
+    indices = {}
+    locations = {}
+    for key in sorted(blocks):
+        span, loc = blocks[key]
+        f = files.setdefault(loc.path, len(files))
+        indices[key] = len(spans)
+        spans.append(dict(span, file=f))
+        locations[span["ref"]] = loc
+    edges = []
+    for kind, a, b, via in relations:
+        if not {a, b, *via} <= indices.keys():
+            continue
+        candidate = kind in ("field_match", "module_arg")
+        edges.append(
+            dict(
+                src=indices[a],
+                dst=indices[b],
+                kind=kind,
+                basis="candidate" if candidate else "static",
+                via=[indices[v] for v in via],
+            )
+        )
+    edges.sort(key=lambda e: (e["src"], e["dst"], e["kind"], e["via"]))
+    gaps = {(role, reason, indices.get(site)) for role, reason, site in problems}
+
+    def sites(role):
+        return {i for i, s in enumerate(spans) if role in s["roles"]}
+
+    roots = sites("origin")
+    linked = component(edges, roots)
+    paths = component(edges, roots, directed=True) - roots
+    mandatory = set()
+    for role in sorted(required):
+        ids = sites(role)
+        if not ids:
+            found = next(
+                (
+                    g
+                    for g in sorted(gaps, key=lambda g: (g[1], g[2] is None, g[2]))
+                    if g[0] == role
+                ),
+                None,
+            )
+            mandatory.add(found or (role, "no_match", None))
+        elif role != "origin":
+            missing = ids - (paths if role == "effect" else linked)
+            if missing:
+                mandatory.add((role, "missing_link", min(missing)))
+    if spans and not edges:
+        mandatory.add(("binding", "missing_link", 0))
+    for edge in edges:
+        if edge["basis"] == "candidate":
+            gaps.add(("binding", "unresolved_binding", edge["src"]))
+    gaps |= mandatory
+    if len(gaps) > 16:
+        truncated = True
+        keep = mandatory | {("binding", "work_cap", None)}
+        gaps = keep | set(
+            sorted(gaps - keep, key=lambda g: (g[2] is None, g[2], g[:2]))[
+                : 16 - len(keep)
+            ]
+        )
+    rows = [
+        dict(role=r, reason=reason, at=i)
+        for r, reason, i in sorted(gaps, key=lambda g: (g[:2], g[2] is None, g[2]))
+    ]
+    status = (
+        "insufficient" if not spans else "partial" if rows or truncated else "linked"
+    )
+    blobs = {loc.path: loc.blob for _, loc in blocks.values()}
+    return dict(
+        base,
+        files=[dict(path=p, blob=blobs[p]) for p in files],
+        spans=spans,
+        edges=edges,
+        gaps=rows,
+        truncated=truncated,
+        status=status,
+    ), locations
