@@ -423,6 +423,39 @@ class Flow(unittest.TestCase):
         read = self.server.call("inspect", req | dict(budget=2048))
         self.assertIn("return gate()", read["items"][0]["text"])
 
+    def test_broad_expansion_defers_repeated_prefix_but_keeps_effect(self):
+        self.setup_repo(
+            "def launch():\n" + "    queue(retry)\n" * 14 + "    return receipt\n"
+            "def retry(): return 1\n"
+            "def queue(): return 2\n"
+        )
+        d = self.server.call(
+            "discover",
+            self.args
+            | dict(
+                symbols=["app.launch", "app.retry", "app.queue"],
+                question="How does launch queue a retry?",
+                limit=3,
+                compact=True,
+            ),
+        )
+        by_name = {x[4]: x[1] for x in d["items"]}
+        pivot = dict(ref=by_name["app.launch"], start=12, end=15)
+        args = dict(
+            session=d["session"],
+            refs=[pivot, by_name["app.retry"], by_name["app.queue"]],
+            compact=True,
+        )
+        base = self.server.call("inspect", args)
+        broad = self.server.call("inspect", args | dict(expand="flow"))
+        self.assertEqual(base["items"], broad["items"])
+        self.assertTrue(broad["expansion"]["truncated"])
+        more = broad["expansion"]["items"]
+        self.assertNotIn("prefix", {x["match"] for x in more})
+        self.assertIn("return receipt", [x["text"].strip() for x in more])
+        single = self.server.call("inspect", args | dict(refs=[pivot], expand="flow"))
+        self.assertIn("prefix", {x["match"] for x in single["expansion"]["items"]})
+
 
 class ReadPolicy(unittest.TestCase):
     def test_pair_test_and_implementation_and_reject_mixed_snapshots(self):

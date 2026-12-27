@@ -1,8 +1,9 @@
 """Bound the first page without discarding lower-ranked lexical matches."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 import os
 
+from nexa_code.extract import words
 from nexa_code.retrieval import is_test_path, linked_definitions, open_revision_index
 
 PAGE = 8
@@ -71,7 +72,42 @@ def _strong_matches(anchors):
     ]
 
 
-def first_page(catalog, scope, ranked, terms):
+def _focused(page, anchors, terms, votes, acronym_matches):
+    """Defer weak alternatives without changing the leading inspection seeds."""
+    files = {loc.path for loc in page[:2]}
+    counts = Counter(loc.path for loc in page)
+    body_hits = {loc: body for loc, _, body in anchors}
+    first_impl = next((loc for loc in page if not is_test_path(loc.path)), None)
+
+    def encloses_seed(loc):
+        return any(
+            loc.path == child.path and loc.start < child.start <= child.end <= loc.end
+            for child in page[:3]
+        )
+
+    def corroborated(loc):
+        if is_test_path(loc.path):
+            # Similar test names can occur in unrelated suites.
+            return loc.path in files and (loc in votes or encloses_seed(loc))
+        if loc == first_impl or loc in votes:
+            return True
+        named = len(set(words(loc.name)) & terms)
+        body = body_hits.get(loc, 0)
+        if named >= 2 or (body >= 2 and (loc.path in files or loc in acronym_matches)):
+            return True
+        # Long, isolated definitions often match several common body terms.
+        # Look for a second signal before spending a read on them.
+        return body >= 4 and (
+            counts[loc.path] > 1 or named > 0 or loc.end - loc.start < 12
+        )
+
+    tail = [loc for loc in page[3:] if corroborated(loc)]
+    # Inspect a nested candidate before its larger enclosing definition.
+    tail.sort(key=encloses_seed)
+    return page[:3] + tail
+
+
+def first_page(catalog, scope, ranked, terms, *, acronym_matches=()):
     """Return ordered candidates and an optional preferred first-page size."""
     lexical = [loc for loc, *_ in ranked]
     if len(ranked) < PAGE or len(terms) < 2:
@@ -80,8 +116,10 @@ def first_page(catalog, scope, ranked, terms):
     page = _strong_matches(anchors)
     # With an all-test page, flow inspection can already seek implementation
     # statements. Avoid disabling that route by inserting a class or fixture.
-    if len(page) < PAGE and not all(is_test_path(loc.path) for loc, *_ in anchors):
+    votes = {}
+    if not all(is_test_path(loc.path) for loc, *_ in anchors):
         votes = _neighbors(catalog, scope, anchors, terms)
+    if votes and len(page) < PAGE:
         scores = {loc: score for loc, score, _ in ranked}
 
         def support(loc):
@@ -99,4 +137,5 @@ def first_page(catalog, scope, ranked, terms):
                 (i + 1 for i, loc in enumerate(page) if not is_test_path(loc.path)), 2
             )
         page[index:index] = linked[: min(2, PAGE - len(page))]
-    return list(dict.fromkeys(page + lexical)), len(page)
+    primary = _focused(page, anchors, terms, votes, acronym_matches)
+    return list(dict.fromkeys(primary + page + lexical)), len(primary)

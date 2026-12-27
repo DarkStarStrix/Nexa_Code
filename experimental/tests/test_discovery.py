@@ -114,3 +114,53 @@ class Discovery(unittest.TestCase):
             names[:2], ["test_queue_retry_timeout", "test_queue_retry_timeout_again"]
         )
         self.assertLess(names.index("timeout"), names.index("bootstrap"))
+
+    def test_incidental_body_matches_resume_after_the_compact_page(self):
+        # One-off, long definitions in unrelated modules mention the same
+        # terms. They should remain searchable without filling the first read.
+        files = {
+            f"area{i}.py": f"def handle_{i}():\n"
+            + "    work()\n" * 16
+            + "    return queue(retry, pending, deadline)\n"
+            for i in range(9)
+        }
+        self.setup_repo(**files)
+        query = dict(compact=True, question="queue retry pending deadline", limit=8)
+        start = dict(repo="demo", workspace=str(self.root))
+        d = self.server.call("discover", start | query)
+        self.assertEqual(len(d["items"]), 3)
+        page = self.server.call(
+            "discover", query | dict(session=d["session"], offset=d["next_offset"])
+        )
+        names = [x[4] for x in d["items"] + page["items"] if x[7] == "definition"]
+        self.assertEqual(len(set(names)), 9)
+        self.assertEqual(len(set(names)), len(names))
+        inspect = self.server.call(
+            "inspect",
+            dict(session=d["session"], refs=[page["items"][0][1]], compact=True),
+        )
+        self.assertIn("return queue", inspect["items"][0][3])
+
+    def test_only_the_candidate_with_the_acronym_gets_its_signal(self):
+        files = {
+            f"area{i}.py": f"def handle_{i}():\n    return retry(cudnn)\n"
+            for i in range(5)
+        }
+        files.update(
+            {
+                f"noise{i}.py": f"def other_{i}():\n    return retry(delay)\n"
+                for i in range(5)
+            }
+        )
+        self.setup_repo(**files)
+        d = self.server.call(
+            "discover",
+            dict(
+                repo="demo",
+                workspace=str(self.root),
+                compact=True,
+                limit=8,
+                question="retry delay cuDNN",
+            ),
+        )
+        self.assertEqual({x[0] for x in d["items"]}, {f"area{i}.py" for i in range(5)})

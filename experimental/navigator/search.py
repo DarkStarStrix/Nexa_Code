@@ -36,6 +36,11 @@ def words(text):
     return set(extract_words(re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", " ", text))) - STOP
 
 
+QUESTION_FILLER = frozenset(
+    "if that then this with for after before be by do has will an".split()
+)
+
+
 def generation(rev):
     """Invalidate on database replacement or writes, including WAL-only commits."""
     path = db_path(rev.config)
@@ -167,7 +172,7 @@ class Catalog:
     def match(self, rev, scope, terms, limit):
         return [loc for loc, _, _ in self.ranked(rev, scope, terms, limit)]
 
-    def ranked(self, rev, scope, terms, limit):
+    def ranked(self, rev, scope, terms, limit, *, preserve=(), matched=None):
         if self.key != identity(rev):
             raise ValueError("Wrong catalog for this repository, commit or policy")
         prefix = scope + "/" if scope else ""
@@ -179,9 +184,12 @@ class Catalog:
             weight = (
                 min(6, 1 + math.log((1 + len(self.nodes)) / (1 + len(rows)))) ** 0.65
             )
+            preserve_term = term in preserve
             for i, field in rows:
                 if self.nodes[i].path.startswith(prefix):
                     scores[i] += weight * field
+                    if preserve_term and matched is not None:
+                        matched.add(self.nodes[i])
                     if field == 1:
                         overlap[i] += 1
 
@@ -269,9 +277,7 @@ def candidates(rev, scope, question, symbols, limit, catalog, text, *, focus):
         or any(not isinstance(s, str) or not 1 <= len(s) <= 256 for s in symbols)
     ):
         raise ValueError("Expected at most four symbol names")
-    terms = words(question) - set(
-        "if that then this with for after before be by do has will an".split()
-    )
+    terms = words(question) - QUESTION_FILLER
     hits = {}
     for matches in find_symbols_at(rev, symbols, scope, limit).values():
         for row in matches["matches"]:
@@ -299,11 +305,14 @@ def candidates(rev, scope, question, symbols, limit, catalog, text, *, focus):
     if catalog and not text:
         if focus and not symbols:
             # Keep an acronym intact as well as its camel-case parts.
-            terms = terms | {
-                w.lower() for w in re.findall(r"\b[a-z]+[A-Z]{2,}\b", question)
-            }
+            acronyms = {w.lower() for w in re.findall(r"\b[a-z]+[A-Z]{2,}\b", question)}
+            terms = terms | acronyms
+            matches = set()
+            ranked = catalog.ranked(
+                rev, scope, terms, limit, preserve=acronyms, matched=matches
+            )
             locations, preferred = first_page(
-                catalog, scope, catalog.ranked(rev, scope, terms, limit), terms
+                catalog, scope, ranked, terms, acronym_matches=matches
             )
         else:
             locations = catalog.match(rev, scope, terms, limit)

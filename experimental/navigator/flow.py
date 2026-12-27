@@ -10,7 +10,7 @@ from nexa_code.retrieval import is_test_path
 
 from .references import calls
 from .related import imports
-from .search import Location, words
+from .search import QUESTION_FILLER, Location, words
 
 
 class _Candidates:
@@ -392,6 +392,35 @@ def _focus(lines, loc, start, end, kind, line, terms):
     return first, first + EXTRA_LINES - 1
 
 
+def _supports_gap(kind, excerpt, terms, primary, starts_definition):
+    """For a broad inspection, spend spare bytes on consequences and new information."""
+    if not terms or kind not in ("continuation", "prefix", "caller", "sibling"):
+        return True
+    if kind == "continuation" and (
+        (
+            len(excerpt) <= EXTRA_LINES // 2
+            and any(line.strip().strip(b")]} ,") for line in excerpt)
+        )
+        or any(
+            line.lstrip().startswith((b"return ", b"assert ", b"raise "))
+            for line in excerpt
+        )
+    ):
+        return True
+    matched = words(b" ".join(excerpt).decode("utf-8", "replace")) & (
+        terms - QUESTION_FILLER
+    )
+    # The tokenizer can emit both a gerund and its stem from a single word.
+    matched -= {word[:-3] for word in matched if word.endswith("ing")}
+    if kind == "prefix":
+        # A few lines can finish the definition. Longer introductions must
+        # add query terms absent from the part the caller explicitly read.
+        if len(excerpt) <= EXTRA_LINES // 2 and starts_definition:
+            return bool(matched)
+        return len(matched - words(primary)) >= 2
+    return len(matched) >= 2 or (starts_definition and bool(matched))
+
+
 def expand_reads(session, result, refs, budget):
     """Only append supplemental source. Never evict an explicit inspection."""
     if budget - result_size(result) < 512 or session.catalog is None:
@@ -409,9 +438,17 @@ def expand_reads(session, result, refs, budget):
         session.check_time()
         requested = (start, end)
         lines = session._lines(loc)
-        start, end = _focus(
-            lines, loc, start, end, kind, line, session.terms.get(origins[i][0], set())
-        )
+        terms = session.terms.get(origins[i][0], set())
+        start, end = _focus(lines, loc, start, end, kind, line, terms)
+        if len(refs) >= 3 and not _supports_gap(
+            kind,
+            lines[start - 1 : end],
+            terms,
+            result["items"][i][3],
+            start == loc.start,
+        ):
+            extra["truncated"] = True
+            continue
         if requested != (start, end):
             extra["truncated"] = True
         row = dict(

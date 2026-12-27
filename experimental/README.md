@@ -300,7 +300,26 @@ For the open pilot, freeze inputs into an empty private directory with `experime
 
 The local pilot does not deploy or authorize production changes. Repeat on additional tasks and repositories before making broader performance claims. Current structural coverage focuses on Python. Other eligible text is searchable with `text=true`. Native call resolution, background preparation and cross-process sessions remain outside this pilot.
 
-### Compact discovery (dev9 candidate)
+### Focused discovery and inspection (dev10 candidate)
+
+When a compact natural-language search has eight or more competing definitions,
+the first three leads stay in order. A later candidate needs more evidence
+to earn a first-page read. Examples include an indexed link, several matching
+name terms or a concentrated match in the implementation. A match in a long
+function in an unrelated file carries less weight. The first implementation
+remains available even when tests lead. Large enclosing definitions follow
+the nested matches. Resume with the same question and `next_offset` to read
+deferred candidates.
+
+With `expand="flow"` and three or more refs, the server checks optional
+excerpts for question terms. Short continuations and nearby returns, raises
+and assertions can still qualify without repeating the question. Long prefixes
+must add information beyond the requested source. The server marks skipped
+expansions as truncated. Explicit inspection ranges retain priority. For a
+critical guard, request the missing range directly or inspect one or two
+selected definitions with flow expansion. A short page cannot prove absence.
+
+### Compact discovery (dev9)
 
 For a natural-language question with several competing definitions, the first
 compact page can return fewer than eight previews. The server keeps the two
