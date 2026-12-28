@@ -74,3 +74,15 @@ The interactive implementation lives in `experimental/navigator/`. The root pack
 - If compact `inspect` advertises `expand="flow"`, keep the selected source ranges and add this option when a window cuts off an effect or discovery returns only tests. Inspect `items` first, then check `expansion.items` and its truncation flag. A missing expansion says nothing about whether more dependencies exist.
 - When the live schema offers `follow(direction="flow")`, use it for missing Python callers, companion operations or implementations behind tests. Start with whole discovery refs, `compact=true`, `limit=4` and `budget=1100`. Keep space for inspection. The call line is in the input file. Inspect the enclosing caller and confirm execution order, receiver identity and the relevant assertion before drawing conclusions. Use `connect` or static callers to verify bindings.
 - Check the success, negative and failed-lookup paths separately. A failed check may fall through to the same mutation as a genuine negative result. A test that calls a method does not establish which outcomes it asserts.
+
+## Benchmarking
+
+For retrieval changes, start with `experimental/run -m benchmarks plan`. The
+[local suite](benchmarks/README.md) identifies reusable work and checks
+historical evidence before independent decisions. Keep case keys and receipts
+in private storage. Report reused timing separately from new measurements.
+
+For decisions based on directed reads, use the [decision checklist](benchmarks/halo/decision.md).
+Before saying an alternative bypasses a check, trace it with the earliest
+prerequisite failing. Follow the value through its last validation or return.
+Apply the JSON response format only inside the evaluation harness.
