@@ -300,7 +300,229 @@ For the open pilot, freeze inputs into an empty private directory with `experime
 
 The local pilot does not deploy or authorize production changes. Repeat on additional tasks and repositories before making broader performance claims. Current structural coverage focuses on Python. Other eligible text is searchable with `text=true`. Native call resolution, background preparation and cross-process sessions remain outside this pilot.
 
-### Focused discovery and inspection (dev10 candidate)
+### Directed reads (dev18 experiment)
+
+Start a code-only investigation with `discover`, `read="seed"`, `context=[]`, a
+question and `max_bytes` (at least 5360). Set the workspace or explicit pin on
+this first call. Omit the separate page budget and reserve. One response
+contains the exact source windows that ordinary compact discovery and
+inspection would have selected, plus any optional suggestion addresses.
+Internal previews never leave the service. Each source row contains path,
+first line, last line and text. The session charges the full structured reply.
+
+Read through the effect of the guard. For a regression question check the
+input, the call and the assertion. When something is missing, state that
+specific gap before the next call. Reuse the session with a new `question`
+and one of these `read` values.
+
+| Read | Use | Arguments |
+| --- | --- | --- |
+| `before`, `after` | The relevant block is clipped | `at` selects an earlier excerpt |
+| `find` | A referenced constant or other occurrence in the same file is missing | `at` and a case-sensitive single-line `literal` |
+| `code` | A definition or implementation is missing | Optional one-element `symbols` for an exact name, optional `at` to prefer the same file |
+| `test` | A regression case or assertion is missing | Optional one-element `symbols` for a lexical caller lead |
+
+Number directed excerpts from zero in the order returned across the session.
+Ordinary inspection of a suggestion is separate from this numbering.
+Searches return one unread excerpt by default, with a maximum of three via
+`limit`. An empty result means no unread match fit. A test that mentions a
+method is a lead. Verify the object, invocation and effect before citing it.
+Stop as soon as the decision is supported or report exactly what remains
+unknown. Cite only source you have read. Distinguish an inspected regression
+from a test you ran.
+
+The optional client in `experimental.directed_reads` records each question
+or stop decision before acting. It renders numbered lines and checks citation
+boundaries against one returned excerpt. It does not judge relevance.
+
+### Agent-directed inspection (dev17 candidate)
+
+When you plan to inspect the whole compact discovery page immediately, use
+`addresses_only=true` with `compact=true`. The service first fits the same
+page and any context into the discovery budget, then drops the preview
+column. Refer to the returned column names. The anchor line, range and
+match are unchanged. Follow a continuation with the same option. Keep
+ordinary previews when deciding which references to open.
+
+Use the same session for compact `inspect` with `expand="suggest"` and the
+full list of discovery handles in order. This preserves the earlier source
+packing limit on this call. The saved bytes are available for suggestion
+metadata and another read. All replies count toward the session cap.
+
+Identify the condition, effect, binding or assertion still needed. If the
+evidence already answers the question, stop. If only a test assertion is
+visible, verify the actual input and failing operation before using that
+test to support the claim. An adjacent prefix of the same test can supply
+the missing setup. Choose a relevant range and send its request in another
+compact inspect. Check omissions and exact returned ranges. Report a gap
+when the right lead is absent. Suggestions are never citations.
+
+The client helpers in `experimental.flow_reads` build the initial window,
+identify possible missing test setup and record a specific read or stop
+decision with `gap_request`. The caller provides a local recorder. No server
+telemetry or background follow-up is enabled.
+
+### Path planning (dev16 experiment)
+
+Start with compact `inspect` and `expand="suggest"` when you want to decide
+which additional code to read. This keeps the connected response and adds
+up to two optional addresses in `suggestions`. Each includes a file, name,
+reason (`match`), input index and a `request` object. A suggestion is a lead.
+If one addresses the missing step, pass its request in `refs` in another
+compact `inspect` on the same session. Each offered range should fit as a
+single next read at the remaining session budget. The two together may
+exceed it. If no further call is available, no suggestions are offered.
+
+Use compact `inspect` with `expand="planned"` to automatically look for a missing Python
+implementation between two candidates, a called function cut short by the
+preview, or a deferred test. The opt-in mode uses the same discovery handles,
+session scope, Git pin, v4 projection and response budget as `connected`.
+Keep `expand="connected"` for the dev15 behavior.
+
+The server reserves all requested and connected reads first. It builds a
+bidirectional map of call sites across scoped candidates using the existing
+statement index. A call name has to be unique within the shortlist. A
+candidate between two inspected definitions must have an incoming and an
+outgoing edge to distinct endpoints. Two visible same-file callers can also
+point at a short shared helper. On test questions the planner can nominate a
+test independently of a call edge. The response labels that lead
+`test_candidate`. Its input index identifies the query seed when no call
+was found.
+
+The planner compares contiguous unread ranges before adding at most two
+excerpts. If a range overflows it can try a shorter one around the matching
+statement. It never overwrites a requested range. If explicit reads were
+omitted there is no automatic expansion. Check the omissions before relying
+on the result.
+
+These links are search leads. A matching name can refer to different
+receivers, and the call site can be outside the text already shown. Check
+the binding and assertion before making a behavioral claim. The planner
+cannot recover code outside the candidate set or guarantee that a test
+exercised the requested path.
+
+### Connected Python evidence (dev15 candidate)
+
+Choose compact `inspect` with `expand="connected"` after a compact
+natural-language discovery when the missing detail is a condition, a short
+helper or the test of a decision. Keep the same session and pass distinct
+references. For example, ask “What range does the importer accept for a
+batch, and what happens outside that range?” Check both the comparison and
+the value assigned to the limit. Read a missing caller or assertion
+explicitly before relying on it.
+
+The server preserves the requested excerpts and the `recover` leads. When
+all requested reads fit, it can append up to two nonoverlapping excerpts
+within the remaining budget. It checks short called bodies, delegated
+returns, matching module bounds and guard or assertion blocks. An already
+visible match can win, leaving space unused. A returned lead is a candidate.
+A shared name cannot establish runtime dispatch or prove a test ran.
+A missing lead does not rule out a dependency.
+
+Dev15 keeps that ordering. When the dev14 connected pass adds nothing,
+the remaining space can fund a second check of the same shortlist. No
+additional call, new index format or larger byte limit is required.
+
+- From a visible call, look for a guard and its consequence, an exception
+  handler and its first effect, a binding followed by a subscript write, or
+  a module constant and its consumer. A called class may lead to a
+  matching `__post_init__` in the same file.
+- From a visible operation, look for an assertion on its result. In the
+  opposite direction, use terms shared by the test's assertion and a
+  binding returned by the implementation.
+- Check these excerpts as leads. The search uses names unique within the
+  shortlist. Dynamic dispatch, branches, rebinding and aliases can still
+  change what runs. The handler and subscript checks handle only simple
+  single-line forms in the pinned source.
+
+The fallback uses the first two inputs as anchors and follows calls from
+the first input. Inspect the most relevant caller first. A missing owner
+still requires another discovery page or a targeted source read. For a
+focused check run `experimental/run -m unittest experimental.tests.test_structural experimental.tests.test_connected`.
+
+Run the usual `experimental.prepare` step for each pinned snapshot with the
+candidate runtime. The v4 navigation database stores Python statement
+ranges, names, calls and enclosing branches from indexed text. It lives
+beside v3 and costs extra disk and preparation time. This pass reads only
+the shortlisted Python definitions up to 512 lines long. The existing
+discovery, pagination and explicit read routes remain available for other
+files and larger definitions.
+
+### Global candidate discovery (dev13 candidate)
+
+Start with compact natural-language discovery. The initial previews stay
+stable. When more candidates are needed, reuse the same session, question
+and compact mode with the returned `next_offset`. The server searches
+implementations and requested tests separately across the pinned scope.
+It combines query coverage with indexed callers and linked definitions.
+The continuation retains the deferred results and can go beyond the
+original 32 lexical matches within the session's call and byte limits.
+On continuation, a filename with an exact topic and a second match through
+initials or an inflected word can move forward. Page one stays fixed.
+
+Compact `inspect` with `expand="flow"` on at least three initial references
+can also fill unused space from this search after the requested reads and
+earlier expansions. `global_test` and `global_implementation` are lexical
+leads. Check the actual binding and assertion. For decorators and module
+setup, use `follow` with `direction="outline"` on the relevant file.
+Explicit symbols, text and plain inspection keep their original routes.
+
+If competing definitions or tests leave an important outcome unclear,
+choose `expand="recover"` instead of `"flow"` on that first compact
+inspection. This includes the flow reads and uses any remaining space
+for a bounded search of deferred Python definitions. It checks for
+matching calls, values shared with assertions, and test inputs. It
+can add context without finding the answer. Both modes keep the session
+byte cap. A paginated candidate counts as evidence only once its source
+has been read and verified.
+
+For questions asking about tests, recovery can follow one more link from
+the initial four supplemental excerpts. It can append up to two short
+`linked_implementation` or `linked_test` excerpts. It checks a tested
+exception against the called definition, looks for a context manager
+shared by a patched call and a later effect, or pairs a typed field default
+with a matching test assertion. These are leads. Check that the assertion
+exercises the intended input and that the guard covers the failure in
+question. A tight byte budget can return only part of the pair.
+
+### Finding companion definitions (dev12 candidate)
+
+Start with compact natural-language discovery. When a question needs both
+implementation and test evidence, inspect the strongest candidates together
+with `expand="flow"`. For three or more distinct references from the same
+initial page, the server can revisit deferred definitions and follow clues in
+Python source. This uses the remaining space after the dev11 reads, within
+the same four supplemental excerpts of at most twelve lines each.
+
+Examples include a test's parameter table, an imported flag, a diagnostic
+matched to a raise, or a called method that updates a field the test checks.
+These excerpts are marked `lexical_candidates_only`. Check the actual caller,
+assertion and receiver before drawing conclusions. No additional reference is
+issued for deferred candidates. If the budget runs out, narrow the inspection
+or ask for the missing definition separately.
+
+### Recovering clipped evidence (dev11 candidate)
+
+Compact `inspect` with `expand="flow"` first keeps the requested reads and
+ordinary expansions. If any of the four supplemental slots and byte budget
+remain, it checks for additional Python leads.
+
+- `guard` can restore a clipped early return or raise when a condition checks
+  an identifier matching multiple question terms already seen in the read.
+- `guard_input` can restore a nearby assignment from a call when a read
+  starts with a condition on its result. `exception` can complete an error
+  branch directly after a clipped success return.
+- `method_name` can follow an explicit keyword in a visible call to a unique
+  in-scope method on an imported class. Its signature must accept the named
+  keyword. The receiver still needs verification.
+- `test_example` can identify one sibling test in the same file with a
+  matching multi-digit number and topic on one line. Check the assertion.
+
+These are bounded navigation hints. They leave the discovery page, ranking,
+pagination and explicit ranges unchanged. For missing evidence, use a focused
+inspection, follow the call or resume discovery at the returned offset.
+
+### Focused discovery and inspection (dev10)
 
 When a compact natural-language search has eight or more competing definitions,
 the first three leads stay in order. A later candidate needs more evidence

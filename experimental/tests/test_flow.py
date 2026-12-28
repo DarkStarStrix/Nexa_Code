@@ -423,6 +423,196 @@ class Flow(unittest.TestCase):
         read = self.server.call("inspect", req | dict(budget=2048))
         self.assertIn("return gate()", read["items"][0]["text"])
 
+    def test_repeated_terms_can_control_an_early_exit(self):
+        self.setup_repo(
+            "def launch(batch_limit):\n"
+            "    if batch_limit < 1:\n        raise ValueError()\n"
+            + "    log(batch_limit)\n"
+            * 8
+            + "    return consume(batch_limit)\n"
+            "def consume(x): return x\ndef log(x): pass\n"
+        )
+        d = self.server.call(
+            "discover",
+            self.args
+            | dict(
+                symbols=["app.launch", "app.consume", "app.log"],
+                question="How does launch enforce the batch limit?",
+                compact=True,
+            ),
+        )
+        ids = {x[4]: x[1] for x in d["items"]}
+        args = dict(
+            session=d["session"],
+            compact=True,
+            refs=[
+                dict(ref=ids["app.launch"], start=12, end=12),
+                ids["app.consume"],
+                ids["app.log"],
+            ],
+        )
+        base = self.server.call("inspect", args)
+        out = self.server.call("inspect", args | dict(expand="flow"))
+        self.assertEqual(base["items"], out["items"])
+        self.assertIn("raise ValueError()", out["expansion"]["items"][0]["text"])
+
+    def test_visible_keyword_leads_to_imported_method_only_in_scope(self):
+        self.setup_repo(
+            **{
+                "client/main.py": "from workers import Worker\ndef dispatch(w): return w.upload(strict=True)\n",
+                "workers.py": "class Worker:\n    def upload(self, strict=False): return strict\n",
+            },
+        )
+
+        def read(scope, question):
+            args = self.start(
+                scope=scope, question=question, symbols=["client.main.dispatch"]
+            )
+            return (
+                self.server.call("inspect", args | dict(compact=True, expand="flow"))
+                .get("expansion", {})
+                .get("items", [])
+            )
+
+        self.assertEqual(read("client", "How does dispatch use strict mode?"), [])
+        self.assertEqual(read("", "How does dispatch upload?"), [])
+        self.assertEqual(
+            [
+                (x["name"], x["line"])
+                for x in read("", "How does dispatch use strict mode?")
+            ],
+            [("Worker.upload", 2)],
+        )
+
+    def test_ambiguous_keyword_call_stays_unresolved(self):
+        self.setup_repo(
+            "from workers import Worker, Other\n"
+            "def launch(w): return w.upload(strict=True)\n",
+            **{
+                "workers.py": "class Worker:\n    def upload(self, strict=False): return strict\n"
+                "class Other:\n    def upload(self, strict=False): return strict\n"
+            },
+        )
+        args = self.start(question="How does launch use strict mode?")
+        out = self.server.call("inspect", args | dict(compact=True, expand="flow"))
+        self.assertFalse(out.get("expansion", {}).get("items"))
+
+    def test_numeric_example_in_neighboring_test_is_anchored_to_assertion(self):
+        self.setup_repo(
+            **{
+                "tests/test_launch.py": "def test_upload_limit(): assert upload(1)\n"
+                "def test_refusal():\n    assert not upload(123)\n"
+                "def test_other(): assert unrelated(123)\n"
+            }
+        )
+        d = self.server.call(
+            "discover",
+            self.args
+            | dict(
+                symbols=["tests.test_launch.test_upload_limit"],
+                question="Where is the upload limit of 123 tested?",
+                compact=True,
+                limit=1,
+            ),
+        )
+        out = self.server.call(
+            "inspect",
+            dict(
+                session=d["session"],
+                refs=[d["items"][0][1]],
+                compact=True,
+                expand="flow",
+            ),
+        )
+        self.assertEqual(
+            [x["name"] for x in out["expansion"]["items"]], ["test_refusal"]
+        )
+
+    def test_keyword_in_default_expression_cannot_confirm_parameter(self):
+        self.setup_repo(
+            "from workers import Worker\ndef launch(w): return w.upload(strict=True)\n",
+            **{
+                "workers.py": "class Worker:\n    def upload(self, policy=strict): return policy\n"
+            },
+        )
+        args = self.start(question="How does launch use strict mode?")
+        out = self.server.call("inspect", args | dict(compact=True, expand="flow"))
+        self.assertFalse(out.get("expansion", {}).get("items"))
+
+    def test_hidden_call_cannot_expand_visible_read(self):
+        self.setup_repo(
+            "from workers import Worker\ndef launch(w):\n"
+            "    w.upload(strict=True)\n    return w.status(strict=True)\n",
+            **{
+                "workers.py": "class Worker:\n    def upload(self, strict): return strict\n"
+            },
+        )
+        args = self.start(question="How does launch use strict mode?")
+        pivot = dict(ref=args["refs"][0], start=4, end=4)
+        out = self.server.call(
+            "inspect", args | dict(refs=[pivot], compact=True, expand="flow")
+        )
+        self.assertNotIn(
+            "Worker.upload", [x["name"] for x in out["expansion"]["items"]]
+        )
+
+    def test_guard_input_is_an_adjacent_assignment_in_the_same_block(self):
+        self.setup_repo(
+            "def launch():\n    run()\n    prepare()\n    load()\n"
+            "    flush()\n    save()\n    check()\n    value = fetch()\n"
+            "    if value is None:\n        return False\n    return True\n"
+            "def parse(): pass\ndef send(): pass\n"
+        )
+        d = self.server.call(
+            "discover",
+            self.args
+            | dict(
+                symbols=["app.launch", "app.parse", "app.send"],
+                question="How does launch react to missing values?",
+                compact=True,
+            ),
+        )
+        ids = {x[4]: x[1] for x in d["items"]}
+        out = self.server.call(
+            "inspect",
+            dict(
+                session=d["session"],
+                compact=True,
+                expand="flow",
+                refs=[
+                    dict(ref=ids["app.launch"], start=9, end=11),
+                    ids["app.parse"],
+                    ids["app.send"],
+                ],
+            ),
+        )
+        self.assertEqual(
+            [(x["match"], x["start"], x["end"]) for x in out["expansion"]["items"]],
+            [("guard_input", 8, 8)],
+        )
+
+    def test_exception_after_clipped_success_return(self):
+        self.setup_repo(
+            "def launch():\n    try:\n"
+            + "        prepare()\n" * 11
+            + "        return transfer()\n"
+            "    except TimeoutError:\n        return False\n" + "    wait()\n" * 15
+        )
+        args = self.start(question="How does launch finish?")
+        out = self.server.call(
+            "inspect",
+            args
+            | dict(
+                refs=[dict(ref=args["refs"][0], start=1, end=2)],
+                compact=True,
+                expand="flow",
+            ),
+        )
+        self.assertEqual(
+            [x["match"] for x in out["expansion"]["items"]],
+            ["continuation", "exception"],
+        )
+
     def test_broad_expansion_defers_repeated_prefix_but_keeps_effect(self):
         self.setup_repo(
             "def launch():\n" + "    queue(retry)\n" * 14 + "    return receipt\n"

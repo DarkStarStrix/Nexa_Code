@@ -588,12 +588,19 @@ class ContextNavigator(Navigator):
                             description="First call only. Choose local context for this decision, [] for code only, or omit for automatic routing. Combined budget minimum 2048 bytes.",
                         )
         if method == "initialize" and "result" in reply:
-            reply["result"]["serverInfo"]["version"] = "0.6.1.dev10"
+            reply["result"]["serverInfo"]["version"] = "0.6.1.dev18"
             reply["result"]["instructions"] = (
+                "For a source-first decision call discover with read=seed, context=[] and max_bytes. Continue with the same session and a specific missing question using read=code, test, before or after. "
                 "Discover compact code previews with limit=8, budget=2800 and reserve_bytes=2560. "
                 "Inspect whole focused definitions through effects and assertions. "
                 "For clipped or test-only pages keep compact inspection ranges and use expand=flow "
-                "to add leads within the remaining budget. For specific missing Python links "
+                "to add leads within the remaining budget. Choose expand=recover instead when "
+                "seeking a missing implementation or assertion across competing candidates. "
+                "Use expand=connected for Python guards, short helpers and tests when spare bytes remain. "
+                "For immediate inspection of every compact discovery row, set addresses_only=true. "
+                "Use expand=suggest to review deferred Python paths. Stop when source covers the requested condition, effect and any requested verification. "
+                "Otherwise identify the specific missing fact before passing a matching suggestion request in compact inspect refs. A suggestion alone is not evidence. "
+                "For specific missing Python links "
                 "follow direction=flow with whole refs and compact=true. Its leads require verification. "
                 "Use pinned Git for literal lockfile pins when available. "
                 "For an unresolved Python binding use connect with the actual caller ref and call line. "

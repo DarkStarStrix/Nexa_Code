@@ -12,7 +12,7 @@ from experimental.local_storage import check_path, local_only
 from experimental.navigator.context_index import prepare_manifest
 from experimental.navigator import Session
 from experimental.navigator.search import Catalog
-from experimental.navigator.projection import path_for, publish
+from experimental.navigator.projection import VERSION, path_for, publish
 
 
 def main():
@@ -83,9 +83,9 @@ def prepare(config, **target):
     path = path_for(session.rev)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     # Serialize refreshes across worktrees. A queued duplicate reuses the winner.
-    with (path.parent / db_path(config).with_suffix(".navigator-v3.lock").name).open(
-        "a"
-    ) as lock:
+    with (
+        path.parent / db_path(config).with_suffix(f".navigator-v{VERSION}.lock").name
+    ).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         catalog = Catalog(session.rev)
         if not catalog.prepared:

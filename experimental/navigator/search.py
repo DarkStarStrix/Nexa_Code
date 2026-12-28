@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import cached_property
 import json
 import math
 import os
@@ -154,6 +155,15 @@ class Catalog:
     def validate(self, rev):
         if not self.current(rev):
             raise ValueError("Snapshot or index changed. Start a fresh discovery.")
+
+    @cached_property
+    def implementation_files(self):
+        """Index module basenames for test pairing within this catalog only."""
+        paths = defaultdict(list)
+        for path in self.by_path:
+            if path.endswith(".py") and not is_test_path(path):
+                paths[path.rsplit("/", 1)[-1][:-3]].append(path)
+        return dict(paths)
 
     @property
     def references(self):

@@ -78,9 +78,28 @@ TOOLS = [
         "Find committed source previews. Start a search or reuse its session for another question at the same commit. Use text=true for text-only files.",
         {
             **DISCOVERY,
+            "read": {
+                "enum": ["seed", "before", "after", "test", "code", "find"],
+                "description": "Code-only. Start with seed, question and max_bytes. Then ask one missing question at the same session. Use before or after with at, or code or test with an optional single symbol. Use find with at and literal to read a matching line in a previously seen file. Returns exact source leads, no proof.",
+            },
+            "literal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "Only for find. Case-sensitive, single line, no regular expressions.",
+            },
+            "at": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Zero-based excerpt across directed replies in session order.",
+            },
             "compact": {
                 "type": "boolean",
                 "description": "Return source preview rows without call lists.",
+            },
+            "addresses_only": {
+                "type": "boolean",
+                "description": "Compact discovery only. Omit preview text when immediately inspecting every row. Keep the same page and reserve the saved bytes for suggestions and their next read.",
             },
             "reserve_bytes": {
                 "type": "integer",
@@ -111,8 +130,8 @@ TOOLS = [
             "session": SESSION,
             "refs": REQUESTS,
             "expand": {
-                "const": "flow",
-                "description": "Compact inspection only. Preserve the requested reads, then use spare bytes for clipped definitions and possible Python links. Check expansion separately.",
+                "enum": ["flow", "recover", "connected", "planned", "suggest"],
+                "description": "Compact inspection only. Preserve the requested reads, then use spare bytes for clipped definitions and possible Python links. Use recover to search deferred definitions and assertions, with up to two additional linked excerpts for test questions. Connected also follows statement dependencies. Planned also reads paths through deferred definitions. Suggest returns the connected reads and optional candidate addresses for a later inspect. Pass a selected suggestion’s request in refs. All return unverified leads.",
             },
             "compact": {
                 "type": "boolean",
@@ -227,7 +246,8 @@ class Navigator(McpServer):
         for key in list(self.sessions):
             if self.sessions[key].deadline <= time.monotonic():
                 del self.sessions[key]
-        if sid is None:
+        initial = sid is None
+        if initial:
             if name != "discover":
                 raise ValueError("Start with discover")
             opts = {k: args.pop(k) for k in START if k in args}
@@ -243,7 +263,14 @@ class Navigator(McpServer):
             if START.intersection(args):
                 raise ValueError("Cannot change a pinned investigation")
             session = self.sessions[sid]
-        response = session.run(name, session_id=sid, decorate=decorate, **args)
+        if "read" in args:
+            from .directed import discover
+
+            if decorate is not None:
+                raise ValueError("Use context=[] for directed source reads")
+            response = discover(session, sid, initial, **args)
+        else:
+            response = session.run(name, session_id=sid, decorate=decorate, **args)
         self.sessions[sid] = session
         self.sessions.move_to_end(sid)
         while len(self.sessions) > 4:

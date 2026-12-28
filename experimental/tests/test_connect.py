@@ -13,6 +13,7 @@ from nexa_code.evidence import result_size
 from nexa_code.index import build_index
 from experimental.navigator.server import Navigator, TOOLS
 from experimental.prepare import prepare
+from experimental.navigator.projection import VERSION
 
 RUN = Path(__file__).resolve().parents[1] / "run"
 
@@ -514,7 +515,8 @@ class Connected(unittest.TestCase):
         build_index(self.cfg, "demo", head)
         self.error(self.args, "E_SNAPSHOT")
         self.assertEqual(
-            len(list(self.base.glob("fixture.sqlite.navigator-v3-*.sqlite"))), 1
+            len(list(self.base.glob(f"fixture.sqlite.navigator-v{VERSION}-*.sqlite"))),
+            1,
         )
 
     def test_constructor_can_shadow_its_own_method(self):

@@ -83,3 +83,67 @@ def inspect_order(discovery, follow=None):
         elif rows:
             rows = rows[:1] + [x[4:6] for x in leads if x[4] == rows[0][0]] + rows[1:]
     return list(dict.fromkeys((row[0], row[1]) for row in rows))[:16]
+
+
+def gap_request(discovery, inspection, *, reason, choices, record):
+    """Record the agent's stop or next read before returning an inspect request.
+
+    Choices are indices into this response only. The caller owns persistence
+    and must use the session's remaining byte budget for the actual read.
+    """
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("State the specific gap or reason for stopping")
+    if any(
+        discovery[k] != inspection[k] for k in ("session", "repo", "sha", "scope")
+    ) or (discovery["operation"], inspection["operation"]) != ("discover", "inspect"):
+        raise ValueError("Discovery and inspection must share a pinned session")
+    offers = inspection.get("suggestions", [])
+    if (
+        not isinstance(choices, list)
+        or any(type(i) is not int or not 0 <= i < len(offers) for i in choices)
+        or len(set(choices)) != len(choices)
+    ):
+        raise ValueError("Choose distinct suggestion indices from this inspection")
+    refs = [dict(offers[i]["request"]) for i in choices]
+    record(
+        dict(
+            repo=discovery["repo"],
+            sha=discovery["sha"],
+            scope=discovery["scope"],
+            action="read" if refs else "stop",
+            reason=reason.strip(),
+            selections=[
+                dict(path=offers[i]["path"], match=offers[i]["match"], **ref)
+                for i, ref in zip(choices, refs)
+            ],
+        )
+    )
+    if refs:
+        return dict(session=discovery["session"], refs=refs, compact=True)
+
+
+def test_setup_leads(discovery, inspection):
+    """Offer preceding test setup for review when only assertions are visible.
+
+    A matching range does not prove which branch is exercised. Check the
+    intended test and condition before using an index with gap_request.
+    """
+    d, r = discovery, inspection
+    reads = [
+        (d["items"][i][0], d["items"][i][4], a, b, t) for i, a, b, t, _ in r["items"]
+    ]
+    reads.extend(
+        (v["path"], v["name"], v["start"], v["end"], v["text"])
+        for v in r.get("expansion", {}).get("items", [])
+    )
+    for i, o in enumerate(r.get("suggestions", [])):
+        if o["match"] != "test_candidate":
+            continue
+        for p, name, start, end, text in reads:
+            if p != o["path"] or name != o["name"] or o["request"]["end"] + 1 != start:
+                continue
+            if re.search(r"\b(?:assert|assert\w*\(|raises\()", text) and not re.search(
+                r"^\s*(?:async )?def test", text, re.M
+            ):
+                yield i
+                break

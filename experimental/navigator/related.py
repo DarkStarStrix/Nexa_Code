@@ -10,17 +10,23 @@ from nexa_code.retrieval import ranked_candidates, revision_snapshot, selective_
 from .search import Location, words
 
 
-def imports(src, loc):
+def imports(src, loc, *, used_only=True):
     """Source spelling nominates a module. It is never a resolved call claim."""
     if not src.tree:
         return
-    used = set(
-        re.findall(
-            r"\b[A-Za-z_]\w*\b",
-            b"\n".join(src.lines[loc.start - 1 : loc.end]).decode("utf8", "replace"),
+    used = (
+        set(
+            re.findall(
+                r"\b[A-Za-z_]\w*\b",
+                b"\n".join(src.lines[loc.start - 1 : loc.end]).decode(
+                    "utf8", "replace"
+                ),
+            )
         )
+        if used_only
+        else set()
     )
-    for node in ast.walk(src.tree):
+    for node in ast.walk(src.tree) if used_only else src.tree.body:
         if not isinstance(node, (ast.ImportFrom, ast.Import)):
             continue
         if not loc.start <= node.lineno <= loc.end and node not in src.tree.body:
@@ -34,7 +40,7 @@ def imports(src, loc):
                 base.append(node.module)
             module = ".".join(base)
             for alias in node.names:
-                if (alias.asname or alias.name) in used:
+                if not used_only or (alias.asname or alias.name) in used:
                     yield module, alias.name
                     yield ".".join(filter(None, (module, alias.name))), ""
         elif isinstance(node, ast.Import):

@@ -13,8 +13,9 @@ from experimental.local_storage import check_path
 from nexa_code.index import CALL_INVENTORY_TABLE, db_path, identity
 from nexa_code.retrieval import open_revision_index
 from .corpus import build
+from .statement_index import build_statements
 
-VERSION = 3
+VERSION = 4
 
 
 def path_for(rev):
@@ -78,6 +79,7 @@ def publish(catalog):
             key = stamp(rev, db, snapshot)
             catalog.validate(rev)
             build(db, snapshot, background=True)
+            build_statements(db, snapshot)
             db.execute("CREATE TABLE meta (stamp TEXT, nodes BLOB)")
             db.execute(
                 "CREATE TABLE terms (term TEXT PRIMARY KEY, hits BLOB) WITHOUT ROWID"

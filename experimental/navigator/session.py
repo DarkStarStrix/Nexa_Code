@@ -15,7 +15,9 @@ from nexa_code.retrieval import request_index
 from nexa_code.workspace import workspace_revision
 
 from . import budget as packing
+from . import global_search
 from .flow import expand_reads, flow
+from .connected import append_connected
 from .mentions import mentions
 from .related import cross_file
 from .outline import outline
@@ -72,12 +74,18 @@ class Session:
         self.snapshot = digest([str(v) for v in self.key] + [self.scope])
         if type(reserve_bytes) is not int or not 0 <= reserve_bytes <= max_bytes - 256:
             raise ValueError("Invalid read reserve")
+        self.address_page = None
         self.reserve_bytes = reserve_bytes
         self.remaining = max_bytes
         self.calls_left = max_calls
         self.deadline = time.monotonic() + seconds
+        self.read_spans = None
+        self.seed_lines = None
         self.locations = {}
         self.terms = {}
+        self.alternatives = {}
+        self.global_candidates = {}
+        self.discovery_pages = {}
         self.pages = set()
         self.catalog = catalog
 
@@ -98,7 +106,15 @@ class Session:
         entry = self.q.entries.get(loc.path)
         if not entry or entry.oid != loc.blob:
             raise ValueError("Source does not match the pinned tree")
-        raw = self.q._read_verified_entry(entry).split(b"\n")
+        raw = self.seed_lines.get(loc.path) if self.seed_lines is not None else None
+        if raw is None:
+            raw = self.q._read_verified_entry(entry).split(b"\n")
+            if (
+                self.seed_lines is not None
+                and entry.size <= 256 * 1024
+                and len(self.seed_lines) < 16
+            ):
+                self.seed_lines[loc.path] = raw
         if not 1 <= loc.start <= loc.end <= len(raw) - int(not raw[-1]):
             raise ValueError("Invalid source range")
         return raw
@@ -260,6 +276,7 @@ class Session:
         text=False,
         session_id=None,
         passages=False,
+        addresses_only=False,
         expand=None,
         decorate=None,
     ):
@@ -320,12 +337,29 @@ class Session:
             and direction not in ("outline", "related", "flow")
         ):
             raise ValueError("Compact rows require outline, related or flow")
+        if type(addresses_only) is not bool or (
+            addresses_only and (op != "discover" or not compact or passages)
+        ):
+            raise ValueError("Addresses require compact discovery without passages")
         if expand is not None and (
-            op != "inspect" or not compact or expand != "flow" or offset
+            op != "inspect"
+            or not compact
+            or expand not in ("flow", "recover", "connected", "planned", "suggest")
+            or offset
         ):
             raise ValueError("Flow expansion requires a first compact inspection")
         query = digest(
-            (op, question, symbols, refs, direction, text, identifier, compact)
+            (
+                op,
+                question,
+                symbols,
+                refs,
+                direction,
+                text,
+                identifier,
+                compact,
+                addresses_only,
+            )
         )
         if offset and (query, offset) not in self.pages:
             raise ValueError("Continue the same query with its returned next_offset")
@@ -391,8 +425,19 @@ class Session:
                 p.startswith(prefix) for p in self.catalog.references.incomplete
             )
             result["coverage"] = "partial_index" if incomplete else "static_calls_only"
+        # Keep the original source selection stable on the immediate read.
+        # Only the incremental address savings fund suggestions and a later read.
+        response_cap = budget
+        if expand == "suggest" and self.address_page and isinstance(refs, list):
+            previous, savings = self.address_page
+            requested = tuple(r.get("ref") if isinstance(r, dict) else r for r in refs)
+            if requested == previous and self.remaining - savings >= 256:
+                budget = min(budget, self.remaining - savings)
+        self.address_page = None
         self.calls_left -= 1
         available = {}
+        alternatives = ()
+        plan = None
         with self.q.batch_blobs():
             if direction == "guide":
                 if offset:
@@ -415,11 +460,41 @@ class Session:
                             text,
                             focus=compact,
                         )
+                    if (
+                        compact
+                        and not symbols
+                        and not text
+                        and self.catalog
+                        and len(matches) > preferred
+                    ):
+                        primary = [
+                            x for x, k in matches[:preferred] if k == "definition"
+                        ]
+                        plan = self.discovery_pages.get(query)
+                        if plan is None:
+                            plan = global_search.Discovery(primary, terms, question)
+                            self.discovery_pages[query] = plan
+                        if offset:
+                            matches = plan.resume(
+                                self, matches, preferred, offset, limit
+                            )
                     if not offset:
                         limit = min(limit, preferred)
-                    self.q.locate(
-                        *(loc.path for loc, _ in matches[offset : offset + limit])
-                    )
+                        if compact and not symbols and not text:
+                            alternatives = tuple(
+                                loc for loc, kind in matches if kind == "definition"
+                            )
+                    if self.seed_lines is not None:
+                        # Batch tree membership, leaving blob verification lazy.
+                        paths = {loc.path for loc, _ in matches[:32]}
+                        if plan is not None:
+                            _, queue = plan.ranked(self)
+                            paths.update(loc.path for loc in queue)
+                        self.q.locate(*paths)
+                    else:
+                        self.q.locate(
+                            *(loc.path for loc, _ in matches[offset : offset + limit])
+                        )
                     items = ((reason, loc) for loc, reason in matches)
                 else:
                     items = self._items(op, refs, direction, identifier)
@@ -489,7 +564,19 @@ class Session:
                     if loc:
                         available[item["ref"]] = loc
             if expand and len(result["items"]) == len(refs):
-                expand_reads(self, result, refs, budget)
+                expand_reads(self, result, refs, budget, recover=expand != "flow")
+                if expand in ("connected", "planned", "suggest"):
+                    append_connected(
+                        self,
+                        result,
+                        refs,
+                        budget,
+                        planned=expand == "planned",
+                        response_cap=response_cap,
+                        suggestions=available
+                        if expand == "suggest" and self.calls_left
+                        else None,
+                    )
         if decorate is not None:
             # Charge only the context actually returned. Never issue handles
             # or skip continuation rows for previews that did not fit.
@@ -508,8 +595,20 @@ class Session:
                     result["truncated"] = True
                 else:
                     result["next_offset"] = len(result["items"])
+        address_page = None
+        if addresses_only:
+            # Project only after fitting rows and any context. Continuation
+            # offsets and reference capabilities are unchanged.
+            original = result_size(result)
+            del result["columns"][6]
+            for row in result["items"]:
+                del row[6]
+            address_page = (
+                tuple(r[1] for r in result["items"]),
+                original - result_size(result),
+            )
         size = result_size(result)
-        if size > budget:
+        if size > response_cap:
             raise ValueError("No space for response metadata")
         if time.monotonic() >= self.deadline:
             raise ValueError("Time limit reached")
@@ -521,7 +620,11 @@ class Session:
             terms = set().union(*(self.terms.get(r, set()) for r in refs))
         if op == "discover" or direction in ("related", "guide", "flow"):
             for ref in available:
+                if alternatives and ref not in self.terms:
+                    self.alternatives[ref] = alternatives
+                    self.global_candidates[ref] = plan
                 self.terms.setdefault(ref, terms)
+        self.address_page = address_page
         self.locations.update(available)
         if op == "inspect":
             self.reserve_bytes = max(0, self.reserve_bytes - size)

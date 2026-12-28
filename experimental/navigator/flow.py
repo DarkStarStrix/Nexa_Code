@@ -1,13 +1,18 @@
 """Python navigation leads. A spelling match never establishes dispatch."""
 
 import ast
+import re
 from collections import Counter, defaultdict
 from functools import cached_property
+from itertools import chain
 
 from nexa_code.evidence import result_size
 from nexa_code.pairing import local_nodes
 from nexa_code.retrieval import is_test_path
 
+from . import global_search
+from .partners import discover_partners
+from .outcomes import outcomes
 from .references import calls
 from .related import imports
 from .search import QUESTION_FILLER, Location, words
@@ -292,6 +297,126 @@ def _clipped_link(session, origins, clipped, known, tests_only, candidates):
             return
 
 
+def _keyword_link(session, prefix, origin, row, terms, known):
+    """An explicit option can identify a method even when its receiver is a parameter."""
+    _, start, end, text, _ = row
+    if "." not in text or "=" not in text:
+        return
+    options = {
+        name
+        for name in re.findall(r"\b(\w+)\s*=(?!=)", text)
+        if words(name) & (terms - QUESTION_FILLER)
+    }
+    if not options:
+        return
+    src = session._read(origin)
+    for node in calls(src, origin):
+        if not (
+            start <= node.lineno <= node.end_lineno <= end
+            and isinstance(node.func, ast.Attribute)
+        ):
+            continue
+        keys = options.intersection(k.arg for k in node.keywords)
+        if not keys:
+            continue
+        session.check_time()
+        methods = [
+            loc
+            for module, owner in imports(src, origin, used_only=False)
+            if owner
+            for path in session.catalog.modules.get(module, ())
+            if path.startswith(prefix) and not is_test_path(path)
+            for loc in session.catalog.by_path.get(path, ())
+            if loc.name == f"{owner}.{node.func.attr}"
+        ]
+        if len(methods) != 1:
+            continue
+        target = methods[0]
+        if (target.path, target.start, target.end) in known:
+            continue
+        tree = session._read(target).tree
+        if tree:
+            for fn in ast.walk(tree):
+                if (
+                    isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and fn.lineno == target.start
+                ):
+                    if keys.intersection(
+                        a.arg for a in fn.args.args + fn.args.kwonlyargs
+                    ):
+                        return target, node.lineno
+
+
+def _test_example(session, origin, terms, known):
+    """Look for the same numeric example in a sibling test, with a second topic match."""
+    numbers = {t for t in terms if t.isdecimal() and len(t) >= 2}
+    if not numbers:
+        return
+    topic = terms - numbers - QUESTION_FILLER - {"test", "tested", "assert"}
+    for target in session.catalog.match(session.rev, session.scope, numbers, 16):
+        if (
+            target.path != origin.path
+            or (target.path, target.start, target.end) in known
+            or not target.name.split(".")[-1].startswith("test_")
+        ):
+            continue
+        session.check_time()
+        lines = session._lines(target)
+        for n in range(target.start, min(target.start + 64, target.end + 1)):
+            text = lines[n - 1].decode("utf8", "replace")
+            if text.lstrip().startswith("#") or not topic.intersection(words(text)):
+                continue
+            if numbers.intersection(re.findall(r"\b\d+\b", text)):
+                first = max(target.start, min(n - 3, target.end - EXTRA_LINES + 1))
+                return target, first, min(target.end, first + EXTRA_LINES - 1)
+
+
+def _guard_input(session, loc, start, end):
+    """Find an assignment immediately before a read that starts at its guard."""
+    src = session._read(loc)
+    if not src.tree or not src.lines[end].lstrip().startswith(b"if "):
+        return
+    for parent in ast.walk(src.tree):
+        for _, block in ast.iter_fields(parent):
+            if not isinstance(block, list):
+                continue
+            for i, guard in enumerate(block):
+                if not isinstance(guard, ast.If) or guard.lineno != end + 1:
+                    continue
+                names = {x.id for x in ast.walk(guard.test) if isinstance(x, ast.Name)}
+                first = None
+                for stmt in reversed(block[max(0, i - 4) : i]):
+                    if not isinstance(stmt, ast.Assign) or stmt.lineno < start:
+                        break
+                    assigned = {t.id for t in stmt.targets if isinstance(t, ast.Name)}
+                    if names & assigned and isinstance(stmt.value, ast.Call):
+                        first = stmt.lineno
+                    names -= assigned
+                return first
+
+
+def _early_exit(session, loc, start, end, terms, primary):
+    """A guard can reject the very input used again on the successful path."""
+    repeated = (terms - QUESTION_FILLER) & words(primary)
+    if len(repeated) < 2:
+        return False
+    src = session._read(loc)
+    if not src.tree:
+        return False
+    for node in ast.walk(src.tree):
+        if not isinstance(node, ast.If) or not start <= node.lineno <= end:
+            continue
+        effect = node.body[0]
+        if not isinstance(effect, (ast.Return, ast.Raise)) or effect.end_lineno > end:
+            continue
+        if any(
+            isinstance(name, ast.Name) and len(words(name.id) & repeated) >= 2
+            for name in ast.walk(node.test)
+        ):
+            return True
+    return False
+
+
 def _gaps(session, origins, rows):
     """Finish clipped reads in the leading files before exploring other definitions."""
     files = {loc.path for _, loc in origins[:2]}
@@ -341,6 +466,64 @@ def _gaps(session, origins, rows):
         yield seeds[ref], kind, line, via, loc, loc.start, loc.end
 
     yield from _clipped_link(session, origins, clipped, known, tests_only, candidates)
+
+
+def _recovery(session, origins, rows, extra, prefixes):
+    """Spend remaining slots only after all ordinary expansion attempts."""
+    for i, loc, start, end in prefixes:
+        terms = session.terms.get(origins[i][0], set())
+        if _early_exit(session, loc, start, end, terms, rows[i][3]):
+            yield i, "guard", None, "", loc, start, end
+        elif end + 1 == rows[i][1] and (
+            assignment := _guard_input(session, loc, start, end)
+        ):
+            yield i, "guard_input", None, "", loc, assignment, end
+    known = {(loc.path, loc.start, loc.end) for _, loc in origins}
+    known.update((x["path"], *x["span"]) for x in extra["items"])
+    prefix = session.scope + "/" if session.scope else ""
+    example = None
+    for (ref, origin), row in zip(origins[:3], rows):
+        if not origin.path.endswith(".py"):
+            continue
+        session.check_time()
+        terms = session.terms.get(ref, set())
+        if is_test_path(origin.path):
+            if example:
+                continue
+            example = _test_example(session, origin, terms, known)
+            if example:
+                loc, start, end = example
+                known.add((loc.path, loc.start, loc.end))
+                yield row[0], "test_example", None, "", loc, start, end
+        else:
+            link = _keyword_link(session, prefix, origin, row, terms, known)
+            if link:
+                loc, line = link
+                known.add((loc.path, loc.start, loc.end))
+                yield row[0], "method_name", line, "", loc, loc.start, loc.end
+
+    # A success return at the edge can conceal a neighboring error return.
+    for item in tuple(extra["items"]):
+        tail = item["text"].rsplit("\n", 1)[-1].lstrip()
+        if item["match"] != "continuation" or not tail.startswith("return "):
+            continue
+        i, start = item["input"], item["end"] + 1
+        loc = origins[i][1]
+        if start >= loc.end:
+            continue
+        lines = session._lines(loc)
+        if not lines[start - 1].lstrip().startswith(b"except "):
+            continue
+        tree = session._read(loc).tree
+        if tree:
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ExceptHandler) and node.lineno == start:
+                    effect = node.body[0]
+                    if isinstance(
+                        effect, (ast.Return, ast.Raise)
+                    ) and effect.end_lineno <= min(loc.end, start + EXTRA_LINES - 1):
+                        yield i, "exception", None, "", loc, start, effect.end_lineno
+                    break
 
 
 EXTRA_LINES = 12
@@ -421,7 +604,7 @@ def _supports_gap(kind, excerpt, terms, primary, starts_definition):
     return len(matched) >= 2 or (starts_definition and bool(matched))
 
 
-def expand_reads(session, result, refs, budget):
+def expand_reads(session, result, refs, budget, *, recover=False):
     """Only append supplemental source. Never evict an explicit inspection."""
     if budget - result_size(result) < 512 or session.catalog is None:
         return
@@ -434,7 +617,17 @@ def expand_reads(session, result, refs, budget):
         return
     extra = dict(coverage="lexical_candidates_only", items=[], truncated=False)
     result["expansion"] = extra
-    for i, kind, line, via, loc, start, end in _gaps(session, origins, result["items"]):
+    prefixes = []
+    regular = _gaps(session, origins, result["items"])
+    recovery = _recovery(session, origins, result["items"], extra, prefixes)
+    for i, kind, line, via, loc, start, end in chain(
+        regular,
+        recovery,
+        discover_partners(session, origins, result["items"], extra),
+        global_search.windows(
+            session, origins, result["items"], extra, recover=recover
+        ),
+    ):
         session.check_time()
         requested = (start, end)
         lines = session._lines(loc)
@@ -447,6 +640,8 @@ def expand_reads(session, result, refs, budget):
             result["items"][i][3],
             start == loc.start,
         ):
+            if kind == "prefix":
+                prefixes.append((i, loc, start, end))
             extra["truncated"] = True
             continue
         if requested != (start, end):
@@ -470,6 +665,8 @@ def expand_reads(session, result, refs, budget):
         if len(extra["items"]) == 4 or budget - result_size(result) < 256:
             extra["truncated"] = True
             break
+    if recover and origins and budget - result_size(result) >= 256:
+        _append_outcomes(session, origins, result, budget)
     # Preserve input order for admitted gaps and rank order for links.
     extra["items"].sort(
         key=lambda row: row["input"]
@@ -478,3 +675,41 @@ def expand_reads(session, result, refs, budget):
     )
     if not extra["items"] and not extra["truncated"]:
         del result["expansion"]
+
+
+def _append_outcomes(session, origins, result, budget):
+    discovery = session.global_candidates.get(origins[0][0])
+    if not discovery or not discovery.seeks_tests:
+        return
+    extra = result["expansion"]
+    if not any(row["match"].startswith("global_") for row in extra["items"]):
+        return
+    covered = [(origins[i][1].path, a, b) for i, a, b, *_ in result["items"]]
+    covered.extend((x["path"], x["start"], x["end"]) for x in extra["items"])
+    added = 0
+    for i, (loc, a, b) in outcomes(session, tuple(extra["items"]), discovery.terms):
+        session.check_time()
+        if not loc.start <= a <= b <= loc.end or b - a >= EXTRA_LINES:
+            continue
+        if any(path == loc.path and a <= hi and lo <= b for path, lo, hi in covered):
+            continue
+        row = dict(
+            input=i,
+            match="linked_test" if is_test_path(loc.path) else "linked_implementation",
+            path=loc.path,
+            name=loc.name,
+            span=[loc.start, loc.end],
+            start=a,
+            end=b,
+            **session._excerpt(session._lines(loc), a, b),
+        )
+        extra["items"].append(row)
+        if result_size(result) > budget:
+            extra["items"].pop()
+            extra["truncated"] = True
+            continue
+        covered.append((loc.path, a, b))
+        added += 1
+        if added == 2 or budget - result_size(result) < 256:
+            extra["truncated"] = True
+            break
