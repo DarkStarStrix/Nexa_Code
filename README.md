@@ -21,9 +21,11 @@ Nexa_Code helps developers and coding agents trace a change from its entry point
 
 **Use it before an edit** to find the implementation, its callers and the contract a change must preserve. **Use it during review** to show which lines support a decision and which behavior still needs a test.
 
-**[Download the dev7 MCP server](https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.1.dev7)** · [Install and verify](docs/dev7/README.md) · [Local results](docs/dev7/README.md#results)
+**[Download dev18 with optional HALO analysis](https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.1.dev18)** · [Install and compare](docs/dev18/README.md) · [Benchmark suite](benchmarks/README.md) · [dev7 fallback](docs/dev7/README.md)
 
-The six-tool server runs locally over stdio. It is a pre-release. The stable release remains 0.6.0.
+Dev18 can return source on the first call and let the agent request specific missing evidence. At 16 KiB, replaying recorded follow-ups recovered all required lines for **55/60** questions versus **24/60** with fixed dev7 inspection. The first dev18 read alone covered **31/60**. The workflows had different amounts of agent guidance.
+
+This is a prerelease. At 8 KiB three dev7 hits were lost. Direct citation precision fell short of 85% in the latest independent study. Stable remains 0.6.0.
 
 [**From 0.5 to dev7 — the developer workflow**](docs/developer-workflow.md) follows a real checkpoint recovery question through code, design decisions and run records. It also covers debugging configuration, adding adapters, reviewing refactors and checking rollouts.
 
