@@ -2,6 +2,10 @@
 
 The [dev7 six-tool server](../docs/dev7/README.md) runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
 
+## Checked decisions
+
+[Turn opened source into a checked answer](CHECKED_DECISIONS.md) with one evidence record per requested outcome. This opt-in client leaves the installed server unchanged.
+
 ## Opt-in connected evidence
 
 The [developer guide](../docs/developer-workflow.md) traces the changes from the 0.5 reader to the 0.6.1.dev7 preview, including a worked recovery example and measured limitations.
