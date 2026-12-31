@@ -114,7 +114,18 @@ def _pack(meta, lines, budget):
     return value[:-1] + ',"left":"%05d"}' % left, refs
 
 
-def prepare(question, rows, *, repo, root, sha, scope="", git="git", max_bytes=16384):
+def prepare(
+    question,
+    rows,
+    *,
+    repo,
+    root,
+    sha,
+    scope="",
+    git="git",
+    max_bytes=16384,
+    opened_only=False,
+):
     """Consume verified opened rows from one investigation, never menu previews.
 
     The byte limit covers the complete UTF-8 evidence payload. Caller retains
@@ -143,7 +154,7 @@ def prepare(question, rows, *, repo, root, sha, scope="", git="git", max_bytes=1
         raise ValueError("Opened evidence exceeds decision budget")
     added = []
     state = "not_requested"
-    if needs_contract(question):
+    if not opened_only and needs_contract(question):
         leads = lookup(
             question, git=git, root=root, sha=sha, scope=scope, visible=lines, limit=1
         )
@@ -157,7 +168,7 @@ def prepare(question, rows, *, repo, root, sha, scope="", git="git", max_bytes=1
                 lines, packet = trial, packed
                 added.append(row[:3])
     continuation = "not_requested"
-    if re.search(
+    if not opened_only and re.search(
         r"\b(trace|follow|through|flow|downstream|propagates?|end.to.end)\b",
         question,
         re.I,

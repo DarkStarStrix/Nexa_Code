@@ -1,18 +1,14 @@
 # Nexa_Code Interactive
 
-The [dev7 six-tool server](../docs/dev7/README.md) runs alongside the 0.5.7 `read_evidence` reader. Start with the [setup guide](../README.md#quick-start), [agent workflow](../AGENTS.md) and [comparison](../docs/interactive-0.6.md). See [revision decisions](ITERATIONS.md) and [measurement records](results/).
+Run `experimental/serve` for the [stable 0.6.1 server](../docs/0.6.1.md). It exposes seven MCP tools and can run alongside the separate 0.5.7 reader. See the [quick start](../README.md#quick-start), [agent workflow](../AGENTS.md) and [historical measurements](results/).
 
 ## Checked decisions
 
-[Turn opened source into a checked answer](CHECKED_DECISIONS.md) with one evidence record per requested outcome. This opt-in client leaves the installed server unchanged.
+[Check one outcome at a time](CHECKED_DECISIONS.md) using only opened lines from the pinned session. The standalone Python client can optionally request additional Git evidence.
 
-## Opt-in connected evidence
+## Connected evidence
 
-The [developer guide](../docs/developer-workflow.md) traces the changes from the 0.5 reader to the 0.6.1.dev7 preview, including a worked recovery example and measured limitations.
-
-The separate [local engineering context server](CONTEXT.md) adds Recall, Evidence and an optional selected-call Connect mode. It uses a private prepared collection of committed documents and receipts.
-
-For decisions spanning a Python caller, a value selection and an effect, see the [connect.v1 experiment](CONNECT.md). The tool is disabled by default. The installed reader, navigation defaults and commit hooks are unchanged.
+The [developer workflow](../docs/developer-workflow.md) shows how to trace a recovery decision. Use [Connect](CONNECT.md) for a selected call and [local context](CONTEXT.md) for approved documents and receipts. The lower-level navigation launcher remains available for compatibility.
 
 ## Prepare active worktrees
 

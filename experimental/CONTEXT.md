@@ -1,6 +1,6 @@
 # Local engineering context
 
-Experimental opt-in stdio server for one selected code relationship and a small set of source-backed leads. The default navigator and installed services stay separate. There is no hosted client or automatic capture.
+The [stable server](../docs/0.6.1.md) uses a private collection for approved documents and recorded outcomes. There is no hosted client or automatic capture.
 
 [How Markdown and Supermemory fit together](../docs/developer-workflow.md#how-markdown-and-supermemory-fit-together) walks through a recovery decision and shows how to diagnose a missing rule.
 
@@ -16,8 +16,7 @@ sha=$(git -C "$workspace" rev-parse HEAD)
 experimental/run -m experimental.navigator.context_index \
   --root "$root" --workspace "$workspace" --repo "$repo" --sha "$sha" \
   docs/recovery.md results/preflight.json
-experimental/run -m experimental.navigator.context \
-  --root "$root" --route-intent
+experimental/serve --root "$root"
 ~~~
 
 The last command launches the server. Optionally add --prime "$repo" "$workspace" to restore an existing catalog at startup. Priming restores an existing prepared projection and fails if unavailable. Switching to an unprimed code revision retains the existing navigator's discovery behavior. Stop this instance and return to the default launcher to roll back.
@@ -119,7 +118,7 @@ Primed initialization took 182.24 ms separately. An earlier unprimed run exceede
 
 ## Route an engineering question on the first page
 
-Start the experimental context server with `--route-intent`. This leaves the installed navigator unchanged. For a new discovery with at least 2,048 available request bytes, the router recognizes explicit documentation, design, policy and rationale cues, or recorded outcomes such as receipts and preflight. It attaches a `context` object to the first reply. Subsequent calls reuse the session normally. An ordinary symbol query does not trigger a documentation search.
+The stable `experimental/serve` launcher enables `--route-intent` automatically. For a new discovery with at least 2,048 available request bytes, the router recognizes explicit documentation, design, policy and rationale cues, or recorded outcomes such as receipts and preflight. It attaches a `context` object to the first reply. Subsequent calls reuse the session normally. An ordinary symbol query does not trigger a documentation search.
 
 For example, ask “Under the rolling recovery ADR, when may select fall back to an earlier checkpoint, and how is the rollback distance calculated?” Start with compact discovery, a 3,700 byte first-page budget and 2,560 bytes reserved for inspection. The router allocates up to 45% of the first page (at most 2,048 bytes) for context before code discovery. It can use any remaining space after packing code. The combined reply consumes one call and is charged once. Inspect the implementation and cite the contract separately. If the returned passage covers a different rule, use a targeted recall request. Verify scope, commit and historical status before relying on the result.
 

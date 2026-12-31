@@ -1,6 +1,28 @@
 # Checked engineering decisions
 
-Use this opt-in Python client when one engineering question needs a source-backed answer. The caller chooses the model. The client runs locally and leaves the MCP endpoints, index and installation unchanged.
+The [0.6.1 server](../docs/0.6.1.md) exposes `check_decision` over MCP. You can also use the Python client directly. Neither makes model calls.
+
+## Check an answer over MCP
+
+1. Start with `discover(read="seed", context=[])` or open candidates with `inspect`. Include the question, registered repository and workspace on initial discovery. An ordinary preview, a document hit or a suggested location cannot authorize a code citation.
+2. Call `check_decision` with only the returned `session`. The reply maps each visible range to a letter, path and inclusive line numbers. It returns a packet ID and drafting instructions without repeating the source.
+3. Submit the same session and packet with a JSON **string** in `draft`. Give each requested outcome its own name. Each answer contains limiting lines, public proof and one sentence. Put decisive limits in the proof too. Use `null` for a missing result.
+
+For example, suppose the label map includes `["A","app.py",1,2]` and line 2 reads `return value`. The MCP arguments could look like this.
+
+```json
+{
+  "session": "<session from discovery>",
+  "packet": "<packet from check_decision>",
+  "draft": "{\"outcomes\":{\"return value\":[[],[\"A2\"],\"The function returns its input.\"],\"caller behavior\":null}}"
+}
+```
+
+Review `decision.citations`, `audit.checks` and `audit.gaps`. If the opened lines already answer a gap, resend the same draft and packet with a JSON string in `correction` following the returned `repair` instructions. Only unresolved slots can change. If you need more code, read it first and request a new packet. New source invalidates old packets.
+
+The checker uses only the session's opened lines. It does not search Git for more evidence. The labeled packet has its own 16 KiB limit, including the question and labels. Narrow the investigation if it does not fit. Each draft or correction is limited to 8,192 UTF-8 bytes. The checker cannot detect every missing outcome or prove arbitrary claims.
+
+## Python client
 
 Start with a question, the repository and commit, and the source lines you actually opened. Keep the condition, the implementation it selects and the effect together. For each requested outcome the model supplies limiting lines, direct citations and one sentence, or an explicit gap. A separate validator checks source visibility, malformed references and selected contradictions. Human or model review still has to decide whether the evidence proves the answer.
 

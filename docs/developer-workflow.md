@@ -1,10 +1,14 @@
-# Nexa_Code from 0.5 to 0.6.1.dev7
+# Engineering with Nexa_Code 0.6.1
 
-[Quick start](../README.md#quick-start) · [Six-tool setup](../experimental/CONTEXT.md#prepare-locally) · [Agent instructions](../AGENTS.md) · [Pilot methodology](interactive-0.6.md)
+[Quick start](../README.md#quick-start) · [Server setup](0.6.1.md) · [Checked decisions](../experimental/CHECKED_DECISIONS.md) · [Agent instructions](../AGENTS.md) · [Pilot methodology](interactive-0.6.md)
 
 A developer asks whether a training job can safely resume after its latest checkpoint is damaged. Finding a function called `select` is a start. The expensive part is establishing which selector runs, what it checks, when fallback is allowed and whether anyone has tested that behavior on the relevant backend.
 
 Nexa_Code keeps the investigation on one Git revision. The developer supplies the decision and constraints. The agent chooses what to read next, checks the connections and reports what remains uncertain. The same workflow works for debugging, implementing a feature and reviewing a pull request.
+
+## Close the investigation
+
+Use directed reads for the first source and follow up only on missing links. When the decision matters, request a label map with `check_decision`. Separate “the selector chooses an older copy” from “the trainer can restore that copy.” Cite the implementation and the call that reaches it. Leave restoration open if you only saw selection. A test assertion describes an expectation. Report its execution separately.
 
 ## Where the time goes
 
@@ -32,6 +36,8 @@ The practical saving comes from carrying file references, scope and commit ident
 | [dev5](../AGENTS.md#trace-an-effect-or-a-failure-path) | A nearby definition could leave the effect of a guard unclear. | Follow Python flow leads, then inspect the effect and its assertions. |
 | [dev6](../experimental/README.md#prepare-active-worktrees) | Switching branches could delay discovery. | Prepare distinct worktree revisions serially and reuse the two most recent catalogs. |
 | [dev7](dev7/README.md) | Opening a cold code catalog left too little time for documentation. | Overlap both reads while preserving the deadline and source budget. |
+| [dev18](dev18/README.md) | Fixed preview windows missed downstream behavior. | Start with source and request the specific missing effect or test. |
+| [0.6.1](0.6.1.md) | A plausible answer could cite unopened lines. | Bind each outcome to inspected source and flag gaps before answering. |
 
 ### Why we stopped asking the ranker to decide everything
 
