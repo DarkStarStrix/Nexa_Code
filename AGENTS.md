@@ -17,14 +17,18 @@ For evaluations, keep the original task fixed. Compare broad, workflow-specific 
 - Supply the registered `repo` and absolute active `workspace`. Compare the returned SHA with the intended revision. An explicit full `sha` pins a historical revision. Inspect uncommitted changes locally.
 - If the interactive tools are absent, use the reader and direct inspection. If the snapshot is missing, check the index for that commit. Never substitute a different branch silently.
 
+## Check consequential decisions on 0.6.1
+
+Start with `discover` using `read="seed"` and `context=[]` for code. The server defaults to 16 KiB. Ask for missing evidence in the same session. For a consequential answer, call `check_decision` with the session alone, then submit a [draft against its packet](experimental/CHECKED_DECISIONS.md). Keep necessary bindings and exceptions. Report gaps and independently assess whether the cited statements support the conclusion. The checker validates references and selected contradictions. It does not run tests.
+
 ## Spend the budget on source
 
-1. Start with `compact=true`, `limit=8`, `budget=2800`, `reserve_bytes=2560` and `max_bytes=8192`. The default session allows four calls. Reserve at least one for inspection.
+1. For a smaller candidate-first investigation, start with `compact=true`, `limit=8`, `budget=2800`, `reserve_bytes=2560` and `max_bytes=8192`. The default session allows four calls. Reserve at least one for inspection.
 2. Reuse the returned `session` and exact handles. If the caller and implementation are clear, use `inspect` immediately. Otherwise use `follow` with `direction="guide"` for alternatives, `outline` for definitions and imports, or `related` for missing files.
 3. Keep the path and reference mapping. Compact inspect rows point back to the zero-based input position. Narrow large reads to inclusive ranges. Check omitted indices and truncation before using a partial result.
 4. Use a new discovery pinned to the same SHA when changing scope. If the source remains unclear, inspect the specific files directly and continue. Keep retrieval proportional to the decision.
 
-## When the experimental context tools are available
+## When the context tools are available
 
 Check the advertised schema before using [adaptive discovery](experimental/CONTEXT.md#route-an-engineering-question-on-the-first-page). Choose only what the decision requires. Use `context=[]` for code alone, `["recall"]` for a documented contract, `["evidence"]` for a recorded result, or both when needed. Omit the field for automatic routing. Use `connect` at an inspected call line for an unresolved binding. Combine only the missing facts in decision mode. Stop once the evidence supports the change. Flag contradictions and missing verification.
 

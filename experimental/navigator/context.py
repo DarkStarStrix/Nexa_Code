@@ -618,7 +618,7 @@ class ContextNavigator(Navigator):
         return reply
 
 
-if __name__ == "__main__":
+def main(server_type=ContextNavigator):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True)
     parser.add_argument("--prime", nargs=2, metavar=("REPO", "WORKSPACE"))
@@ -632,7 +632,11 @@ if __name__ == "__main__":
             parser.error("Local memory requires both port and key file")
         with open(options.memory_key_file, encoding="ascii") as src:
             memory = intent.LocalMemory(options.memory_port, src.read(4096).strip())
-    server = ContextNavigator(options.root, route=options.route_intent, memory=memory)
+    server = server_type(options.root, route=options.route_intent, memory=memory)
     if options.prime:
         server.prime(*options.prime)
     server.serve_stdio()
+
+
+if __name__ == "__main__":
+    main()
