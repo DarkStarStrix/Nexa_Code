@@ -92,6 +92,41 @@ class Windows(unittest.TestCase):
                 dict(session=sid, refs=[dict(ref=a[-1], start=a[1], end=a[2] + 1)]),
             )
 
+    def test_grouped_files_keep_disjoint_windows_and_delivery_order(self):
+        from experimental.navigator.managed_read import source_range
+
+        # Interleave the ranked windows while reading the real pinned blobs.
+        a, b, c = [f"pkg/job_{i}.py" for i in range(3)]
+        ranked = [(a, 1, 4), (b, 2, 7), (a, 10, 17), (c, 3, 14), (b, 9, 16)]
+        expected = []
+
+        def discover(s, *args, **kwargs):
+            expected.extend(source_range(s, *coords) for coords in ranked)
+            return dict(items=expected)
+
+        with patch("experimental.navigator.managed_read.directed.discover", discover):
+            page = self.seed(initial_files=1)
+        self.assertEqual(page["items"], [expected[0], expected[2]])
+        self.assertNotIn("dirty", str(page))
+        sid = page["session"]
+        session = self.server.sessions[sid]
+        self.assertEqual(session.read_spans, [ranked[0], ranked[2]])
+        leads = page["deferred"]
+        self.assertEqual([r[0] for r in leads], [b, c, b])
+        chosen = [leads[2][-1], leads[0][-1]]
+        batch = self.server.call(
+            "inspect", dict(session=sid, refs=chosen, compact=True)
+        )
+        self.assertFalse(batch["omitted"])
+        self.assertEqual(session.read_spans, [ranked[i] for i in [0, 2, 4, 1]])
+        self.assertEqual(session.opened_rows, [expected[i] for i in [0, 2, 4, 1]])
+        proposal = [[b, 9, 16], [c, 3, 14], [a, 5, 9]]
+        check = self.server.call(
+            "check_decision", dict(session=sid, citations=proposal)
+        )
+        self.assertEqual(check["citations"], [[b, 9, 16]])
+        self.assertCountEqual(check["missing"], proposal[1:])
+
     def test_final_collection_after_poll_cannot_offer_unreadable_windows(self):
         expected = self.seed()["items"]
         pending = Future()
@@ -127,6 +162,9 @@ class Windows(unittest.TestCase):
             dict(initial_windows=True),
             dict(initial_windows=0),
             dict(initial_windows=17),
+            dict(initial_files=0),
+            dict(initial_files=1, initial_windows=1),
+            dict(initial_files=1, path="pkg/job_1.py"),
             dict(initial_windows=1, path="pkg/job_1.py"),
             dict(initial_windows=1, symbols=["foo"]),
         ):

@@ -143,9 +143,19 @@ def add_rows(s, out, rows, room):
         out["items"].append(row)
 
 
-def _offer_windows(s, trial, out, count):
+def _offer_windows(s, trial, out, args):
     """Defer whole source windows only if one compact inspection can reopen all."""
-    tail = out["items"][count:]
+    items = out["items"]
+    if "initial_files" in args:
+        # Keep the original ranking within each partition. Never merge
+        # disjoint spans or use a basename as a source identity.
+        paths = list(dict.fromkeys(row[0] for row in items))
+        selected = set(paths[: args["initial_files"]])
+        shown = [row for row in items if row[0] in selected]
+        tail = [row for row in items if row[0] not in selected]
+    else:
+        count = args["initial_windows"]
+        shown, tail = items[:count], items[count:]
     if not 1 <= len(tail) <= 16 or s.calls_left < 2:
         return
     locations = {}
@@ -169,7 +179,7 @@ def _offer_windows(s, trial, out, count):
         deferred.append([path, start, end, name, ref])
     head = dict(
         out,
-        items=out["items"][:count],
+        items=shown,
         deferred=deferred,
         state="partial",
         gaps=[*out["gaps"], "deferred_source"],
@@ -379,8 +389,8 @@ def _answer(s, sid, args, server, *, initial):
     out["gaps"] = list(dict.fromkeys(out["gaps"]))
     if out["gaps"]:
         out["state"] = "partial"
-    if initial and "initial_windows" in args:
-        _offer_windows(s, trial, out, args["initial_windows"])
+    if initial and ("initial_windows" in args or "initial_files" in args):
+        _offer_windows(s, trial, out, args)
     s.catalog.validate(s.rev)
     s.check_time()
     return out

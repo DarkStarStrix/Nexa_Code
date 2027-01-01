@@ -102,6 +102,12 @@ FIELDS = dict(
         maximum=16,
         description="Preferred number of full source windows for initial discovery. Remaining [path, start, end, name, ref] rows are leads. Open several with compact inspect in one call.",
     ),
+    initial_files=dict(
+        type="integer",
+        minimum=1,
+        maximum=16,
+        description="Show every selected window in the first N distinct files. Use instead of initial_windows. Group deferred leads by exact path and open the needed refs together with compact inspect.",
+    ),
     session=SESSION,
     resume=SESSION,
     collect=dict(
@@ -217,8 +223,9 @@ def validate_read(args):
         raise ValueError("Use required_outcomes on the first call")
     if "shared_bytes_left" in args and "session" not in args:
         raise ValueError("Use max_bytes on the first call")
-    if "initial_windows" in args and keys & {"path", "symbols", "relation"}:
-        raise ValueError("Use initial_windows only for unanchored discovery")
+    previews = keys & {"initial_windows", "initial_files"}
+    if previews and (len(previews) > 1 or keys & {"path", "symbols", "relation"}):
+        raise ValueError("Choose one preview option only for unanchored discovery")
     if "offset" in args and (
         "session" not in args or not ("at" in args or len(args.get("symbols", [])) == 1)
     ):
@@ -557,7 +564,7 @@ class ManagedServer(InteractiveServer):
         trial.remaining -= polls * poll_cost
         # A cold discovery must remain readable even if the caller uses every
         # allowed poll. Only the live session charges actual calls at collection.
-        if "initial_windows" in args:
+        if "initial_windows" in args or "initial_files" in args:
             trial.calls_left -= polls
 
         def resume():

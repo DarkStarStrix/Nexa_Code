@@ -63,11 +63,16 @@ with a checkpoint loader, an agent could send the following arguments to `invest
 
 ### Spend less context when the alternatives are easy to distinguish
 
-Use the full first read for questions that depend on several implementations.
-For a narrower question with an unknown location, you can include
-`"initial_windows": 2` on the first `investigate` request. This preference
-accepts 1–16 and cannot be combined with a path, symbols or a relation.
-It leaves ranking unchanged. If you already know the path, read it directly.
+Use the full first read when ownership is unclear or several implementations
+interact. For a question likely to have one owner, try `"initial_files": 1` on
+the first `investigate` request. This keeps all selected windows from the first
+distinct path, including later windows on that path. It does not read the
+whole file or fill gaps between windows. If the leading file is a test,
+open the implementation before drawing conclusions about runtime behavior.
+
+Alternatively, use `"initial_windows": 2` to take the first two ranked windows
+across paths. Both options accept 1–16. Use only one, without a path, symbols
+or a relation. Neither changes ranking. If the path is known, read it directly.
 
 When the first read is shortened, `state` is `partial`, `gaps` includes
 `deferred_source`, and `deferred` lists `[path, first, last, name, ref]`.
@@ -79,6 +84,9 @@ the decision and send them together in the next call to `inspect`.
 ```
 
 The first column of each compact row indexes the refs in this request.
+Match the full path when picking the windows for a file. Preserve the input
+order to map compact rows back to paths. Each new `at` index follows the order
+source arrived, regardless of the earlier lead order.
 The server keeps the full response if deferring would save no bytes or if a
 single immediate compact read of every deferred ref could exceed the remaining
 calls or bytes. Later requests spend that allowance. Opening everything adds
