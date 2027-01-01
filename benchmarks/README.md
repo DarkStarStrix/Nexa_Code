@@ -268,3 +268,74 @@ A 60-question study cannot establish a 99.9% reliability rate.
 | Median calls to sufficient evidence | ≤4 |
 | Savings per supported decision against Git | ≥25% returned bytes and ≥15% elapsed time at equal or better quality |
 | Confident errors, false premises accepted and integrity failures | Zero |
+
+### Check the independent study against request logs
+
+Freeze the study plan outside every searchable repository before launching attempts.
+Keep its digest independently. Use the same model, generation limits, deadline and
+call limits for each method. Match the three build identities and repository commits
+against the freeze. Seal the questions separately from keys and blind assignments.
+
+After grading, join the reviews to the submitted answer digests. Run this command
+on the local warm series from one monotonic clock.
+
+```sh
+experimental/run -m benchmarks.audit.trial_receipts "$profile" "$plan" "$events" "$grades"
+```
+
+The [synthetic fixture](audit/test_trial_receipts.py) shows the JSON format.
+Include every attempt and every request, including errors, fallback and retries.
+Record dispatch and submission in nanoseconds. Number requests from one. Use null
+for the first relevant or sufficient source when never reached. A supported answer
+requires at least one direct citation. The adapter checks 16 KiB, repository pins,
+matched methods, serial timing, answer identities and evidence order. Review every
+ID in `lost_decisions` even if the aggregate score improves.
+
+A successful exit only establishes that the supplied receipts are consistent with
+the numerical thresholds. Separately check the independent seals, blind assignments,
+transcripts, citation text and scope, internal reads, outcome grades and control logs.
+Keep original failures in the denominator. Cold measurements belong in a separate series.
+
+### Measure reliability separately
+
+```sh
+experimental/run -m benchmarks.audit.reliability "$profile" "$candidate_fingerprint"
+# Retain the results.gz SHA-256 with the other receipts, separately from the folder.
+experimental/run -m benchmarks.audit.review_reliability "$profile" "$receipt_folder" "$results_sha256"
+```
+
+The first command sends 300 development questions serially to the prepared candidate
+through stdio. It allows 16 KiB per session, with a 100 ms pause between sessions.
+It chooses the first visible Python definition or the first Python row and rotates
+through callers, callees and tests. If room remains, it obtains citation coordinates
+and submits an explicitly unknown outcome. It checks pinned source, duplicate lines,
+budgets and gaps. The second command reopens saved source against Git and applies
+the development keys offline. Response digests cover stored payloads with session
+and packet handles removed. The measured byte charge includes these handles.
+
+#### Frozen ff550df development results
+
+| Operation | Attempts | Failed requests | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| First source | 300 | 0 | 81.77 | 124.64 |
+| Callers | 102 | 0 | 82.06 | 168.50 |
+| Callees | 99 | 0 | 79.79 | 115.60 |
+| Tests | 99 | 0 | 67.81 | 324.21 |
+| Decision coordinates | 292 | 0 | 1.88 | 3.95 |
+| Explicitly missing outcome | 288 | 0 | 1.47 | 2.90 |
+
+All 1,180 requests completed. The 600 source requests had p95 of 80.84 ms and p99
+of 132.08 ms. The slowest test lookup took 324.21 ms and returned unresolved leads.
+With 99 observations the nearest-rank p99 for tests is the maximum.
+
+Of 300 fixed follow-ups, 86 reported a static link and 79 added source. In the
+other 214, 22 hit the work limit, 81 more had unresolved bindings, and 111 reported
+no static link without either flag. A valid response can still leave a question open.
+Exact coverage rose from 1,010 to 1,014 of 1,211 reference lines. Complete cases
+rose from 228 to 230. Previously reviewed targeted inspections reached 239 on the
+same development set. Avoid automatically following the first visible definition.
+Choose the missing fact and the specific anchor before spending the next call.
+
+This series uses prepared, code-only sessions and fixed navigation. It excludes model
+reasoning, cold recovery, document retrieval, review of changes and production traffic.
+It cannot establish 99.9% reliability or independent decision quality. Keep release on hold.
