@@ -21,7 +21,15 @@ def main():
         "--home", type=Path, default=Path.home() / ".local/share/nexa-code/managed/v1"
     )
     sub = parser.add_subparsers(dest="action", required=True)
-    sub.add_parser("serve")
+    serve = sub.add_parser("serve")
+    serve.add_argument(
+        "--additional-registry",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Serve a second local registry under its own repository policy",
+    )
     for name in ("health", "refresh"):
         p = sub.add_parser(name)
         for arg in ("repo", "workspace", "sha", "ref"):
@@ -31,6 +39,8 @@ def main():
                 "--manifest", type=Path, help="Explicit collection for this commit"
             )
     opt = parser.parse_args()
+    if opt.action == "serve" and len(opt.additional_registry) > 1:
+        serve.error("Only one additional registry is supported")
     os.umask(0o077)
     home = configure(opt.home, create=opt.action != "health")
     registry = (
@@ -41,7 +51,14 @@ def main():
     check_path(registry)
     cfg = load_config(registry)
     if opt.action == "serve":
-        server = ManagedServer(home / "context", cfg, route=True, registry=registry)
+        if not opt.additional_registry:
+            server = ManagedServer(home / "context", cfg, route=True, registry=registry)
+        else:
+            from .navigator.registry_router import RegistryRouter
+
+            server = RegistryRouter(
+                home / "context", registry, cfg, opt.additional_registry[0]
+            )
         try:
             server.serve_stdio()
         finally:

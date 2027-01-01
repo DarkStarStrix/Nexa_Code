@@ -486,6 +486,17 @@ def _answer(s, sid, args, server, *, initial):
         # Even without deferred files, preserve room for a targeted read.
         room = cap - 1024 if s.calls_left > 1 else cap
         _add_declarations(s, out, min(room, s.remaining - reserve))
+    # A miss can mean an incomplete module prefix. Never spend a source
+    # window on a suggestion or silently resolve a different owner.
+    for name, match in out.get("symbols", {}).items():
+        if match["status"] == "absent" and "." in name:
+            match["hint"] = (
+                "Try the full dotted path from the repository root, including any "
+                "src directory, or search the bare name and verify its owner."
+            )
+            if result_size(out) > cap:
+                del match["hint"]
+            break
     s.catalog.validate(s.rev)
     s.check_time()
     return out

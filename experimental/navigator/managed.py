@@ -21,7 +21,7 @@ from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.2.dev3"
+VERSION = "0.6.2.dev4"
 
 
 def _managed_tool(tool):
@@ -176,7 +176,9 @@ def tool(name, description, fields, required):
 TOOLS = [
     tool(
         "investigate",
-        "Start with workspace and question. Optional required_outcomes name the facts to check. "
+        "Start here for one decision. Pass workspace, question and context=[]. For focused discovery "
+        "use initial_files=1 and, for Python, declarations='python'. Omit initial_files if ownership is unclear. "
+        "Optional required_outcomes name the facts to check. "
         "Use one path with start/end or literal, or exact symbols. Follow a selected definition with session, "
         "question, at and relation. Use resume alone to collect a pending result. May prepare local indexes. "
         "Pass selected suggestions as compact inspect refs. Only opened source can support a claim. Inspect test assertions before concluding.",
@@ -385,10 +387,14 @@ class ManagedServer(InteractiveServer):
             info = reply["result"]
             info["serverInfo"]["version"] = VERSION
             info["instructions"] = (
-                "Use investigate for a question in the registered workspace. Name required_outcomes, "
-                "keep the commit fixed and use at for the selected implementation. Collect partial reads with resume. "
-                "Check uncertain claims using check_decision. A valid citation alone does not verify a claim. "
-                "Use review_change for committed comparisons. " + info["instructions"]
+                "Start with investigate(workspace, question, context=[]). Verify the repo and SHA. "
+                "For one likely owner use initial_files=1, plus declarations='python' for Python discovery. "
+                "Choose the missing fact before each read. Inspect selected deferred refs together or "
+                "continue with session, question and up to four ranges. Use resume only if returned. "
+                "Check entry conditions, overrides, actual effects and failure paths. Cite only opened lines "
+                "that prove a requested fact or binding. check_decision checks references, not truth. "
+                "Use recall for intent, evidence for recorded outcomes and review_change for committed diffs. "
+                "State remaining gaps. Inspect dirty edits separately."
             )
         return reply
 

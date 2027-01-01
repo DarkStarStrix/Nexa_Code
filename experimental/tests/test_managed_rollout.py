@@ -152,8 +152,11 @@ class Rollout(unittest.TestCase):
                     clientInfo=dict(name="rollout", version="1"),
                 )
                 self.assertEqual(
-                    info["serverInfo"]["version"], "0.6.2.dev3" if managed else "0.6.1"
+                    info["serverInfo"]["version"], "0.6.2.dev4" if managed else "0.6.1"
                 )
+                if managed:
+                    self.assertIn("initial_files=1", info["instructions"])
+                    self.assertIn("only if returned", info["instructions"])
                 child.stdin.write(
                     '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
                 )
