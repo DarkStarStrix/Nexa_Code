@@ -80,6 +80,46 @@ def panel():
 
 
 class TrialTest(unittest.TestCase):
+    def test_paired_citations_include_errors_and_preserve_the_full_score(self):
+        args = panel()
+        rows = args[-1]["reviews"]
+        rows[0].update(
+            status="abstained",
+            direct=0,
+            cited=0,
+            first_relevant_call=None,
+            calls_to_evidence=None,
+        )
+        rows[5].update(status="incomplete", direct=2, cited=5, calls_to_evidence=None)
+        rows[6].update(status="wrong", direct=4, cited=6, calls_to_evidence=None)
+        rows[8].update(
+            status="timeout",
+            direct=0,
+            cited=0,
+            first_relevant_call=None,
+            calls_to_evidence=None,
+        )
+        rows[11].update(direct=1, cited=20)
+        result = validate(*args)
+        pairs = result["paired_outcomes"]["git"]
+        self.assertEqual(pairs["both"]["tasks"], 57)
+        self.assertEqual(pairs["both"]["managed"]["direct"], 57)
+        self.assertEqual(pairs["managed_only"]["git"]["cited"], 0)
+        self.assertEqual(pairs["control_only"]["managed"]["direct"], 2)
+        self.assertEqual(pairs["neither"]["git"]["cited"], 6)
+        self.assertEqual(pairs["neither"]["managed"]["elapsed_ms"], 750)
+        self.assertFalse(result["gates"]["direct_precision"])
+        for control, groups in result["paired_outcomes"].items():
+            self.assertEqual(sum(g["tasks"] for g in groups.values()), 60)
+            for arm in (control, "managed"):
+                for metric in ("direct", "cited", "elapsed_ms", "returned_bytes"):
+                    self.assertEqual(
+                        sum(g[arm][metric] for g in groups.values()),
+                        result["arms"][arm][metric],
+                    )
+        rows.reverse()
+        self.assertEqual(validate(*args), result)
+
     def test_reconstruct_costs_and_keep_blindness_unverified(self):
         profile, plan, events, grades = panel()
         grades["reviews"].reverse()

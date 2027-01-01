@@ -124,36 +124,6 @@ def _citations(rows):
     )
 
 
-def _paired_outcomes(groups, control):
-    """Separate answer mix from citation quality on the same decisions."""
-    managed = groups["managed"]
-    other = groups[control]
-    wins = {k for k, r in managed.items() if r["status"] == "supported"}
-    baseline = {k for k, r in other.items() if r["status"] == "supported"}
-
-    def totals(arm, keys):
-        rows = [groups[arm][k] for k in keys]
-        return dict(
-            **_citations(rows),
-            returned_bytes=sum(r["returned_bytes"] for r in rows),
-            elapsed_ms=float(sum(Decimal(str(r["elapsed_ms"])) for r in rows)),
-        )
-
-    return {
-        name: {
-            "tasks": len(keys),
-            control: totals(control, keys),
-            "managed": totals("managed", keys),
-        }
-        for name, keys in (
-            ("both", wins & baseline),
-            ("control_only", baseline - wins),
-            ("managed_only", wins - baseline),
-            ("neither", managed.keys() - wins - baseline),
-        )
-    }
-
-
 def _summary(rows, repos):
     counts = Counter(r["status"] for r in rows)
     n = counts["supported"]
@@ -254,7 +224,6 @@ def score(payload):
         budget_bytes=RELEASE_BUDGET,
         pins=pins,
         arms=arms,
-        paired_outcomes={a: _paired_outcomes(groups, a) for a in ("git", "stable")},
         gates=gates,
         controls=controls,
         control_gates=control_gates,

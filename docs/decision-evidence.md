@@ -1,6 +1,6 @@
 # What does a supported decision cost?
 
-**Keep 0.6.1 active.** The [line display](../experimental/decision_view.py) at `15eb95b` is an opt-in Python client for the [managed server](managed-rebuild.md). It leaves the server and its default replies unchanged. On a fresh panel the client supported 50 of 60 decisions, four short of the target.
+**Keep 0.6.1 active.** The [line display](../experimental/decision_view.py) is an opt-in Python client for the [managed server](managed-rebuild.md). The initial client at `15eb95b` supported 50 of 60 decisions. [Later comparisons](#fresh-comparisons) show why a higher count alone cannot qualify a replacement.
 
 ## How to use it
 
@@ -48,11 +48,12 @@ citations = view.citations(chosen_labels)
 
 ### Testing an ownership or dependency claim
 
-On the development server, opt in with `declarations="python"` on the initial `investigate` call. Supply `view.decision_instructions` once in place of `view.instructions`. Ordinary lookup stays unchanged. Check the server's advertised fields first. Stable 0.6.1 does not expose this option.
+On the development server, opt in with `declarations="python"` on the initial `investigate` call. Supply `view.proof_instructions` once in place of `view.instructions`. Ordinary lookup stays unchanged. Check the server's advertised fields first. Stable 0.6.1 does not expose this option.
 
 For each requested outcome, identify the condition, the code that actually runs, and the observable effect. If two excerpts depend on each other, find the line that makes the connection. A method body can show how weights are restored, while the enclosing class establishes whose restore method it is. For a test, check the import and the actual assertion. A selected backend can still differ from the backend an operator requested.
 
 - With the opt-in, the server checks up to four visible Python files for single-line class declarations of visible methods and short module imports used by visible test calls. The imported module must match a displayed or deferred implementation path. A deferred file remains unread.
+- Since `1781003`, spare room can also show a dependency guard from the first implementation's sibling `__init__.py`. This targets an absolute `from` import followed by a short check that raises on the imported name. A version check establishes a requirement. To claim which version runs, verify the launcher and the installed dependency separately. Stop at the last verified call if the target is outside the snapshot.
 - The server appends at most two rows and 512 bytes after packing the normal response. It keeps the reserve for deferred inspection and, when another call is available, at least 1 KiB plus ledger room before adding anything. The original rows keep their indices. New rows count against the same session and display budgets.
 - Use ordinary discovery or `initial_files`. Explicit ranges, symbols, fixed window counts, relations and continuations reject this option. Imports in nested test functions, dynamic dispatch, multiline class headers and unresolved names may require a targeted read. Treat a static declaration as source. Verify execution separately.
 
@@ -209,6 +210,41 @@ When source trees contain multiple copies of a module, verify the entrypoint, pa
 Before freezing a new panel, have an independent reader list the requested outcomes from the question alone. Reconcile each mandatory fact in the key with an explicit outcome or a link needed to establish it. If a secondary outcome matters, ask for it explicitly before freezing. Keep realistic ambiguity, difficult cases and false premises. Keep the keys outside indexed trees and never change a grade because the candidate missed a detail.
 
 Track the identities of recovered and lost decisions alongside the totals. Report changes in the grades of unchanged archived answers separately. A repeated panel can diagnose failures. Only fresh questions can qualify the design.
+
+## Fresh comparisons
+
+Each row uses a separate panel of 60 decisions across the same three pinned Python repositories. Each question had three isolated answers with up to eight calls, 16 KiB displayed and 120 seconds. A separate reviewer graded each anonymized triple against the same pinned references. A second source review looked for consequential mistakes that survived grading. No score was revised after that check.
+
+| Candidate | Supported, Git / stable / candidate | Multi-hop, same order | Direct citations, same order | Candidate time / bytes saved per supported result vs Git |
+|---|---|---|---|---|
+| `023ac57` | 40 / 48 / 56 | 22 / 28 / 34 | 96.92% / 94.01% / 95.15% | 43.3% / 37.4% |
+| `02eaa23` | 40 / 51 / 59 | 20 / 28 / 35 | 97.47% / 96.92% / 96.27% | 47.9% / 37.4% |
+| `1781003` C | 37 / 40 / 54 | 19 / 19 / 31 | 94.69% / 95.51% / 95.93% | 46.6% / 38.9% |
+| `1781003` D | 38 / 50 / 55 | 17 / 29 / 32 | 95.88% / 95.58% / 96.13% | 42.9% / 34.6% |
+
+The savings charge every attempt, including failures. They include the benefit of answering more questions. For example, on the 40 decisions Git and `02eaa23` both supported, the candidate saved 24.3% of elapsed time and 18.3% of displayed bytes. It supplied 156 direct citations out of 166 on those decisions, compared with 129 out of 133 for Git. On the 19 additional supported decisions it supplied 125 out of 126. The [offline scorer](../benchmarks/qualification.py) reports these subsets separately.
+
+Two different errors matter. A correct decision can include an unnecessary class name. A precise reference can also point at the wrong implementation. Reviewers found the second error in one of the 59 supported decisions at `02eaa23`. The decoder was correct, but a historical wrapper could not establish how the active runtime returned an error. Excluding that submission would leave 58 decisions. This motivated the package check in `1781003`. The inspected decoder alone supports a claim about decoding.
+
+### First qualifying panel at `1781003`
+
+The first panel reached both count thresholds exactly. The 54 supported decisions included 17 of 22 cross-file decisions and all six false-premise challenges. Three additional readers checked all 344 citations against Git. They found no confidently wrong answers. One answer identified a historical signature as conditional and explicitly left the active dependency unresolved.
+
+The candidate retained all 40 decisions supported by stable and missed two that Git supported. Across its six misses, two attempts exhausted the allowance, two omitted part of the implementation and two lacked the binding between the requested interface and the cited behavior. The package guard itself drew two unnecessary citations. It matters when deciding which implementation executes. Omit it when the local behavior alone answers the question.
+
+The matched run took 568 seconds through grading and validation. The median was four calls. Across 267 calls, warm service p95 was 73.08 ms. First lookup p95 was 100.81 ms. On the 35 shared successes, managed saved 24.3% of time and 8.4% of displayed bytes against Git. A pre-existing index and targeted Git fallback on 27 of 60 questions contributed to this result.
+
+### Why the repeat blocked release
+
+The next 60 fresh questions used identical software, instructions, commits and limits. The repeat took 547 seconds through validation. The candidate again reached both count targets and beat both controls on overall precision. It opened all reference lines on 49 tasks and supported 20 of 22 cross-file decisions. Median calls were four and warm p95 was 77.68 ms. In separate historical checks, all 600 sessions produced the same source lines and byte counts on both runs.
+
+One answer was confidently wrong. All three citations were direct and all 16 reference lines were visible on the first call. The answer tied a timeout to launching a process, although the code samples the clock later. A scheduling delay separates those events. The later sample determines the cutoff. The independent reviewer initially overlooked the difference and confirmed it on focused review. More retrieval would have provided the same code. Preserve the expression and its measurement point when describing a bound.
+
+Three other misses lacked an import, method or receiver binding. One attempt hit its call limit. Removing every declaration to improve citation precision would risk more of these failures. On the 36 decisions also supported by Git the candidate supplied 193 direct citations out of 204, compared with 118 of 121 for Git. Use this comparison to detect when extra correct answers hide excess citations.
+
+### How to read the timings
+
+The serial comparison took 1,789 seconds. The next took 525 seconds including grading and validation, with two triples in flight per wave and one local reader. The dispatch order was balanced across methods. This overlaps model waits. The timing includes queueing, and different questions prevent a controlled estimate of scheduling speedup. Preparation, question authoring, independent source checks and historical replay are separate. All comparisons use prepared indexes and allow targeted Git fallback. They measure new questions on known snapshots. They do not establish runtime behavior, cold setup cost or results on an unfamiliar repository.
 
 ## When can the default change?
 

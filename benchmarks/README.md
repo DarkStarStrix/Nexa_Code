@@ -412,13 +412,6 @@ The [schema and checks](qualification.py) require 180 matched attempts and seven
 results. The scorer checks thresholds only. It cannot authenticate authorship, labels,
 evidence, timings or blindness. Review those receipts and every lost decision separately.
 
-The `paired_outcomes` section splits each comparison into decisions supported
-by both workflows, by the control alone, by managed alone, or by neither.
-Compare direct and total citations in `both` to see whether either workflow
-includes more unnecessary references on the same decisions. Zero citations
-means precision is undefined for that group. Costs include failed attempts in
-each group. Only the full panel determines the gates. This breakdown runs
-offline from the existing grades and timings without new model calls.
 A 60-question study cannot establish a 99.9% reliability rate.
 
 | Release condition | Minimum |
@@ -444,6 +437,14 @@ on the local warm series from one monotonic clock.
 ```sh
 experimental/run -m benchmarks.audit.trial_receipts "$profile" "$plan" "$events" "$grades"
 ```
+
+The `paired_outcomes` section splits each comparison into decisions supported
+by both workflows, by the control alone, by managed alone, or by neither.
+Compare direct and total citations in `both` to see whether either workflow
+includes more unnecessary references on the same decisions. Zero citations
+means precision is undefined for that group. Costs include failed attempts in
+each group. Only the full panel determines the gates. This breakdown runs
+offline from the existing grades and timings without new model calls.
 
 The [synthetic fixture](audit/test_trial_receipts.py) shows the JSON format.
 Include every attempt and every request, including errors, fallback and retries.

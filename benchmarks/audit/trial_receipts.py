@@ -15,6 +15,7 @@ the correctness of an evidence ordinal. Exit codes match benchmarks.qualificatio
 """
 
 import argparse
+from decimal import Decimal
 import json
 import os
 from pathlib import Path
@@ -166,6 +167,35 @@ def _serial(events):
     require(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "Overlapping attempts")
 
 
+def _paired_outcomes(rows, supported, control):
+    """Separate answer mix from citation quality on the same decisions."""
+    wins = supported["managed"]
+    baseline = supported[control]
+
+    def totals(arm, keys):
+        subset = [r for r in rows if r["arm"] == arm and r["id"] in keys]
+        return dict(
+            direct=sum(r["direct"] for r in subset),
+            cited=sum(r["cited"] for r in subset),
+            returned_bytes=sum(r["returned_bytes"] for r in subset),
+            elapsed_ms=float(sum(Decimal(str(r["elapsed_ms"])) for r in subset)),
+        )
+
+    return {
+        name: {
+            "tasks": len(keys),
+            control: totals(control, keys),
+            "managed": totals("managed", keys),
+        }
+        for name, keys in (
+            ("both", wins & baseline),
+            ("control_only", baseline - wins),
+            ("managed_only", wins - baseline),
+            ("neither", {r["id"] for r in rows} - wins - baseline),
+        )
+    }
+
+
 def _validate(profile, plan, events, grades, check_dispatch):
     """Validate each raw receipt, then enforce the study's dispatch protocol."""
     questions = _manifest(profile, plan)
@@ -230,6 +260,9 @@ def _validate(profile, plan, events, grades, check_dispatch):
     result = score(dict(attempts=rows, controls=grades["controls"]))
     result.update(
         requests=requests,
+        paired_outcomes={
+            a: _paired_outcomes(rows, supported, a) for a in ("git", "stable")
+        },
         evidence_points=points,
         lost_decisions={
             a: sorted(supported[a] - supported["managed"]) for a in ("git", "stable")
