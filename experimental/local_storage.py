@@ -9,6 +9,10 @@ ACTIVE = Path.home() / ".local/share/nexa-code/benchmarks/active"
 HISTORY = ".local-benchmark-runs"
 
 
+class CloudPlaceholder(OSError):
+    """File content is not available without materialization."""
+
+
 def local_only() -> None:
     """Block materialization even inside SQLite and subprocesses on macOS."""
     if sys.platform != "darwin":
@@ -40,7 +44,9 @@ def check_path(path: Path, *, output: bool = False) -> Path:
     except FileNotFoundError:
         return resolved
     if getattr(info, "st_flags", 0) & getattr(stat, "SF_DATALESS", 0x40000000):
-        raise OSError(f"Cloud placeholder blocked: {path}. Stage a local input.")
+        raise CloudPlaceholder(
+            f"Cloud placeholder blocked: {path}. Stage a local input."
+        )
     return resolved
 
 
@@ -60,3 +66,12 @@ def active_root() -> Path:
     if info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise PermissionError(f"Expected a private benchmark directory: {root}")
     return root
+
+
+def local_db(path: Path) -> Path:
+    """Reject redirected files and implicit SQLite reads outside local storage."""
+    if check_index(path) != path or any(
+        Path(str(path) + ext).is_symlink() for ext in ("-wal", "-shm", "-journal")
+    ):
+        raise OSError("Redirected database")
+    return path

@@ -1,5 +1,6 @@
 """Paired state transitions on real Git repositories and SQLite indexes."""
 
+from contextlib import closing
 import os
 from pathlib import Path
 import sqlite3
@@ -99,7 +100,7 @@ class Incremental(unittest.TestCase):
             self.assertEqual(self.trace(second), incremental)
 
     def test_unpublished_membership_invisible_and_partial_inventory(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("DELETE FROM members")
             self.assertEqual(len(self.trace(self.first)[1]["items"]), 2)
             db.rollback()
@@ -135,7 +136,7 @@ class Incremental(unittest.TestCase):
             limit=1,
         )
         first = server.call("discover", args)
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute(f"DELETE FROM {CALL_INVENTORY_TABLE}")
         with self.assertRaisesRegex(ValueError, "index changed"):
             server.call(

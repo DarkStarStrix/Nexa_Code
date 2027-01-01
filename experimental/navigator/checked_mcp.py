@@ -64,6 +64,47 @@ def remember(s, name, args, data):
         s.decision_packet = None
 
 
+def _include_required(raw, required):
+    """Put omissions through the same validation and repair as explicit gaps."""
+    from experimental.checked_decision import _named
+    from experimental.decision_answer import _fields
+
+    rows = _named(json.loads(raw, object_pairs_hook=_fields))
+    if rows is None:
+        raise ValueError("Use named outcomes for a managed decision")
+    omitted = [name for name in required if name not in rows]
+    rows.update(dict.fromkeys(omitted))
+    return json.dumps({"outcomes": rows}), omitted
+
+
+def _managed_audit(audit, required, omitted):
+    # The checker can disqualify specific claims, but never establish entailment.
+    reasons = [] if required else ["no_required_outcomes"]
+    missing = []
+    for (name, slot), check in zip(audit["requirements"], audit["checks"], strict=True):
+        if slot is not None:
+            continue
+        if check and check["issue"]:
+            reason = "claim_rejected"
+            step = "Recheck the claim against the cited lines. " + check["issue"]
+        elif name in omitted and "rechecked" not in audit:
+            reason = "omitted_outcome"
+            step = "Add this outcome with its direct proof or leave an explicit gap."
+        else:
+            reason = "missing_evidence"
+            step = "Inspect the source for this outcome and request fresh labels."
+        missing.append(dict(outcome=name, reason=reason, next_step=step))
+        if reason not in reasons:
+            reasons.append(reason)
+    audit.update(
+        required_outcomes=list(required),
+        citation_status="valid" if audit["links"] else "none",
+        support_status="not_assessed",
+        uncertainty_reasons=reasons,
+        missing_facts=missing,
+    )
+
+
 def check(sessions, args):
     if not isinstance(args, dict) or not isinstance(args.get("session"), str):
         raise ValueError("Expected a discovery session")
@@ -79,6 +120,7 @@ def check(sessions, args):
             "Use discover read=seed or inspect first. Previews cannot be cited."
         )
     pin = dict(repo=s.rev.repo, sha=s.rev.sha, scope=s.scope)
+    required = getattr(s, "required_outcomes", None)
     if set(args) == {"session"}:
         from experimental.decision_context import prepare
         from experimental.checked_decision import FORMAT
@@ -89,6 +131,9 @@ def check(sessions, args):
                 s.opened_rows,
                 root=s.rev.root,
                 opened_only=True,
+                # The internal label map can cover larger managed reads. Its
+                # public coordinates still have to fit the remaining ledger.
+                max_bytes=65536 if required is not None else 16384,
                 **pin,
             ).checked_decision()
             s.decision_packet = secrets.token_hex(10), view
@@ -98,13 +143,18 @@ def check(sessions, args):
             [view.context.refs.files[path], path, a, b]
             for path, a, b, _ in json.loads(view.payload)["source"]
         ]
-        return dict(
+        plan = dict(
             **pin,
             packet=packet,
             question=s.decision_question,
             ranges=labels,
             draft_format=FORMAT,
         )
+        if required is not None:
+            plan["required_outcomes"] = list(required)
+            if required:
+                plan["draft_format"] += "\nUse each required_outcomes name verbatim."
+        return plan
     if (
         set(args) - {"session", "packet", "draft", "correction"}
         or not s.decision_packet
@@ -117,6 +167,9 @@ def check(sessions, args):
             raise ValueError("Expected JSON text of at most 8192 bytes")
     view = s.decision_packet[1]
     try:
+        omitted = []
+        if required:
+            raw, omitted = _include_required(raw, required)
         if "correction" in args:
             review = view.unresolved(raw)
             if review is None:
@@ -124,6 +177,8 @@ def check(sessions, args):
             decision, audit = review.submit(args["correction"])
         else:
             decision, audit = view.submit(raw)
+        if required is not None:
+            _managed_audit(audit, required, omitted)
         result = dict(**pin, decision=decision, audit=audit)
         if audit["gaps"] and "correction" not in args:
             review = view.unresolved(raw)

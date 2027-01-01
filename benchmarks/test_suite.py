@@ -138,6 +138,26 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(events, ["discover", "note", "inspect"])
         return row
 
+    def test_managed_route_uses_investigation_and_only_offered_addresses(self):
+        calls = []
+
+        def call(name, **kwargs):
+            calls.append(name)
+            if name == "investigate":
+                self.assertNotIn("read", kwargs)
+                self.assertNotIn("symbols", kwargs)
+                return dict(deepcopy(self.seed), state="ready"), 1
+            self.assertEqual(kwargs["refs"], [self.ref])
+            return deepcopy(self.follow), 2
+
+        call.managed = True
+        row = replay(call, "g", "what?", self.act, lambda: calls.append("log"))
+        self.assertEqual(calls, ["investigate", "log", "inspect"])
+        self.assertEqual(row["ms"], [1, 2])
+        self.seed["suggestions"] = []
+        with self.assertRaisesRegex(ValueError, "address unavailable"):
+            replay(call, "g", "what?", self.act, lambda: None)
+
     def test_charge_all_bytes_log_before_read(self):
         row = self.run_case()
         self.assertEqual(row["bytes"], len(wire(self.seed)) + len(wire(self.follow)))

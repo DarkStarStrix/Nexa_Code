@@ -54,6 +54,7 @@ def server(profile, repo, context):
         NEXA_CODE_INDEX_PATH=opt["index"],
         NEXA_CODE_NAVIGATION_ROOT=str(Path(opt["catalog"]).parent),
         NEXA_CODE_GIT_EXECUTABLE=profile["git"],
+        GIT_NO_LAZY_FETCH="1",
         OMP_NUM_THREADS="1",
         OPENBLAS_NUM_THREADS="1",
         MKL_NUM_THREADS="1",
@@ -66,6 +67,12 @@ def server(profile, repo, context):
     check = """
 import os,sys
 from pathlib import Path
+from experimental.local_storage import local_only,check_index
+local_only()
+for name in ("NEXA_CODE_INDEX_PATH","NEXA_CODE_PREPARED_RANK_DB"):
+    if name in os.environ:
+        check_index(Path(os.environ[name]))
+check_index(Path(sys.argv[3]))
 from nexa_code.config import load_config
 from experimental.navigator.session import Session
 from experimental.navigator.search import Catalog
@@ -91,17 +98,24 @@ if catalog.path.resolve()!=Path(sys.argv[3]).resolve():
         check=True,
         timeout=20,
     )
-    cmd = [
-        sys.executable,
-        "-s",
-        "-B",
-        "-P",
-        "-m",
-        "experimental.navigator.context",
-        "--route-intent",
-        "--root",
-        str(context),
-    ]
+    # Use the real interactive launchers. Benchmark profiles never repair
+    # pinned inputs when a request detects a missing projection.
+    version = profile["version"]
+    names = {"discover", "inspect", "follow", "connect", "recall", "evidence"}
+    if version == "0.6.1":
+        cmd = [str(root / "experimental/serve")]
+        names.add("check_decision")
+    else:
+        managed = version == "0.6.2.dev1"
+        module = (
+            "experimental.navigator.managed"
+            if managed
+            else "experimental.navigator.context"
+        )
+        cmd = [str(root / "experimental/run"), "-m", module, "--route-intent"]
+        if managed:
+            names.update(("investigate", "review_change", "check_decision"))
+    cmd.extend(("--root", str(context)))
     with (
         subprocess.Popen(
             cmd, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE
@@ -144,16 +158,20 @@ if catalog.path.resolve()!=Path(sys.argv[3]).resolve():
                 info["serverInfo"]["version"] == profile["version"],
                 "Unexpected MCP version",
             )
+            inventory = [t["name"] for t in rpc("tools/list")["tools"]]
+            require(sorted(inventory) == sorted(names), "Unexpected MCP inventory")
             for cap in CAPS:
-                call(
-                    "discover",
-                    read="seed",
+                warm = dict(
                     question="Which configuration guard checks a missing input file?",
                     repo=repo,
                     sha=opt["sha"],
                     max_bytes=cap,
                     context=[],
                 )
+                call("discover", read="seed", **warm)
+                if "investigate" in names:
+                    call("investigate", **warm)
+            call.managed = "investigate" in names
             yield call
         finally:
             proc.stdin.close()
@@ -167,15 +185,21 @@ if catalog.path.resolve()!=Path(sys.argv[3]).resolve():
 
 def replay(call, group, question, choice, record):
     cap = choice["cap"]
-    seed, first = call(
-        "discover",
-        read="seed",
+    initial = dict(
         question=question,
         repo=choice["repo"],
         sha=choice["sha"],
         max_bytes=cap,
         context=[],
     )
+    if getattr(call, "managed", False):
+        seed, first = call("investigate", **initial)
+        require(
+            seed.get("state") in ("ready", "partial") and not seed.get("resume"),
+            "Unprepared investigation",
+        )
+    else:
+        seed, first = call("discover", read="seed", **initial)
     used = len(wire(seed))
     sid = seed.pop("session")
     require(sid and used <= cap, "Invalid seed response")

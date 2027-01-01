@@ -200,3 +200,71 @@ Keep the full candidate pool when the implementation is ambiguous. Compare
 bytes, round trips and time separately. Require the enclosing guard, effect,
 binding and context limitations to survive any proposed reduction. A faster
 response that lost a prerequisite fails the comparison.
+
+## Managed candidate
+
+Use a private profile with a separate candidate checkout, version `0.6.2.dev1`, prepared
+catalogs built against the exact source databases and no archived response override.
+Keep the stable checkout and its pinned runtime separate. Commands below run serially.
+
+```sh
+experimental/run -m benchmarks --profile "$profile" plan
+experimental/run -m benchmarks.managed_smoke --profile "$profile" --stable "$stable"
+experimental/run -m benchmarks --profile "$profile" replay
+```
+
+The runner checks the initialized version, exact tool inventory and catalog before scoring.
+The candidate benchmark entry point disables writes to the frozen indexes.
+The smoke comparison measures nine exposed first turns against stable at two budgets,
+alternating arm order between repositories. A successful diagnostic means the measurement
+completed. Check its per-case losses separately.
+
+The 600-session replay uses `investigate` for managed profiles and `discover` with
+`read=seed` for earlier versions. Each arm can open selected suggestions with `inspect`.
+Selections come from a previously recorded agent decision and must have been offered
+on the current turn. Keys are only used in the scorer. A missing address is a failed
+comparison. The reference arms in this replay are historical connected and planned reads.
+These are retrieval checks. They cannot establish correctness of a new agent decision.
+
+### Compare response boundaries
+
+For a direct comparison, run the full default series once per checkout using identical
+profiles except for the checkout and version. Keep each report and all of its cells.
+Then run the following check from the candidate checkout.
+
+```sh
+experimental/run -m benchmarks.audit.compare_managed "$stable_profile" "$profile"
+```
+
+This command revalidates the fingerprints and inspected ranges. It compares the set of
+`(path, line number, line text)` values per question and budget. It exits with a failure
+if any previously opened line is absent. Contiguous or overlapping excerpts may be
+displayed as one source window. A higher share of excerpts containing relevant lines
+can therefore coexist with identical useful and irrelevant source. Only a separate
+blind study can measure direct citation precision.
+
+### Independent study
+
+After the local gates pass, freeze builds, policy, commit IDs and protocol. Use 60 new
+unseen tasks, 20 per repository and 36 multi-hop. Match model, limits and conditions
+for Git, stable and managed. Use 16 KiB for each attempt. Keep 8 KiB stress results
+separate. Count timeouts and abstentions as incomplete. Log dispatch, first useful
+source, sufficient evidence and submission separately. Include retries, fallbacks,
+failures and transport in attempt cost. Record cold repair and internal reads separately
+from warm tool latency. Grade decisions and individual citations blind.
+
+Run `experimental/run -m benchmarks.qualification "$report"` on a private JSON file.
+The [schema and checks](qualification.py) require 180 matched attempts and seven control
+results. The scorer checks thresholds only. It cannot authenticate authorship, labels,
+evidence, timings or blindness. Review those receipts and every lost decision separately.
+A 60-question study cannot establish a 99.9% reliability rate.
+
+| Release condition | Minimum |
+| --- | --- |
+| Supported decisions | 54/60, including 31/36 multi-hop |
+| Direct citations | 85% overall and 80% in each repo |
+| Stable comparison | Preserve overall supported decisions and direct precision |
+| Warm tool latency | p95 ≤110 ms and p99 ≤250 ms |
+| Median calls to sufficient evidence | ≤4 |
+| Savings per supported decision against Git | ≥25% returned bytes and ≥15% elapsed time at equal or better quality |
+| Confident errors, false premises accepted and integrity failures | Zero |

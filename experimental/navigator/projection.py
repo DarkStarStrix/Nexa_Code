@@ -9,7 +9,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from experimental.local_storage import check_path
+from experimental.local_storage import check_path, local_db
 from nexa_code.index import CALL_INVENTORY_TABLE, db_path, identity
 from nexa_code.retrieval import open_revision_index
 from .corpus import build
@@ -24,7 +24,10 @@ def path_for(rev):
     if root:
         if not Path(root).is_absolute():
             raise ValueError("Navigation root must be absolute")
-        base = check_path(Path(root), output=True) / base.name
+        storage = check_path(Path(root), output=True)
+        if storage != Path(root):
+            raise ValueError("Redirected navigation root")
+        base = storage / base.name
     key = sha256(repr(identity(rev)).encode()).hexdigest()
     return base.with_name(f"{base.name}.navigator-v{VERSION}-{key}.sqlite")
 
@@ -48,7 +51,7 @@ def stamp(rev, db, snapshot):
 
 
 def prepared_for(rev, db, snapshot):
-    path = path_for(rev)
+    path = local_db(path_for(rev))
     if not path.is_file():
         return None
     prepared = Prepared(path, stamp(rev, db, snapshot))

@@ -2,6 +2,8 @@
 
 Run `experimental/serve` for the [stable 0.6.1 server](../docs/0.6.1.md). It exposes seven MCP tools and can run alongside the separate 0.5.7 reader. See the [quick start](../README.md#quick-start), [agent workflow](../AGENTS.md) and [historical measurements](results/).
 
+See the [isolated managed candidate](../docs/managed-rebuild.md) for worktree recovery, selected implementation follow-ups and committed PR review.
+
 ## Checked decisions
 
 [Check one outcome at a time](CHECKED_DECISIONS.md) using only opened lines from the pinned session. The standalone Python client can optionally request additional Git evidence.

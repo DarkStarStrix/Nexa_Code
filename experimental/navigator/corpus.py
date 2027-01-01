@@ -1,9 +1,14 @@
 """One FTS5 corpus per repository, policy and commit. The shared index stays read-only."""
 
+from contextvars import ContextVar
 import sqlite3
 import time
 
 from nexa_code.index import RANKED_CORPUS_TABLE, TOKENIZER
+
+
+# A managed request must never replace a raced publication with an inline build.
+require_publication = ContextVar("require_publication", default=False)
 
 
 def build(db, snapshot, *, background):
@@ -52,6 +57,8 @@ def bind(db, rev, snapshot):
             f"CREATE TEMP VIEW {RANKED_CORPUS_TABLE} AS SELECT * FROM pin.{RANKED_CORPUS_TABLE}"
         )
         schema = "pin"
+    elif require_publication.get():
+        raise ValueError("Navigation changed during the request")
     elif db.execute(
         "SELECT 1 FROM snapshots WHERE id<>? LIMIT 1", (snapshot,)
     ).fetchone():
