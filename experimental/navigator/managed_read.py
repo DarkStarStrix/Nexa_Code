@@ -88,6 +88,11 @@ def path_read(s, args, out):
 
 
 def partial_read(s, args, health, out):
+    if "ranges" in args:
+        # Reject bad addresses before repair takes ownership of the old session.
+        # Do not publish a prefix or an unrelated discovery lead while pending.
+        _range_rows(s, args["ranges"])
+        return None
     if "path" in args:
         return path_read(s, args, out)
     if health["source"] == "ready" and "at" not in args:
@@ -141,6 +146,42 @@ def add_rows(s, out, rows, room):
             out["gaps"].append("range_exceeds_budget")
             break
         out["items"].append(row)
+
+
+def _range_rows(s, requests):
+    rows = []
+    for request in requests:
+        s.check_time()
+        row = source_range(
+            s, request["path"], request["start"], request["end"], allow_short=True
+        )
+        rows.append(row)
+    return rows
+
+
+def _ranges(s, out, requests, cap):
+    """Resolve every address on this pin before publishing a budgeted prefix."""
+    rows = _range_rows(s, requests)
+    for i, row in enumerate(rows):
+        if row[2] < requests[i]["end"]:
+            out.setdefault("short_ranges", []).append([i, row[2]])
+    if "short_ranges" in out:
+        # The EOF status must fit even if the byte allowance also runs out.
+        cap -= result_size("end_past_eof") + 1
+    s.anchor = None
+    for i, row in enumerate(rows):
+        add_rows(s, out, [row], cap)
+        if out["gaps"]:
+            out.update(state="partial", next_range=i)
+            break
+    if not out["items"] and not out["gaps"]:
+        out["already_opened"] = True
+    if "short_ranges" in out:
+        out["gaps"].append("end_past_eof")
+        out["state"] = "partial"
+    s.catalog.validate(s.rev)
+    s.check_time()
+    return out
 
 
 def _offer_windows(s, trial, out, args):
@@ -276,6 +317,8 @@ def _answer(s, sid, args, server, *, initial):
         items=[],
         gaps=[],
     )
+    if "ranges" in args:
+        return _ranges(s, out, args["ranges"], cap)
     relation = args.get("relation")
     source = None
     if not initial and not args.keys() & {"path", "symbols", "at"} and s.anchor:

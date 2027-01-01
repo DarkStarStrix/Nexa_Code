@@ -221,6 +221,37 @@ class Recovery(unittest.TestCase):
         self.assertIn("repair_unavailable", page["gaps"])
         self.assertFalse(self.server.pending)
 
+    def test_batch_validates_the_last_address_before_retiring_a_session(self):
+        page = self.ask(path="app.py", start=1, end=1)
+        sid = page["session"]
+        self.invalidate()
+        batch = dict(
+            session=sid,
+            question="Which functions?",
+            context=[],
+            ranges=[
+                dict(path="app.py", start=2, end=3),
+                dict(path="lib.py", start=44, end=46),
+            ],
+        )
+        with self.assertRaises(ValueError):
+            self.server.investigate(batch)
+        self.assertFalse(self.server.pending)
+        self.assertFalse(self.started.is_set())
+        s = self.server.sessions[sid]
+        self.assertEqual(s.opened_rows, page["items"])
+        self.assertEqual(s.calls_left, page["calls_left"])
+        self.assertEqual(s.remaining, page["bytes_left"])
+        batch["ranges"][1].update(start=1, end=2)
+        pending = self.server.investigate(batch)
+        self.assertEqual(pending["items"], [])
+        self.release.set()
+        final = self.collect(pending)
+        self.assertEqual(
+            [row[:3] for row in final["items"]], [["app.py", 2, 3], ["lib.py", 1, 2]]
+        )
+        self.assertEqual(final["sha"], page["sha"])
+
     def test_repair_reissues_session_and_invalidates_labels(self):
         page = self.ask()
         old = page["session"]

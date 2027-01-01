@@ -133,6 +133,121 @@ class ManagedReads(unittest.TestCase):
             self.request(path=path, reject=True)
         self.request(path="lock.txt", literal="3.14", start=1, reject=True)
 
+    def test_batch_reads_one_pin_one_charge_and_records_only_new_lines(self):
+        seed = self.request(
+            ref="refs/heads/frozen", path="pkg/core.py", start=1, end=1, scope="pkg"
+        )
+        sid = seed["session"]
+        ranges = [
+            dict(path="pkg/front.py", start=2, end=3),
+            dict(path="pkg/core.py", start=1, end=2),
+            dict(path="pkg/front.py", start=3, end=99),
+        ]
+        page = self.request(session=sid, ranges=ranges)
+        self.assertEqual(page["sha"], self.before)
+        self.assertEqual(
+            [r[:3] for r in page["items"]],
+            [["pkg/front.py", 2, 3], ["pkg/core.py", 2, 2], ["pkg/front.py", 4, 4]],
+        )
+        self.assertIn("value - 1", page["items"][1][3])
+        self.assertEqual(page["short_ranges"], [[2, 4]])
+        self.assertEqual(page["state"], "partial")
+        self.assertIn("end_past_eof", page["gaps"])
+        self.assertNotIn("next_range", page)
+        self.assertEqual(page["calls_left"], seed["calls_left"] - 1)
+        self.assertEqual(page["bytes_left"], seed["bytes_left"] - result_size(page))
+        s = self.server.sessions[sid]
+        self.assertIsNone(s.anchor)
+        self.assertEqual(s.opened_rows, seed["items"] + page["items"])
+        repeated = self.request(session=sid, ranges=ranges[:2])
+        self.assertTrue(repeated["already_opened"])
+        self.assertFalse(repeated["items"])
+
+    def test_batch_rejects_invalid_ranges_without_opening_a_valid_prefix(self):
+        seed = self.request(path="pkg/core.py", scope="pkg")
+        sid = seed["session"]
+        valid = dict(path="pkg/front.py", start=1, end=2)
+        self.request(ranges=[valid], reject=True)
+        for invalid in (
+            [],
+            [valid] * 5,
+            [valid, "bad"],
+            [valid, {}],
+            [valid, dict(valid, extra=1)],
+            [valid, dict(valid, path="../lock.txt")],
+            [valid, dict(valid, path="other.py")],
+            [valid, dict(valid, path=".env.private")],
+            [dict(valid, start=True)],
+            [dict(valid, end=0)],
+            [dict(valid, end=201)],
+            [dict(valid, end=101)] * 2,
+        ):
+            self.request(session=sid, ranges=invalid, reject=True)
+        for opts in (
+            dict(path="pkg/front.py"),
+            dict(relation="test"),
+            dict(context=["recall"]),
+        ):
+            self.request(session=sid, ranges=[valid], reject=True, **opts)
+        s = self.server.sessions[sid]
+        self.assertEqual(s.opened_rows, seed["items"])
+        self.assertEqual(s.calls_left, seed["calls_left"])
+        self.assertEqual(s.remaining, seed["bytes_left"])
+
+    def test_batch_display_preserves_labels_and_open_gaps(self):
+        from experimental.decision_view import DecisionView
+
+        def call(name, **kwargs):
+            return self.server.call(name, kwargs)
+
+        view = DecisionView(repo="demo", sha=self.before, scope="pkg")
+        next(
+            view.investigate(
+                call,
+                question="Which definition?",
+                path="pkg/core.py",
+                start=1,
+                end=1,
+                context=[],
+            )
+        )
+        text = next(
+            view.investigate(
+                call,
+                question="Which caller?",
+                ranges=[
+                    dict(path="pkg/front.py", start=1, end=1),
+                    dict(path="pkg/front.py", start=3, end=4),
+                    dict(path="pkg/core.py", start=2, end=2),
+                ],
+            )
+        )
+        self.assertEqual(
+            json.loads(text.splitlines()[0])["at"], [1, ["B1-1", "B3-4", "A2-2"]]
+        )
+        self.assertEqual(
+            view.citations(["A1-2", "B3-4"]),
+            [["pkg/core.py", 1, 2], ["pkg/front.py", 3, 4]],
+        )
+        with self.assertRaisesRegex(ValueError, "unread"):
+            view.citations(["B1-4"])
+
+    def test_batch_reports_budget_stop_and_keeps_the_unopened_suffix_uncitable(self):
+        seed = self.request(path="lock.txt")
+        sid = seed["session"]
+        requested = [
+            dict(path=p, start=1, end=1)
+            for p in ("parts.txt", "large.txt", "pkg/core.py")
+        ]
+        page = self.request(session=sid, ranges=requested, shared_bytes_left=1024)
+        self.assertEqual(page["items"], [["parts.txt", 1, 1, "first"]])
+        self.assertEqual(page["state"], "partial")
+        self.assertEqual(page["next_range"], 1)
+        self.assertLessEqual(result_size(page) + page["bytes_left"], 1024)
+        self.assertEqual(
+            self.server.sessions[sid].opened_rows, seed["items"] + page["items"]
+        )
+
     def test_symbols_never_guess_an_owner(self):
         out = self.request(symbols=["choose", "missing.choose"])
         self.assertEqual(out["symbols"]["choose"]["status"], "ambiguous")

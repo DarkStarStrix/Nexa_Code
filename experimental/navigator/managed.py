@@ -93,6 +93,19 @@ READ = dict(
         uniqueItems=True,
     ),
 )
+RANGES = dict(
+    type="array",
+    minItems=1,
+    maxItems=4,
+    description="Continuation only. Read up to four known source ranges together, at most 200 lines combined. Specify path, start and end for each. Only new lines are returned.",
+    items=dict(
+        type="object",
+        properties={k: READ[k] for k in ("path", "start", "end")},
+        required=["path", "start", "end"],
+        additionalProperties=False,
+    ),
+)
+READ["ranges"] = RANGES
 FIELDS = dict(
     **PIN,
     **READ,
@@ -180,11 +193,30 @@ TOOLS = [
 ]
 
 
+def _validate_ranges(requests):
+    fields = RANGES["items"]["properties"]
+    if not isinstance(requests, list) or not 1 <= len(requests) <= RANGES["maxItems"]:
+        raise ValueError("Use one to four source ranges")
+    lines = 0
+    for row in requests:
+        if not isinstance(row, dict) or row.keys() != fields.keys():
+            raise ValueError("Each range requires path, start and end")
+        validate(row, fields)
+        if row["end"] < row["start"]:
+            raise ValueError("Reversed source range")
+        lines += row["end"] - row["start"] + 1
+    if lines > 200:
+        raise ValueError("Use at most 200 lines across the requested ranges")
+
+
 def validate(args, fields):
     if not isinstance(args, dict) or args.keys() - fields.keys():
         raise ValueError("Unknown or invalid arguments")
     for k, x in args.items():
         f = fields[k]
+        if k == "ranges":
+            _validate_ranges(x)
+            continue
         if f.get("type") == "integer":
             ok = type(x) is int and f["minimum"] <= x <= f.get("maximum", 2**31)
         elif f.get("type") == "array":
@@ -219,6 +251,12 @@ def validate_read(args):
         "session" in args and keys - READ.keys() - {"session"}
     ):
         raise ValueError("Provide a question and keep session pins and limits fixed")
+    if "ranges" in args and (
+        "session" not in args
+        or keys - {"session", "question", "ranges", "shared_bytes_left", "context"}
+        or args.get("context")
+    ):
+        raise ValueError("Use ranges alone in a code continuation")
     if len(keys & {"symbols", "path", "at"}) > 1 or (
         "at" in args and ("session" not in args or "relation" not in args)
     ):

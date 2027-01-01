@@ -102,6 +102,27 @@ Omitted outcomes stay visible. New evidence or obligations invalidate old packet
 judgment with the agent. Explicitly report missing facts, conflicting source and any
 verification that still requires executing a test.
 
+### Read known locations together
+
+On a server advertising `ranges`, use a single `investigate` continuation for independent locations you already know. For offered windows, select multiple refs with `inspect`. To follow a call whose destination is unknown, resolve that edge first.
+
+```python
+for text in view.investigate(
+    call,
+    question="How does the caller handle a failed save?",
+    ranges=[
+        {"path": "pkg/checkpoint.py", "start": 45, "end": 57},
+        {"path": "pkg/trainer.py", "start": 120, "end": 129},
+    ],
+    context=[],
+):
+    send(text)
+```
+
+The session fixes the commit and scope. Supply one to four inclusive ranges totaling at most 200 requested lines. Use this option alone on a code continuation. It accepts the shared byte limit and an empty context list. The server validates every address before delivering any part. A bad path or a starting line past the end rejects the batch. A successful read clears the previous traversal anchor. Use an explicit row index for a subsequent relation.
+
+Rows arrive in request order with already opened lines removed. Only delivered lines become citable. A byte limit can interrupt a range. Resume at the zero-based `next_range` with the undelivered portion. If an end exceeds the file length, `short_ranges` lists pairs of request index and actual last line and the response reports `end_past_eof`. A short range can also be blocked by budget. Check the rows actually received. Count the request once and record the number of requested ranges separately.
+
 ### Handling incomplete reads
 
 When the end of an explicit path request goes past the last line, the response

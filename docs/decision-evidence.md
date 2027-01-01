@@ -222,6 +222,7 @@ Each row uses a separate panel of 60 decisions across the same three pinned Pyth
 | `02eaa23` | 40 / 51 / 59 | 20 / 28 / 35 | 97.47% / 96.92% / 96.27% | 47.9% / 37.4% |
 | `1781003` C | 37 / 40 / 54 | 19 / 19 / 31 | 94.69% / 95.51% / 95.93% | 46.6% / 38.9% |
 | `1781003` D | 38 / 50 / 55 | 17 / 29 / 32 | 95.88% / 95.58% / 96.13% | 42.9% / 34.6% |
+| `d7a480a` E | 33 / 39 / 54 | 14 / 18 / 33 | 89.90% / 93.90% / 94.99% | 47.1% / 36.5% |
 
 The savings charge every attempt, including failures. They include the benefit of answering more questions. For example, on the 40 decisions Git and `02eaa23` both supported, the candidate saved 24.3% of elapsed time and 18.3% of displayed bytes. It supplied 156 direct citations out of 166 on those decisions, compared with 129 out of 133 for Git. On the 19 additional supported decisions it supplied 125 out of 126. The [offline scorer](../benchmarks/qualification.py) reports these subsets separately.
 
@@ -242,6 +243,31 @@ The next 60 fresh questions used identical software, instructions, commits and l
 One answer was confidently wrong. All three citations were direct and all 16 reference lines were visible on the first call. The answer tied a timeout to launching a process, although the code samples the clock later. A scheduling delay separates those events. The later sample determines the cutoff. The independent reviewer initially overlooked the difference and confirmed it on focused review. More retrieval would have provided the same code. Preserve the expression and its measurement point when describing a bound.
 
 Three other misses lacked an import, method or receiver binding. One attempt hit its call limit. Removing every declaration to improve citation precision would risk more of these failures. On the 36 decisions also supported by Git the candidate supplied 193 direct citations out of 204, compared with 118 of 121 for Git. Use this comparison to detect when extra correct answers hide excess citations.
+
+### Why add a way to read multiple locations?
+
+At `d7a480a`, the first read kept the original windows. When two Python windows were separated by one line, the server opened the gap and joined the excerpts only if the line was blank and the response still fit. In 600 historical sessions it kept all 59,606 previous line observations. This added 131 blank lines for 262 bytes. Guidance also asked for the calculation and when each input was sampled. On the exposed clock case, both subsequent answers identified the right measurement point.
+
+Fresh panel E met the support and citation requirements. Three readers checked the 339 citations against source. They found no confirmed wrong decision or accepted false premise. The workflow needed a median of **five calls** to sufficient proof and five overall. All six unsupported answers came from one repository. Three had missed source. The others omitted a binding or overstated what an error ruled out.
+
+The candidate made 284 calls. The tools spent a combined 6.44 seconds serving them, compared with 606.51 seconds of answer time summed over all 60 attempts. Warm request p95 was 82.12 ms and first lookup p95 was 118.87 ms. On the 31 decisions also supported by Git the candidate saved 14.62% of time but used 12.93% more displayed bytes. The larger savings in the table reflect additional correct answers.
+
+One experiment included more related windows in the first response. On the same questions it supported 55 decisions including 33 multi-hop, lost four previous successes and still took five calls at the median. We set it aside. When the reader can already name two missing locations, requesting both at once avoids a round trip without guessing which files it wants.
+
+### What the repeated questions can tell us
+
+The development runner generated 60 new answers per change and compared them anonymously with the same archived submissions. It reused the questions from E. The controls and the original grades stay frozen.
+
+| Development workflow | Supported | Multi-hop | Direct citations | Median calls through proof / all | Batches / requested ranges / failed batches |
+|---|---:|---:|---:|---:|---:|
+| E as scored originally | 54 | 33 | 322/339 | 5 / 5 | — |
+| Multiple locations in a single request | 50 | 30 | 344/354 | 3 / 4 | 50 / 136 / 3 |
+| Check links between caller and owner | 57 | 35 | 329/361 | 4 / 4 | 59 / 159 / 6 |
+| Check paths first and limit separate headers | 53 | 32 | 320/334 | 3 / 4 | 46 / 116 / 0 |
+
+The second batch trial recovered all six original misses but lost three previously supported decisions. It displayed 528,479 bytes versus 474,453 originally. Including each individual range instead of counting the batch once would give 353 operations versus 253 actual calls. In the third trial two misses omitted an essential ownership link. The next design distinguishes claims that cross a binding from behavior established entirely inside one function. The server never deletes a citation based on this heuristic.
+
+Across the original and four anonymous reviews with different neighboring submissions, **identical archived candidate answers scored between 52 and 55**. Fifty-two were supported every time, and 55 at least once. Nine of 339 individual citations changed grade at least once. Stable ranged from 35 to 39, with 34 supported every time and 40 at least once. The neighboring answers, order and reviewer variation can all matter. A one-question improvement on a repeated panel gives weak evidence. None of these regrades replaces the original result.
 
 ### How to read the timings
 
