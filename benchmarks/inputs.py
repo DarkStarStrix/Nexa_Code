@@ -87,6 +87,12 @@ def fingerprint(profile):
         "Missing candidate runtime",
     )
     source = {str(p.relative_to(root)): digest(p) for p in files}
+    # Older archive manifests compare Python files only. Bind both launchers
+    # to live replay identity separately, including absence in older builds.
+    launchers = {}
+    for name in ("experimental/run", "experimental/serve"):
+        path = check_path(root / name)
+        launchers[name] = digest(path) if path.exists() else None
     suite = {
         p.name: digest(p)
         for p in Path(__file__).parent.glob("*.py")
@@ -138,6 +144,7 @@ def fingerprint(profile):
     identity = dict(
         suite=suite,
         source=source,
+        launchers=launchers,
         profile=profile,
         pins=pins,
         refs=refs,
