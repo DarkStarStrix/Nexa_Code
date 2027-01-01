@@ -44,6 +44,7 @@ BOUND = "client/encode.py"
 INIT = "client/__init__.py"
 BOUND_BODY = (
     "from formats.wire import encode\n\ndef emit(value):\n    return encode(value)\n"
+    "\ndef encode_many(values):\n    return [emit(value) for value in values]\n"
 )
 REQUIREMENT = """from formats.version import release as api
 
@@ -51,6 +52,31 @@ if api != 'v2':
     raise ImportError("v2 required")
 """
 LARGE = "pkg/large.py"
+RECEIVER = "store/cache.py"
+RECEIVER_BODY = """class Entry:
+    def __init__(self, directory, revision):
+        self.location = directory.name
+        self.snapshot = revision
+        self.unrelated = compute()
+
+def valid(path, expected):
+    entry = Entry(path, expected)
+    return entry.snapshot == current()
+
+def injected(path, expected, Entry):
+    entry = Entry(path, expected)
+    return entry.snapshot == current()
+
+def replaced(path, expected):
+    entry = Entry(path, expected)
+    entry = cached()
+    return entry.snapshot == current()
+
+def overwritten(path, expected):
+    entry = Entry(path, expected)
+    entry.snapshot = different()
+    return entry.snapshot == current()
+"""
 LONG_OWNER = (
     "class Loader"
     + "X" * 300
@@ -78,6 +104,11 @@ class Declarations(unittest.TestCase):
                 CODE: OWNER,
                 CHECK: TEST,
                 LARGE: LONG_OWNER,
+                RECEIVER: RECEIVER_BODY,
+                "store/modified.py": RECEIVER_BODY.replace(
+                    "self.unrelated", "self.snapshot"
+                ),
+                "store/patched.py": RECEIVER_BODY + "\nEntry.__init__ = new_init\n",
                 BOUND: BOUND_BODY,
                 INIT: REQUIREMENT,
                 "formats/wire.py": "def encode(value):\n    return 'old'\n",
@@ -137,6 +168,57 @@ class Declarations(unittest.TestCase):
         self.assertEqual(
             self.seed(page["items"], declarations="python")["items"], page["items"]
         )
+
+    def test_visible_constructor_and_field_reveal_only_the_local_binding(self):
+        lines = RECEIVER_BODY.splitlines()
+        seed = [[RECEIVER, 8, 9, "\n".join(lines[7:9])]]
+        self.assertEqual(self.seed(seed)["items"], seed)
+        result = self.seed(seed, declarations="python")
+        self.assertEqual(
+            result["items"], seed + [[RECEIVER, 1, 4, "\n".join(lines[:4])]]
+        )
+        self.assertNotIn("unrelated", str(result["items"]))
+        self.assertEqual(
+            self.server.sessions[result["session"]].opened_rows, result["items"]
+        )
+        for other in (
+            [[RECEIVER, 12, 13, "\n".join(lines[11:13])]],
+            [[RECEIVER, 9, 9, lines[8]]],
+            [[RECEIVER, 8, 8, lines[7]]],
+            [[RECEIVER, 16, 18, "\n".join(lines[15:18])]],
+            [[RECEIVER, 21, 23, "\n".join(lines[20:23])]],
+            [["store/modified.py", *seed[0][1:]]],
+            [["store/patched.py", *seed[0][1:]]],
+        ):
+            self.assertEqual(self.seed(other, declarations="python")["items"], other)
+
+    def test_deferred_initializer_in_same_file_requires_inspection(self):
+        lines = RECEIVER_BODY.splitlines()
+        owner = [RECEIVER, 1, 5, "\n".join(lines[:5])]
+        use = [RECEIVER, 8, 9, "\n".join(lines[7:9])]
+        with self.assertRaisesRegex(ValueError, "without a window count"):
+            self.seed([use, owner], initial_windows=1, declarations="python")
+
+    def test_deferred_consumer_guard_does_not_open_its_implementation(self):
+        first = ["formats/wire.py", 1, 2, "def encode(value):\n    return 'old'"]
+        consumer = [BOUND, 1, 7, BOUND_BODY.rstrip()]
+        page = self.seed([first, consumer], initial_files=1, declarations="python")
+        self.assertEqual(page["items"], [first, [INIT, 1, 4, REQUIREMENT.rstrip()]])
+        self.assertEqual(page["deferred"][0][:3], consumer[:3])
+        self.assertFalse(page.get("links"))
+        self.assertNotIn(BOUND, [item[0] for item in page["items"]])
+        follow = self.server.call(
+            "inspect",
+            dict(session=page["session"], compact=True, refs=[page["deferred"][0][-1]]),
+        )
+        self.assertFalse(follow["omitted"])
+        self.assertEqual(
+            self.server.sessions[page["session"]].opened_rows,
+            [*page["items"], consumer],
+        )
+        unrelated = ["other/encode.py", *consumer[1:]]
+        other = self.seed([first, unrelated], initial_files=1, declarations="python")
+        self.assertEqual(other["items"], [first])
 
     def test_only_an_actual_blank_between_visible_windows_can_join_a_citation(self):
         # Deliberately reverse rank and source order. The checkout is dirty.

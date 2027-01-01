@@ -1,10 +1,12 @@
 """Optional Python declarations for already selected discovery excerpts."""
 
 import ast
+from collections import Counter
 from itertools import pairwise
 
 from nexa_code.navigation import FUNCTION, Stop, imported
-from nexa_code.pairing import dotted, local_nodes
+from nexa_code.pairing import bindings, dotted, local_nodes
+from nexa_code.receivers import replaced_method, replaced_methods
 from nexa_code.retrieval import is_test_path
 
 
@@ -67,6 +69,103 @@ def _dependency(stmt):
     return None
 
 
+def _constructor(src, visible):
+    """Quote one short local initializer for a visible construction and field use."""
+    classes = {
+        cls.name: cls
+        for cls in src.tree.body
+        if isinstance(cls, ast.ClassDef)
+        and not (cls.decorator_list or cls.keywords or cls.bases)
+    }
+    if not classes:
+        return
+    for fn in src.tree.body:
+        if not isinstance(fn, FUNCTION) or not any(
+            fn.lineno <= n <= fn.end_lineno for n in visible
+        ):
+            continue
+        calls = {
+            stmt.targets[0].id: stmt
+            for stmt in fn.body
+            if isinstance(stmt, ast.Assign)
+            and len(stmt.targets) == 1
+            and isinstance(stmt.targets[0], ast.Name)
+            and isinstance(stmt.value, ast.Call)
+            and isinstance(stmt.value.func, ast.Name)
+            and stmt.value.func.id in classes
+            and all(n in visible for n in range(stmt.lineno, stmt.end_lineno + 1))
+        }
+        if not calls:
+            continue
+        names = calls.keys() & bindings(fn, src.path)[1]
+        for name in sorted(names, key=lambda n: calls[n].lineno)[:4]:
+            ctor = calls[name].value
+            cls = classes[ctor.func.id]
+            try:
+                if imported(src, fn, cls.name, ctor.lineno) != (None, None):
+                    continue
+            except Stop:
+                continue
+            fields = {
+                node.attr
+                for node in local_nodes(fn)
+                if isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and node.value.id == name
+                and isinstance(node.ctx, ast.Load)
+                and node.lineno in visible
+                and node.lineno > calls[name].end_lineno
+            }
+            fields.difference_update(replaced_methods(fn, float("inf"), name))
+            if fields and (end := _field_binding(src, fn, cls, fields)):
+                yield cls.lineno, end
+                return
+
+
+def _field_binding(src, fn, cls, fields):
+    if "__init__" not in bindings(cls, src.path)[1] or any(
+        replaced_method(scope, "__init__", float("inf"), cls.name)
+        for scope in (src.tree, fn)
+    ):
+        return
+    init = next(
+        (
+            m
+            for m in cls.body
+            if isinstance(m, ast.FunctionDef) and m.name == "__init__"
+        ),
+        None,
+    )
+    if not init or init.decorator_list:
+        return
+    parameters = [p.arg for p in (*init.args.posonlyargs, *init.args.args)]
+    if not parameters:
+        return
+    writes = Counter(replaced_methods(init, float("inf"), parameters[0]))
+    for stmt in init.body:
+        if stmt.end_lineno - cls.lineno >= 10 or not isinstance(stmt, ast.Assign):
+            break
+        if (
+            len(stmt.targets) == 1
+            and isinstance(target := stmt.targets[0], ast.Attribute)
+            and dotted(target.value) == parameters[0]
+            and target.attr in fields
+            and writes[target.attr] == 1
+            and isinstance(stmt.value, ast.Name)
+            and stmt.value.id in parameters[1:]
+        ):
+            return stmt.end_lineno
+
+
+def _source_row(src, path, a, b):
+    raw = b"\n".join(src.lines[a - 1 : b])
+    if len(raw) <= 384:
+        try:
+            return [path, a, b, raw.decode("utf-8")]
+        except UnicodeDecodeError:
+            return None
+
+
 def _package_guard(session, path, dependencies, paths):
     """Quote an import and its adjacent gate, never infer the installed version."""
     directory, _, _ = path.rpartition("/")
@@ -99,13 +198,8 @@ def _package_guard(session, path, dependencies, paths):
             isinstance(n, ast.Name) and n.id in aliases for n in ast.walk(guard.test)
         ):
             continue
-        a, b = stmt.lineno, guard.end_lineno
-        text = b"\n".join(src.lines[a - 1 : b])
-        if len(text) <= 384:
-            try:
-                yield [init, a, b, text.decode("utf-8")]
-            except UnicodeDecodeError:
-                return
+        if row := _source_row(src, init, stmt.lineno, guard.end_lineno):
+            yield row
             return
 
 
@@ -135,17 +229,28 @@ def declarations(session, page):
         spans = _imports(src, visible, modules) if test else _owners(src, visible)
         for a, b in spans:
             if visible.isdisjoint(range(a, b + 1)):
-                raw = b"\n".join(src.lines[a - 1 : b])
-                if len(raw) <= 384:
-                    try:
-                        text = raw.decode("utf-8")
-                    except UnicodeDecodeError:
-                        continue
-                    yield [path, a, b, text]
+                if row := _source_row(src, path, a, b):
+                    yield row
                     visible.update(range(a, b + 1))
     if owner:
-        # Only the first implementation's sibling initializer. The normal
-        # class and test rows have first claim on the existing spare budget.
+        # Class and test rows have first claim on the existing spare budget.
         path, src = owner
         dependencies = {name for stmt in src.tree.body if (name := _dependency(stmt))}
         yield from _package_guard(session, path, dependencies, paths)
+        # A library may rank ahead of the consumer that constrains its version.
+        # Only check the first distinct consumer package. Its methods stay deferred.
+        package = path.partition("/")[0]
+        for lead, *_ in page.get("deferred", ()):
+            if (
+                lead.endswith(".py")
+                and not is_test_path(lead)
+                and "/" in lead
+                and lead.partition("/")[0] != package
+            ):
+                yield from _package_guard(session, lead, {package}, paths)
+                break
+        session.check_time()
+        for a, b in _constructor(src, shown[path]):
+            if shown[path].isdisjoint(range(a, b + 1)):
+                if row := _source_row(src, path, a, b):
+                    yield row

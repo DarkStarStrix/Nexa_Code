@@ -21,7 +21,7 @@ from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.2.dev4"
+VERSION = "0.6.2.dev5"
 
 
 def _managed_tool(tool):
