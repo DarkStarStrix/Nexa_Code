@@ -147,6 +147,37 @@ class Windows(unittest.TestCase):
         self.assertNotIn("deferred", final)
         self.assertEqual(final["items"], expected)
 
+    def test_cold_file_preview_keeps_a_call_for_inspect(self):
+        expected = self.seed()["items"]
+        for polls in (0, 5):
+            pending = Future()
+            state = dict(source="missing", navigation="missing")
+            with (
+                patch("experimental.navigator.managed.health", return_value=state),
+                patch.object(self.server.maintenance, "submit", return_value=pending),
+            ):
+                page = self.seed(initial_files=1)
+            token = dict(resume=page["resume"])
+            try:
+                for _ in range(polls):
+                    self.assertEqual(self.server.investigate(token)["state"], "pending")
+                if polls:
+                    with self.assertRaisesRegex(ValueError, "reserved"):
+                        self.server.investigate(token)
+            finally:
+                pending.set_result(None)
+            result = self.server.investigate(dict(token, collect="wait"))
+            self.assertIn("deferred", result)
+            self.assertEqual(result["calls_left"], 6 - polls)
+            sid = result["session"]
+            refs = [r[-1] for r in result["deferred"]]
+            batch = self.server.call(
+                "inspect", dict(session=sid, refs=refs, compact=True)
+            )
+            self.assertFalse(batch["omitted"])
+            self.assertCountEqual(self.server.sessions[sid].opened_rows, expected)
+            self.assertEqual(self.server.sessions[sid].calls_left, 5 - polls)
+
     def test_no_unreachable_offer_and_invalid_modes(self):
         page = self.seed(initial_windows=1, max_calls=1)
         self.assertNotIn("deferred", page)

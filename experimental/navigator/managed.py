@@ -561,11 +561,13 @@ class ManagedServer(InteractiveServer):
         polls = min(
             6, s.calls_left - 1, max(0, (s.remaining - max(1024, reserve)) // poll_cost)
         )
-        trial.remaining -= polls * poll_cost
-        # A cold discovery must remain readable even if the caller uses every
-        # allowed poll. Only the live session charges actual calls at collection.
         if "initial_windows" in args or "initial_files" in args:
+            # When possible keep a poll, collection and batch inspect. With
+            # fewer calls preserve the existing poll and return full source.
+            if s.calls_left >= 3:
+                polls = min(polls, s.calls_left - 2)
             trial.calls_left -= polls
+        trial.remaining -= polls * poll_cost
 
         def resume():
             job.result()
