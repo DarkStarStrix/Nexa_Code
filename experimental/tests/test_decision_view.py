@@ -19,6 +19,41 @@ class Display(unittest.TestCase):
     def setUp(self):
         self.view = DecisionView(**PIN)
 
+    def test_outcomes_preserve_the_link_and_report_an_unresolved_boundary(self):
+        self.view.deliver(page([[PATH, 8, 10, "if ok:\n    save()\n    return True"]]))
+        body = dict(
+            claims=[
+                dict(fact="A valid input triggers a save.", proof=["A8-9"]),
+                dict(fact="It then returns true.", proof=["A9-10"]),
+            ],
+            gaps=["whether the launcher permits this input"],
+        )
+        before = self.view.remaining
+        answer, audit = self.view.submit(json.dumps(body))
+        self.assertEqual(answer["citations"], [[PATH, 8, 10]])
+        self.assertTrue(answer["abstain"])
+        self.assertIn(body["gaps"][0], answer["answer"])
+        self.assertEqual(audit["subranges"], [[0, 0, 8, 9], [1, 0, 9, 10]])
+        self.assertEqual(self.view.remaining, before)
+        body["gaps"] = []
+        answer, audit = self.view.submit(json.dumps(body))
+        self.assertFalse(answer["abstain"])
+        self.assertEqual(len(audit["links"]), 2)
+        self.assertEqual(answer["answer"], " ".join(x["fact"] for x in body["claims"]))
+
+    def test_outcomes_cannot_hide_unopened_or_blank_proof(self):
+        self.view.deliver(page([[PATH, 2, 3, "save()\n"], [PATH, 5, 5, "return"]]))
+        for raw in (None, b"{}", 7):
+            with self.assertRaises(ValueError):
+                self.view.submit(raw)
+        for ref in ("A3", "A2-5", "B2", "A1", "A4"):
+            row = dict(fact="The function saves.", proof=["A2-3", ref])
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                self.view.submit(json.dumps(dict(claims=[row], gaps=[])))
+        answer, _ = self.view.submit('{"claims":[],"gaps":["the caller"]}')
+        self.assertEqual(answer["citations"], [])
+        self.assertTrue(answer["abstain"])
+
     def test_shared_allowance_counts_git_and_error_replies(self):
         for header in ("{}", '{"calls_left":6}', '{"error":"bad path"}'):
             text = header + "\nA7|λ = 1"

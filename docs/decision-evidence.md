@@ -223,6 +223,7 @@ Each row uses a separate panel of 60 decisions across the same three pinned Pyth
 | `1781003` C | 37 / 40 / 54 | 19 / 19 / 31 | 94.69% / 95.51% / 95.93% | 46.6% / 38.9% |
 | `1781003` D | 38 / 50 / 55 | 17 / 29 / 32 | 95.88% / 95.58% / 96.13% | 42.9% / 34.6% |
 | `d7a480a` E | 33 / 39 / 54 | 14 / 18 / 33 | 89.90% / 93.90% / 94.99% | 47.1% / 36.5% |
+| `1bbd6d9` G | 37 / 44 / 58 | 16 / 21 / 34 | 94.44% / 95.31% / 93.96% | 52.5% / 37.2% |
 
 The savings charge every attempt, including failures. They include the benefit of answering more questions. For example, on the 40 decisions Git and `02eaa23` both supported, the candidate saved 24.3% of elapsed time and 18.3% of displayed bytes. It supplied 156 direct citations out of 166 on those decisions, compared with 129 out of 133 for Git. On the 19 additional supported decisions it supplied 125 out of 126. The [offline scorer](../benchmarks/qualification.py) reports these subsets separately.
 
@@ -268,6 +269,28 @@ The development runner generated 60 new answers per change and compared them ano
 The second batch trial recovered all six original misses but lost three previously supported decisions. It displayed 528,479 bytes versus 474,453 originally. Including each individual range instead of counting the batch once would give 353 operations versus 253 actual calls. In the third trial two misses omitted an essential ownership link. The next design distinguishes claims that cross a binding from behavior established entirely inside one function. The server never deletes a citation based on this heuristic.
 
 Across the original and four anonymous reviews with different neighboring submissions, **identical archived candidate answers scored between 52 and 55**. Fifty-two were supported every time, and 55 at least once. Nine of 339 individual citations changed grade at least once. Stable ranged from 35 to 39, with 34 supported every time and 40 at least once. The neighboring answers, order and reviewer variation can all matter. A one-question improvement on a repeated panel gives weak evidence. None of these regrades replaces the original result.
+
+### Beyond a successful lookup
+
+Panel F stopped after dispatching 144 attempts. One answer exceeded the deadline and the client had no complete transaction ledger for it. The other 143 records were preserved, and the remaining 36 answers were never started. The panel was excluded from qualification and its questions from future comparisons. The [matched runner](../benchmarks/audit/blind_batch.py) can now preserve a final acknowledged timeout under a predeclared policy. Earlier transport failures or an unknown tool delivery still stop the comparison.
+
+On panel G the retrieval code and prompts from `7b9110a` were unchanged. The benchmark changes are at `1bbd6d9`. Collecting answers took 472 seconds and blind grading with validation took 93 seconds. The candidate used 211 calls including 45 batch requests for 120 individual ranges on 33 questions. None of those requests failed. Counting every batch address separately gives 286 operations. The median was three requests, and warm p95 was 87.38 ms. The two unsupported answers missed test assertions. On the 36 questions also supported by Git, time fell 29.49% and displayed bytes fell 5.68%.
+
+**A blind result of 58/60 hid a material error.** Independent readers matched all 381 citations against Git. One decision used a correct local ordering rule to claim that catalog validation would succeed. All three methods and the reference missed a registry gate that rejected the project before invoking that validator. The original counts stand. This comparison fails the safety check. Reviewers also caught a property described as callable and an exception claim that assumed well-typed inputs. Before sealing future cases, check the path from the requested entry point, including relevant configuration outside the reference snippets.
+
+The precision shortfall was 1.35 percentage points against stable. Across the six completed comparisons A–E and G, reviewers marked 21 of 31 short class excerpts as unnecessary. They marked the other ten direct. Among short function excerpts 79 of 98 were direct. These counts use a simple first-line classification of excerpts of at most two lines. Automatically deleting every header would discard supporting evidence.
+
+### Optional per-fact submission
+
+The development client also accepts a proof list for each public fact. Supply `view.outcome_instructions` before the investigation, then call `decision, audit = view.submit(raw_json)`. Preserve the original decision and the audit with the investigation. Leave the regular flat citation interface available.
+
+```json
+{"claims":[{"fact":"The local check rejects an empty argument.","proof":["A12-14"]}],"gaps":["whether the caller always reaches this check"]}
+```
+
+Every original label must resolve to nonblank opened source. Overlapping intervals share a citation, with original subranges in the audit. Separate ranges stay separate. Gaps set `abstain` even when some facts are supported. An invalid proof raises an error. Report the failure. The client verifies coordinates. The reader must still verify the claim.
+
+The first development trial of this format on panel G supported 59/60 including 35/36 multi-hop, with 378/399 direct citations. Both prior misses recovered. One previously supported decision failed because a range crossed an unread docstring and blank line. The repeated answers used 508,669 displayed bytes versus 480,753 originally. The answer on the registry case identified a conditional adapter path but did not check the registry. The same limited grading key still accepted it. This trial explains the added emphasis on entry points in the subsequent instructions. It cannot establish generalization.
 
 ### How to read the timings
 

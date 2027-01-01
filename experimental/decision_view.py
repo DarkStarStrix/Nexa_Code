@@ -125,6 +125,23 @@ class DecisionView:
         "tools, including Git. At zero, submit now. Describe the final result "
         "separately from intermediate processing when the distinction matters."
     )
+    outcome_instructions = proof_instructions + (
+        "\nReturn JSON only: "
+        '{"claims":[{"fact":"A requested result, with its conditions.",'
+        '"proof":["A17-20","B6"]}],"gaps":[]}. '
+        "Give each requested result its own proof. Reuse shared labels. "
+        "First determine which boundary the question names. For an end-to-end "
+        "result, inspect the entry point and the selected configuration for "
+        "earlier exits. Resolving a helper alone cannot establish reachability. "
+        "If only the helper is verified, qualify its result explicitly and "
+        "put the unresolved outer decision in gaps. "
+        "Include the actual assertion for a requested regression. "
+        "Avoid volunteering API syntax, exception types and other details "
+        "the question does not need. Each range must prove a specific part "
+        "of its fact. Omit isolated container openings, punctuation, routine "
+        "returns and name-only headers unless they determine the answer. "
+        "Check every line number of a proposed span was shown."
+    )
 
     def __init__(self, *, repo, sha, scope="", max_bytes=16384):
         if (
@@ -364,6 +381,23 @@ class DecisionView:
                 labels[i] for i in missing + list(range(stop, len(selected)))
             ]
         return self.deliver(normalized)
+
+    def submit(self, raw):
+        """Resolve a draft against this view. The agent still judges entailment."""
+        from .decision_answer import normalize
+
+        if not isinstance(raw, str):
+            raise ValueError("Expected a text decision")
+        decision, audit = normalize(self.refs, raw)
+        # Check original labels too. Overlap with a valid claim must never
+        # disguise an empty or oversized reference in another claim.
+        for _, links in audit["links"]:
+            self.citations([label for _, label in links])
+        spans = decision["citations"]
+        if len(spans) > 16 or any(b - a >= 200 for _, a, b in spans):
+            raise ValueError("Decision exceeds citation limits")
+        decision["abstain"] = bool(audit["gaps"])
+        return decision, audit
 
     def citations(self, labels):
         """Resolve agent choices. Never extend a range to supply a missing claim."""

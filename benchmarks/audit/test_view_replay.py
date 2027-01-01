@@ -177,6 +177,22 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(r["delta_bytes"], r["view_bytes"] - r["original_bytes"])
         self.assertEqual(r["wire_bytes"], r["original_bytes"] - r["failed_bytes"])
 
+    def test_claims_preserve_open_proof_and_record_invalid_submissions(self):
+        raw = json.dumps(
+            dict(
+                claims=[
+                    dict(fact="First", proof=["A5", "B7"]),
+                    dict(fact="Second", proof=["A5-6"]),
+                ],
+                gaps=[],
+            )
+        )
+        good = _task(record(labeled(), raw), "q", [])
+        self.assertEqual(good["citations"], 2)
+        self.assertEqual(good["citation_hits"], 2)
+        bad = _task(record(labeled(), raw.replace("B7", "C3")), "q", [])
+        self.assertEqual(bad["invalid_answers"], 1)
+
     def test_labeled_measurement_and_candidate_change(self):
         calls = labeled()
         calls.append(

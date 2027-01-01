@@ -172,6 +172,22 @@ def _citations(raw, view, lines, original):
         obj = json.loads(raw, object_pairs_hook=_unique)
     except ValueError:
         return dict(invalid_answers=1)
+    if original and isinstance(obj, dict) and obj.keys() & {"claims", "facts"}:
+        from experimental.decision_answer import normalize
+
+        try:
+            submitted, _ = normalize(original.refs, raw)
+            replayed, _ = view.submit(raw)
+        except ValueError:
+            return dict(invalid_answers=1)
+        require(
+            submitted["citations"] == replayed["citations"],
+            "Different claim binding",
+        )
+        obj = submitted
+        # Normalization resolved the labels against the original display.
+        # Verify every resulting coordinate against the replayed source below.
+        original = None
     if not isinstance(obj, dict) or not isinstance(obj.get("citations"), list):
         return dict(invalid_answers=1)
     if original and (
