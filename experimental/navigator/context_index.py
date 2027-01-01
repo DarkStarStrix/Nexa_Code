@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 import time
 
-from experimental.local_storage import check_path
+from experimental.local_storage import check_path, local_db
 from nexa_code.config import load_config
 from nexa_code.index import identity
 from nexa_code.repository import Revision, blob_matches
@@ -30,7 +30,9 @@ def key(rev):
 
 
 def location(root, rev):
-    return check_path(Path(root) / (key(rev) + ".sqlite"), output=True)
+    path = Path(root) / (key(rev) + ".sqlite")
+    check_path(path, output=True)
+    return local_db(path.absolute())
 
 
 def tokens(text):

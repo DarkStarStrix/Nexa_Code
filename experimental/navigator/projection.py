@@ -1,40 +1,103 @@
 """Publish the lexical catalog separately from serving. No executable cache format."""
 
 from collections import OrderedDict
-from contextlib import closing
+from contextlib import ExitStack, closing
 from hashlib import sha256
 import json
 import os
 import sqlite3
+import stat
 import tempfile
 from pathlib import Path
 
-from experimental.local_storage import check_path
+from experimental.local_storage import check_path, local_db
 from nexa_code.index import CALL_INVENTORY_TABLE, db_path, identity
 from nexa_code.retrieval import open_revision_index
 from .corpus import build
 from .statement_index import build_statements
 
 VERSION = 4
+# Only projections published by the managed lifecycle below may be retired.
+MANAGED_CACHE_ID = 0x4E58434E
 
 
 def path_for(rev):
-    base = db_path(rev.config)
+    return path_for_pin(rev.config, identity(rev))
+
+
+def path_for_pin(config, pin):
+    base = db_path(config)
     root = os.environ.get("NEXA_CODE_NAVIGATION_ROOT")
     if root:
         if not Path(root).is_absolute():
             raise ValueError("Navigation root must be absolute")
-        base = check_path(Path(root), output=True) / base.name
-    key = sha256(repr(identity(rev)).encode()).hexdigest()
+        storage = check_path(Path(root), output=True)
+        if storage != Path(root):
+            raise ValueError("Redirected navigation root")
+        base = storage / base.name
+    key = sha256(repr(pin).encode()).hexdigest()
     return base.with_name(f"{base.name}.navigator-v{VERSION}-{key}.sqlite")
 
 
+def source_device(path, info, *, register=False):
+    """Keep the v4 device component stable for this file across macOS remounts.
+
+    Only the managed writer registers the original device under its maintenance
+    lock. The inode and creation time must still agree. Never infer identity
+    from a matching filename, mtime or device number alone.
+    """
+    birth = getattr(info, "st_birthtime", None)
+    if birth is None:
+        return info.st_dev
+    record = path.with_suffix(path.suffix + ".origin")
+    try:
+        if check_path(record, output=register) != record:
+            raise OSError("Redirected database origin")
+        fd = os.open(record, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        if register:
+            with tempfile.TemporaryDirectory(dir=record.parent) as tmp:
+                staged = Path(tmp) / "origin"
+                staged.write_text(json.dumps([info.st_dev, info.st_ino, birth]))
+                staged.chmod(0o600)
+                os.replace(staged, record)
+        return info.st_dev
+    with os.fdopen(fd, "rb") as stream:
+        meta = os.fstat(fd)
+        if (
+            not stat.S_ISREG(meta.st_mode)
+            or meta.st_size > 128
+            or meta.st_uid != os.getuid()
+            or meta.st_mode & 0o077
+        ):
+            raise ValueError("Invalid managed database origin")
+        data = json.loads(stream.read(129))
+    if (
+        not isinstance(data, list)
+        or len(data) != 3
+        or type(data[0]) is not int
+        or type(data[1]) is not int
+        or type(data[2]) not in (int, float)
+    ):
+        raise ValueError("Invalid managed database origin")
+    if data[1:] != [info.st_ino, birth]:
+        # A replaced database belongs to a different generation, even on inode reuse.
+        return ("replacement", birth)
+    return data[0]
+
+
 def stamp(rev, db, snapshot):
+    return _stamp(db_path(rev.config), identity(rev), db, snapshot)
+
+
+def _stamp(source, pin, db, snapshot):
     # Variants, spans and memberships are immutable after publication. Backfill
     # can still populate definition facts for an existing blob with no call inventory.
-    base = db_path(rev.config).stat()
+    base = source.stat()
     digest = sha256(
-        repr((VERSION, identity(rev), base.st_dev, base.st_ino, snapshot)).encode()
+        repr(
+            (VERSION, pin, source_device(source, base), base.st_ino, snapshot)
+        ).encode()
     )
     for row in db.execute(
         f"""SELECT m.variant,v.key,v.path,c.key IS NOT NULL
@@ -48,13 +111,42 @@ def stamp(rev, db, snapshot):
 
 
 def prepared_for(rev, db, snapshot):
-    path = path_for(rev)
+    path = local_db(path_for(rev))
     if not path.is_file():
         return None
     prepared = Prepared(path, stamp(rev, db, snapshot))
     with closing(sqlite3.connect(prepared.uri, uri=True)) as cache:
         if cache.execute("SELECT stamp FROM meta").fetchone() == (prepared.key,):
             return prepared
+    return None
+
+
+def _previous(rev, db, snapshot, handles):
+    """Find one validated donor. The global ranking corpus is never shared."""
+    repo, root, _, policy = identity(rev)
+    for sid, sha in db.execute(
+        """SELECT id,sha FROM src.snapshots
+        WHERE repo=? AND root=? AND policy=? AND id<>? ORDER BY id DESC LIMIT 4""",
+        (repo, root, policy, snapshot),
+    ):
+        pin = (repo, root, sha, policy)
+        try:
+            path = local_db(path_for_pin(rev.config, pin))
+            if not path.is_file():
+                continue
+            key = _stamp(db_path(rev.config), pin, db, sid)
+            old = handles.enter_context(
+                closing(
+                    sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)
+                )
+            )
+            if old.execute("SELECT stamp FROM meta").fetchone() != (key,):
+                continue
+            old.execute("SELECT oid,owner,facts FROM statements LIMIT 0")
+            return old
+        except (OSError, sqlite3.Error, ValueError):
+            # An optional donor must never make a clean build depend on it.
+            continue
     return None
 
 
@@ -71,6 +163,7 @@ def publish(catalog):
             db.execute(
                 "ATTACH DATABASE ? AS src", (db_path(rev.config).as_uri() + "?mode=ro",)
             )
+            db.execute(f"PRAGMA main.application_id={MANAGED_CACHE_ID}")
             db.execute("BEGIN")
             (snapshot,) = db.execute(
                 "SELECT id FROM src.snapshots WHERE (repo,root,sha,policy)=(?,?,?,?)",
@@ -79,7 +172,9 @@ def publish(catalog):
             key = stamp(rev, db, snapshot)
             catalog.validate(rev)
             build(db, snapshot, background=True)
-            build_statements(db, snapshot)
+            with ExitStack() as handles:
+                previous = _previous(rev, db, snapshot, handles)
+                catalog.statement_counts = build_statements(db, snapshot, previous)
             db.execute("CREATE TABLE meta (stamp TEXT, nodes BLOB)")
             db.execute(
                 "CREATE TABLE terms (term TEXT PRIMARY KEY, hits BLOB) WITHOUT ROWID"

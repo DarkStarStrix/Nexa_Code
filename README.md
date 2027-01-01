@@ -6,13 +6,17 @@
 
 **Local code intelligence for engineering decisions**
 
-[Quick start](#quick-start) · [Seven MCP tools](#seven-mcp-tools) · [Developer guide](docs/developer-workflow.md) · [Release notes](docs/0.6.1.md) · [Benchmarks](benchmarks/README.md)
+[Quick start](#quick-start) · [Nine MCP tools](#nine-mcp-tools) · [Developer guide](docs/developer-workflow.md) · [Agent workflow](docs/focused-workflow.md) · [Benchmarks](benchmarks/README.md)
 
 </div>
 
 Nexa_Code helps a coding agent find the implementation behind a behavior, follow calls across files and cite the exact Git lines that support its answer. Each investigation stays on one commit. You can switch worktrees while the agent reads without mixing revisions.
 
-**Stable 0.6.1** brings the checked-decision workflow from dev19 to the interactive MCP server. The agent can now check an answer against the lines it actually opened, report gaps and correct a missing outcome without rewriting supported findings.
+**[Download 0.6.3](https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.3)** · [Release notes and verified results](docs/0.6.3.md) · [Automatic worktree maintenance](docs/managed-rebuild.md#keep-active-worktrees-ready)
+
+Start with `investigate` for one engineering decision. Follow the missing link, check the effect and cite the opened lines. Use `review_change` for a committed change or PR. Version 0.6.3 reuses prepared worktrees across restarts, shares unchanged source and defers navigation work for idle checkouts.
+
+[Focused workflow](docs/focused-workflow.md) · [Setup and rollback](docs/managed-rebuild.md) · [Evidence and limitations](docs/decision-evidence.md)
 
 ## What that looks like
 
@@ -27,45 +31,45 @@ Nexa_Code helps a coding agent find the implementation behind a behavior, follow
 
 ## Quick start
 
-Use Git, a POSIX shell and Python 3.11+ with SQLite FTS5. From a source checkout, run the following once. The interactive server uses a pinned runtime under `experimental/`. The root Python package is historical.
+Use Git, a POSIX shell and Python 3.11+ with SQLite FTS5. The [server archive](docs/0.6.3.md#install) includes the pinned dependency. In a source checkout, run the first command to prepare it. The historical root Python package has a different entry point.
 
 ```sh
 python3 -I -B experimental/bootstrap.py
-experimental/serve --help
+experimental/run -m experimental.managed --help
 ```
 
-Add your checkout to `~/.config/nexa-code/config.toml`. Preserve any existing entries.
+Add the following entry to `~/.config/nexa-code/config.toml`, preserving existing registrations.
 
 ```toml
 [repositories.example]
 path = "/absolute/path/to/checkout"
 ```
 
-Index the commit you plan to investigate. Keep the context directory private and outside the checkout.
+Prepare the selected commit. The default profile is private and local at `~/.local/share/nexa-code/managed/v1`. For a custom profile, pass the same absolute `--home` before the subcommand for both preparation and serving.
 
 ```sh
 workspace="/absolute/path/to/checkout"
-sha=$(git -C "$workspace" rev-parse HEAD)
-mkdir -p -m 700 "$HOME/.local/share/nexa-code/context"
-experimental/run -m nexa_code.cli index example "$sha"
-experimental/run -m experimental.prepare --repo example --sha "$sha"
+experimental/run -m experimental.managed refresh --workspace "$workspace"
+experimental/run -m experimental.managed health --workspace "$workspace"
 ```
 
-For Codex, configure the interactive server in `~/.codex/config.toml`. Substitute absolute paths, including your home directory. Keep any separate `read_evidence` registration.
+Use one interactive entry in `~/.codex/config.toml`. Replace the path with the absolute path to this checkout. Keep existing custom registry and profile settings when upgrading.
 
 ```toml
 [mcp_servers.nexa_code_interactive]
-command = "/absolute/path/to/Nexa_Code/experimental/serve"
-args = ["--root", "/absolute/path/to/context"]
-enabled_tools = ["discover", "inspect", "follow", "connect", "recall", "evidence", "check_decision"]
+command = "/absolute/path/to/Nexa_Code/experimental/run"
+args = ["-m", "experimental.managed", "serve"]
+enabled_tools = ["investigate", "review_change", "discover", "inspect", "follow", "connect", "recall", "evidence", "check_decision"]
 ```
 
-Reload the client and verify that initialization reports **0.6.1** and seven tools. Ask a question about your checkout using `repo="example"`, its absolute `workspace`, `read="seed"` and `context=[]`. Check that the returned SHA matches Git. [Prepare approved documents and receipts](experimental/CONTEXT.md#prepare-locally) when you need them.
+Reload the client and verify version **0.6.3** and nine tools. Give `investigate` the absolute registered `workspace`, a specific `question` and `context=[]`. Check the returned SHA against Git. [Prepare approved documents and receipts](docs/managed-rebuild.md) separately.
 
-## Seven MCP tools
+## Nine MCP tools
 
 | Tool | Use it when you need to… |
 |---|---|
+| `investigate` | Start a pinned decision or read specific missing lines in the same session. |
+| `review_change` | Compare two committed revisions or inspect a local PR diff. |
 | `discover` | Start with source or browse candidate definitions. |
 | `inspect` | Read exact lines behind a candidate, including guards and effects. |
 | `follow` | Find related definitions, callers, tests and alternate paths. |
@@ -78,21 +82,22 @@ The default navigation budget is **16 KiB per investigation**. Reuse the session
 
 ## What we measured
 
-A development evaluation across three repositories tested the **agent plus the checked-answer workflow** on 60 reused questions.
+**0.6.3 after reopening Codex.** All five prepared worktrees returned the right Git commit. The live client made 18 calls, including a return to the original checkout. Every returned line matched Git, with 170 distinct revision/path/line combinations. No index rebuilt. First visits took 140–233 ms and immediate repeats took 48–87 ms. [See the test conditions, cold preparation cost and storage limits](docs/0.6.3.md#worktree-verification).
 
-| Measure | Result |
-|---|---:|
-| Supported decisions | 59/60 |
-| Supported decisions requiring multiple steps | 35/36 |
-| Direct citations | 297/359 (82.7%) |
-| Answer generation, p95 | 6.96 s |
+**Earlier decision studies.** These measured agent decisions with source citations across three repositories during development of the 0.6.2 workflow. The independent row measures unseen questions. The repeats measure recovery on known questions. We have no new independent accuracy score for 0.6.3.
 
-Citation precision varied by repository and fell to 74% in one. These results describe a development panel with reused reviews. They do not establish accuracy on unseen projects or measure the latency of the new MCP endpoint. [Review method and limitations](experimental/CHECKED_DECISIONS.md#development-results) · [Earlier retrieval comparisons](docs/dev18/README.md#results)
+| Study | Supported | Multi-hop | Direct citations |
+|---|---:|---:|---:|
+| Focused repeat on panel H | 59/60 | 35/36 | 344/355 (96.90%) |
+| Independent panel I | 52/60 | 33/36 | 399/414 (96.38%) |
+| Final repeat on panel I | 55/60 | 33/36 | 456/476 (95.80%) |
+
+The independent comparison used Git, the previous interactive workflow and focused investigation with Git fallback. The last repeat started with 60 new answers and blind reviews. The final policy used five tool-free rechecks on the same opened source. This adds model time and does not change the retrieval budget. [Read the methods and remaining gaps](docs/decision-evidence.md#final-local-release).
 
 ## Operating boundaries
 
-- **Git owns source identity.** Only committed code is indexed. Inspect local edits separately. Start a new session for a different commit. [Prepare active worktrees](experimental/README.md#prepare-active-worktrees).
+- **Git owns source identity.** Only committed code is indexed. Inspect local edits separately. Start a new session for a different commit. [Prepare active worktrees](docs/managed-rebuild.md#start-the-managed-server).
 - **The agent owns the conclusion.** A valid citation can still be irrelevant. Verify the actual call path and run the tests needed for the change.
 - **Retrieval runs locally.** No hosted service is required. Your MCP client controls what it sends to its model. Optional local Supermemory supports document lookup when explicitly configured and requested.
 
-[Setup and rollback](docs/0.6.1.md) · [Context collections](experimental/CONTEXT.md) · [Historical pilot](docs/interactive-0.6.md) · [Benchmark suite and HALO](benchmarks/README.md)
+[Setup and rollback](docs/managed-rebuild.md) · [Context collections](experimental/CONTEXT.md) · [Historical pilot](docs/interactive-0.6.md) · [Benchmark suite and HALO](benchmarks/README.md)

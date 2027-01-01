@@ -141,7 +141,7 @@ def prepare(
         or not isinstance(sha, str)
         or not re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", sha)
         or type(max_bytes) is not int
-        or not 1 <= max_bytes <= 16384
+        or not 1 <= max_bytes <= (65536 if opened_only is True else 16384)
     ):
         raise ValueError("Invalid decision request")
     meta = dict(question=question, repo=repo, sha=sha)

@@ -14,7 +14,7 @@ from benchmarks.decisions import (
     status,
     delivered,
 )
-from benchmarks.inputs import verified, dump
+from benchmarks.inputs import verified, dump, fingerprint
 from benchmarks.metrics import CAPS, evidence, quantile, summarize
 from benchmarks.runner import replay, wire, check_pin, requests
 from benchmarks.replay import checked_spans
@@ -138,6 +138,26 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(events, ["discover", "note", "inspect"])
         return row
 
+    def test_managed_route_uses_investigation_and_only_offered_addresses(self):
+        calls = []
+
+        def call(name, **kwargs):
+            calls.append(name)
+            if name == "investigate":
+                self.assertNotIn("read", kwargs)
+                self.assertNotIn("symbols", kwargs)
+                return dict(deepcopy(self.seed), state="ready"), 1
+            self.assertEqual(kwargs["refs"], [self.ref])
+            return deepcopy(self.follow), 2
+
+        call.managed = True
+        row = replay(call, "g", "what?", self.act, lambda: calls.append("log"))
+        self.assertEqual(calls, ["investigate", "log", "inspect"])
+        self.assertEqual(row["ms"], [1, 2])
+        self.seed["suggestions"] = []
+        with self.assertRaisesRegex(ValueError, "address unavailable"):
+            replay(call, "g", "what?", self.act, lambda: None)
+
     def test_charge_all_bytes_log_before_read(self):
         row = self.run_case()
         self.assertEqual(row["bytes"], len(wire(self.seed)) + len(wire(self.follow)))
@@ -183,6 +203,40 @@ class StorageTests(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.root = Path(d.name).resolve()
+
+    def test_replay_identity_tracks_launchers_separately_from_archived_python(self):
+        folder = self.root / "experimental"
+        runtime = folder / ".runtime-pin/nexa_code/_version.py"
+        runtime.parent.mkdir(parents=True)
+        runtime.write_text("version = 'fixture'")
+        profile = dict(
+            candidate=str(self.root),
+            version="0.6.1.dev18",
+            git=str(runtime),
+            repos={},
+            reference=str(self.root),
+            choices=str(self.root),
+        )
+        with patch(
+            "benchmarks.inputs.verified",
+            side_effect=lambda root, names: dict.fromkeys(names, "fixture"),
+        ):
+            original, archive = fingerprint(profile)
+            run = folder / "run"
+            serve = folder / "serve"
+            run.write_text("run")
+            serve.write_text("serve")
+            first, identity = fingerprint(profile)
+            self.assertNotEqual(first, original)
+            self.assertEqual(identity["source"], archive["source"])
+            self.assertEqual(first, fingerprint(profile)[0])
+            for launcher in (run, serve):
+                with self.subTest(name=launcher.name):
+                    previous = launcher.read_text()
+                    launcher.write_text("modified")
+                    self.assertNotEqual(fingerprint(profile)[0], first)
+                    launcher.write_text(previous)
+                    self.assertEqual(fingerprint(profile)[0], first)
 
     def test_corrupt_receipt(self):
         path = self.root / "input"
