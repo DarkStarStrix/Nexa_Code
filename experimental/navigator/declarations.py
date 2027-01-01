@@ -4,6 +4,7 @@ import ast
 from collections import Counter
 from itertools import pairwise
 
+from nexa_code.extract import module_name
 from nexa_code.navigation import FUNCTION, Stop, imported
 from nexa_code.pairing import bindings, dotted, local_nodes
 from nexa_code.receivers import replaced_method, replaced_methods
@@ -203,6 +204,20 @@ def _package_guard(session, path, dependencies, paths):
             return
 
 
+def _module_names(catalog, paths):
+    """Recognize a src-layout import as a lead, never as proof of dispatch."""
+    for path in paths:
+        if not path.endswith(".py") or is_test_path(path):
+            continue
+        module = module_name(path)
+        yield module
+        if not path.startswith("src/") or not module.startswith("src."):
+            continue
+        alias = module.removeprefix("src.")
+        if catalog.modules.get(module) == [path] and not catalog.modules.get(alias):
+            yield alias
+
+
 def declarations(session, page):
     """Prefer visible declarations. Never auto-open a deferred path."""
     shown = {}
@@ -210,11 +225,7 @@ def declarations(session, page):
         if path.endswith(".py"):
             shown.setdefault(path, set()).update(range(a, b + 1))
     paths = set(shown).union(row[0] for row in page.get("deferred", ()))
-    modules = {
-        path[:-3].removesuffix("/__init__").replace("/", ".")
-        for path in paths
-        if path.endswith(".py") and not is_test_path(path)
-    }
+    modules = set(_module_names(session.catalog, paths))
     owner = None
     for path, visible in list(shown.items())[:4]:
         session.check_time()

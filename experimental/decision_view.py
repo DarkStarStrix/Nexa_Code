@@ -143,13 +143,11 @@ class DecisionView:
         "Check every line number of a proposed span was shown."
     )
     focused_instructions = instructions + (
-        "\nName the decision boundary. Start at the requested behavior. "
-        "For a system claim check that the entry point and its configuration "
-        "allow this implementation to run. Check earlier exits, overrides and "
-        "failure paths. For a local claim cover every requested branch, "
-        "including early exits. Report the local result separately from "
-        "any unknown runtime behavior. Verify the launcher and selected "
-        "package before claiming a version or signature conflict. "
+        "\nList the outcomes the question actually needs before reading. "
+        "For each, work back from the observable result to the decisive "
+        "condition, including early exits, overrides and exceptions. "
+        "For system behavior verify the active entry point and configuration. "
+        "Verify the launcher and selected package before inferring a runtime conflict. "
         "Keep derived values tied to their units and where inputs are read. "
         "For tests prove the decisive setup, stimulus and assertions."
         "\nAsk which fact is still missing before each read. Aim for 6 KiB "
@@ -161,13 +159,15 @@ class DecisionView:
         '{"claims":[{"fact":"One requested result with its conditions.",'
         '"proof":["A17-20","B6"]}],"gaps":[]}. '
         "Use a single concise claim for related effects sharing proof. "
-        "Cite each decisive statement and the binding needed to connect "
-        "separate implementations. Trace stored fields to assignments and "
-        "positional arguments to parameters when the answer depends on them. "
-        "Skip names and background that merely "
-        "helped you navigate. Use the fewest complete excerpts possible, up "
-        "to 16 per claim. Only span consecutive visible lines. Put unsupported "
-        "parts in gaps. Do not add unrequested claims."
+        "Check each claim against its citations alone. Include the import "
+        "or binding connecting separate files, even for a test. Trace stored "
+        "fields and positional arguments to their definitions when decisive. "
+        "Prove order or precedence through the end of the expression. "
+        "Use up to 16 tight, visible ranges per claim. Skip navigational detail. "
+        "Put every missing fact that could change a requested outcome in gaps. "
+        "For a local decision state the proven conditions in the claim. "
+        "Do not expand the question to unrelated implementation details or "
+        "execution guarantees. Never imply an unverified result."
     )
 
     @staticmethod

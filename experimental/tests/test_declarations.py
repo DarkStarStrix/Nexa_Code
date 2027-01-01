@@ -103,6 +103,9 @@ class Declarations(unittest.TestCase):
             **{
                 CODE: OWNER,
                 CHECK: TEST,
+                "src/engine/driver.py": OWNER,
+                "src/pkg/worker.py": OWNER,
+                "tests/test_driver.py": TEST.replace("pkg.worker", "engine.driver"),
                 LARGE: LONG_OWNER,
                 RECEIVER: RECEIVER_BODY,
                 "store/modified.py": RECEIVER_BODY.replace(
@@ -304,6 +307,23 @@ class Declarations(unittest.TestCase):
                 )
         single = [[CHECK, 5, 5, "    assert Run() == 2"]]
         self.assertEqual(self.seed(single, declarations="python")["items"], single)
+
+    def test_src_layout_links_only_unique_import_candidates(self):
+        path = "tests/test_driver.py"
+        imports = [path, 1, 1, "from engine.driver import Loader as Run"]
+        test = [path, 5, 5, TEST.splitlines()[4]]
+        source = ["src/engine/driver.py", 1, len(OWNER.splitlines()), OWNER.rstrip()]
+        page = self.seed([test, source], initial_files=1, declarations="python")
+        self.assertEqual(page["items"], [test, imports])
+        self.assertEqual(page["deferred"][0][:3], source[:3])
+        self.assertFalse(page.get("links"))
+        # A competing root module means stripping src/ would pick a side.
+        shadow = ["src/pkg/worker.py", *source[1:]]
+        original = row(CHECK, 5)
+        ambiguous = self.seed(
+            [original, shadow], initial_files=1, declarations="python"
+        )
+        self.assertEqual(ambiguous["items"], [original])
 
     def test_no_room_or_previous_read_cannot_change_the_response(self):
         page = self.seed([row(CODE, 4)])

@@ -21,7 +21,7 @@ from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.2.dev5"
+VERSION = "0.6.2"
 
 
 def _managed_tool(tool):
@@ -111,7 +111,7 @@ FIELDS = dict(
     **READ,
     declarations=dict(
         enum=["python"],
-        description="Include Python owners, test imports, package checks and single blank separators between visible excerpts when they fit on initial discovery. Static source alone cannot prove execution.",
+        description="Include Python owners, local field assignments, test imports, package checks and single blank separators between visible excerpts when they fit on initial discovery. Static source alone cannot prove execution.",
     ),
     initial_windows=dict(
         type="integer",
@@ -391,7 +391,9 @@ class ManagedServer(InteractiveServer):
                 "For one likely owner use initial_files=1, plus declarations='python' for Python discovery. "
                 "Choose the missing fact before each read. Inspect selected deferred refs together or "
                 "continue with session, question and up to four ranges. Use resume only if returned. "
-                "Check entry conditions, overrides, actual effects and failure paths. Cite only opened lines "
+                "Check entry conditions, overrides, actual effects and failure paths. "
+                "Trace decisive stored fields to assignments and positional arguments to parameters. "
+                "Check the selected runtime before reporting a signature conflict. Cite only opened lines "
                 "that prove a requested fact or binding. check_decision checks references, not truth. "
                 "Use recall for intent, evidence for recorded outcomes and review_change for committed diffs. "
                 "State remaining gaps. Inspect dirty edits separately."

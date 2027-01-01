@@ -152,7 +152,7 @@ class Rollout(unittest.TestCase):
                     clientInfo=dict(name="rollout", version="1"),
                 )
                 self.assertEqual(
-                    info["serverInfo"]["version"], "0.6.2.dev5" if managed else "0.6.1"
+                    info["serverInfo"]["version"], "0.6.2" if managed else "0.6.1"
                 )
                 if managed:
                     self.assertIn("initial_files=1", info["instructions"])
