@@ -39,6 +39,24 @@ the SHA-256 of each completed trial's `decision-seal.json`.
 | Answer prompt, tools or interpretation | Exercise the 12 exposed tasks, then the full development set as needed | Whether the change warrants independent testing |
 | Release candidate | Freeze two new panels separately, each with 60 questions, 180 isolated answers and 60 blind reviews | Generalization, quality and cost under the preregistered conditions |
 
+### Fresh commits and historical replay
+
+Keep using `inputs.load` for the historical profile. Never rewrite the archived
+`repos.json` or use a new checkout to score a historical citation. For new work,
+use [panel_profile](audit/panel_pins.py) on each validated control and candidate
+profile with the same independently sealed file and SHA-256. Each changed repo
+maps to `previous` (the historical SHA), `sha` (the new full commit), and absolute
+paths to its own prepared `index` and `catalog`. Include a separate `ranking` file
+when the original profile has one. Freeze and verify both sets of fingerprints.
+Start both servers and check the exact revision before collecting any answers.
+
+Before screening for overlap, use `projection` and `remap` on each prior set of
+coordinates. In an edited file, every identical stripped line is a possible
+repeat. Keep the previous questions in the comparison even if their lines
+disappeared. Inspect file additions for copies and check renamed files separately.
+An independent reviewer must verify the new decision, its causal links and
+its evidence. A changed line number is insufficient.
+
 ### Offline commands
 
 ```sh
