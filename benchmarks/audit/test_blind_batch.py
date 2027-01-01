@@ -4,7 +4,7 @@ from collections import deque
 import unittest
 from unittest.mock import patch
 
-from benchmarks.audit.blind_batch import answer_wave, review_wave
+from benchmarks.audit.blind_batch import answer_wave, matched_wave, review_wave
 
 
 class FakeClient:
@@ -54,6 +54,60 @@ class FakeClient:
 
 
 class ReviewBatchTest(unittest.TestCase):
+    def test_matched_wave_reserves_all_six_before_sending(self):
+        client, booked, results = FakeClient(), {}, []
+        jobs = {(q, a): q for q in ("one", "two") for a in ("managed", "git", "stable")}
+        routes = {key: ([dict(name="source")], self.fail) for key in jobs}
+
+        def reserve(ids):
+            self.assertFalse(client.sent)
+            self.assertEqual(list(ids), list(jobs))
+            booked.update(ids)
+
+        for i in reversed(range(6)):
+            client.reply(i)
+        matched_wave(
+            client,
+            jobs,
+            "model",
+            set(),
+            lambda *args: results.append(args[:2]),
+            routes=routes,
+            reserve=reserve,
+            first_request=100,
+        )
+        self.assertEqual(results, list(reversed(booked.items())))
+        self.assertEqual(len(set(booked.values())), 6)
+        self.assertEqual(len(client.sent), 6)
+
+    def test_matched_dispatch_requires_complete_triples_and_receipt(self):
+        jobs = {(q, a): q for q in ("one", "two") for a in ("managed", "git", "stable")}
+        bad = dict(jobs)
+        bad["three", "stable"] = bad.pop(("two", "stable"))
+
+        def failed_write(_):
+            raise OSError("Cannot reserve")
+
+        for batch, error in ((bad, ValueError), (jobs, OSError)):
+            client = FakeClient()
+            with self.assertRaises(error):
+                matched_wave(
+                    client,
+                    batch,
+                    "model",
+                    set(),
+                    self.fail,
+                    routes={k: ([dict(name="src")], self.fail) for k in batch},
+                    reserve=failed_write,
+                    first_request=100,
+                )
+            self.assertFalse(client.sent)
+
+        client = FakeClient()
+        with self.assertRaises(ValueError):
+            review_wave(client, jobs, "model", set(), self.fail, first_request=100)
+        self.assertFalse(client.started)
+
     @staticmethod
     def call(i, name="source"):
         return dict(

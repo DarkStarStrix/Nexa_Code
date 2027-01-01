@@ -1,4 +1,4 @@
-"""Run isolated development attempts or tool-free reviews on a warm client.
+"""Run isolated investigations or tool-free reviews on a warm client.
 
 The caller must seal all answers and blind packets first. The client implements
 start([], model=...), send(dict), read(), and a monotonic read deadline.
@@ -9,6 +9,7 @@ immediately. Transport failure does not authorize resubmission.
 from time import monotonic_ns
 
 from benchmarks.metrics import require
+from benchmarks.qualification import ARMS
 
 
 def review_wave(
@@ -26,18 +27,81 @@ def answer_wave(
     Each route is (tool definitions, invoke(name, arguments)). The callback
     enforces that investigation's revision, budget, and evidence ledger.
     """
+    _check_routes(jobs, routes)
+    _wave(client, jobs, model, used_threads, record, first_request, seconds, routes)
+
+
+def _check_routes(jobs, routes):
     require(routes.keys() == jobs.keys(), "Missing or extra tool route")
     for tools, invoke in routes.values():
         names = {tool["name"] for tool in tools}
         require(
             tools and len(names) == len(tools) and callable(invoke), "Bad tool route"
         )
-    _wave(client, jobs, model, used_threads, record, first_request, seconds, routes)
 
 
-def _wave(client, jobs, model, used_threads, record, first_request, seconds, routes):
+def matched_wave(
+    client,
+    jobs,
+    model,
+    used_threads,
+    record,
+    *,
+    routes,
+    reserve,
+    first_request,
+    seconds=120,
+):
+    """Dispatch two complete triples. Persist identities before the first send.
+
+    Jobs are keyed by (question ID, arm) in frozen dispatch order. A failed
+    reservation must raise. A partial wave cannot be retried for qualification.
+    All tool callbacks still run serially on this thread.
+    """
+    keys = list(jobs)
+    require(len(keys) == 6 and callable(reserve), "Need two triples and a receipt")
+    for key in keys:
+        require(
+            isinstance(key, tuple)
+            and len(key) == 2
+            and isinstance(key[0], str)
+            and key[0].strip()
+            and key[1] in ARMS,
+            "Invalid matched job",
+        )
+    for group in (keys[:3], keys[3:]):
+        require(
+            len({q for q, _ in group}) == 1 and {a for _, a in group} == set(ARMS),
+            "Expected three methods for each question",
+        )
+    _check_routes(jobs, routes)
+    _wave(
+        client,
+        jobs,
+        model,
+        used_threads,
+        record,
+        first_request,
+        seconds,
+        routes,
+        reserve,
+    )
+
+
+def _wave(
+    client,
+    jobs,
+    model,
+    used_threads,
+    record,
+    first_request,
+    seconds,
+    routes,
+    reserve=None,
+):
     """Start fresh threads while idle. Route by thread and checked turn identity."""
-    require(1 <= len(jobs) <= 4, "Expected one to four reviews")
+    if reserve is None:
+        require(1 <= len(jobs) <= 4, "Expected one to four jobs")
     require(type(first_request) is int and first_request > 3, "Reserved request ID")
     require(type(seconds) is int and seconds > 0, "Bad review timeout")
     threads, pending, requests = {}, {}, set()
@@ -66,6 +130,8 @@ def _wave(client, jobs, model, used_threads, record, first_request, seconds, rou
             completed=set(),
         )
 
+    if reserve is not None:
+        reserve({row["key"]: tid for tid, row in threads.items()})
     for request, tid in pending.items():
         row = threads[tid]
         row["started_ns"] = monotonic_ns()

@@ -158,6 +158,16 @@ def _measure(event, review):
 
 def validate(profile, plan, events, grades):
     """Use a separately frozen, trusted plan and a profile from benchmarks.inputs.load."""
+    return _validate(profile, plan, events, grades, _serial)
+
+
+def _serial(events):
+    spans = sorted((e["started_ns"], e["ended_ns"]) for e in events)
+    require(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "Overlapping attempts")
+
+
+def _validate(profile, plan, events, grades, check_dispatch):
+    """Validate each raw receipt, then enforce the study's dispatch protocol."""
     questions = _manifest(profile, plan)
     _fields(grades, "reviews controls")
     reviews = {}
@@ -174,7 +184,7 @@ def validate(profile, plan, events, grades):
         key = (r["id"], r["arm"])
         require(key not in reviews, "Duplicate review")
         reviews[key] = r
-    rows, spans = [], []
+    rows = []
     requests = {a: dict(attempts=0, failures=0) for a in ARMS}
     points = {a: {} for a in ARMS}
     supported = {a: set() for a in ARMS}
@@ -196,7 +206,6 @@ def validate(profile, plan, events, grades):
             "Missing or mismatched review",
         )
         costs, points[arm][key] = _measure(event, review)
-        spans.append((event["started_ns"], event["ended_ns"]))
         requests[arm]["attempts"] += len(event["requests"])
         requests[arm]["failures"] += sum(not c["ok"] for c in event["requests"])
         if review["status"] == "supported":
@@ -217,8 +226,7 @@ def validate(profile, plan, events, grades):
             )
         )
     require(not reviews, "Unused review")
-    spans.sort()
-    require(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "Overlapping attempts")
+    check_dispatch(events)
     result = score(dict(attempts=rows, controls=grades["controls"]))
     result.update(
         requests=requests,

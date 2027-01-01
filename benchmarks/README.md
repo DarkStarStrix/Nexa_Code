@@ -115,6 +115,35 @@ request latency. Keep the independent comparison protocol below.
    missing jobs and premature reviews. A concurrent diagnostic cannot satisfy a
    frozen serial protocol. Keep the original receipts and serial validator intact.
 
+### Matched questions with concurrent model waits
+
+For a new comparison, choose the timing protocol **before** writing questions.
+Keep a serial study serial. In the matched protocol, freeze the same three
+methods and limits, then shuffle the order of methods so each permutation
+occurs ten times. Each [matched_wave](audit/blind_batch.py) runs two questions,
+each with fresh Git, stable and candidate threads. Use one event loop and
+serial callbacks. Share only immutable source and prepared indexes. Each
+investigation owns its ledger, session, tools and stamp of the pinned revision.
+
+1. Supply six ordered `(question_id, arm)` keys, distinct callbacks, and a
+   `reserve` function that persists the key to thread mapping before dispatch.
+   Fail closed on an uncertain dispatch. Keep partial receipts. Never replace
+   a completed attempt or resubmit a partial wave for a better time.
+2. Seal all answers before separate tool-free grading. Compare every displayed
+   control row with [check_control_display](audit/view_replay.py) and replay
+   the managed labels. Check the same rows against the pinned Git blobs.
+3. Feed [matched.validate](audit/matched.py) the same profile, plan, events
+   and grades as the serial checker, plus the frozen schedule. It checks the
+   original clocks, prevents overlapping local reads and charges all waiting
+   time to each attempt. Report full wall time separately. Six threads can
+   share a wait, so summed durations may exceed wall time.
+
+This measures methods under the same concurrent workload. Scheduling and
+contention can affect them differently. Compare the methods within the panel.
+Do not treat a matched result as a serial measurement or infer isolated
+latency from it. Keep a separate serial control for routine tool latency.
+The validator cannot establish blindness or prove the build was frozen.
+
 ### What the timing experiments showed
 
 On the first completed study, 180 answers consumed 1,545.33 seconds. Of those,

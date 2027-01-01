@@ -235,6 +235,55 @@ def _page(call, pin, wire):
     return {**pin, **page}
 
 
+def check_control_display(item):
+    """Tie plain Git and stable replies to the rows checked against Git.
+
+    Compact inspection rows contain indices, so recover their paths only from
+    previously displayed suggestions in this investigation. The caller still
+    verifies the rows against the pinned blobs and the frozen assignment.
+    """
+    event, calls = item["event"], item["events"]
+    arm = event["arm"]
+    require(arm in ("git", "stable"), "Expected a plain control")
+    pin = dict(repo=event["repo"], sha=event["sha"], scope="")
+    offers = {}
+    session = None
+    for call in calls:
+        request, text = call["request"], call["result"]
+        require(len(text.encode()) == request["returned_bytes"], "Wrong charge")
+        if not request["ok"]:
+            require(not call["rows"], "Failed read credited source")
+            continue
+        name = call["name"]
+        if name in ("git_search", "git_read"):
+            _page(call, pin, text)
+            continue
+        require(arm == "stable", "Unexpected non-Git request")
+        if name == "check_decision":
+            require(session and not call["rows"], "Unexpected decision proof")
+            continue
+        require(name in ("start_source", "discover", "inspect"), "Wrong control tool")
+        # The plain arm has no separate wire. Even older receipts without
+        # a trace must supply the original pin and compact index.
+        page = _page({**call, "trace": {}}, pin, text)
+        if name == "start_source":
+            require(session is None, "Repeated start")
+            session = page.get("session")
+        require(
+            session and page.get("session") == session, "Unexpected control session"
+        )
+        if name == "inspect":
+            path = offers.get(call["args"]["ref"])
+            require(path is not None, "Unknown offer")
+            require(
+                all(row[0] == 0 for row in page["items"]), "Unexpected control index"
+            )
+            require(all(row[0] == path for row in call["rows"]), "Wrong offer path")
+        for choice in page.get("suggestions", []):
+            ref, path = choice["request"]["ref"], choice["path"]
+            require(offers.setdefault(ref, path) == path, "Conflicting offer path")
+
+
 def _render(view, call, page):
     if call["name"] != "inspect" or "trace" not in call:
         return view.deliver(page)

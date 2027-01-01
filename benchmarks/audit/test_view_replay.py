@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from benchmarks.audit.view_replay import _task, replay
+from benchmarks.audit.view_replay import _task, check_control_display, replay
 from benchmarks.inputs import digest
 from benchmarks.store import save
 from experimental.decision_view import DecisionView
@@ -17,6 +17,33 @@ def reply(rows, name="git_read", **page):
     text = json.dumps({"items": rows, **page}, ensure_ascii=False)
     req = dict(returned_bytes=len(text.encode()), ok=True)
     return dict(name=name, result=text, rows=rows, request=req)
+
+
+class ControlDisplayTests(unittest.TestCase):
+    def test_equal_length_substitution_fails(self):
+        rows = [["a.py", 1, 1, "pass"]]
+        item = dict(
+            event=dict(arm="git", repo="demo", sha="a" * 40), events=[reply(rows)]
+        )
+        check_control_display(item)
+        rows[0][-1] = "else"
+        with self.assertRaisesRegex(ValueError, "Different rows"):
+            check_control_display(item)
+
+    def test_stable_inspection_bound_to_prior_offer(self):
+        pin = dict(repo="demo", sha="a" * 40, scope="")
+        offer = dict(path="a.py", request=dict(ref="r"))
+        seed = reply([], "start_source", session="s", suggestions=[offer], **pin)
+        inspect = reply([[0, 2, 2, "pass", "utf-8"]], "inspect", session="s", **pin)
+        inspect.update(args=dict(ref="r"), rows=[["a.py", 2, 2, "pass"]])
+        item = dict(event=dict(arm="stable", **pin), events=[seed, inspect])
+        check_control_display(item)
+        inspect["rows"][0][0] = "b.py"
+        with self.assertRaisesRegex(ValueError, "Wrong offer path"):
+            check_control_display(item)
+        inspect["args"]["ref"] = "unseen"
+        with self.assertRaisesRegex(ValueError, "Unknown offer"):
+            check_control_display(item)
 
 
 def record(calls, raw=""):
