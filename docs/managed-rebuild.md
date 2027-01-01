@@ -4,6 +4,9 @@ This candidate adds `investigate` and `review_change` to the seven interactive t
 The default launcher remains [0.6.1](0.6.1.md). Use a separate profile for trials.
 No hook, app configuration or existing installation changes when you check out this branch.
 
+[Decision evidence and measured trade-offs](decision-evidence.md) covers the optional
+line labels, the latest three-way study and the criteria for changing the default.
+
 ## Try the candidate
 
 Use the [development launcher](../experimental/README.md) after bootstrapping the pinned runtime. Set
@@ -91,12 +94,13 @@ The server keeps the full response if deferring would save no bytes or if a
 single immediate compact read of every deferred ref could exceed the remaining
 calls or bytes. Later requests spend that allowance. Opening everything adds
 overhead, so measure the complete investigation before changing defaults.
-6. For uncertain or consequential claims, call `check_decision` with the session alone.
-   Then send its packet and a JSON draft using the returned labels and outcome names.
-   Omitted outcomes stay visible. New evidence or obligations invalidate old labels.
-   `citation_status` describes a range check. `support_status=not_assessed` leaves the
-   judgment with the agent. Explicitly report missing facts, conflicting source and any
-   verification that still requires executing a test.
+
+For uncertain or consequential claims, call `check_decision` with the session alone.
+Then send its packet and a JSON draft using the returned labels and outcome names.
+Omitted outcomes stay visible. New evidence or obligations invalidate old packet labels.
+`citation_status` describes a range check. `support_status=not_assessed` leaves the
+judgment with the agent. Explicitly report missing facts, conflicting source and any
+verification that still requires executing a test.
 
 ### Handling incomplete reads
 

@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from nexa_code.evidence import result_size
+from experimental.decision_view import DecisionView
 from experimental.navigator import managed_read
 from experimental.navigator.maintenance import Maintenance, health, repair, resolve
 from experimental.navigator.managed import ManagedServer
@@ -122,6 +123,35 @@ class Recovery(unittest.TestCase):
         self.assertEqual(new_page["sha"], new)
         self.assertIn("808", str(self.collect(new_page)["items"]))
         self.assertEqual(self.served, [self.sha, new])
+
+    def test_decision_view_follows_verified_recovery_after_session_transfer(self):
+        view = DecisionView(repo="demo", sha=self.sha)
+
+        def call(name, **args):
+            return self.server.call(name, args)
+
+        next(
+            view.investigate(
+                call, question="Launch", path="app.py", start=1, end=3, context=[]
+            )
+        )
+        previous = view.session
+        self.invalidate()
+        stream = view.investigate(
+            call, question="Pick", path="lib.py", start=1, end=2, context=[]
+        )
+        self.assertIn("navigation_pending", next(stream))
+        self.assertIsNone(view.session)
+        self.assertNotIn(previous, self.server.sessions)
+        with self.assertRaisesRegex(ValueError, "pending"):
+            next(view.investigate(call, question="Another request"))
+        self.release.set()
+        self.assertEqual(len(list(stream)), 1)
+        self.assertNotEqual(previous, view.session)
+        self.assertIn(view.session, self.server.sessions)
+        self.assertEqual(
+            view.citations(["A3", "B2"]), [["app.py", 3, 3], ["lib.py", 2, 2]]
+        )
 
     def test_missing_snapshot_known_path_and_partial_budget(self):
         new = self.new_commit()

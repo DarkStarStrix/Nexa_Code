@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from nexa_code.evidence import result_size
+from experimental.decision_view import DecisionView
 from experimental.navigator.managed import ManagedServer
 from experimental.tests import test_connect
 
@@ -91,6 +92,31 @@ class Windows(unittest.TestCase):
                 "inspect",
                 dict(session=sid, refs=[dict(ref=a[-1], start=a[1], end=a[2] + 1)]),
             )
+
+    def test_view_inspects_deferred_source_and_keeps_the_mcp_row_index(self):
+        view = DecisionView(repo="demo", sha=self.fixture.sha, scope="pkg")
+
+        def call(name, **args):
+            return self.server.call(name, args)
+
+        next(
+            view.investigate(
+                call,
+                question="How does restore checkpoint update the state?",
+                context=[],
+                initial_windows=1,
+            )
+        )
+        session = self.server.sessions[view.session]
+        self.assertEqual(len(session.opened_rows), 1)
+        first = view.inspect(call, ["@1", "@2"])
+        self.assertIn('"at":[1,', first)
+        self.assertEqual(len(session.opened_rows), 3)
+        for p, a, b, text in session.opened_rows:
+            tag = view.refs.files[p]
+            self.assertEqual(view.citations([f"{tag}{a}-{b}"]), [[p, a, b]])
+            self.assertEqual("\n".join(view.lines[p, i] for i in range(a, b + 1)), text)
+        self.assertNotIn("dirty", first)
 
     def test_grouped_files_keep_disjoint_windows_and_delivery_order(self):
         from experimental.navigator.managed_read import source_range

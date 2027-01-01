@@ -1,0 +1,149 @@
+"""Proof labels must preserve identity, gaps and every delivered byte."""
+
+from copy import deepcopy
+import json
+import unittest
+from unittest.mock import Mock
+
+from experimental.decision_view import DecisionView
+
+PIN = dict(repo="demo", sha="a" * 40, scope="pkg")
+PATH = "pkg/train.py"
+
+
+def page(rows, **fields):
+    return dict(PIN, session="first", items=rows, **fields)
+
+
+class Display(unittest.TestCase):
+    def setUp(self):
+        self.view = DecisionView(**PIN)
+
+    def test_show_the_decisive_last_line_and_preserve_literal_content(self):
+        rows = [
+            [PATH, 20, 24, "if ok:\n    emit(λ)\n        return prior\n\n\t# raw tab\r"]
+        ]
+        data = page(rows)
+        result = self.view.deliver(data)
+        self.assertIn(
+            'A "pkg/train.py"\nA20|if ok:\nA21>\temit(λ)\nA22>\t\treturn prior\nA23|\nA24="\\t# raw tab\\r"',
+            result,
+        )
+        self.assertEqual(self.view.citations(["A20-22"]), [[PATH, 20, 22]])
+        self.assertEqual(self.view.citations(["A20-21"]), [[PATH, 20, 21]])
+        self.assertEqual(self.view.lines[PATH, 22], "        return prior")
+        self.assertEqual(self.view.remaining, 16384 - len(result.encode()))
+        for invalid in (["A23"], ["A20-B22"], ["A25"], ["A21-19"], []):
+            with self.assertRaises(ValueError):
+                self.view.citations(invalid)
+        self.assertEqual(
+            DecisionView(**PIN, max_bytes=len(result.encode())).deliver(data), result
+        )
+
+    def test_overlapping_reads_do_not_change_at_or_bridge_unread_lines(self):
+        self.view.deliver(page([[PATH, 20, 21, "line20\nline21"]]))
+        out = self.view.deliver(dict(PIN, items=[[PATH, 21, 22, "line21\nline22"]]))
+        self.assertNotIn("line21", out)
+        self.assertIn("A22|line22", out)
+        data = self.view.deliver(
+            page([[PATH, 26, 26, "end"], [PATH, 20, 20, "line20"]])
+        )
+        self.assertEqual(
+            json.loads(data.splitlines()[0])["at"], [1, ["A26-26", "A20-20"]]
+        )
+        with self.assertRaisesRegex(ValueError, "unread"):
+            self.view.citations(["A20-26"])
+        self.assertEqual(self.view.citations(["A20-22"]), [[PATH, 20, 22]])
+
+    def test_rejection_does_not_publish_unseen_rows(self):
+        self.view.deliver(page([[PATH, 1, 1, "first"]]))
+        before = self.view.remaining
+        for bad in (
+            dict(sha="b" * 40),
+            dict(repo="x"),
+            dict(scope=""),
+            dict(session="bad"),
+            dict(items=[["out.py", 1, 1, "no"]]),
+            dict(items=[[PATH, 1, 1, "other"]]),
+            dict(items=[[PATH, 2, 2, "a" * 16384]]),
+            dict(items=[[PATH, 2, 3, "short"]]),
+            dict(deferred=[["pkgx/a.py", 1, 1, "", "x"]]),
+        ):
+            view = deepcopy(self.view)
+            with self.assertRaises(ValueError):
+                view.deliver(dict(page([[PATH, 2, 2, "next"]]), **bad))
+            self.assertEqual(view.remaining, before)
+            self.assertIsNone(view.refs.resolve("A2"))
+            self.assertEqual(view.lines, {(PATH, 1): "first"})
+            with self.assertRaises(ValueError):
+                view.deliver(page([[PATH, 3, 3, "wrong at"]]))
+
+    def leads(self):
+        return page(
+            [],
+            deferred=[[PATH, 10, 12, "run", "t1"]],
+            suggestions=[
+                dict(
+                    path="pkg/read.py",
+                    match="binding",
+                    request=dict(ref="t2", start=5, end=5),
+                )
+            ],
+            leads=[dict(line=19)],
+        )
+
+    def test_inspect_handles_both_lead_types_and_rejects_scope_creep(self):
+        data = self.leads()
+        original = deepcopy(data)
+        meta = json.loads(self.view.deliver(data))
+        self.assertEqual(data, original)
+        self.assertEqual(meta["leads"], [dict(line=19)])
+        self.assertEqual([x[0] for x in meta["inspect"]], ["@1", "@2"])
+        self.assertFalse(self.view.refs.files)
+        call = Mock(
+            return_value=page(
+                [[0, 5, 5, "body", "utf-8"], [1, 12, 12, "effect", "utf-8"]],
+                operation="inspect",
+            )
+        )
+        for bad in (["@3"], [["@1", 9, 10]], [["@1", 10, 13]], []):
+            with self.assertRaises(ValueError):
+                self.view.inspect(call, bad)
+        call.assert_not_called()
+        self.view.inspect(call, ["@2", ["@1", 12, 12]])
+        self.assertEqual(
+            call.call_args.kwargs["refs"],
+            [dict(ref="t2", start=5, end=5), dict(ref="t1", start=12, end=12)],
+        )
+        self.assertEqual(
+            self.view.citations(["A5", "B12"]), [["pkg/read.py", 5, 5], [PATH, 12, 12]]
+        )
+
+    def test_omitted_and_paged_inputs_remain_unread(self):
+        for flags in (dict(omitted_indices=[1], omitted=["t1"]), dict(next_offset=1)):
+            view = DecisionView(**PIN)
+            view.deliver(self.leads())
+            call = Mock(
+                return_value=page(
+                    [[0, 5, 5, "body", "utf-8"]], operation="inspect", **flags
+                )
+            )
+            meta = json.loads(view.inspect(call, ["@2", "@1"]).splitlines()[0])
+            self.assertEqual(meta["unread"], ["@1"])
+            self.assertIsNone(view.refs.resolve("B10"))
+
+    def test_bad_reply_requires_restart_but_preserves_previous_proof(self):
+        for bad in (
+            [0, 9, 12, "a\nb\nc\nd", "utf-8"],
+            [1, 10, 12, "a\nb\nc", "utf-8"],
+            [0, 10, 12, "a\nb\nc", "base64"],
+        ):
+            view = DecisionView(**PIN)
+            view.deliver(dict(self.leads(), items=[[PATH, 1, 1, "initial"]]))
+            call = Mock(return_value=page([bad], operation="inspect"))
+            with self.assertRaises(ValueError):
+                view.inspect(call, ["@1"])
+            with self.assertRaisesRegex(ValueError, "Restart"):
+                view.inspect(call, ["@1"])
+            call.assert_called_once()
+            self.assertEqual(view.citations(["A1"]), [[PATH, 1, 1]])

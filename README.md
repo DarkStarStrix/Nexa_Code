@@ -14,6 +14,8 @@ Nexa_Code helps a coding agent find the implementation behind a behavior, follow
 
 **Stable 0.6.1** brings the checked-decision workflow from dev19 to the interactive MCP server. The agent can now check an answer against the lines it actually opened, report gaps and correct a missing outcome without rewriting supported findings.
 
+The [managed investigation study](docs/decision-evidence.md) describes the opt-in development client, how it compares with Git and stable, and the evidence still needed before rollout.
+
 ## What that looks like
 
 > If the latest checkpoint is corrupt, can training resume from the previous one?
