@@ -37,6 +37,34 @@ def panel():
 
 
 class QualificationTests(unittest.TestCase):
+    def test_paired_citations_include_errors_and_preserve_the_full_score(self):
+        payload = panel()
+        rows = payload["attempts"]
+        rows[0].update(status="abstained", direct=0, cited=0)
+        rows[5].update(status="incomplete", direct=2, cited=5)
+        rows[6].update(status="wrong", direct=4, cited=6)
+        rows[8].update(status="timeout", direct=0, cited=0)
+        rows[11].update(direct=1, cited=20)
+        result = score(payload)
+        pairs = result["paired_outcomes"]["git"]
+        self.assertEqual(pairs["both"]["tasks"], 57)
+        self.assertEqual(pairs["both"]["managed"]["direct"], 56 * 17 + 1)
+        self.assertEqual(pairs["managed_only"]["git"]["cited"], 0)
+        self.assertEqual(pairs["control_only"]["managed"]["direct"], 2)
+        self.assertEqual(pairs["neither"]["git"]["cited"], 6)
+        self.assertEqual(pairs["neither"]["managed"]["elapsed_ms"], 850)
+        self.assertFalse(result["gates"]["direct_precision"])
+        for control, groups in result["paired_outcomes"].items():
+            self.assertEqual(sum(g["tasks"] for g in groups.values()), 60)
+            for arm in (control, "managed"):
+                for metric in ("direct", "cited", "elapsed_ms", "returned_bytes"):
+                    self.assertEqual(
+                        sum(g[arm][metric] for g in groups.values()),
+                        result["arms"][arm][metric],
+                    )
+        payload["attempts"].reverse()
+        self.assertEqual(score(payload), result)
+
     def test_inclusive_thresholds_are_never_blind_proof(self):
         payload = panel()
         report = score(payload)
