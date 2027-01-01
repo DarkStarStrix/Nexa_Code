@@ -10,17 +10,21 @@ For a consequential decision, try to disprove the proposed answer once. For exam
 
 For evaluations, keep the original task fixed. Compare broad, workflow-specific and condition-plus-effect wording at the same SHA and budget. Keep answers, target lines and grading keys out of discovery. Record wrong confident conclusions separately from explicit gaps. Count time and calls through the verified decision, including Git fallback.
 
-## Prefer focused investigation when available
+## Start with focused investigation
 
 If the server offers `investigate`, follow the [focused workflow](docs/focused-workflow.md). Start with the absolute registered `workspace`, your question and `context=[]`. On natural-language discovery use `initial_files=1` for a clear owner and `declarations="python"` for Python. Omit the file limit when several implementations compete. Read known locations directly. Check the returned repo, SHA and scope.
 
+Cover early returns and error branches within the requested scope. Trace any decisive stored field to its assignment and positional argument to its parameter. Verify the launcher and selected package before claiming two signatures conflict. If runtime identity is unavailable, separate what the local code does from what remains unknown.
+
 Before another call, name one missing fact. Select deferred refs together with compact `inspect`, use a single `investigate` continuation for known ranges or ask for a specific relationship. Keep the same session. Only follow `resume` if issued. Preserve necessary setup, bindings, effects and exceptions even if that takes more than the suggested 6 KiB.
+
+For a draft with invalid citations or unresolved outcomes, reconstruct the required facts once from already opened lines. Never retry a hard stop. If package selection is uncertain, verify the launcher and actual imports or leave the runtime claim unresolved. [Use the bounded recheck](docs/focused-workflow.md#recheck-a-blocked-answer-once).
 
 For a consequential decision, check the adverse path and use `check_decision` on uncertain citations. Keep approved intent from `recall`, observations from `evidence` and implementation claims distinct. Use `review_change` for committed comparisons. Stop when you can support the requested decision or name the remaining gap. Run relevant tests separately.
 
 ## Browse candidates or use the stable fallback
 
-- For a known Python definition, call `nexa_code.read_evidence` with the qualified name in `symbols`. Use this reader for explicit test-relationship requests. Run tests separately.
+- For a known Python definition use `investigate` with the full dotted name in `symbols`. For test relationships inspect the binding and assertion. Run tests separately. If only the legacy reader is available, use `nexa_code.read_evidence`.
 - For an unfamiliar feature or behavior, start with `nexa_code_interactive.discover`. Name the caller, condition and observable outcome. Ask one engineering question at a time.
 - Supply the registered `repo` and absolute active `workspace`. Compare the returned SHA with the intended revision. An explicit full `sha` pins a historical revision. Inspect uncommitted changes locally.
 - If the interactive tools are absent, use the reader and direct inspection. If the snapshot is missing, check the index for that commit. Never substitute a different branch silently.

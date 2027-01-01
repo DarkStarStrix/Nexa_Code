@@ -1,4 +1,4 @@
-# Managed investigations · 0.6.2.dev4
+# Managed investigations · 0.6.2
 
 This local build adds `investigate` and `review_change` to the seven interactive tools.
 Use the [focused workflow](focused-workflow.md) when both tools are visible. Keep the
@@ -35,7 +35,7 @@ If the client filters tools, include `investigate` and `review_change` alongside
 seven. Check the initialized server version and the client's visible tool list. An older
 session may need a client restart. Roll back both the command and the allowed tool list together.
 
-The candidate ignores inherited index and ranking paths. Git is authoritative for every source
+The managed server ignores inherited index and ranking paths. Git is authoritative for every source
 range. A workspace must belong to the registered repository. An explicit full SHA overrides
 its HEAD. A full local ref resolves once. A remote tracking ref means the last local observation.
 There is no fetch. Uncommitted files never enter the result.
@@ -291,8 +291,7 @@ newly available callers. No tests run as part of a review.
 ## Qualification and rollback
 
 Run the [local checks](../benchmarks/README.md#managed-candidate) before any independent study.
-Keep the study, its answer keys and all private receipts outside searchable roots. A release
-requires separate approval and a matched, independently graded comparison.
+Keep the study, its answer keys and all private receipts outside searchable roots. The [local release](decision-evidence.md#final-local-release) is approved for daily engineering. Two independent passing panels on one build remain outstanding.
 
 For rollback, point the client and hooks back to the original launcher, registry and data paths
 together. Restart the client, verify the seven-tool inventory and confirm a pinned source read.

@@ -372,3 +372,36 @@ For a repeatability claim, use two fresh 60-task panels with matched revisions, 
 - Aim for 100 ms on routine reads. Spend up to 350 ms on a named unresolved dependency only when the additional work saves a follow-up. Report cold preparation separately. Keep the original scores under their original rules.
 
 [Managed operating guide](managed-rebuild.md) · [Stable release](0.6.1.md) · [Benchmark methodology](../benchmarks/README.md)
+
+## Final local release
+
+Nexa_Code 0.6.2 is the local daily workflow. The final repeat was a recovery test on panel I, with a stopping threshold of 54 supported decisions. The earlier independent result remains 52/60. This repeat cannot establish generalization.
+
+The frozen revision `91cfa22` recognized Python imports from an unambiguous `src/` layout and gave the client more explicit guidance on early exits, stored fields, positional arguments and runtime selection. With `declarations="python"`, a visible construction and field read can add the short assignment that connects them. A package check on a deferred consumer can surface its version requirement without opening its implementation. These optional rows share the existing 512-byte allowance. The release uses the same retrieval logic and exposes the guidance in the server instructions. The evaluation ran the focused client with Git fallback. The local MCP gives agents the instructions. The Python client provides the optional recheck. The server does not invoke a model.
+
+| Panel I | Supported | Multi-hop | Direct citations | Confidently wrong | Accepted false premises |
+|---|---:|---:|---:|---:|---:|
+| Original independent result | 52/60 | 33/36 | 399/414 (96.38%) | 0 | 0 |
+| Same original answers, reviewed again | 51/60 | 32/36 | 404/414 (97.58%) | 0 | 0 |
+| Same stable answers, reviewed again | 45/60 | 23/36 | 252/261 (96.55%) | 0 | 0 |
+| Same panel with the guarded client recheck | 55/60 | 33/36 | 456/476 (95.80%) | 0 | 0 |
+
+All three sets of answers in the repeat were anonymized for 60 fresh reviews. The original independent answers and grades remain sealed. Each new attempt used its own context, the original question, pinned sources, eight calls, 16 KiB of displayed responses and 120 seconds. The local reader ran serially while up to four model requests waited concurrently. Reviewers received the question, key, pinned reference lines and each submitted answer with its own citations. The regraded controls show how much review decisions can vary.
+
+The first pass at `91cfa22` supported 50/60 with 29/36 multi-hop and 433/449 direct citations. One malformed grade was rejected and reissued blind. An optional client recheck at `c553f40` selected six unresolved drafts and two invalid citation lists without access to scores. It kept the one over-limit attempt incomplete. Each review used the question and previously displayed source in a new tool-free context, followed by a blind grade against the original controls. No additional Git or MCP reads were allowed for the model.
+
+Blind grades initially gave the recheck 57/60. A separate review verified all 99 quotations in those eight responses and identified two false runtime inferences. Both came from comparing a historical dependency to its consumer. One had been scored as supported. The launcher put a different pinned package first. Matching a source line exactly cannot establish which module was imported.
+
+The final client at `b66ca75` holds back a recheck when a visible package initializer is clipped or checks an imported dependency against a guard and that dependency also appears in the opened source. It leaves those drafts unresolved. Deterministically replaying that policy across the same 60 drafts blocked three rechecks, including a valid one. All five eligible prompts matched the stored prompts exactly. Only the five changed answers use their new blind reviews. The other 55 keep their first-pass answers and grades, including the cap failure. The policy was chosen **after** examining failures. This score is a same-panel diagnostic. It is not a new blind qualification.
+
+The preceding repeat on `33097be` scored 53/60 with 32/36 multi-hop and 418/434 direct citations. The first pass generated one new answer per question. The recheck was selected by validation state, without scoring or ranking alternative drafts.
+
+The new answers supported 20/20 decisions in Compute, 20/20 in Inference and 15/20 in Code. Relative to the sealed score, 5 previously missed decisions passed and 2 previously supported decisions did not. The tool opened all reference lines for 54/60. A complete set of lines does not guarantee a supported decision.
+
+The five selected rechecks replayed 66,298 model-input bytes and took 32.88 seconds summed across tasks. Those bytes are separate from the original tool responses. The timing below includes those generation seconds and excludes setup and grading. The median exceeded the four-call target.
+
+The repeat used 278 calls, with a median of 5, and 519,680 displayed bytes. Including failed attempts, that comes to 9,449 bytes and 16.53 seconds per supported decision. Warm request p95 was 89.46 ms. Service time, model time and end-to-end decision time differ. There was no new timed Git comparison.
+
+The remaining five misses were all in Code. Two prior passes were lost. One exhausted the call budget. The other remained uncertain about an imported type. The additional misses involved the strength of a lexical match, an error branch on blob identity and the exact behavior of forward traversal. The two withheld dependency conflicts are among those unresolved cases.
+
+Use this release for engineering assistance. For high-consequence claims, verify the selected runtime, look for a counterexample and run the relevant test. A static signature or version requirement cannot establish what a launcher imported. Two fresh passing panels on this exact release remain unverified.

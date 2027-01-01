@@ -29,7 +29,7 @@ Separate the decision to **select** a previous checkpoint from the ability to **
 }
 ```
 
-Use `declarations` on initial natural-language Python discovery only. It can add relevant class and import lines. Omit it for symbols, paths and relationship requests.
+Use `declarations` on initial natural-language Python discovery only. It can add class and import lines, a compact local constructor assignment or an adjacent package guard. These are source clues. Verify the selected runtime before concluding that a different signature would fail. Follow any reassignment through to the actual field read. Omit it for symbols, paths and relationship requests.
 
 On the tested revision, both this request and an exact lookup for `nexa_train.adapters.llm.recovery.latest_checkpoint` opened `recovery.py` lines 53–68. The selector chooses the highest eligible step and raises if there are no candidates. It does not deserialize the bytes. A broader question combining validation, fallback and the next optimizer update opened an unrelated utility first. Reject such a lead before following its dependencies.
 
@@ -50,6 +50,28 @@ The scope above excludes the core loader. To continue into another module, start
 | Which definition or edge to follow | Use `follow` for candidate navigation. With a compact discovery ref, use `connect` at the call line. Inspect unresolved guards and effects yourself. A static edge cannot establish runtime selection. |
 | Intended contract or an observed outcome | Use `recall` for approved documents and `evidence` for recorded observations. Check the revision and run identity. Missing collections are an explicit gap. |
 | Whether a citation was read | Call `check_decision` with the session and up to 16 inclusive `[path, first, last]` citations per request. Split by fact. Never span an unread gap. `ready` validates coordinates. The agent judges support. |
+
+## Recheck a blocked answer once
+
+If a draft cites unread lines or leaves an outcome open, first check whether the gap can change the engineering decision. If a package guard or a competing implementation leaves the active runtime uncertain, verify the launcher and import path. Keep the gap open when you cannot verify it. A second reading of the same signature cannot resolve that question.
+
+Otherwise reconstruct the requested facts once from the lines already shown. Give each fact a complete citation or mark it unresolved. Keep timeouts and hard stops as failures. Never choose the better of two grades. For a direct MCP session this is an agent step. The MCP server performs no inference.
+
+The Python client makes this check available for labeled drafts. The caller owns the time and tool limits. Pass the original question and draft, and use the resulting prompt only with an authorized reviewer. A review reuses the visible source and adds model context. Retain both drafts for audit.
+
+```python
+review = view.recheck(question, raw, stopped=hit_limit)
+if review is not None:
+    # One tool-free review, within the remaining time.
+    decision, audit = review.submit(review_once(review.prompt))
+else:
+    # An invalid draft still fails normal validation. A hard stop stays incomplete.
+    if hit_limit:
+        raise RuntimeError("Investigation stopped at its limit")
+    decision, audit = view.submit(raw)
+```
+
+The client validates coordinates and keeps gaps explicit. The agent must check that every requested outcome is still covered before accepting a new answer. Treat an invalid proposal as incomplete.
 
 ## Keep the investigation small
 

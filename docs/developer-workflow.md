@@ -1,6 +1,6 @@
-# Engineering with Nexa_Code 0.6.1
+# Engineering with Nexa_Code
 
-[Focused investigations with nine tools](focused-workflow.md) · [Stable setup](0.6.1.md) · [Checked decisions](../experimental/CHECKED_DECISIONS.md) · [Agent instructions](../AGENTS.md) · [Pilot methodology](interactive-0.6.md)
+[Focused investigations with nine tools](focused-workflow.md) · [Setup](managed-rebuild.md) · [Checked decisions](../experimental/CHECKED_DECISIONS.md) · [Agent instructions](../AGENTS.md) · [Pilot methodology](interactive-0.6.md)
 
 A developer asks whether a training job can safely resume after its latest checkpoint is damaged. Finding a function called `select` is a start. The expensive part is establishing which selector runs, what it checks, when fallback is allowed and whether anyone has tested that behavior on the relevant backend.
 
