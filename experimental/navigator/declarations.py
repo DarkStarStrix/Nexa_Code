@@ -186,11 +186,19 @@ def _package_guard(session, path, dependencies, paths):
     src = session.q.load(init)
     if src is None or src.tree is None:
         return
-    for stmt, guard in pairwise(src.tree.body):
+    for stmt, guard in _guarded_imports(src.tree, dependencies):
+        if guard.end_lineno - stmt.lineno >= 10:
+            continue
+        if row := _source_row(src, init, stmt.lineno, guard.end_lineno):
+            yield row
+            return
+
+
+def _guarded_imports(tree, dependencies):
+    for stmt, guard in pairwise(tree.body):
         if (
             _dependency(stmt) not in dependencies
             or not isinstance(guard, ast.If)
-            or guard.end_lineno - stmt.lineno >= 10
             or not isinstance(guard.body[0], ast.Raise)
         ):
             continue
@@ -199,9 +207,27 @@ def _package_guard(session, path, dependencies, paths):
             isinstance(n, ast.Name) and n.id in aliases for n in ast.walk(guard.test)
         ):
             continue
-        if row := _source_row(src, init, stmt.lineno, guard.end_lineno):
-            yield row
-            return
+        yield stmt, guard
+
+
+def needs_runtime_check(rows):
+    """Rereading a checkout cannot prove that a guarded dependency was loaded."""
+    packages = {
+        p.removeprefix("src/").split("/", 1)[0].removesuffix(".py")
+        for p, *_ in rows
+        if p.endswith(".py")
+    }
+    for path, _, _, text in rows:
+        if path.rpartition("/")[2] != "__init__.py":
+            continue
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError, RecursionError):
+            # A clipped initializer may hide the condition or its failure.
+            return True
+        if any(_guarded_imports(tree, packages)):
+            return True
+    return False
 
 
 def _module_names(catalog, paths):

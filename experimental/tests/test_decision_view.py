@@ -51,6 +51,30 @@ class Display(unittest.TestCase):
         self.assertIn("A4>", retry.packet)
         self.assertNotIn("A5", retry.packet)
 
+    def test_recheck_cannot_assume_a_guarded_package_is_the_runtime(self):
+        raw = '{"claims":[],"gaps":["which implementation is imported"]}'
+        for path in ("driver/reader.py", "src/driver/reader.py", "driver.py"):
+            with self.subTest(path=path):
+                view = DecisionView(repo="demo", sha=PIN["sha"])
+                guard = "from driver.build import revision as api\nif api != 2:\n    raise ImportError()"
+                view.deliver(
+                    dict(
+                        view.pin,
+                        items=[
+                            ["client/__init__.py", 5, 7, guard],
+                            [path, 6, 7, "def load(path):\n    return path"],
+                        ],
+                    )
+                )
+                self.assertIsNone(view.recheck("Does the call fail?", raw))
+                self.assertTrue(view.submit(raw)[0]["abstain"])
+
+    def test_ordinary_initializer_does_not_disable_recheck(self):
+        self.view.deliver(page([["pkg/__init__.py", 1, 1, "from .reader import load"]]))
+        self.assertIsNotNone(
+            self.view.recheck("Which import?", '{"claims":[],"gaps":["import"]}')
+        )
+
     def test_recheck_preserves_unresolved_outcome_and_original_gap_in_audit(self):
         self.view.deliver(page([[PATH, 2, 2, "save()"]]))
         review = self.view.recheck(

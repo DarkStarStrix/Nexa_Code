@@ -395,6 +395,9 @@ class ManagedServer(InteractiveServer):
                 "Trace decisive stored fields to assignments and positional arguments to parameters. "
                 "Check the selected runtime before reporting a signature conflict. Cite only opened lines "
                 "that prove a requested fact or binding. check_decision checks references, not truth. "
+                "For a draft with gaps or unread citations, reconstruct the required facts once from "
+                "opened evidence. Keep missing outcomes explicit. If package selection is uncertain, "
+                "verify the launcher or leave the runtime claim open. Respect hard stops. "
                 "Use recall for intent, evidence for recorded outcomes and review_change for committed diffs. "
                 "State remaining gaps. Inspect dirty edits separately."
             )

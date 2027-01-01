@@ -438,6 +438,7 @@ class DecisionView:
         No grade, answer key, proposed claim or additional source enters the packet.
         """
         from .decision_context import prepare
+        from .navigator.declarations import needs_runtime_check
 
         if stopped or self._pending or self._interrupted or not self.lines:
             return None
@@ -454,6 +455,8 @@ class DecisionView:
         # The planner stores a lossless JSON copy internally. The actual
         # review packet uses the same compact labels and cap as discovery.
         rows = list(_runs(self.lines))
+        if needs_runtime_check(rows):
+            return None
         snapshot = DecisionView(**self.pin, max_bytes=self._max_bytes)
         packet = snapshot.deliver(dict(**self.pin, items=rows))
         context = prepare(
