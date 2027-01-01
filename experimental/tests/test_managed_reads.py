@@ -26,6 +26,19 @@ class ManagedReads(unittest.TestCase):
                 "pkg/test_core.py": "from pkg.core import choose\ndef test_choice():\n    assert choose(2) == 1\n",
                 "other.py": "def choose(value): return 'outside'\n",
                 "lock.txt": "unit==3.14\nunit==31014\n",
+                "parts.txt": "first\n\nsecond\nrequired\nlast\n",
+                "pkg/rules.py": (
+                    "class Rules:\n"
+                    "    limit: int = 10\n"
+                    "kinds = {\n"
+                    "    'public',\n"
+                    "    'internal',\n"
+                    "}\n"
+                    "def save(enabled):\n"
+                    "    if enabled:\n"
+                    "        commit()\n"
+                    "    return snapshot\n"
+                ),
                 "large.txt": "z" * 1200,
                 ".env.private": "excluded_value",
             }
@@ -162,6 +175,201 @@ class ManagedReads(unittest.TestCase):
         self.assertEqual(second["calls_left"], 0)
         self.assertEqual(second["bytes_left"], 1024 - size)
         self.request(session=sid, path="app.py", reject=True)
+
+    def test_direct_ranges_withhold_missing_lines_and_charge_each_check(self):
+        path = "parts.txt"
+        first = self.request(path=path, start=1, end=1, max_calls=5)
+        sid = first["session"]
+        second = self.request(session=sid, path=path, start=3, end=3)
+        last = self.request(session=sid, path=path, start=5, end=5)
+        args = dict(session=sid, citations=[[path, 1, 3]])
+        self.request("check_decision", **args, packet="mixed", reject=True)
+        page = self.request("check_decision", **args)
+        self.assertEqual(page["sha"], self.head)
+        self.assertEqual(page["citation_status"], "ready")
+        self.assertEqual(page["support_status"], "not_assessed")
+        self.assertEqual(page["citations"], [[path, 1, 1], [path, 3, 3]])
+        self.assertEqual(page["skipped_blank"], [[path, 2, 2]])
+        gap = self.request("check_decision", session=sid, citations=[[path, 3, 5]])
+        self.assertEqual(gap["citation_status"], "missing")
+        self.assertEqual(gap["missing"], [[path, 4, 4]])
+        self.assertEqual(gap["citations"], [])
+        self.assertEqual(
+            self.server.sessions[sid].remaining,
+            16384 - sum(map(result_size, (first, second, last, page, gap))),
+        )
+        self.request("check_decision", **args, reject=True)
+
+    def test_expiry_during_final_pin_validation_rejects_citations(self):
+        from experimental.navigator import checked_mcp
+
+        sid = self.request(path="pkg/core.py")["session"]
+        session = self.server.sessions[sid]
+        ledger = session.calls_left, session.remaining
+        identity = checked_mcp.identity
+        checks = []
+
+        def check(rev):
+            checks.append(rev)
+            if len(checks) == 2:
+                session.deadline = 0
+            return identity(rev)
+
+        with patch.object(checked_mcp, "identity", check):
+            self.request(
+                "check_decision",
+                session=sid,
+                citations=[["pkg/core.py", 1, 2]],
+                reject=True,
+            )
+        self.assertEqual(len(checks), 2)
+        self.assertEqual((session.calls_left, session.remaining), ledger)
+
+    def test_lower_shared_budget_accounts_for_git_and_cannot_refill(self):
+        self.request(path="parts.txt", shared_bytes_left=1200, reject=True)
+        first = self.request(path="parts.txt")
+        sid = first["session"]
+        self.request(session=sid, path="large.txt", shared_bytes_left=0, reject=True)
+        small = self.request(session=sid, path="large.txt", shared_bytes_left=1300)
+        self.assertIn("range_exceeds_budget", small["gaps"])
+        self.assertEqual(small["bytes_left"], 1300 - result_size(small))
+        next_page = self.request(session=sid, path="lock.txt", shared_bytes_left=65536)
+        self.assertEqual(
+            next_page["bytes_left"], small["bytes_left"] - result_size(next_page)
+        )
+        self.assertEqual(
+            [row[0] for row in self.server.sessions[sid].opened_rows],
+            ["parts.txt", "lock.txt"],
+        )
+
+    def test_review_proposes_only_coordinates_and_does_not_authorize_them(self):
+        path = "pkg/rules.py"
+        sid = self.request(path=path, start=2, end=8, scope="pkg")["session"]
+        proposal = [[path, 2, 2], [path, 4, 4], [path, 8, 8]]
+        args = dict(session=sid, citations=proposal)
+        for claim in (False, "", "x" * 4097):
+            self.request("check_decision", **args, review_claim=claim, reject=True)
+        self.request("check_decision", session=sid, review_claim="test", reject=True)
+        review = self.request(
+            "check_decision", **args, review_claim="The internal kind can be saved."
+        )
+        self.assertEqual(review["support_status"], "not_assessed")
+        self.assertEqual(review["citations"], proposal)
+        self.assertNotIn("commit()", str(review))
+        self.assertNotIn("Rules", str(review))
+        self.assertEqual(
+            {
+                (e["citation"], e["line"], e["reason"], e["opened"])
+                for e in review["review"]["leads"]
+            },
+            {
+                (0, 1, "field_owner", False),
+                (1, 3, "enclosing_assignment", True),
+                (1, 5, "named_literal", True),
+                (2, 9, "branch_body", False),
+            },
+        )
+        missing = self.request(
+            "check_decision", session=sid, citations=[[path, 1, 2], [path, 8, 9]]
+        )
+        self.assertEqual(missing["missing"], [[path, 1, 1], [path, 9, 9]])
+        self.assertEqual(missing["citations"], [])
+
+    def test_claim_terms_cannot_probe_unread_literals_or_returns(self):
+        path = "pkg/rules.py"
+        sid = self.request(path=path, start=3, end=4)["session"]
+        self.request(session=sid, path=path, start=9, end=9)
+        args = dict(session=sid, citations=[[path, 3, 4], [path, 9, 9]])
+        hidden = self.request(
+            "check_decision", **args, review_claim="internal snapshot"
+        )
+        other = self.request("check_decision", **args, review_claim="absent values")
+        self.assertEqual(hidden["review"], other["review"])
+        self.assertEqual(hidden["review"]["leads"], [])
+        self.request(session=sid, path=path, start=10, end=10)
+        shown = self.request("check_decision", **args, review_claim="internal snapshot")
+        self.assertEqual([e["reason"] for e in shown["review"]["leads"]], ["return"])
+
+    def test_mixed_review_revalidates_git_but_never_enrolls_it_in_mcp(self):
+        from experimental.managed_client import review_opened
+
+        path = "pkg/core.py"
+        first = self.request(path=path, start=1, end=1, scope="pkg")
+        pin = dict(repo="demo", sha=self.head, scope="pkg")
+        git = dict(**pin, items=[[path, 2, 2, "    return value - 2"]])
+        ranges = [[path, 1, 2]]
+
+        def review(last, left=2048):
+            return review_opened(
+                self.fixture.cfg,
+                **pin,
+                pages=[first, last],
+                citations=ranges,
+                review_claim="The function subtracts two.",
+                shared_bytes_left=left,
+            )
+
+        mixed = review(git)
+        self.assertEqual(mixed["citations"], ranges)
+        self.assertEqual(mixed["support_status"], "not_assessed")
+        self.assertEqual(mixed["sha"], self.head)
+        split_lf = dict(git, items=[[path, 2, 3, "    return value - 2\n"]])
+        self.assertEqual(review(split_lf)["citations"], ranges)
+        ranges[0][2] = 3
+        self.assertEqual(review(split_lf)["missing"], [[path, 3, 3]])
+        ranges[0][2] = 2
+        for changed in (
+            dict(git, sha=self.before),
+            dict(git, repo="elsewhere"),
+            dict(git, scope=""),
+            dict(git, items=[["other.py", 1, 1, "outside"]]),
+            dict(git, items=[[path, 2, 2, "    return value - 1"]]),
+            dict(git, items=[[path, 2, 2, "never read dirty code"]]),
+            dict(git, items=[[path, 2, 4, "    return value - 2\n\n"]]),
+        ):
+            with self.assertRaises(ValueError):
+                review(changed)
+        with self.assertRaises(ValueError):
+            review(git, 1)
+        check = self.request(
+            "check_decision", session=first["session"], citations=ranges
+        )
+        self.assertEqual(check["missing"], [[path, 2, 2]])
+
+    def test_client_continuation_observes_shared_cap_and_nondefault_calls(self):
+        from experimental.managed_client import investigate
+
+        first = self.request(path="parts.txt", max_bytes=65536, max_calls=16)
+        args = dict(
+            session=first["session"],
+            path="lock.txt",
+            context=[],
+            question="Check the pin",
+        )
+
+        def call(name, **request):
+            return self.server.call(name, request)
+
+        (second,) = investigate(call, **args, shared_bytes_left=20000)
+        self.assertEqual(second["bytes_left"], 20000 - result_size(second))
+        self.assertEqual(second["calls_left"], 14)
+        with self.assertRaisesRegex(ValueError, "Invalid investigation charge"):
+            list(investigate(lambda *a, **k: second, **args, shared_bytes_left=1200))
+
+    def test_direct_ranges_need_a_managed_session(self):
+        seed = self.request(
+            "discover",
+            question="choose",
+            read="seed",
+            context=[],
+            workspace=str(self.fixture.root),
+        )
+        self.request(
+            "check_decision",
+            session=seed["session"],
+            citations=[["pkg/core.py", 1, 1]],
+            reject=True,
+        )
 
     def test_checker_only_accepts_delivered_lines(self):
         opened = self.request(

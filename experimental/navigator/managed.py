@@ -6,7 +6,7 @@ import sqlite3
 import subprocess
 import time
 from collections import OrderedDict
-from copy import copy
+from copy import copy, deepcopy
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 
@@ -21,11 +21,51 @@ from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.2.dev1"
+VERSION = "0.6.2.dev2"
+
+
+def _managed_tool(tool):
+    if tool["name"] != "check_decision":
+        return tool
+    # The interactive server also serves the original seven-tool contract.
+    tool = deepcopy(tool)
+    tool["description"] += (
+        " For investigate, pass just session and citations to check coordinates "
+        "in one call. Verified blank gaps are split out. Read missing lines "
+        "before citing. This mode does not assess claims."
+    )
+    line = dict(type="integer", minimum=1, maximum=2**31)
+    tool["inputSchema"]["properties"]["citations"] = dict(
+        description="Proposed [path, first, last] ranges, inclusive, at most 200 lines each.",
+        type="array",
+        minItems=1,
+        maxItems=16,
+        items=dict(
+            type="array",
+            minItems=3,
+            maxItems=3,
+            prefixItems=[dict(type="string", minLength=1, maxLength=2048), line, line],
+        ),
+    )
+    tool["inputSchema"]["properties"]["review_claim"] = dict(
+        type="string",
+        minLength=1,
+        maxLength=4096,
+        description="Optional claim to review against these citations. Leads identify Python lines to check and never establish support.",
+    )
+    return tool
+
+
 PIN = {k: DISCOVERY[k] for k in ("workspace", "repo", "sha", "scope")}
 LIMIT = dict(type="integer", minimum=1024, maximum=65536, default=DEFAULT)
 READ = dict(
     question=DISCOVERY["question"],
+    shared_bytes_left=dict(
+        type="integer",
+        minimum=1024,
+        maximum=65536,
+        description="On continuation, lower the remaining investigation budget after external reads such as Git.",
+    ),
     symbols=DISCOVERY["symbols"],
     at=dict(
         type="integer",
@@ -169,6 +209,8 @@ def validate_read(args):
         raise ValueError("Choose one anchor. Use at with a session and relation")
     if "add_outcomes" in args and "session" not in args:
         raise ValueError("Use required_outcomes on the first call")
+    if "shared_bytes_left" in args and "session" not in args:
+        raise ValueError("Use max_bytes on the first call")
     if "offset" in args and (
         "session" not in args or not ("at" in args or len(args.get("symbols", [])) == 1)
     ):
@@ -203,6 +245,8 @@ def charge(s, out):
         size = result_size(out)
     if not s.calls_left or size > s.remaining:
         raise ValueError("Investigation budget exhausted")
+    # A soft latency target never overrides the session's explicit hard deadline.
+    s.check_time()
     s.remaining = out["bytes_left"]
     s.calls_left -= 1
 
@@ -269,7 +313,8 @@ class ManagedServer(InteractiveServer):
         if not reply or "result" not in reply:
             return reply
         if request.get("method") == "tools/list":
-            reply["result"]["tools"].extend(TOOLS)
+            listed = reply["result"]["tools"]
+            reply["result"]["tools"] = [_managed_tool(t) for t in listed] + list(TOOLS)
         if request.get("method") == "initialize":
             info = reply["result"]
             info["serverInfo"]["version"] = VERSION
@@ -442,7 +487,6 @@ class ManagedServer(InteractiveServer):
 
     def _defer(self, s, sid, args, state):
         token = secrets.token_hex(11)[:21]
-        item = managed_read.partial_read(s, args, state)
         out = dict(
             repo=s.rev.repo,
             sha=s.rev.sha,
@@ -453,6 +497,7 @@ class ManagedServer(InteractiveServer):
             source=state["source"],
             navigation=state["navigation"],
         )
+        item = managed_read.partial_read(s, args, state, out)
         # Even a large encoded scope must fit again on the collection page.
         reserve = result_size([s.rev.repo, s.scope]) + 320
         if item:
@@ -477,6 +522,7 @@ class ManagedServer(InteractiveServer):
                 out["state"] = "failed"
             charge(s, out)
             return out
+        s.check_time()
         try:
             job = self.maintenance.submit(s.rev)
         except ValueError:
@@ -534,6 +580,8 @@ class ManagedServer(InteractiveServer):
                 raise ValueError("Investigation limit or policy changed")
             # Never mutate delivered evidence or labels on a rejected request.
             trial = copy(s)
+            if "shared_bytes_left" in args:
+                trial.remaining = min(trial.remaining, args["shared_bytes_left"])
             if "add_outcomes" in args:
                 outcomes = s.required_outcomes + tuple(args["add_outcomes"])
                 if len(outcomes) > 12 or len(

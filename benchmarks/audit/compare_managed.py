@@ -10,6 +10,7 @@ from benchmarks.inputs import fingerprint, load, read
 from benchmarks.metrics import CAPS, quantile, require
 from benchmarks.replay import cases, checked_spans, check_charge, score
 from benchmarks.store import existing
+from benchmarks.runner import MANAGED_VERSIONS
 
 
 def opened(row, choice):
@@ -24,7 +25,7 @@ def opened(row, choice):
 def compare(stable, managed):
     a, b = (load(path) for path in (stable, managed))
     require(
-        a["version"] == "0.6.1" and b["version"] == "0.6.2.dev1",
+        a["version"] == "0.6.1" and b["version"] in MANAGED_VERSIONS,
         "Unexpected build pair",
     )
     require(

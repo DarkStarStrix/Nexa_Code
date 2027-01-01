@@ -1,4 +1,4 @@
-# Managed investigations · 0.6.2.dev1
+# Managed investigations · 0.6.2.dev2
 
 This candidate adds `investigate` and `review_change` to the seven interactive tools.
 The default launcher remains [0.6.1](0.6.1.md). Use a separate profile for trials.
@@ -67,6 +67,105 @@ with a checkpoint loader, an agent could send the following arguments to `invest
    judgment with the agent. Explicitly report missing facts, conflicting source and any
    verification that still requires executing a test.
 
+### Handling incomplete reads
+
+When the end of an explicit path request goes past the last line, the response
+includes the available committed source, `state=partial`, the gap `end_past_eof`
+and `short_read` with `requested_end` and `actual_end`. A repeat can return
+`already_opened` instead of duplicating the same lines. A start past the last line
+and requests over 200 lines remain invalid. Check the returned `items` before
+citing anything. The byte budget can still prevent delivery.
+
+For a quick check of citation coordinates in an investigation, send only the
+session and proposed ranges to `check_decision`.
+
+```json
+{
+  "session": "<investigation session>",
+  "citations": [["pkg/checkpoint.py", 18, 25]]
+}
+```
+
+Propose up to 16 ranges of at most 200 lines each. The checker uses the session's
+opened lines. If only an internal blank separator was omitted, it verifies that
+gap against the pinned source, returns separate citations and records the skipped
+lines in `skipped_blank`. An unread statement or edge withholds the affected
+proposal. Read `missing` with the same session and check again. Independent Git
+reads do not count as opened in this session. A ready response confirms coordinates
+only. Use the packet and draft check for missing outcomes and review the claim
+against the source yourself.
+
+### Check the link that changes the answer
+
+Suppose the question is whether a failed upload can remove the last recoverable
+checkpoint. Identify which version is kept, when replacement becomes visible
+and what cleanup runs on failure. Name those outcomes in the investigation.
+The upload function alone cannot establish what happens to the previous version.
+Look for the caller that decides to replace or delete it. Use the dependency
+tools for that missing link and stop when the relevant effect is clear.
+
+For an uncertain claim, optionally pass `review_claim` with the proposed citations.
+
+```json
+{
+  "session": "<investigation session>",
+  "citations": [["pkg/checkpoint.py", 18, 25]],
+  "review_claim": "The cleanup branch keeps the previously published checkpoint."
+}
+```
+
+For Python, `review.leads` suggests up to four lines to inspect. Its `citation`
+is a zero-based index in the **returned** citations. A lead may point to the
+class defining a field, an enclosing assignment, an omitted literal or an
+effect just outside a cited branch. If `opened` is true, review the line you
+already have. Otherwise request the missing range in the same session. Check
+`truncated` and `unparsed` for limits. A suggestion never expands a citation.
+An empty list gives no assurance that the claim is true. Remove extra claims
+without evidence and state any requested outcome you cannot resolve.
+
+When mixing Git and MCP, keep a single client ledger. Charge both tools' calls
+and bytes, including errors. If Git used some of the remaining context, pass
+`shared_bytes_left` on the next `investigate` continuation. It can only reduce
+the session allowance. Reserve space for the final check. Reopen any decisive
+Git lines through a pinned path read if the MCP checker needs to see them.
+
+Local clients that already retain both transcripts can instead call
+[`review_opened`](../experimental/managed_client.py). Supply the registry config,
+explicit `repo`, full `sha`, `scope`, normalized `pages`, `citations`, `review_claim`
+and `shared_bytes_left`. Each page must identify that same repository, commit and
+scope and include only delivered `[path, first, last, text]` rows in `items`.
+Keep previews and unselected suggestions out of the delivery log.
+
+The helper checks every row against policy-eligible Git blobs. A changed byte
+or pin aborts the check. The empty fragment after a terminal newline has no
+citable line number. Correct the proposed end line if the Git reader counted it.
+This local check leaves the MCP session unchanged. The client still owns the
+delivery log, call count and aggregate byte limit. It must reserve a call and
+charge the response before showing it to the agent.
+
+### How long to spend looking
+
+Use the following warm p95 targets for investigation design. These are proposed
+service targets. The existing qualification thresholds still apply.
+
+| Work | Target | Stop when |
+| --- | ---: | --- |
+| Exact path or symbol | 50 ms | The requested range is visible or ambiguity is explicit. |
+| Ordinary discovery | 100 ms | A grounded first read gives the agent a place to start. |
+| A selected dependency | 200 ms | The selected binding, consumer or test is visible, or the unresolved link is named. |
+| A causal question | 350 ms total tool time | The condition, binding and effect have evidence, or the remaining uncertainty is explicit. |
+
+Measure time to first source separately from the sum of tool times. Count Git
+fallbacks, failures and follow-ups. Report model time and preparation separately.
+Use extra time for a specific missing fact. Preserve useful early results and
+finish an admitted read inside the session deadline. Do not spend the rest of a
+time allowance once the decision has sufficient evidence.
+
+For a typical multi-step read, aim to finish by 200 ms and use up to 250 ms
+when a final check is needed. The 350 ms allowance is for a named unresolved
+link. It does not trigger a sweep of callers, callees and tests. The requested
+session deadline, bytes, scope and call count always take precedence.
+
 ## Cold commits and repairs
 
 The initial request owns 16,384 structured response bytes by default, eight calls and
@@ -129,7 +228,7 @@ For rollback, point the client and hooks back to the original launcher, registry
 together. Restart the client, verify the seven-tool inventory and confirm a pinned source read.
 Keep both profiles intact for diagnosis.
 
-### Development checkpoint
+### Development checkpoint for 0.6.2.dev1
 
 On the pinned three-repository development panel, stable and managed returned **the
 same distinct source lines on all 600 matched sessions**. Each question ran at both
@@ -148,7 +247,7 @@ separate serial blocks, with prepared indexes and no document lookup.
 | Warm p95, ms | 74.98 → 90.63 | 57.34 → 74.13 |
 | Warm p99, ms | 90.19 → 118.93 | 73.76 → 98.99 |
 
-The first candidate split overlapping windows into small fragments and failed the
+An earlier prototype split overlapping windows into small fragments and failed the
 excerpt precision gate. Assembling consecutive lines in source order before removing
 previous reads fixed that fragmentation. The final version returned 12.6% and 15.4%
 fewer excerpts and used 2.1% and 2.6% fewer structured bytes than stable.
@@ -168,6 +267,9 @@ the caller by 136.5 ms. Those are single observations after initialization, with
 immediate blocking collection on a dedicated connection. They exclude the Python
 client's retry delay and cannot predict index build times for large repositories.
 
-**Release remains on hold.** A fresh blind comparison and representative reliability
-measurements remain outstanding. The historical timing and coverage data cannot
-establish the decision quality or efficiency targets.
+**Release remains on hold.** In the subsequent 60-task blind comparison, the
+first managed candidate supported 41 decisions, stable supported 46 and Git
+supported 36. Managed opened every reference line on 55 tasks. Having those
+lines available did not ensure the answer used them correctly. Replaying those
+same choices after a change can test source retention and timing. Only a new
+independent comparison can qualify another release.

@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from nexa_code.evidence import result_size
+from experimental.navigator import managed_read
 from experimental.navigator.maintenance import Maintenance, health, repair, resolve
 from experimental.navigator.managed import ManagedServer
 from experimental.navigator.projection import path_for
@@ -63,6 +64,26 @@ class Recovery(unittest.TestCase):
         self.git("add", "app.py")
         self.git("commit", "-m", "B")
         return self.git("rev-parse", "HEAD").decode().strip()
+
+    def test_cold_read_expiring_in_git_cannot_publish_or_start_a_repair(self):
+        self.invalidate()
+        original = managed_read.partial_read
+
+        def slow_read(s, *args):
+            item = original(s, *args)
+            self.assertTrue(item)
+            s.deadline = 0
+            return item
+
+        with (
+            patch.object(managed_read, "partial_read", slow_read),
+            patch.object(self.server.maintenance, "submit") as submit,
+            self.assertRaisesRegex(ValueError, "Time limit"),
+        ):
+            self.ask(path="lib.py", start=1, end=10)
+        submit.assert_not_called()
+        self.assertFalse(self.server.pending)
+        self.assertFalse(self.server.sessions)
 
     def test_two_waiters_switch_checkout_and_keep_old_pin(self):
         self.invalidate()

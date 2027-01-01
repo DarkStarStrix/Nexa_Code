@@ -121,6 +121,31 @@ def check(sessions, args):
         )
     pin = dict(repo=s.rev.repo, sha=s.rev.sha, scope=s.scope)
     required = getattr(s, "required_outcomes", None)
+    if "citations" in args or "review_claim" in args:
+        claim = args.get("review_claim", "")
+        if (
+            required is None
+            or "citations" not in args
+            or args.keys() - {"session", "citations", "review_claim"}
+            or not isinstance(claim, str)
+            or len(claim) > 4096
+            or ("review_claim" in args and not claim.strip())
+        ):
+            raise ValueError(
+                "Use an investigation session, citations and optional review_claim"
+            )
+        from .citation_ranges import plan_ranges
+
+        result = plan_ranges(s, args["citations"])
+        if claim:
+            from .proof_edges import review_boundaries
+
+            result["review"] = review_boundaries(s, result["citations"], claim)
+        s.check_time()
+        if identity(s.rev) != s.key:
+            raise ValueError("Changed policy")
+        s.catalog.validate(s.rev)
+        return dict(**pin, **result)
     if set(args) == {"session"}:
         from experimental.decision_context import prepare
         from experimental.checked_decision import FORMAT

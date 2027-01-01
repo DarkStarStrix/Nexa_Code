@@ -13,7 +13,7 @@ from experimental.local_storage import active_root, local_only
 from benchmarks.inputs import digest, dump, fingerprint, load, read
 from benchmarks.metrics import COHORTS, quantile, require
 from benchmarks.replay import source
-from benchmarks.runner import server, wire
+from benchmarks.runner import MANAGED_VERSIONS, server, wire
 from benchmarks.store import output, restore, save
 
 CAP = 16384
@@ -217,7 +217,7 @@ def run(path, expected):
     local_only()
     os.environ["GIT_NO_LAZY_FETCH"] = "1"
     profile = load(path)
-    require(profile["version"] == "0.6.2.dev1", "Expected managed candidate")
+    require(profile["version"] in MANAGED_VERSIONS, "Expected managed candidate")
     script = digest(Path(__file__))
 
     def verify():

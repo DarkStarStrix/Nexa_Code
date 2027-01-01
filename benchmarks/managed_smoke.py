@@ -16,11 +16,11 @@ from experimental.local_storage import active_root, check_index, check_path
 from .inputs import digest, dump, load, read, verified
 from .metrics import CAPS, COHORTS, evidence, quantile, require
 from .replay import cases, source
-from .runner import check_pin, server, wire
+from .runner import MANAGED_VERSIONS, check_pin, server, wire
 from .store import output, restore, save
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONS = {"stable": "0.6.1", "managed": "0.6.2.dev1"}
+VERSIONS = {"stable": "0.6.1", "managed": MANAGED_VERSIONS[-1]}
 
 
 def _build(root):

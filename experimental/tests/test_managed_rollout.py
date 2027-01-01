@@ -152,7 +152,7 @@ class Rollout(unittest.TestCase):
                     clientInfo=dict(name="rollout", version="1"),
                 )
                 self.assertEqual(
-                    info["serverInfo"]["version"], "0.6.2.dev1" if managed else "0.6.1"
+                    info["serverInfo"]["version"], "0.6.2.dev2" if managed else "0.6.1"
                 )
                 child.stdin.write(
                     '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
@@ -162,6 +162,10 @@ class Rollout(unittest.TestCase):
                     STABLE | {"investigate", "review_change"} if managed else STABLE
                 )
                 self.assertCountEqual([t["name"] for t in tools], expected)
+                check = next(t for t in tools if t["name"] == "check_decision")
+                self.assertEqual(
+                    "citations" in check["inputSchema"]["properties"], managed
+                )
 
                 def call(name, **arguments):
                     res = rpc(child, "tools/call", name=name, arguments=arguments)

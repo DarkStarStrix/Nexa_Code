@@ -203,9 +203,11 @@ response that lost a prerequisite fails the comparison.
 
 ## Managed candidate
 
-Use a private profile with a separate candidate checkout, version `0.6.2.dev1`, prepared
+Use a private profile with a separate candidate checkout, version `0.6.2.dev2`, prepared
 catalogs built against the exact source databases and no archived response override.
 Keep the stable checkout and its pinned runtime separate. Commands below run serially.
+The full replay also accepts a pinned `0.6.2.dev1` checkout. The smoke comparison
+uses the current checkout. Keep prior version receipts under their original fingerprints.
 
 ```sh
 experimental/run -m benchmarks --profile "$profile" plan

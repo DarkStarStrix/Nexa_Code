@@ -71,7 +71,7 @@ class SmokeTests(unittest.TestCase):
                 page.update(read="seed", items=[["p.py", 1, 1, "return a"]])
             else:
                 self.assertEqual(name, "investigate")
-                self.assertEqual(profile["version"], "0.6.2.dev1")
+                self.assertEqual(profile["version"], "0.6.2.dev2")
                 page.update(state="partial", items=[["p.py", 2, 2, "return b"]])
             self.assertEqual(args, expected)
             return page, 2.5

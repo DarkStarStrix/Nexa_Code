@@ -11,6 +11,8 @@ import json
 
 from .metrics import CAPS, require
 
+MANAGED_VERSIONS = ("0.6.2.dev1", "0.6.2.dev2")
+
 
 def wire(data):
     return json.dumps(data, separators=(",", ":")).encode()
@@ -106,7 +108,7 @@ if catalog.path.resolve()!=Path(sys.argv[3]).resolve():
         cmd = [str(root / "experimental/serve")]
         names.add("check_decision")
     else:
-        managed = version == "0.6.2.dev1"
+        managed = version in MANAGED_VERSIONS
         module = (
             "experimental.navigator.managed"
             if managed

@@ -15,7 +15,7 @@ from .search import words, Location
 from .corpus import require_publication
 
 
-def source_range(s, path, first, last=None, literal=None):
+def source_range(s, path, first, last=None, literal=None, *, allow_short=False):
     """Read one authorized Git blob even when the source index is absent."""
     src = s.q.origin(path, first, python=False)
     end = len(src.lines) - int(src.lines[-1] == b"")
@@ -27,8 +27,9 @@ def source_range(s, path, first, last=None, literal=None):
         last = first
     if last is None:
         last = min(end, first + 39)
-    if not first <= last <= min(first + 199, end):
+    if not first <= last <= first + 199 or (last > end and not allow_short):
         raise ValueError("Requested range outside file or over 200 lines")
+    last = min(last, end)
     return [path, first, last, b"\n".join(src.lines[first - 1 : last]).decode("utf-8")]
 
 
@@ -70,11 +71,25 @@ def indexed_lead(s, question, symbols):
     return source_range(s, path, first, min(first + 23, last))
 
 
-def partial_read(s, args, health):
+def path_read(s, args, out):
+    """Only an explicit path window may overrun EOF. Structural spans must match."""
+    row = source_range(
+        s,
+        args["path"],
+        args.get("start", 1),
+        args.get("end"),
+        args.get("literal"),
+        allow_short=True,
+    )
+    if row and row[2] < args.get("end", 0):
+        out["short_read"] = dict(requested_end=args["end"], actual_end=row[2])
+        out["gaps"].append("end_past_eof")
+    return row
+
+
+def partial_read(s, args, health, out):
     if "path" in args:
-        return source_range(
-            s, args["path"], args.get("start", 1), args.get("end"), args.get("literal")
-        )
+        return path_read(s, args, out)
     if health["source"] == "ready" and "at" not in args:
         return indexed_lead(s, args["question"], args.get("symbols", []))
     return None
@@ -170,11 +185,15 @@ def _answer(s, sid, args, server, *, initial):
             raise ValueError("Choose a line within the selected excerpt")
         source = path, line
     elif "path" in args:
-        row = source_range(
-            s, args["path"], args.get("start", 1), args.get("end"), args.get("literal")
-        )
+        row = path_read(s, args, out)
         if row:
             add_rows(s, out, [row], cap)
+            if (
+                "short_read" in out
+                and not out["items"]
+                and "range_exceeds_budget" not in out["gaps"]
+            ):
+                out["already_opened"] = True
             source = row[0], row[1]
         else:
             out["gaps"].append("literal_absent_in_file")
