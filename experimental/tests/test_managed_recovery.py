@@ -86,6 +86,17 @@ class Recovery(unittest.TestCase):
         self.assertFalse(self.server.pending)
         self.assertFalse(self.server.sessions)
 
+    def test_warmup_lead_is_not_reissued_as_supplemental_source(self):
+        self.invalidate()
+        first = self.ask(symbols=None, question="How does launch pick a value?")
+        self.assertEqual(first["origin"], "index_lead")
+        self.release.set()
+        follow = self.collect(first)
+        self.assertTrue(follow["items"])
+        for p, a, b, _ in first["items"]:
+            for q, lo, hi, _ in follow["items"]:
+                self.assertTrue(p != q or hi < a or lo > b)
+
     def test_two_waiters_switch_checkout_and_keep_old_pin(self):
         self.invalidate()
         self.assertEqual(health(self.a)["navigation"], "mismatch")

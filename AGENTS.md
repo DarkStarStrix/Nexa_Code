@@ -12,7 +12,7 @@ For evaluations, keep the original task fixed. Compare broad, workflow-specific 
 
 ## Start with focused investigation
 
-On 0.6.3, use the [agent workflow](docs/focused-workflow.md#working-across-worktrees). Resolve the intended checkout once per decision. When a branch moves, start a fresh session for its new HEAD. An old session stays pinned. A partial response with only `deferred_source` needs a targeted read if the evidence is incomplete. A `resume` token indicates pending work. Avoid launching duplicate refreshes.
+On 0.6.3 and 0.6.4.dev1, use the [agent workflow](docs/focused-workflow.md#working-across-worktrees). Resolve the intended checkout once per decision. When a branch moves, start a fresh session for its new HEAD. An old session stays pinned. A partial response with only `deferred_source` needs a targeted read if the evidence is incomplete. A `resume` token indicates pending work. Avoid launching duplicate refreshes.
 
 If the server offers `investigate`, follow the [focused workflow](docs/focused-workflow.md). Start with the absolute registered `workspace`, your question and `context=[]`. On natural-language discovery use `initial_files=1` for a clear owner and `declarations="python"` for Python. Omit the file limit when several implementations compete. Read known locations directly. Check the returned repo, SHA and scope.
 
@@ -27,7 +27,7 @@ For a consequential decision, check the adverse path and use `check_decision` on
 ## Browse candidates or use the stable fallback
 
 - For a known Python definition use `investigate` with the full dotted name in `symbols`. For test relationships inspect the binding and assertion. Run tests separately. If only the legacy reader is available, use `nexa_code.read_evidence`.
-- For an unfamiliar feature or behavior, start with `nexa_code_interactive.discover`. Name the caller, condition and observable outcome. Ask one engineering question at a time.
+- For candidate browsing, start with `nexa_code_interactive.discover`. Use its session for `follow` or `connect`. To switch from `investigate`, open a new discovery on the same SHA and scope. References belong to the session that issued them.
 - Supply the registered `repo` and absolute active `workspace`. Compare the returned SHA with the intended revision. An explicit full `sha` pins a historical revision. Inspect uncommitted changes locally.
 - If the interactive tools are absent, use the reader and direct inspection. If the snapshot is missing, check the index for that commit. Never substitute a different branch silently.
 
@@ -50,13 +50,13 @@ Use explicit `recall(memory=true)` only when local passages leave terminology or
 
 ## Check the connection across files
 
-When a project maintains a file inventory, filter it locally at the selected commit. For example, in Nexa_Compute run the following from the target checkout, using the SHA returned by discovery.
+When ownership is unclear, check the file inventory at the selected commit. Run this from the target checkout with the SHA returned by discovery.
 
 ```sh
-git show "${sha}:agents/index/REPO_FILES.txt" | grep -Ei 'checkpoint|resume|restore'
+git ls-tree -r --name-only "$sha" | grep -Ei 'checkpoint|resume|restore'
 ```
 
-Use `agents/index/REPO_INDEX.md` for entrypoints when available. These maps can omit paths. Use a relevant directory as `scope` when both ends live there. Try filenames in a focused query when several implementations compete. Search configuration and runtime separately when the scope would exclude one of them.
+Check the project’s entrypoint guide when available. Use a relevant directory as `scope` when both ends live there. Try filenames in a focused query when several implementations compete. Search configuration and runtime separately when the scope would exclude one of them.
 
 - **HTTP or adapter behavior** — Read the default constructor or factory binding, the implementation branch and the caller's error mapping. Check whether an injected dependency can change the answer.
 - **Configuration** — Trace the declared default through parsing, overrides and normalization to the consuming call. Check omitted, zero and explicit values separately when they differ.

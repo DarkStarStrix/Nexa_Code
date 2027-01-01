@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run from the source tree, independent of the caller's Python path.
+set -eu
+CDPATH= cd -- "$(dirname -- "$0")"
+if [ "${1-}" = --compare ]; then
+    exec python3 -EsB -m benchmarks.public.replay "$@"
+fi
+exec python3 -EsB -m benchmarks.public "$@"

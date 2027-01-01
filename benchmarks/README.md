@@ -1,6 +1,10 @@
 # Nexa_Code benchmark suite
 
-Use the cheapest check that can disprove the change. The commands below run
+Run `./benchmark` at the checkout root for the [public comparison](public/README.md)
+with Git grep and grep. It builds a temporary index of twelve published files
+and removes the fixture on exit. No private inputs are needed.
+
+Use the cheapest check that can disprove the change. The development commands below run
 locally and serially. They never start agents, rebuild an index, deploy a
 version or send source to a provider. Run them from a source checkout using
 the prepared [development launcher](../experimental/README.md).
@@ -334,7 +338,7 @@ switch to detached HEAD, a dirty main checkout, an explicit pin, and refusal
 to change a live session's scope, workspace, commit or remaining budget.
 
 ```sh
-../Nexa_Code_dev18/experimental/run benchmarks/audit/check_directed.py
+"${dev18_checkout:?Set dev18_checkout to the prepared candidate directory}/experimental/run" benchmarks/audit/check_directed.py
 ```
 
 ## HALO trace analysis

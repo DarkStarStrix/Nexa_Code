@@ -35,7 +35,7 @@ If the client filters tools, include `investigate` and `review_change` alongside
 seven. Check the initialized server version and the client's visible tool list. An older
 session may need a client restart. Roll back both the command and the allowed tool list together.
 
-The managed server ignores inherited index and ranking paths. Git is authoritative for every source
+The public `./nexa-code` launcher clears inherited index, ranking and navigation paths before it starts the managed profile. The development launcher `experimental/run` checks those paths first and refuses historical benchmark locations. Both respect an explicit registry and managed `--home`. Git is authoritative for every source
 range. A workspace must belong to the registered repository. An explicit full SHA overrides
 its HEAD. A full local ref resolves once. A remote tracking ref means the last local observation.
 There is no fetch. Uncommitted files never enter the result.

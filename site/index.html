@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Trace code across files and verify each source line against Git. Explore Nexa_Code's nine MCP tools, compare with grep, and reproduce the benchmark locally.">
+<title>Nexa_Code — Local code intelligence for coding agents</title>
+<link rel="icon" href="mark.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+ <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.2c-3.27.71-3.96-1.39-3.96-1.39-.53-1.36-1.3-1.72-1.3-1.72-1.07-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.05 1.8 2.75 1.28 3.42.98.1-.76.41-1.28.75-1.57-2.6-.3-5.33-1.3-5.33-5.79 0-1.28.46-2.32 1.2-3.14-.12-.3-.52-1.49.11-3.1 0 0 .99-.32 3.22 1.2a11.1 11.1 0 0 1 5.86 0c2.23-1.52 3.22-1.2 3.22-1.2.64 1.61.24 2.8.12 3.1.74.82 1.2 1.86 1.2 3.14 0 4.5-2.74 5.49-5.35 5.78.42.36.8 1.08.8 2.18v3.23c0 .31.21.67.82.56A11.7 11.7 0 0 0 12 .6Z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="cli" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></symbol>
+ <symbol id="graph" viewBox="0 0 24 24"><path d="M4 18v-6m7 6V5m7 13V9"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></symbol>
+ <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zm9 0v6h5M9 13h6m-6 4h4"/></symbol>
+</svg>
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap nav">
+ <a class="brand" href="#top"><img src="mark.png" width="48" height="48" alt="">Nexa_Code</a>
+ <nav id="links" aria-label="Sections">
+  <a href="#workflow">How it works</a><a href="#benchmarks">Benchmarks</a><a href="#setup">Setup</a><a href="#limits">Limits</a>
+ </nav>
+ <a href="https://github.com/DarkStarStrix/Nexa_Code" class="github"><svg><use href="#gh"/></svg>GitHub<svg><use href="#arrow"/></svg></a>
+ <button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></header>
+<main id="main">
+<section class="hero">
+ <div class="wrap cover">
+  <div>
+   <a class="version" href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/0.6.4.dev1.md"><i></i> MCP server 0.6.4.dev1 · Preview <svg><use href="#arrow"/></svg></a>
+   <h1>Find the code.<br>Keep the context.</h1>
+   <p>Nexa_Code gives coding agents a local index of your Git repository. Trace a call across files, check the failure path and cite the exact lines behind a decision.</p>
+   <div class="actions"><a class="button primary" href="#setup"><svg><use href="#cli"/></svg>Get started</a><a class="button" href="#benchmarks"><svg><use href="#graph"/></svg>Run the benchmark</a></div>
+  </div>
+  <figure><img src="layers.svg" alt="Nexa_Code maps a Git commit to a local index and returns selected source lines." width="620" height="490"></figure>
+ </div>
+</section>
+<section id="workflow" class="block wrap">
+ <div class="intro"><h2>From question to source</h2><p>Follow an example from Nexa_Code itself. Each step below opens a different part of the same commit.</p></div>
+ <div class="demo">
+  <div>
+   <h3>Does every commit rebuild the index?</h3>
+   <div class="steps" role="group" aria-label="Source walkthrough">
+    <button aria-pressed="true" data-step="0"><b>1</b><span>Check the entry point<small>See what a commit asks the hook to do.</small></span></button>
+    <button aria-pressed="false" data-step="1"><b>2</b><span>Follow the condition<small>Find when the worker defers navigation.</small></span></button>
+    <button aria-pressed="false" data-step="2"><b>3</b><span>Verify the threshold<small>Read the time window and its comparison.</small></span></button>
+   </div>
+  </div>
+  <div class="editor" aria-live="polite">
+   <div class="filebar"><svg><use href="#file"/></svg><span id="filename">refresh-hook</span><a id="permalink" href="https://github.com/DarkStarStrix/Nexa_Code/blob/0deffd12ad8836a74a3fa2f345c452ca9ced2090/experimental/refresh-hook#L13-L16">0deffd1 <svg><use href="#arrow"/></svg></a></div>
+   <pre id="snippet" tabindex="0" aria-label="Source excerpt"></pre>
+   <p id="explanation">The optional hook requests conditional preparation after commits and merges. A branch checkout prepares the selected revision.</p>
+  </div>
+ </div>
+ <p class="finding"><strong>What follows from the code?</strong> An idle commit can update shared source and leave navigation until the next investigation. A prepared commit can be reused. Uncommitted edits still need a separate diff.</p>
+ <details class="tools"><summary>Explore all nine MCP tools</summary>
+  <div class="toolgrid">
+   <div><h3>Make a decision</h3><dl>
+    <dt>investigate</dt><dd>Pin a question to a commit. Continue with selected ranges or a specific caller, callee or test.</dd>
+    <dt>inspect</dt><dd>Open exact source behind one or more suggested references.</dd>
+    <dt>check_decision</dt><dd>Check which citations were actually opened and identify unresolved claims.</dd>
+   </dl></div>
+   <div><h3>Browse candidates</h3><dl>
+    <dt>discover</dt><dd>Start a separate session to explore competing implementations.</dd>
+    <dt>follow</dt><dd>Trace likely callers, related definitions and tests from discovery.</dd>
+    <dt>connect</dt><dd>Check a particular Python call against imports and receiver bindings.</dd>
+   </dl></div>
+   <div><h3>Check the context</h3><dl>
+    <dt>recall</dt><dd>Read approved design documents for intent and constraints.</dd>
+    <dt>evidence</dt><dd>Find a recorded outcome. Confirm the run and revision match.</dd>
+    <dt>review_change</dt><dd>Compare local commits directly or from their PR merge base.</dd>
+   </dl></div>
+  </div>
+  <p>Use <code>investigate</code> or <code>inspect</code> to continue a managed investigation. For <code>follow</code>, open a separate <code>discover</code> session on the same SHA and scope. References belong to their session.</p>
+ </details>
+</section>
+<section class="band" id="benchmarks">
+ <div class="wrap block">
+  <div class="intro"><h2>Benchmark explorer</h2><p>How much evidence reaches the agent in one read? Compare two releases and two grep commands on the same committed source.</p></div>
+  <div class="lab">
+   <div class="settings">
+    <fieldset><legend>Question set</legend><div class="segments">
+     <label><input type="radio" name="panel" value="fresh" checked><span>Independent</span></label>
+     <label><input type="radio" name="panel" value="original"><span>Original</span></label>
+     <label><input type="radio" name="panel" value="transfer"><span>Transfer</span></label>
+    </div></fieldset>
+    <fieldset><legend>Response limit</legend><div class="segments">
+     <label><input type="radio" name="cap" value="8192" checked><span>8 KiB</span></label>
+     <label><input type="radio" name="cap" value="16384"><span>16 KiB</span></label>
+    </div></fieldset>
+    <a id="raw" class="textlink" href="data/fresh-8192.json" download>Download JSON ↓</a>
+   </div>
+   <p id="conditions">The independent set contains 12 questions held back until the build was frozen.</p>
+   <div id="measures" aria-live="polite"><p>0.6.4.dev1 returned 33 of 55 required lines on this set at 8 KiB. <a href="data/fresh-8192.json">View the measurements.</a></p></div>
+   <details id="breakdown"><summary>Inspect the questions and missed lines</summary><div id="cases"></div></details>
+   <details open><summary>Across all 30 questions</summary>
+    <div class="notes">
+     <p id="overall"></p>
+     <p><strong>What did the larger budget buy?</strong> Going from 8 to 16 KiB added three required lines and completed no additional questions. Average response size grew 47%. Start small and ask for the missing caller, binding or effect.</p>
+     <p><a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/0.6.4.dev1.md">Full comparison and cross-file breakdown ↗</a></p>
+    </div>
+   </details>
+   <details><summary>How we measured retrieval</summary>
+    <div class="notes">
+     <p><strong>Same source.</strong> Each set uses a different subset of Nexa_Code at <a href="https://github.com/DarkStarStrix/Nexa_Code/tree/0deffd12ad8836a74a3fa2f345c452ca9ced2090">0deffd1</a>. Both servers share an isolated index built by 0.6.3. Questions, patterns and answers stay outside it. Original and transfer informed development. Independent questions were unseen until the build was frozen. All three sets are now public and come from one repository.</p>
+     <p><strong>Different inputs.</strong> Each server gets one <code>investigate</code> request with the question, checkout, empty context list and byte cap. Both grep commands use the same expression with <code>-n -i -E -C 4</code> on the same sorted files. The original set uses published expressions. For the independent set, a separate author saw only the questions.</p>
+     <p><strong>Scoring.</strong> A hit matches the Git path, line number and text. “All files” requires a visible line from each required file. “Complete” requires every specified line. For grep we count whole records including labels and separators. For MCP we count the compact structured response including metadata. Bytes per hit divides all visible bytes by required lines found. These scores measure retrieval. Answer correctness and citation precision require separate review.</p>
+     <p><strong>Timing.</strong> One warmup and three timed passes per question and method, rotating the order. Times include starting grep or talking to a running MCP server. They exclude setup, indexing, the 25 ms pauses, scoring and model time. The combined p95 uses nearest rank across 90 timings per method at each budget. Host and cache behavior affect timings.</p>
+     <p id="setupTimes"></p>
+     <p>Earlier 0.6.3 controls at 8 KiB show how grep input changes coverage. <a href="results.json">Hand-written patterns</a> · <a href="terms.json">Question words</a></p>
+    </div>
+   </details>
+  </div>
+  <div class="run">
+   <div><h3>Reproduce this comparison</h3><p>Use a Git checkout of the preview with the 0.6.3 commit available. The command follows your selections and prints JSON. The download bundle also runs the quick three-way check with <code>./benchmark</code>.</p></div>
+   <div><div class="code"><pre id="benchcmd">./benchmark --compare fresh --kib 8</pre><button data-copy="benchcmd">Copy</button></div>
+   <p class="links"><a href="https://github.com/DarkStarStrix/Nexa_Code/tree/interactive-v0.6.4.dev1/benchmarks/public">Read the protocol</a><a id="casebook" href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/benchmarks/public/panels/fresh.json">Inspect the questions</a></p></div>
+  </div>
+ </div>
+</section>
+<section id="study" class="block wrap">
+ <div class="intro"><h2>When an agent can follow up</h2><p>In an earlier blind study, agents could make several reads and check an answer. This measures a different outcome from the public benchmark.</p></div>
+ <div class="study">
+  <div>
+   <h3>Supported decisions</h3>
+   <p>Of 60 questions, how many answers had direct evidence for every material claim?</p>
+   <div class="chart">
+    <div class="bar"><span>Focused workflow + Git</span><b>52 / 60</b><meter min="0" max="60" value="52">52</meter></div>
+    <div class="bar"><span>0.6.1 + Git</span><b>46 / 60</b><meter min="0" max="60" value="46">46</meter></div>
+    <div class="bar"><span>Git alone</span><b>30 / 60</b><meter min="0" max="60" value="30">30</meter></div>
+   </div>
+  </div>
+  <div class="scroll"><table class="comparison">
+   <caption>Panel I · Earlier agent study</caption>
+   <thead><tr><th>Measure</th><th>Focused<br>+ Git</th><th>0.6.1<br>+ Git</th><th>Git<br>alone</th></tr></thead>
+   <tbody>
+    <tr><th>Multi-hop answers</th><td>33/36</td><td>24/36</td><td>13/36</td></tr>
+    <tr><th>Direct citations</th><td>96.38%</td><td>96.93%</td><td>94.25%</td></tr>
+    <tr><th>Confident errors</th><td>0</td><td>0</td><td>2</td></tr>
+    <tr><th>Tool calls</th><td>255</td><td>253</td><td>353</td></tr>
+    <tr><th>Warm request p95</th><td>85.18 ms</td><td>72.25 ms</td><td>48.77 ms</td></tr>
+    <tr><th>Seconds per success</th><td>15.49</td><td>16.53</td><td>30.38</td></tr>
+    <tr><th>Bytes per success</th><td>9,552</td><td>14,834</td><td>16,429</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <p class="finding"><strong>Why can high precision coexist with missed lines?</strong> Reviewers found 399 of 414 final citations directly relevant. That fraction says how useful the cited passages were. It cannot tell you how much evidence was missing on the first read.</p>
+ <details open><summary>Independent baseline and final repeat</summary>
+  <div class="scroll"><table>
+   <thead><tr><th>Measure</th><th>Independent</th><th>Final repeat</th></tr></thead>
+   <tbody>
+    <tr><th>Supported decisions</th><td>52/60</td><td>55/60</td></tr>
+    <tr><th>Multi-hop decisions</th><td>33/36</td><td>33/36</td></tr>
+    <tr><th>Citation precision</th><td>96.38%</td><td>95.80%</td></tr>
+    <tr><th>Confidently wrong</th><td>0</td><td>0</td></tr>
+    <tr><th>Warm p95</th><td>85.18 ms</td><td>89.46 ms</td></tr>
+    <tr><th>Historical sessions preserved*</th><td>600/600</td><td>600/600</td></tr>
+   </tbody>
+  </table></div>
+  <p>*The historical replay is a separate regression check on 300 recorded sessions at each budget. It asks whether previously seen lines survived. It cannot detect a line that was missing in both versions.</p>
+  <p>The final repeat used the same questions and a policy chosen after reviewing failures. Five draft answers received an additional review using already opened source. The independent result remains the better estimate for unseen questions. <a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/decision-evidence.md#final-local-release">Read the repeat analysis</a>.</p>
+ </details>
+ <details><summary>Study design, trade-offs and limits</summary>
+  <div class="notes">
+   <p>Three authors contributed 20 questions each across three private repositories. Each method received the same local revisions and limits of eight calls, 16 KiB of displayed responses and 120 seconds. Reviewers graded 180 anonymized answers in matched triples. The code indexes were ready. No document retrieval or memory system participated.</p>
+   <p>The focused client at <code>c798d8e</code> used Git on 27 questions. It supported 22 more decisions than Git alone, while Git had the fastest warm p95. All attempt costs count toward time and bytes per success, including failures. Total displayed bytes were 496,693 with focused retrieval and 492,862 with Git. On the 27 tasks both supported, focused used 19.9% less time and 9.0% fewer displayed bytes.</p>
+   <p>The focused workflow missed its 54/60 target. A later repeat on these questions reached 55/60. These private results predate 0.6.3 and cannot be reproduced with the public fixture. The Git comparison included agent judgment. There was no standalone grep arm.</p>
+   <a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/decision-evidence.md#panel-i--fresh-test-of-focused-reading">Read the decision study and scoring rules</a>
+  </div>
+ </details>
+</section>
+<section id="setup" class="band"><div class="block wrap">
+ <div class="intro"><h2>Run locally</h2><p>Use a POSIX shell, Git 2.29+ and Python 3.11+ with SQLite FTS5. The benchmark also needs GNU or BSD grep. Leave at least 1.1 GiB free for the storage check.</p></div>
+ <div class="install">
+  <div><h3>1. Get the toolkit</h3><p>Clone the tagged source or <a href="https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.4.dev1">download the smaller bundle</a>. The benchmark creates and removes its own temporary repository. It can run before configuration.</p></div>
+  <div class="code"><pre id="clone">git clone --depth 1 --branch interactive-v0.6.4.dev1 \
+  https://github.com/DarkStarStrix/Nexa_Code.git
+cd Nexa_Code
+git fetch --depth=1 origin tag interactive-v0.6.3
+./benchmark</pre><button data-copy="clone">Copy</button></div>
+  <div><h3>2. Register a checkout</h3><p>Add an entry to <code>~/.config/nexa-code/config.toml</code>. Keep existing entries. Replace the example with the absolute path to a repository you control.</p></div>
+  <div class="code"><pre id="registry">[repositories.example]
+path = "/absolute/path/to/checkout"</pre><button data-copy="registry">Copy</button></div>
+  <div><h3>3. Prepare the revision</h3><p>Check that the SHA matches Git and both source and navigation report <code>ready</code>. A missing document collection is normal for code-only use.</p></div>
+  <div class="code"><pre id="refresh">workspace="/absolute/path/to/checkout"
+./nexa-code refresh --workspace "$workspace"
+./nexa-code health --workspace "$workspace"
+git -C "$workspace" rev-parse HEAD</pre><button data-copy="refresh">Copy</button></div>
+  <div><h3>4. Connect a coding agent</h3><p>For Codex, add or update this entry in <code>~/.codex/config.toml</code>. Use the absolute launcher path. Reload the client and check for version 0.6.4.dev1 and nine tools.</p></div>
+  <div class="code"><pre id="config">[mcp_servers.nexa_code_interactive]
+command = "/absolute/path/to/Nexa_Code/nexa-code"</pre><button data-copy="config">Copy</button></div>
+  <div><h3>5. Ask one concrete question</h3><p>Send this to <code>investigate</code> or adapt the question for your agent. Compare the SHA to the requested checkout. Ask for one missing fact at a time.</p></div>
+  <div class="code"><pre id="request">{
+  "workspace": "/absolute/path/to/checkout",
+  "question": "If a save fails, what protects the last good copy?",
+  "context": [],
+  "initial_files": 1
+}</pre><button data-copy="request">Copy</button></div>
+ </div>
+ <p class="links"><a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/AGENTS.md">Agent instructions ↗</a><a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/managed-rebuild.md#keep-active-worktrees-ready">Optional Git hooks ↗</a><a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/focused-workflow.md">Full workflow ↗</a></p>
+</div></section>
+<section id="limits" class="block wrap limits">
+ <div><h2>What to verify</h2><p>Use the index to find evidence. Check what it actually proves before making a change.</p><a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/0.6.4.dev1.md">Release checks and limitations ↗</a></div>
+ <div>
+  <details open><summary>Cross-file questions</summary><p>Every method missed at least one required line on all six independent cross-file questions, even at 16 KiB. In four cases the preview missed an entire file. In two, it reached every required file but missed specific lines. Follow the actual call into its implementation and check the downstream effect.</p></details>
+  <details><summary>Source integrity and coverage</summary><p>In the 0.6.3 restart checks, all 648 returned lines matched Git, including repeats. That check could pass even if a necessary line never appeared. The public benchmark measures missing evidence separately.</p></details>
+  <details><summary>Runtime behavior</summary><p>A static dependency can point to an inactive implementation. Verify the entry point, import path, overrides and failure branch. Inspecting a test tells you what it asserts. Execute it before reporting a pass.</p></details>
+  <details><summary>Freshness and storage</summary><p>Each session stays on one commit. Start a new one after switching revisions. Source can be shared across commits, but a new navigation index can take seconds. The managed writer checks a 1 GiB profile budget and 1 GiB free space reserve. A large build can exceed the estimate.</p></details>
+  <details><summary>Privacy and local context</summary><p>Retrieval runs locally. Your agent client decides which excerpts reach its model. Only approved, revision-matched collections supply documents and receipts. The public benchmark needs neither a model nor a hosted memory provider.</p></details>
+  <details><summary>When grep is the better fit</summary><p>For a literal identifier, exact version or known error string, start with a targeted search. Use Nexa_Code to follow competing definitions, check callers or build evidence across files. If you combine them, use the same Git revision.</p></details>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#top" class="brand"><img src="mark.png" width="48" height="48" alt="">Nexa_Code</a>
+ <a href="https://github.com/DarkStarStrix/Nexa_Code">Repository</a><a href="https://github.com/DarkStarStrix/Nexa_Code/blob/interactive-v0.6.4.dev1/docs/developer-workflow.md">Documentation</a><a href="https://github.com/DarkStarStrix/Nexa_Code/releases">Releases</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

@@ -176,8 +176,8 @@ class Rollout(unittest.TestCase):
         }
 
     @contextmanager
-    def server(self, managed):
-        cmd = (
+    def server(self, managed, command=None):
+        cmd = command or (
             [*self.candidate, "serve"]
             if managed
             else [HERE / "serve", "--root", self.stable / "context"]
@@ -199,7 +199,7 @@ class Rollout(unittest.TestCase):
                     clientInfo=dict(name="rollout", version="1"),
                 )
                 self.assertEqual(
-                    info["serverInfo"]["version"], "0.6.3" if managed else "0.6.1"
+                    info["serverInfo"]["version"], "0.6.4.dev1" if managed else "0.6.1"
                 )
                 if managed:
                     self.assertIn("initial_files=1", info["instructions"])
@@ -246,6 +246,35 @@ class Rollout(unittest.TestCase):
         read = call("inspect", session=page["session"], refs=[page["items"][0]["ref"]])
         self.assertEqual(read["sha"], sha)
         self.assertEqual(read["items"][0]["text"], body(number))
+
+    def test_public_launcher_isolates_the_managed_profile(self):
+        frozen = self.frozen()
+        launcher = HERE.parent / "nexa-code"
+        blocked = self.home / ".local-benchmark-runs" / "unused"
+        self.env.update(
+            NEXA_CODE_INDEX_PATH=str(blocked),
+            NEXA_CODE_NAVIGATION_ROOT=str(blocked),
+            NEXA_CODE_PREPARED_RANK_DB=str(blocked),
+        )
+        # The low-level launcher must keep refusing historical benchmark paths.
+        old = subprocess.run(
+            [HERE / "run", "-m", "experimental.managed", "--help"],
+            env=self.env, cwd=self.root, capture_output=True, text=True, timeout=15,
+        )
+        self.assertNotEqual(old.returncode, 0)
+        self.assertIn("Historical benchmark path blocked", old.stderr)
+        args = ("--workspace", self.root)
+        self.assertEqual(json.loads(self.command(launcher, "refresh", *args))["sha"], self.a)
+        self.assertEqual(json.loads(self.command(launcher, "health", *args))["navigation"], "ready")
+        with self.server(True, [launcher]) as call:
+            page = call(
+                "investigate", workspace=str(self.root), path="app.py", start=1,
+                end=2, question="What does launch return?", context=[],
+            )
+            self.assertEqual(page["sha"], self.a)
+            self.assertEqual(page["items"], [["app.py", 1, 2, body(1)]])
+        self.assertEqual(self.frozen(), frozen)
+        self.assertFalse(blocked.parent.exists())
 
     def test_private_candidate_and_rollback(self):
         with self.server(False) as call:

@@ -2,11 +2,13 @@
 
 import json
 import os
+import subprocess
 import unittest
 from unittest.mock import patch
 
 from nexa_code.evidence import result_size
 from experimental.navigator.managed import ManagedServer
+from experimental.navigator.session import Session
 from experimental.tests import test_connect
 
 
@@ -121,6 +123,44 @@ class ManagedReads(unittest.TestCase):
         self.request(session=sid, path="other.py", reject=True)
         self.request(session=sid, sha=self.head, reject=True)
         self.request(ref="refs/heads/frozen", sha=self.head, reject=True)
+
+    def test_new_investigations_verify_each_commit_once(self):
+        for pin in (None, self.before, None):
+            args = {} if pin is None else dict(repo="demo", sha=pin)
+            with (
+                self.subTest(pin=pin),
+                patch.object(
+                    subprocess, "check_output", wraps=subprocess.check_output
+                ) as git,
+            ):
+                page = self.request(path="pkg/core.py", scope="pkg", **args)
+                self.assertEqual(page["sha"], pin or self.head)
+                checks = [
+                    call.args[0][-1]
+                    for call in git.call_args_list
+                    if "rev-parse" in call.args[0]
+                ]
+                self.assertEqual(checks, [(pin or "HEAD") + "^{commit}"])
+
+    def test_resolved_revision_cannot_override_pins_or_registry(self):
+        self.request(repo="other", sha=self.head, reject=True)
+        self.request(workspace=str(self.fixture.base), sha=self.head, reject=True)
+        self.request(sha="0" * 40, reject=True)
+        self.request(scope="../pkg", reject=True)
+        self.request(_revision=self.head, reject=True)
+        self.assertFalse(self.server.sessions)
+
+        page = self.request(path="pkg/core.py")
+        revision = self.server.sessions[page["session"]].rev
+        for kwargs in (
+            dict(repo="other"),
+            dict(sha=self.before),
+            dict(workspace=str(self.fixture.base)),
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                Session(self.fixture.cfg, _revision=revision, **kwargs)
+        with self.assertRaises(ValueError):
+            Session(object(), _revision=revision)
 
     def test_fixed_literal_and_policy(self):
         hit = self.request(path="lock.txt", literal="3.14")

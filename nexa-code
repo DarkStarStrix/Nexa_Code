@@ -1,0 +1,14 @@
+#!/bin/sh
+# The public launcher always targets the nine-tool managed profile.
+set -eu
+umask 077
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+unset NEXA_CODE_INDEX_PATH NEXA_CODE_PREPARED_RANK_DB NEXA_CODE_NAVIGATION_ROOT
+unset NEXA_CODE_057_SOURCE PYTHONHOME PYTHONSTARTUP PYTHONINSPECT
+export PYTHONNOUSERSITE=1 GIT_NO_LAZY_FETCH=1
+if [ ! -f "$root/experimental/.runtime-pin/nexa_code/_version.py" ]; then
+    # Reserve stdout for MCP frames, including on the first invocation.
+    python3 -I -B "$root/experimental/bootstrap.py" >&2
+fi
+if [ "$#" -eq 0 ]; then set -- serve; fi
+exec "$root/experimental/run" -m experimental.managed "$@"

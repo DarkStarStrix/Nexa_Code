@@ -22,7 +22,7 @@ from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.3"
+VERSION = "0.6.4.dev1"
 
 
 def _managed_tool(tool):
@@ -702,8 +702,7 @@ class ManagedServer(InteractiveServer):
             recently_used(args["workspace"], self.root.parent, mark=True)
         s = Session(
             self.config,
-            repo=rev.repo,
-            sha=rev.sha,
+            _revision=rev,
             scope=args.get("scope", ""),
             max_bytes=args.get("max_bytes", DEFAULT),
             max_calls=args.get("max_calls", 8),
