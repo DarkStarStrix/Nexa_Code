@@ -96,6 +96,16 @@ class DecisionView:
         "distinguish what was configured from what was checked. Do not substitute "
         "a related fact for the requested one."
     )
+    proof_instructions = instructions + (
+        "\nFor each requested outcome trace the input through the deciding guard "
+        "to the exact effect. Include material conversions, order and exceptions. "
+        "For a handoff check the complete arguments and where the receiver uses them. "
+        "Cite the smallest continuous passages that prove those facts. Include an "
+        "import, signature, class header or default only when it establishes a "
+        "necessary binding or value the body alone cannot show. Omit navigation. "
+        "Every numbered line in a range must be visible. Split at gaps, or read "
+        "the missing lines if they matter. Search hits can be far apart."
+    )
     shared_instructions = decision_instructions + (
         "\nWhen present, shared_calls_left counts remaining reads across all "
         "tools, including Git. At zero, submit now. Describe the final result "
