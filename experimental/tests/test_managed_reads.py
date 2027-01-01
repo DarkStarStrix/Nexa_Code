@@ -27,6 +27,21 @@ class ManagedReads(unittest.TestCase):
                 "other.py": "def choose(value): return 'outside'\n",
                 "lock.txt": "unit==3.14\nunit==31014\n",
                 "parts.txt": "first\n\nsecond\nrequired\nlast\n",
+                "pkg/recovery.py": (
+                    "def restore():\n"
+                    "    try:\n"
+                    "        return first()\n"
+                    "    except BadCheckpoint:\n"
+                    "        log_failure()\n"
+                    "        raise\n"
+                    "    except MissingCheckpoint:\n"
+                    "        try:\n"
+                    "            return previous()\n"
+                    "        except ParseFailure:\n"
+                    "            return None\n"
+                    "    finally:\n"
+                    "        cleanup()\n"
+                ),
                 "pkg/rules.py": (
                     "class Rules:\n"
                     "    limit: int = 10\n"
@@ -274,6 +289,46 @@ class ManagedReads(unittest.TestCase):
         )
         self.assertEqual(missing["missing"], [[path, 1, 1], [path, 9, 9]])
         self.assertEqual(missing["citations"], [])
+
+    def test_exception_handler_is_a_lead_until_cited(self):
+        path = "pkg/recovery.py"
+        sid = self.request(path=path, start=3, end=3)["session"]
+        self.request(session=sid, path=path, start=5, end=6)
+        proposal = [[path, 3, 3], [path, 5, 6]]
+
+        def check(citations):
+            result = self.request(
+                "check_decision",
+                session=sid,
+                citations=citations,
+                review_claim="The failure is logged and re-raised.",
+            )
+            self.assertEqual(result["support_status"], "not_assessed")
+            self.assertEqual(result["citations"], citations)
+            self.assertNotIn("BadCheckpoint", str(result))
+            return result["review"]["leads"]
+
+        hint = dict(citation=1, reason="exception_handler", line=4)
+        self.assertEqual(check(proposal), [dict(hint, opened=False)])
+        self.assertEqual(check([[path, 6, 6]]), [dict(hint, citation=0, opened=False)])
+        self.request(session=sid, path=path, start=4, end=4)
+        self.assertEqual(check(proposal), [dict(hint, opened=True)])
+        self.assertEqual(check([[path, 3, 6]]), [])
+
+    def test_handler_leads_exclude_adjacent_outer_and_finally(self):
+        path = "pkg/recovery.py"
+        sid = self.request(path=path, start=1, end=13)["session"]
+        args = dict(session=sid, review_claim="A parse error yields None.")
+        for start, expected in (
+            (11, [dict(citation=0, reason="exception_handler", line=10, opened=True)]),
+            (10, []),
+        ):
+            result = self.request(
+                "check_decision",
+                citations=[[path, start, 11], [path, 13, 13]],
+                **args,
+            )
+            self.assertEqual(result["review"]["leads"], expected)
 
     def test_claim_terms_cannot_probe_unread_literals_or_returns(self):
         path = "pkg/rules.py"

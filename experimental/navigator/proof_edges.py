@@ -12,6 +12,13 @@ def _edges(tree, spans, cited, visible, terms, check_time):
     for count, node in enumerate(ast.walk(tree)):
         if not count % 256:
             check_time()
+        # Only bind direct statements. A nested handler or function can own
+        # a different failure path inside the same outer source range.
+        if isinstance(node, ast.ExceptHandler) and node.lineno not in cited:
+            for item in node.body:
+                if item.lineno in cited:
+                    yield cited[item.lineno], "exception_handler", node.lineno
+                    break
         if not isinstance(node, ast.stmt):
             continue
         a, b = node.lineno, node.end_lineno
