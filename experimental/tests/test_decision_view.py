@@ -58,6 +58,18 @@ class Display(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.view.submit(json.dumps(dict(claims=claims, gaps=[])))
 
+    def test_overlapping_facts_cannot_create_a_201_line_citation(self):
+        self.view.deliver(page([[PATH, 1, 201, "\n".join(["work()"] * 201)]]))
+        claims = [
+            dict(fact="Start.", proof=["A1-101"]),
+            dict(fact="Finish.", proof=["A101-200"]),
+        ]
+        decision, _ = self.view.submit(json.dumps(dict(claims=claims, gaps=[])))
+        self.assertEqual(decision["citations"], [[PATH, 1, 200]])
+        claims[1]["proof"] = ["A101-201"]
+        with self.assertRaisesRegex(ValueError, "Merged citation"):
+            self.view.submit(json.dumps(dict(claims=claims, gaps=[])))
+
     def test_outcomes_cannot_hide_unopened_or_blank_proof(self):
         self.view.deliver(page([[PATH, 2, 3, "save()\n"], [PATH, 5, 5, "return"]]))
         for raw in (None, b"{}", 7):
@@ -173,6 +185,23 @@ class Display(unittest.TestCase):
             ],
             leads=[dict(line=19)],
         )
+
+    def test_focused_inspection_offers_slices_without_marking_the_rest_read(self):
+        schema = self.view.inspection_schema()
+        whole, subset = schema["items"]["anyOf"]
+        self.assertEqual(schema["maxItems"], 16)
+        self.assertRegex("@1", whole["pattern"])
+        self.assertEqual(subset["minItems"], 3)
+        self.assertEqual(subset["maxItems"], 3)
+        self.assertEqual(subset["prefixItems"][0], whole)
+        self.view.deliver(self.leads())
+        call = Mock(
+            return_value=page([[0, 11, 11, "act()", "utf-8"]], operation="inspect")
+        )
+        self.view.inspect(call, [["@1", 11, 11]])
+        self.assertEqual(self.view.citations(["A11"]), [[PATH, 11, 11]])
+        with self.assertRaises(ValueError):
+            self.view.citations(["A10-12"])
 
     def test_inspect_handles_both_lead_types_and_rejects_scope_creep(self):
         data = self.leads()

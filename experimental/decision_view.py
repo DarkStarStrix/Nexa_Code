@@ -142,6 +142,45 @@ class DecisionView:
         "returns and name-only headers unless they determine the answer. "
         "Check every line number of a proposed span was shown."
     )
+    focused_instructions = instructions + (
+        "\nName the decision boundary. Start at the requested behavior. "
+        "For a system claim check that the entry point and its configuration "
+        "allow this implementation to run. Check earlier exits, overrides and "
+        "failure paths. For a local claim stay within that scope. "
+        "Keep derived values tied to their units and where inputs are read. "
+        "For tests prove the decisive setup, stimulus and assertions."
+        "\nAsk which fact is still missing before each read. Aim for 6 KiB "
+        "in total. Spend more if needed for correctness. Use precise slices "
+        'of offered leads, e.g. [["@1",21,32]]. Batch known gaps using '
+        "investigate with only question and ranges (up to four path/start/end "
+        "objects). Prefer 8 to 20 lines around each use. Expand if clipped."
+        "\nReturn JSON only: "
+        '{"claims":[{"fact":"One requested result with its conditions.",'
+        '"proof":["A17-20","B6"]}],"gaps":[]}. '
+        "Use a single concise claim for related effects sharing proof. "
+        "Cite each decisive statement and the binding needed to connect "
+        "separate implementations. Skip names and background that merely "
+        "helped you navigate. Use the fewest complete excerpts possible, up "
+        "to 16 per claim. Only span consecutive visible lines. Put unsupported "
+        "parts in gaps. Do not add unrequested claims."
+    )
+
+    @staticmethod
+    def inspection_schema():
+        """Agent input for inspect labels, before converting to MCP refs."""
+        label = dict(type="string", pattern="^@[1-9][0-9]*$")
+        line = dict(type="integer", minimum=1)
+        subset = dict(
+            type="array", minItems=3, maxItems=3, prefixItems=[label, line, line]
+        )
+        return dict(
+            type="array",
+            minItems=1,
+            maxItems=16,
+            uniqueItems=True,
+            items=dict(anyOf=[label, subset]),
+            description="Each entry is a whole @ lead or [lead, first, last] within it.",
+        )
 
     def __init__(self, *, repo, sha, scope="", max_bytes=16384):
         if (
