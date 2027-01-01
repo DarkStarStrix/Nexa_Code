@@ -393,9 +393,10 @@ class DecisionView:
         # disguise an empty or oversized reference in another claim.
         for _, links in audit["links"]:
             self.citations([label for _, label in links])
-        spans = decision["citations"]
-        if len(spans) > 16 or any(b - a >= 200 for _, a, b in spans):
-            raise ValueError("Decision exceeds citation limits")
+        # The request limit applies to each proof list above. The union
+        # indexes the audit links and must retain every distinct block.
+        if any(b - a >= 200 for _, a, b in decision["citations"]):
+            raise ValueError("Merged citation exceeds 200 lines")
         decision["abstain"] = bool(audit["gaps"])
         return decision, audit
 

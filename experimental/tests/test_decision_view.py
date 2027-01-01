@@ -41,6 +41,23 @@ class Display(unittest.TestCase):
         self.assertEqual(len(audit["links"]), 2)
         self.assertEqual(answer["answer"], " ".join(x["fact"] for x in body["claims"]))
 
+    def test_independent_claims_can_exceed_one_citation_request(self):
+        rows = [[PATH, 2 * i, 2 * i, "work()"] for i in range(1, 23)]
+        self.view.deliver(page(rows))
+        refs = [f"A{row[1]}" for row in rows]
+        claims = [
+            dict(fact="Start.", proof=refs[:11]),
+            dict(fact="Finish.", proof=refs[11:]),
+        ]
+        decision, audit = self.view.submit(json.dumps(dict(claims=claims, gaps=[])))
+        self.assertEqual(decision["citations"], [r[:3] for r in rows])
+        self.assertEqual(audit["links"][1][1][-1], (21, "A44"))
+        with self.assertRaises(ValueError):
+            self.view.citations(refs)
+        claims[0]["proof"] = refs
+        with self.assertRaises(ValueError):
+            self.view.submit(json.dumps(dict(claims=claims, gaps=[])))
+
     def test_outcomes_cannot_hide_unopened_or_blank_proof(self):
         self.view.deliver(page([[PATH, 2, 3, "save()\n"], [PATH, 5, 5, "return"]]))
         for raw in (None, b"{}", 7):
