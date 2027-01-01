@@ -27,7 +27,8 @@ from experimental.prepare import prepare
 
 from .context_index import key as context_key
 from .context_index import location, prepare_manifest
-from .projection import path_for, prepared_for
+from .projection import path_for, prepared_for, source_device
+from .retention import admit, recently_used
 
 
 def configure(home, *, create=True):
@@ -221,7 +222,7 @@ def health(rev, root=None, cached=None):
     return status
 
 
-def repair(rev, *, manifest=None):
+def repair(rev, *, manifest=None, current_workspace=None, when_active=False):
     """The lock is shared with the hook entry point. Always recheck after waiting."""
     local_only()
     path = local_db(db_path(rev.config))
@@ -232,6 +233,10 @@ def repair(rev, *, manifest=None):
         os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+"
     ) as gate:
         fcntl.flock(gate, fcntl.LOCK_EX)
+        if current_workspace is not None:
+            current = resolve(rev.config, workspace=current_workspace, repo=rev.repo)
+            if current.sha != rev.sha:
+                return dict(skipped="superseded", current_sha=current.sha)
         reason = "storage_unavailable"
         try:
             _receipt_path(rev)
@@ -239,22 +244,43 @@ def repair(rev, *, manifest=None):
             state = health(rev)
             if "unavailable" in state.values():
                 raise OSError("Cannot safely access local storage")
-            if (
-                state["navigation"] != "ready" or manifest is not None
-            ) and shutil.disk_usage(path.parent).free < 1024**3:
+            result = dict(reused=True, extracted_blobs=0, update_mode="cached")
+            if state["navigation"] != "ready" or manifest is not None:
                 reason = "insufficient_storage"
-                raise OSError("Insufficient space for preparation")
-            result = dict(reused=True, extracted_blobs=0)
+                result.update(admit(rev, shutil.disk_usage(path.parent).free))
             if state["source"] == "missing":
                 reason = "source_failed"
-                result["extracted_blobs"] = build_index(rev.config, rev.repo, rev.sha)[
-                    "extracted_blobs"
-                ]
+                built = build_index(rev.config, rev.repo, rev.sha)
+                for field in (
+                    "update_mode",
+                    "extracted_blobs",
+                    "reused_entries",
+                    "indexed_files",
+                    "changed_paths",
+                ):
+                    result[field] = built[field]
+                result["parse_failures"] = len(built["parse_failures"])
+            reason = "source_origin_failed"
+            source_device(path, path.stat(), register=True)
+            if (
+                current_workspace is not None
+                and state["navigation"] == "ready"
+                and manifest is None
+            ):
+                return result
+            if when_active and not recently_used(current_workspace, path.parent):
+                return dict(result, navigation_deferred=True, reused=False)
             if state["navigation"] != "ready":
                 reason = "navigation_failed"
-                result["reused"] = prepare(rev.config, repo=rev.repo, sha=rev.sha)[
-                    "reused"
-                ]
+                prepared = prepare(rev.config, repo=rev.repo, sha=rev.sha)
+                for field in (
+                    "reused",
+                    "prepare_ms",
+                    "statement_blobs_reused",
+                    "statement_blobs_extracted",
+                ):
+                    if field in prepared:
+                        result[field] = prepared[field]
                 if health(rev)["navigation"] != "ready":
                     raise ValueError("Publication validation failed")
             if manifest is not None:

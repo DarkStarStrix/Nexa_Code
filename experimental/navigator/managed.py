@@ -17,11 +17,12 @@ from nexa_code.index import identity
 from . import managed_read
 from .interactive import DEFAULT, InteractiveServer
 from .maintenance import Maintenance, health, resolve
+from .retention import recently_used
 from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.2"
+VERSION = "0.6.3"
 
 
 def _managed_tool(tool):
@@ -647,6 +648,9 @@ class ManagedServer(InteractiveServer):
 
     def investigate(self, args):
         validate_read(args)
+        for key, session in list(self.sessions.items()):
+            if session.deadline <= time.monotonic():
+                del self.sessions[key]
         for key, job in list(self.pending.items()):
             if job.session.deadline <= time.monotonic():
                 job.future.cancel()
@@ -694,6 +698,8 @@ class ManagedServer(InteractiveServer):
             self.config,
             **{k: args[k] for k in ("repo", "workspace", "sha", "ref") if k in args},
         )
+        if args.get("workspace") and getattr(self.root, "name", None) == "context":
+            recently_used(args["workspace"], self.root.parent, mark=True)
         s = Session(
             self.config,
             repo=rev.repo,

@@ -38,7 +38,21 @@ def main():
             p.add_argument(
                 "--manifest", type=Path, help="Explicit collection for this commit"
             )
+            p.add_argument(
+                "--if-current",
+                action="store_true",
+                help="Skip a superseded Git event after waiting for the writer",
+            )
+            p.add_argument(
+                "--when-active",
+                action="store_true",
+                help="Defer navigation for idle checkouts until first investigation",
+            )
     opt = parser.parse_args()
+    if getattr(opt, "if_current", False) and not (opt.workspace and opt.sha):
+        parser.error("--if-current requires --workspace and --sha")
+    if getattr(opt, "when_active", False) and (not opt.if_current or opt.manifest):
+        parser.error("--when-active requires --if-current and no manifest")
     if opt.action == "serve" and len(opt.additional_registry) > 1:
         serve.error("Only one additional registry is supported")
     os.umask(0o077)
@@ -94,7 +108,17 @@ def main():
                 )
             )
             return
-        result = repair(rev, manifest=opt.manifest) if opt.action == "refresh" else {}
+        result = {}
+        if opt.action == "refresh":
+            result = repair(
+                rev,
+                manifest=opt.manifest,
+                when_active=opt.when_active,
+                current_workspace=opt.workspace if opt.if_current else None,
+            )
+            if "skipped" in result:
+                print(json.dumps(dict(repo=rev.repo, sha=rev.sha, **result)))
+                return
         print(json.dumps({**health(rev, home / "context"), **result}))
 
 

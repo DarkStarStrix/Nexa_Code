@@ -97,6 +97,7 @@ def prepare(config, **target):
             reused=catalog.prepared is not None,
             bytes=path.stat().st_size,
             prepare_ms=round(1000 * (time.monotonic() - start), 2),
+            **getattr(catalog, "statement_counts", {}),
         )
 
 

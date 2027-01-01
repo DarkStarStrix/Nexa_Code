@@ -110,8 +110,35 @@ def extract(lines):
     return {k: sorted(v) for k, v in groups.items()}
 
 
-def build_statements(db, snapshot):
-    """Reuse extraction text. Never consult a mutable worktree or another revision."""
+def _usable(rows):
+    """A damaged optional cache must not poison another revision."""
+    try:
+        for owner, payload in rows:
+            if type(owner) is not int or owner < 0:
+                return False
+            group = json.loads(zlib.decompress(payload))
+            if not isinstance(group, list) or not group:
+                return False
+            for row in group:
+                fact = Statement(*row)
+                if not (
+                    0 < fact.start <= fact.end
+                    and fact.parent >= 0
+                    and isinstance(fact.kind, str)
+                ):
+                    return False
+                if not all(
+                    isinstance(xs, list) and all(isinstance(x, str) for x in xs)
+                    for xs in fact[4:]
+                ):
+                    return False
+    except (ValueError, TypeError, zlib.error, RecursionError):
+        return False
+    return True
+
+
+def build_statements(db, snapshot, previous=None):
+    """Only an identical Git blob can supply prior, path-independent AST facts."""
     db.execute("""CREATE TABLE statements(
         oid TEXT, owner INTEGER, facts BLOB NOT NULL,
         PRIMARY KEY(oid,owner)) WITHOUT ROWID""")
@@ -123,34 +150,56 @@ def build_statements(db, snapshot):
         (snapshot,),
     )
     started = time.monotonic()
+    reused = extracted = 0
     for oid, key in blobs:
-        lines = []
-        for a, b, body in db.execute(
-            """SELECT start,end,body FROM src.spans
-            WHERE key=? AND kind='text' ORDER BY start""",
-            (key,),
-        ):
-            if a != len(lines) + 1:
-                raise ValueError("Missing indexed source range")
-            lines.extend(body.split("\n"))
-            if b != len(lines):
-                raise ValueError("Invalid indexed source range")
-        groups = extract(lines)
-        db.executemany(
-            "INSERT INTO statements VALUES (?,?,?)",
-            (
-                (
-                    oid,
-                    owner,
-                    zlib.compress(json.dumps(rows, separators=(",", ":")).encode(), 1),
-                )
-                for owner, rows in groups.items()
-            ),
-        )
+        prior = None
+        if previous is not None:
+            try:
+                prior = previous.execute(
+                    "SELECT owner,facts FROM statements WHERE oid=?", (oid,)
+                ).fetchall()
+            except sqlite3.Error:
+                previous = None
+        if prior and _usable(prior):
+            db.executemany(
+                "INSERT INTO statements VALUES (?,?,?)",
+                ((oid, owner, facts) for owner, facts in prior),
+            )
+            reused += 1
+        else:
+            extracted += 1
+            _insert(db, key, oid)
         elapsed = time.monotonic() - started
         if elapsed > 0.05:
             time.sleep(2 * elapsed)
             started = time.monotonic()
+    return dict(statement_blobs_reused=reused, statement_blobs_extracted=extracted)
+
+
+def _insert(db, key, oid):
+    lines = []
+    for a, b, body in db.execute(
+        """SELECT start,end,body FROM src.spans
+            WHERE key=? AND kind='text' ORDER BY start""",
+        (key,),
+    ):
+        if a != len(lines) + 1:
+            raise ValueError("Missing indexed source range")
+        lines.extend(body.split("\n"))
+        if b != len(lines):
+            raise ValueError("Invalid indexed source range")
+    groups = extract(lines)
+    db.executemany(
+        "INSERT INTO statements VALUES (?,?,?)",
+        (
+            (
+                oid,
+                owner,
+                zlib.compress(json.dumps(rows, separators=(",", ":")).encode(), 1),
+            )
+            for owner, rows in groups.items()
+        ),
+    )
 
 
 def lookup(prepared, nodes):

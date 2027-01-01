@@ -8,6 +8,7 @@ from pathlib import Path
 from shlex import join, quote
 import subprocess
 import tempfile
+import time
 import unittest
 
 from experimental.replay import rpc
@@ -121,6 +122,52 @@ class Rollout(unittest.TestCase):
             )
         return [row["sha"] for row in rows]
 
+    def test_shared_hook_uses_active_launcher_and_ignores_file_checkout(self):
+        base = self.home / ".local/share/nexa-code/managed"
+        launch = base / "build"
+        launch.mkdir(parents=True)
+        (base / "active").symlink_to(launch)
+        log = self.home / "published"
+        start = launch / "start"
+        start.write_text(
+            "#!/bin/sh\nexec "
+            + join(self.candidate)
+            + ' "$@" >>'
+            + quote(str(log))
+            + "\n"
+        )
+        start.chmod(0o700)
+        (self.root / ".git/hooks").mkdir(exist_ok=True)
+        for name in ("post-commit", "post-merge", "post-checkout"):
+            path = self.root / ".git/hooks" / name
+            path.write_bytes((HERE / "refresh-hook").read_bytes())
+            path.chmod(0o700)
+
+        def event(number, sha):
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                if (base / "last-hook-error.log").is_file():
+                    self.fail((base / "last-hook-error.log").read_text())
+                rows = log.read_text().splitlines() if log.exists() else []
+                if len(rows) >= number:
+                    result = json.loads(rows[number - 1])
+                    self.assertEqual(result["sha"], sha)
+                    return result
+                time.sleep(0.1)
+            self.fail("No output from managed hook")
+
+        linked = self.home / "hook checkout"
+        self.git("worktree", "add", "--detach", linked, self.b)
+        self.assertEqual(event(1, self.b)["navigation"], "ready")
+        self.git("-C", linked, "checkout", "--", "app.py")
+        self.git("-C", linked, "switch", "--detach", self.a)
+        self.assertEqual(event(2, self.a)["navigation"], "ready")
+        self.git("merge", "--ff-only", "next")
+        self.assertTrue(event(3, self.b)["reused"])
+        new = self.commit(linked, 3)
+        self.assertTrue(event(4, new)["navigation_deferred"])
+        self.assertEqual(len(log.read_text().splitlines()), 4)
+
     def frozen(self):
         return {
             p: sha256(p.read_bytes()).digest()
@@ -152,7 +199,7 @@ class Rollout(unittest.TestCase):
                     clientInfo=dict(name="rollout", version="1"),
                 )
                 self.assertEqual(
-                    info["serverInfo"]["version"], "0.6.2" if managed else "0.6.1"
+                    info["serverInfo"]["version"], "0.6.3" if managed else "0.6.1"
                 )
                 if managed:
                     self.assertIn("initial_files=1", info["instructions"])

@@ -1,4 +1,4 @@
-# Managed investigations · 0.6.2
+# Managed investigations · 0.6.3
 
 This local build adds `investigate` and `review_change` to the seven interactive tools.
 Use the [focused workflow](focused-workflow.md) when both tools are visible. Keep the
@@ -254,7 +254,7 @@ insufficient room for a full decision check.
 
 The worker serializes writes, rechecks after acquiring the profile lock and coalesces duplicate
 pins. A failed worker triggers a 30-second cooldown in the server. Insufficient free space
-pauses preparation. Recovery never evicts another pin. The server reopens the requested
+pauses preparation. Active worktree snapshots are protected. The server reopens the requested
 revision and retains results in memory. Keep the same process alive.
 
 * In chat, keep the partial result, honor `retry_ms` and send only `{"resume":"<token>"}`
@@ -273,6 +273,53 @@ experimental/run -m experimental.managed --home "$profile" refresh --workspace "
 Use `--manifest` only with a reviewed [collection](../experimental/CONTEXT.md) for that SHA.
 A plain repair never enrolls documents. The rollout test exercises post-checkout, post-commit
 and post-merge in a disposable repository. No live Git hook is installed by this command.
+
+## Keep active worktrees ready
+
+Use one stable launcher for both Codex and the [optional Git hook](../experimental/refresh-hook).
+The hook expects `~/.local/share/nexa-code/managed/active/start` to run the configured
+MCP server without arguments and forward CLI arguments to the same managed profile.
+Pin the same Python minor version, registry and profile for both callers. Install only
+in the shared Git hooks directory of the registered repository. Preserve any unrelated
+hook logic. The tracked Markdown and file inventories have a separate lifecycle.
+
+| Trigger | Work performed |
+|---|---|
+| Restart or return to a prepared SHA | Verify the pin and reuse the published catalog. No startup sweep. |
+| Branch checkout, including detached | Prepare the selected commit. File checkouts are ignored. |
+| Commit or merge in a recently queried checkout | Index changed source and prepare navigation in the background. |
+| Commit or merge after 30 minutes without a new workspace investigation | Update source only. The next `investigate` can return a pinned lead while preparing navigation. |
+| Uncommitted edit | Read the working diff separately. It cannot enter committed evidence. |
+
+The hook waits one second, then runs `refresh --workspace "$workspace" --sha "$sha" --if-current`.
+Commits and merges also pass `--when-active`. After taking the writer lock, the worker
+skips superseded events and reuses completed work. Inspect `health` for the actual SHA.
+A deferred catalog can show `navigation_missing` until the first investigation.
+The last hook error is saved at `~/.local/share/nexa-code/managed/last-hook-error.log`.
+Use a plain refresh to prepare one known workspace ahead of time. Approved context
+requires a separate manifest for that exact commit.
+
+The source database reuses unchanged blobs. A new snapshot needs its own membership
+and ranking statistics. It can reuse statement data one Python blob at a time from
+a validated catalog for the same repository and policy. Damaged payloads are re-extracted.
+On macOS, a private origin record keeps the original device component of the v4 stamp
+while the database inode and creation time match. The runtime still checks actual file
+changes, including the WAL. On systems without creation time it uses the native device ID.
+
+Each registry retains two recent catalogs in memory, plus references held by up to four
+live sessions and any pending calls. Session expiry is checked on requests. An empty
+timestamp file records recent workspace use, at most once per minute. There is no watcher.
+The 30-minute window affects speculative work only. It never expires valid source.
+
+Before new work, the managed writer reserves the larger of 64 MiB or the largest
+navigation file. It pauses if the profile plus this reserve exceeds 1 GiB or the
+filesystem would have less than 1 GiB free. These are admission checks. A large
+individual build or its temporary files can exceed the estimate. The writer can retire
+only matching, managed navigation files for inactive commits, keeping the two most
+recent inactive files and anything published within an hour. It protects the requested
+SHA, linked and detached HEADs, older unmarked caches, shared source, approved
+documents and receipts. If retained source reaches the threshold, review usage before
+allocating more space. Existing valid reads continue.
 
 ## Review a change
 

@@ -1,6 +1,6 @@
 # Nexa_Code Interactive
 
-Use the [0.6.2 managed server](../docs/managed-rebuild.md) for daily work. It provides nine tools, handles missing navigation data and reviews committed changes. See the [quick start](../README.md#quick-start) and [agent workflow](../docs/focused-workflow.md).
+Use the [0.6.3 managed server](../docs/managed-rebuild.md) for daily work. It provides nine tools, handles missing navigation data and reviews committed changes. See the [quick start](../README.md#quick-start) and [agent workflow](../docs/focused-workflow.md).
 
 The `experimental/serve` entry point preserves the [seven-tool fallback](../docs/0.6.1.md). The maintenance commands below concern that older installation. For a managed profile use `experimental/run -m experimental.managed refresh --workspace "$workspace"` with the same profile as the server.
 

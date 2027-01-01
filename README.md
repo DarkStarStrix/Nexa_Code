@@ -12,7 +12,7 @@
 
 Nexa_Code helps a coding agent find the implementation behind a behavior, follow calls across files and cite the exact Git lines that support its answer. Each investigation stays on one commit. You can switch worktrees while the agent reads without mixing revisions.
 
-**0.6.2 is the everyday local server.** Start with `investigate` for one engineering decision. Select the missing evidence, check the result against the active worktree and stop when you can support the decision. Use `review_change` for a committed change or PR.
+**0.6.3 adds [worktree-aware maintenance](docs/managed-rebuild.md#keep-active-worktrees-ready).** Start with `investigate` for one engineering decision. Select the missing evidence, check the result against the active worktree and stop when you can support the decision. Use `review_change` for a committed change or PR.
 
 [Focused workflow](docs/focused-workflow.md) · [Setup and rollback](docs/managed-rebuild.md) · [Evidence and limitations](docs/decision-evidence.md)
 
@@ -60,7 +60,7 @@ args = ["-m", "experimental.managed", "serve"]
 enabled_tools = ["investigate", "review_change", "discover", "inspect", "follow", "connect", "recall", "evidence", "check_decision"]
 ```
 
-Reload the client and verify version **0.6.2** and nine tools. Give `investigate` the absolute registered `workspace`, a specific `question` and `context=[]`. Check the returned SHA against Git. [Prepare approved documents and receipts](docs/managed-rebuild.md) separately.
+Reload the client and verify version **0.6.3** and nine tools. Give `investigate` the absolute registered `workspace`, a specific `question` and `context=[]`. Check the returned SHA against Git. [Prepare approved documents and receipts](docs/managed-rebuild.md) separately.
 
 ## Nine MCP tools
 
