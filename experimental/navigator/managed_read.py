@@ -203,6 +203,28 @@ def _offer_windows(s, trial, out, args):
         return
     s.locations.update(locations)
     out.update(head)
+    return result_size(follow) + 128
+
+
+def _add_declarations(s, out, room):
+    """Spend only spare bytes after the original reads and reopening reserve."""
+    from .declarations import declarations
+
+    remaining = min(512, room - result_size(out))
+    if remaining <= 0:
+        return
+    added = []
+    for row in declarations(s, out):
+        cost = result_size(row) + 1
+        if cost > remaining or any(
+            p == row[0] and lo <= row[2] and row[1] <= hi for p, lo, hi in s.read_spans
+        ):
+            continue
+        added.append(row)
+        remaining -= cost
+        if len(added) == 2:
+            break
+    out["items"].extend(added)
 
 
 def answer(s, sid, args, server, *, initial):
@@ -389,8 +411,13 @@ def _answer(s, sid, args, server, *, initial):
     out["gaps"] = list(dict.fromkeys(out["gaps"]))
     if out["gaps"]:
         out["state"] = "partial"
+    reserve = 0
     if initial and ("initial_windows" in args or "initial_files" in args):
-        _offer_windows(s, trial, out, args)
+        reserve = _offer_windows(s, trial, out, args) or 0
+    if initial and args.get("declarations") == "python":
+        # Even without deferred files, preserve room for a targeted read.
+        room = cap - 1024 if s.calls_left > 1 else cap
+        _add_declarations(s, out, min(room, s.remaining - reserve))
     s.catalog.validate(s.rev)
     s.check_time()
     return out

@@ -1,0 +1,178 @@
+"""Optional discovery context must not consume already promised source."""
+
+import os
+import unittest
+from copy import deepcopy
+from unittest.mock import patch
+
+from nexa_code.evidence import result_size
+from experimental.navigator.managed import ManagedServer
+from experimental.navigator.managed_read import _add_declarations
+from experimental.tests import test_connect
+
+OWNER = """class Loader:
+    # The comment and decorator are not part of the class header.
+    @staticmethod
+    def load():
+        return 2
+
+class Later(
+    Loader,
+):
+    def close(self):
+        return None
+"""
+TEST = """from pkg.worker import Loader as Run
+from unrelated import other
+
+def test_actual():
+    assert Run() == 2
+    assert other()
+
+def test_shadow(Run):
+    assert Run()
+
+def test_inner():
+    def check():
+        return Run()
+    return check()
+"""
+CODE = "pkg/worker.py"
+CHECK = "tests/test_worker.py"
+LARGE = "pkg/large.py"
+LONG_OWNER = (
+    "class Loader"
+    + "X" * 300
+    + ":\n    def load(self):\n        return "
+    + repr("y" * 450)
+    + "\n"
+)
+
+
+def row(path, n):
+    return [path, n, n, (OWNER if path == CODE else TEST).splitlines()[n - 1]]
+
+
+class Declarations(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        f = cls.fixture = test_connect.Connected()
+        cls.addClassCleanup(f.doCleanups)
+        f.setUp()
+        cls.enterClassContext(
+            patch.dict(os.environ, NEXA_CODE_NAVIGATION_ROOT=str(f.base / "nav"))
+        )
+        f.setup_repo(**{CODE: OWNER, CHECK: TEST, LARGE: LONG_OWNER})
+        for path in (CODE, CHECK):
+            (f.root / path).write_text("dirty")
+
+    def setUp(self):
+        self.server = ManagedServer(self.fixture.base, self.fixture.cfg, route=True)
+        self.addCleanup(self.server.close)
+
+    def seed(self, items, **options):
+        def discover(trial, *args, **kwargs):
+            for path, a, b, text in items:
+                source = trial.q.origin(path, a)
+                self.assertEqual(b"\n".join(source.lines[a - 1 : b]).decode(), text)
+            return dict(items=items)
+
+        with patch("experimental.navigator.directed.discover", side_effect=discover):
+            return self.server.investigate(
+                dict(
+                    repo="demo",
+                    sha=self.fixture.sha,
+                    question="What is loaded?",
+                    context=[],
+                    **options,
+                )
+            )
+
+    def test_real_owner_without_displacing_members_or_repeating_lines(self):
+        original = [row(CODE, 4), row(CODE, 10)]
+        self.assertEqual(self.seed(original)["items"], original)
+        page = self.seed(original, declarations="python")
+        self.assertEqual(page["items"], original + [row(CODE, 1)])
+        self.assertEqual(page["gaps"], [])
+        s = self.server.sessions[page["session"]]
+        self.assertEqual(s.opened_rows, page["items"])
+        with_header = original + [row(CODE, 1)]
+        self.assertEqual(
+            self.seed(with_header, declarations="python")["items"], with_header
+        )
+
+    def test_only_bound_import_preserves_unread_lead_and_reopening_budget(self):
+        first = [CHECK, 5, 5, "    assert Run() == 2"]
+        tail = [[CODE, 1, len(OWNER.splitlines()), OWNER.rstrip()]]
+        page = self.seed(
+            [first, *tail],
+            initial_files=1,
+            declarations="python",
+            max_bytes=8192,
+            max_calls=2,
+        )
+        self.assertEqual(page["items"], [first, row(CHECK, 1)])
+        sid = page["session"]
+        s = self.server.sessions[sid]
+        self.assertEqual(s.opened_rows, [first, row(CHECK, 1)])
+        self.assertEqual([d[:3] for d in page["deferred"]], [r[:3] for r in tail])
+        follow = self.server.call(
+            "inspect",
+            dict(session=sid, compact=True, refs=[x[-1] for x in page["deferred"]]),
+        )
+        self.assertFalse(follow["omitted"])
+        self.assertEqual(s.opened_rows, [first, row(CHECK, 1), *tail])
+        self.assertEqual(s.remaining, 8192 - result_size(page) - result_size(follow))
+
+    def test_skip_shadowed_nested_unrelated_and_unmatched_imports(self):
+        for n in (6, 9, 13):
+            with self.subTest(n=n):
+                items = [row(CHECK, n), row(CODE, 5)]
+                self.assertEqual(
+                    self.seed(items, declarations="python")["items"], items
+                )
+        single = [[CHECK, 5, 5, "    assert Run() == 2"]]
+        self.assertEqual(self.seed(single, declarations="python")["items"], single)
+
+    def test_no_room_or_previous_read_cannot_change_the_response(self):
+        page = self.seed([row(CODE, 4)])
+        s = self.server.sessions[page["session"]]
+        trial = deepcopy(page)
+        _add_declarations(s, trial, result_size(page) + result_size(row(CODE, 1)))
+        self.assertEqual(trial, page)
+        s.read_spans.append((CODE, 1, 1))
+        _add_declarations(s, trial, 8192)
+        self.assertEqual(trial, page)
+
+    def test_small_session_preserves_one_line_followup(self):
+        items = [[LARGE, 2, 3, "\n".join(LONG_OWNER.splitlines()[1:])]]
+        for opts in ({}, {"declarations": "python"}):
+            with self.subTest(opts=opts):
+                start = self.seed(items, max_bytes=1200, max_calls=2, **opts)
+                result = self.server.investigate(
+                    dict(
+                        session=start["session"],
+                        question="Which import?",
+                        path=CHECK,
+                        start=1,
+                        end=1,
+                        context=[],
+                    )
+                )
+                self.assertEqual(result["items"], [row(CHECK, 1)])
+
+    def test_no_implicit_expansion_of_explicit_reads(self):
+        for option in (
+            dict(initial_windows=1),
+            dict(path=CODE),
+            dict(symbols=["Loader"]),
+        ):
+            with self.assertRaises(ValueError):
+                self.seed([], declarations="python", **option)
+        prev = self.seed([row(CODE, 4)])
+        with self.assertRaises(ValueError):
+            self.server.investigate(
+                dict(
+                    question="Continue", session=prev["session"], declarations="python"
+                )
+            )

@@ -96,6 +96,10 @@ READ = dict(
 FIELDS = dict(
     **PIN,
     **READ,
+    declarations=dict(
+        enum=["python"],
+        description="Include short Python class and test import declarations during initial discovery when they fit. Static source alone cannot prove execution.",
+    ),
     initial_windows=dict(
         type="integer",
         minimum=1,
@@ -224,6 +228,15 @@ def validate_read(args):
     if "shared_bytes_left" in args and "session" not in args:
         raise ValueError("Use max_bytes on the first call")
     previews = keys & {"initial_windows", "initial_files"}
+    if "declarations" in args and keys & {
+        "path",
+        "symbols",
+        "relation",
+        "initial_windows",
+    }:
+        raise ValueError(
+            "Use declarations only on initial discovery without a window count"
+        )
     if previews and (len(previews) > 1 or keys & {"path", "symbols", "relation"}):
         raise ValueError("Choose one preview option only for unanchored discovery")
     if "offset" in args and (

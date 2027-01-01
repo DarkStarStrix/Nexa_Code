@@ -46,6 +46,16 @@ citations = view.citations(chosen_labels)
 - A pending repair can change the session handle. Finish consuming the iterator. Earlier source labels survive a verified recovery, and old inspection handles expire. Restart after an interrupted MCP delivery. Never reuse labels across views or as `check_decision` packet labels.
 - Charge both the server's raw replies and the text actually shown, each in its own ledger. The view tracks its displayed pages. The caller enforces shared calls, deadlines and bytes across tools, including errors, and passes the smaller remaining allowance on continuation. A compact display cannot increase the server allowance.
 
+### Testing an ownership or dependency claim
+
+On the development server, opt in with `declarations="python"` on the initial `investigate` call. Supply `view.decision_instructions` once in place of `view.instructions`. Ordinary lookup stays unchanged. Check the server's advertised fields first. Stable 0.6.1 does not expose this option.
+
+For each requested outcome, identify the condition, the code that actually runs, and the observable effect. If two excerpts depend on each other, find the line that makes the connection. A method body can show how weights are restored, while the enclosing class establishes whose restore method it is. For a test, check the import and the actual assertion. A selected backend can still differ from the backend an operator requested.
+
+- With the opt-in, the server checks up to four visible Python files for single-line class declarations of visible methods and short module imports used by visible test calls. The imported module must match a displayed or deferred implementation path. A deferred file remains unread.
+- The server appends at most two rows and 512 bytes after packing the normal response. It keeps the reserve for deferred inspection and, when another call is available, at least 1 KiB plus ledger room before adding anything. The original rows keep their indices. New rows count against the same session and display budgets.
+- Use ordinary discovery or `initial_files`. Explicit ranges, symbols, fixed window counts, relations and continuations reject this option. Imports in nested test functions, dynamic dispatch, multiline class headers and unresolved names may require a targeted read. Treat a static declaration as source. Verify execution separately.
+
 ## Fresh comparison at 15eb95b
 
 Three independent authors each supplied 20 questions. Every question ran once per workflow on the same committed code. All 180 answers used isolated contexts, up to eight calls, 16 KiB displayed and 120 seconds. Sixty blind reviews evaluated randomized triples. Both assisted methods could use Git. All four capped attempts remain in the totals. This panel used prepared indexes and code only. The questions differ from earlier panels.
@@ -139,6 +149,56 @@ In a separate diagnostic, 120 isolated answers used the same 60 archived managed
 Ten decisions improved and one regressed against plain. The regression cited the configuration key and its values separately, leaving the binding unclear. Preserve the enclosing entry when it proves that a setting belongs to the selected configuration. The other three unresolved decisions lacked necessary source in the original transcript.
 
 The display took more input tokens despite sending fewer bytes. Total reported tokens fell by 1.6%, and generation time fell by 28.4%. Generation excludes retrieval and grading. The model could not choose different reads. This is development evidence only. Retest with new questions and live tool choices before changing defaults.
+
+## Development checks after the fresh comparison
+
+The ten incomplete decisions had **50 direct citations out of 50**. Five had opened all their reference lines. All three methods missed the same eight tasks, so picking among their existing answers could support at most 52/60. A relevance score measures the citations an agent included. It cannot identify a required fact the agent omitted.
+
+Replaying the 60 recorded action sequences through the prepared server retained all 7,656 opened source lines. Optional declarations added ten lines, two of them missing reference lines. Displayed bytes went from 380,027 to 380,608. First-read median and p95 changed from 36.07 and 64.91 ms to 37.63 and 71.05 ms. These are interleaved local replays with fixed reads. The fresh comparison used different execution conditions.
+
+The 300 historical tasks retained all 27,310 lines at 8 KiB and all 31,692 at 16 KiB. The optional reads added 186 and 190 lines respectively. The independent historical checks compare path, line and text for every prior read. These counts say nothing about whether an agent will use a newly visible line.
+
+### What changed the answer?
+
+We selected all ten previous misses, the eight other cases where declarations added source, and two successful controls. Each condition generated a new answer from a fixed transcript. One blind reviewer per question graded all three using the original key. No arm could request more evidence.
+
+| Fixed transcript | Supported | Direct citations | Total output tokens | Sum of answer seconds |
+|---|---:|---:|---:|---:|
+| Original reads | 6/20 | 104/105 | 2,697 | 68.85 |
+| With declarations | 7/20 | 102/103 | 2,658 | 72.15 |
+| With declarations and outcome guidance | 14/20 | 130/132 | 3,503 | 83.60 |
+
+Outcome guidance kept all seven successes from the declarations-only arm. Against the original interactive grades on these 20, it recovered five cases and lost one. The first two conditions had identical prompts on ten questions and still disagreed on two of those ten. The small, selected sample and model variability limit causal claims. The extra reasoning also cost time and tokens. These scores cannot be extrapolated to the remaining 40 questions.
+
+### Interactive retest on the same 60 questions
+
+The agent chose all its reads, including Git fallbacks, with the declarations option and outcome guidance. Sixty isolated attempts used the same commits, eight-call cap, 16 KiB display allowance and 120-second limit. Each blind review considered one new answer and the unchanged managed and stable answers. Original grades remain frozen.
+
+| Measure | Original managed | Retest |
+|---|---:|---:|
+| Supported decisions | 50/60 | 54/60 |
+| Multi-hop | 29/36 | 33/36 |
+| Direct citations | 312/318 (98.1%) | 355/371 (95.7%) |
+| Every reference line opened | 52/60 | 56/60 |
+| Confident errors / accepted false premises | 0 / 0 | 0 / 0 |
+| Calls, including errors | 233 | 250 |
+| Median calls per attempt | 3.5 | 4 |
+| Displayed bytes per supported decision | 7,601 | 7,691.5 |
+| Summed seconds per supported decision | 10.86 | 10.88 |
+
+The retest kept **48 of 50** previously supported decisions. It recovered six, including four multi-hop, and lost two single-step decisions. Both losses were still supported for the original answer in the same blind review. One new answer cited the sorting operation but omitted the ordering of the emitted result. One attempted another read after using all eight calls. Its draft received no credit. The server tracked its own allowance while the intervening Git replies did not show the shared allowance.
+
+All six misses were in Nexa_Code (14/20, 138/144 direct citations). Nexa_Compute reached 20/20 with 100/103 direct, and Nexa_inference reached 20/20 with 117/124 direct. The new reviewers scored the unchanged managed answers at 45/60 and stable at 34/60. Seven managed grades changed on unchanged submissions. This makes paired loss review particularly important. Keep the original 50 and 38 as the baselines.
+
+The development runner overlapped up to four model waits and serialized local source requests. It took 211 seconds through answer submission and 290 seconds through the first 60 reviews. One malformed review required a separate retry with the same packet. The timed run excludes that recovery, setup of the panel and generation of the control answers. Request p95 was 71.22 ms. Concurrent timings include queueing and cannot establish a speedup against the serial comparison.
+
+**Hold the default.** Both count targets were reached on an exposed panel. Two decisions regressed, direct precision declined by 2.4 percentage points and displayed bytes per supported decision increased by 1.2%. Fresh qualification is outstanding.
+
+### Protect the next independent comparison
+
+Before freezing a new panel, have an independent reader list the requested outcomes from the question alone. Reconcile each mandatory fact in the key with an explicit outcome or a link needed to establish it. If a secondary outcome matters, ask for it explicitly before freezing. Keep realistic ambiguity, difficult cases and false premises. Keep the keys outside indexed trees and never change a grade because the candidate missed a detail.
+
+Track the identities of recovered and lost decisions alongside the totals. Report changes in the grades of unchanged archived answers separately. A repeated panel can diagnose failures. Only fresh questions can qualify the design.
 
 ## When can the default change?
 

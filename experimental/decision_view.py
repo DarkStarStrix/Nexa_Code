@@ -56,6 +56,15 @@ class DecisionView:
         "groups of four spaces, = is a JSON string. @ leads are unread. "
         "at lists MCP row labels from its stated zero-based index."
     )
+    # Optional guidance for a supported decision. Keep ordinary lookup concise.
+    decision_instructions = instructions + (
+        "\nOrganize the answer around the outcomes requested. For each, pair the "
+        "exact result with what makes it apply here. When crossing an ownership "
+        "boundary, cite the declaration or import that connects the two excerpts. "
+        "Include constraints that change the interpretation of a result, and "
+        "distinguish what was configured from what was checked. Do not substitute "
+        "a related fact for the requested one."
+    )
 
     def __init__(self, *, repo, sha, scope="", max_bytes=16384):
         if (
