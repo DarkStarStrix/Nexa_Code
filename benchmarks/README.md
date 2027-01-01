@@ -85,15 +85,42 @@ answers, grades or model history on fresh questions.
    Send only the question and authorized tools to an answer worker.
 2. Wait for all answers. Verify the Git lines and citations, preserve failures,
    seal the transcripts and remove tool access. Generate randomized blind triples.
-3. Start a separate worker pool for reviews. Provide one question, its evidence
-   key and three anonymous submissions per reviewer. Recheck every grade against
-   its sealed packet. Charge every retry.
+3. Use a separate review process. [review_wave](audit/blind_batch.py) runs up to
+   four fresh tool-free threads in a single initialized client. Each receives one
+   question, its evidence key and three anonymous submissions. The caller owns
+   authentication, deadlines, dispatch receipts and the set of used thread IDs.
+   Match responses to thread and turn, and recheck each grade against its sealed
+   packet. Charge every retry.
 4. Pass the original events and outer job clocks to
    [validate_throughput](audit/throughput.py). Measure wall time from preparation
    through final validation separately. The validator preserves every per-answer
    duration and request offset for scoring. It rejects within-worker overlap,
    missing jobs and premature reviews. A concurrent diagnostic cannot satisfy a
    frozen serial protocol. Keep the original receipts and serial validator intact.
+
+### What the timing experiments showed
+
+On the first completed study, 180 answers consumed 1,545.33 seconds. Of those,
+17.87 seconds were inside tools, 290.52 before the first request, 709.60 between
+requests and 527.34 after the last. Blind grading added 238.05 seconds. On the
+next study the corresponding totals were 1,752.11 seconds answering, 18.92
+inside tools and 249.16 grading. Faster searches alone cannot recover minutes
+unless they also prevent follow-up requests.
+
+With fixed service durations, four workers and one local queue, schedule replay
+projects 7m 41s and 8m 38s for those panels. These are simulations. A full live
+study under ten minutes remains unverified.
+
+The live pilot reused 12 exposed questions across three repositories. It kept
+36 fresh answers and 12 blind reviews. Worker startup was accidentally serialized.
+Setup to the first dispatch took 72.93 seconds. Answering then took 107.64 seconds
+of wall time for 392.58 summed seconds. Local queue waits summed to 0.10 seconds.
+Four separate review processes timed out at initialization before receiving any
+packets. Resuming the sealed answers on one warm process took 14.50 seconds of
+active grading for 50.61 summed seconds. Total time through the last review,
+including failed startup and recovery, was 5m 24s. No answers were resubmitted.
+The small sample missed a known regression in a separate fixed-source comparison.
+It can flag problems quickly but cannot establish a clean release.
 
 ## What to do with a failure
 

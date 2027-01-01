@@ -1,6 +1,6 @@
 # What does a supported decision cost?
 
-**Keep 0.6.1 active.** The managed workflow at `6725e82` matched stable on supported answers and reduced its context cost by 23.1%. It still missed seven decisions against the target. The new [line display](../experimental/decision_view.py) is an opt-in Python client for the [managed server](managed-rebuild.md). It leaves the server and its default replies unchanged.
+**Keep 0.6.1 active.** The [line display](../experimental/decision_view.py) at `15eb95b` is an opt-in Python client for the [managed server](managed-rebuild.md). It leaves the server and its default replies unchanged. On a fresh panel the client supported 50 of 60 decisions, four short of the target.
 
 ## How to use it
 
@@ -46,7 +46,36 @@ citations = view.citations(chosen_labels)
 - A pending repair can change the session handle. Finish consuming the iterator. Earlier source labels survive a verified recovery, and old inspection handles expire. Restart after an interrupted MCP delivery. Never reuse labels across views or as `check_decision` packet labels.
 - Charge both the server's raw replies and the text actually shown, each in its own ledger. The view tracks its displayed pages. The caller enforces shared calls, deadlines and bytes across tools, including errors, and passes the smaller remaining allowance on continuation. A compact display cannot increase the server allowance.
 
-## What we measured
+## Fresh comparison at 15eb95b
+
+Three independent authors each supplied 20 questions. Every question ran once per workflow on the same committed code. All 180 answers used isolated contexts, up to eight calls, 16 KiB displayed and 120 seconds. Sixty blind reviews evaluated randomized triples. Both assisted methods could use Git. All four capped attempts remain in the totals. This panel used prepared indexes and code only. The questions differ from earlier panels.
+
+| Measure | Git | Stable 0.6.1 + Git | Managed + Git |
+|---|---:|---:|---:|
+| Supported decisions | 33/60 | 38/60 | 50/60 |
+| Supported multi-hop | 18/36 | 18/36 | 29/36 |
+| Direct citations | 192/204 | 234/251 | 312/318 |
+| Every reference line opened | 46/60 | 49/60 | 52/60 |
+| Median calls to sufficient proof | 4 | 2 | 3 |
+| Warm request p95, ms | 63.62 | 94.01 | 101.23 |
+| Total answer time, seconds | 672.18 | 537.17 | 542.76 |
+| Seconds per supported decision | 20.37 | 14.14 | 10.86 |
+| Displayed bytes per supported decision | 15,038 | 15,549 | 7,601 |
+
+Managed had no confidently wrong answers or accepted false premises in six challenges. Direct citations by repository were 118/121, 103/105 and 91/92. The median was 3.5 calls across all managed attempts. Initial reads took 72.05 ms median and 119.89 ms p95. Git was used on 22 managed tasks. The client displayed 380,027 bytes from 446,042 underlying bytes including errors. Display bytes and billed tokens are different measures.
+
+**Speed depends on the question we ask.** Across all attempts, managed spent 1.0% more answer time than stable and supported 12 more decisions. On the 37 questions both supported, managed took 4.2% longer and used 41.4% fewer displayed bytes. Against Git the savings were 46.7% in elapsed time and 49.5% in displayed bytes per supported decision, charging all attempts. On the 32 both supported, those savings were 21.1% and 23.6%.
+
+**Inspect the misses before changing the ranker.** Managed recovered 13 stable misses and lost one stable success. Eight questions had no supported answer in any arm. Choosing the best submitted answer for every question could reach 52/60. That observation applies only to these submissions.
+
+- Five managed misses lacked pinned lines. Two missed a file and three missed lines within an opened file. All ten misses had calls and bytes left.
+- Five had every pinned line. A correct test assertion can still lack a citation tying the test import to the implementation. A separate failure occurs when the key requires a secondary detail beyond the decision in the question.
+- Before freezing another panel, have a reviewer read the question without seeing the key and list the necessary claims. Reconcile these with the key. Make required checks explicit without supplying locations or answer hints. Distinguish indispensable proof from extra explanation. Preserve the original grades.
+- For the client, test if supplying a single verified class or import binding when it is missing helps. Check the resulting claims, extra calls, source bytes and lost successes together. Keep the fast path for questions that already have sufficient proof.
+
+The next release still needs 54/60 overall and 31/36 multi-hop, then a second independent pass. [Benchmark cost and controls](../benchmarks/README.md#fast-feedback-for-engineering-decisions)
+
+## Earlier comparison at 6725e82
 
 Three independent authors supplied 20 fresh tasks each from three repositories, including 36 multi-hop tasks and six false-premise challenges. Each question ran once with each workflow, rotating the order. All 180 attempts used isolated contexts, identical pinned code, up to eight calls, 16 KiB of tool replies and 120 seconds. One blind reviewer per question assessed all three anonymized submissions. Both assisted workflows could use Git. These are code-only decisions with prepared indexes. No documentation recall, runtime verification or standalone grep race was measured.
 
