@@ -99,14 +99,19 @@ class DecisionView:
     proof_instructions = instructions + (
         "\nTrace each requested outcome from the input and guard to the final "
         "effect, including conversions, order and exceptions that change it. "
-        "Check complete arguments against receiving fields. Respect package "
+        "Check complete arguments against receiving fields. For a derived value "
+        "give the defining expression and units. Preserve where each input is "
+        "read. Would a delay or a changed value between steps alter your claim? "
+        "Respect package "
         "version guards. A same-named file need not be the active dependency. "
         "Stop at the verified call boundary if the runtime is unknown.\n"
         "Select proof backwards from each result. Keep a citation only if "
         "removing it loses a required fact or connection. Prefer the operative "
         "statement over a separate header, name, punctuation or unrelated "
-        "default. Keep an import or declaration when the binding itself needs "
-        "proof. Every line of a range must be visible. Split at gaps or read "
+        "default. When crossing a boundary, prove which implementation runs "
+        "with the actual import, registration or owner. Include the relevant "
+        "signature with its guard when contiguous. Every line of a range must "
+        "be visible. Split at gaps or read "
         "the missing source. For narrow Git reads use at most 120 lines."
     )
     shared_instructions = decision_instructions + (

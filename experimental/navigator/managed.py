@@ -98,7 +98,7 @@ FIELDS = dict(
     **READ,
     declarations=dict(
         enum=["python"],
-        description="Include short Python class, test import and package dependency checks during initial discovery when they fit. Static source alone cannot prove execution.",
+        description="Include Python owners, test imports, package checks and single blank separators between visible excerpts when they fit on initial discovery. Static source alone cannot prove execution.",
     ),
     initial_windows=dict(
         type="integer",

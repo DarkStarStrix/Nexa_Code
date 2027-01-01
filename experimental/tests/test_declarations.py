@@ -6,6 +6,7 @@ from copy import deepcopy
 from unittest.mock import patch
 
 from nexa_code.evidence import result_size
+from experimental.decision_view import DecisionView
 from experimental.navigator.managed import ManagedServer
 from experimental.navigator.managed_read import _add_declarations
 from experimental.tests import test_connect
@@ -136,6 +137,38 @@ class Declarations(unittest.TestCase):
         self.assertEqual(
             self.seed(page["items"], declarations="python")["items"], page["items"]
         )
+
+    def test_only_an_actual_blank_between_visible_windows_can_join_a_citation(self):
+        # Deliberately reverse rank and source order. The checkout is dirty.
+        items = [row(CODE, 7), row(CODE, 5)]
+        self.assertEqual(self.seed(items)["items"], items)
+        page = self.seed(items, declarations="python")
+        self.assertEqual(page["items"], [items[0], [CODE, 5, 6, items[1][3] + "\n"]])
+        s = self.server.sessions[page["session"]]
+        self.assertEqual(s.opened_rows, page["items"])
+        self.assertEqual(s.remaining, 16384 - result_size(page))
+        view = DecisionView(repo="demo", sha=self.fixture.sha)
+        self.assertIn("A6|\n", view.deliver(page))
+        self.assertEqual(view.citations(["A5-7"]), [[CODE, 5, 7]])
+        with self.assertRaises(ValueError):
+            view.citations(["A6"])
+
+        # A missing assertion is never inferred from either side.
+        disjoint = self.seed([row(CHECK, 4), row(CHECK, 6)], declarations="python")
+        view = DecisionView(repo="demo", sha=self.fixture.sha)
+        view.deliver(disjoint)
+        with self.assertRaisesRegex(ValueError, "unread"):
+            view.citations(["A4-6"])
+
+    def test_separator_requires_spare_room_and_both_visible_neighbors(self):
+        items = [row(CODE, 5), row(CODE, 7)]
+        first = self.seed(items)
+        s = self.server.sessions[first["session"]]
+        prior = deepcopy(first)
+        _add_declarations(s, prior, result_size(first) + 1)
+        self.assertEqual(prior, first)
+        only = self.seed(items[:1], declarations="python")
+        self.assertEqual(only["items"], items[:1])
 
     def test_skip_unrelated_package_requirement(self):
         seed = [["other/encode.py", 3, 4, "def emit(value):\n    return encode(value)"]]

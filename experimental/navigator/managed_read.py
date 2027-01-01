@@ -224,6 +224,31 @@ def _add_declarations(s, out, room):
         remaining -= cost
         if len(added) == 2:
             break
+    # A single unseen separator invalidates a citation across two excerpts.
+    # Preserve the original row indices and starting lines. Only spend room
+    # left after the declarations, and never extend into a deferred window.
+    items = out["items"]
+    starts = {(p, a) for p, a, _, _ in items}
+    for i, (path, first, last, text) in enumerate(items):
+        if remaining < 2:
+            break
+        if (
+            not path.endswith(".py")
+            or last - first >= 199
+            or (path, last + 2) not in starts
+            or (path, last + 1) in starts
+            or any(p == path and a <= last + 1 <= b for p, a, b in s.read_spans)
+        ):
+            continue
+        s.check_time()
+        gap = s.q.origin(path, last, python=False).lines[last]
+        if gap.strip(b" \t\r") or len(gap) > remaining:
+            continue
+        row = [path, first, last + 1, text + "\n" + gap.decode("ascii")]
+        cost = result_size(row) - result_size(items[i])
+        if cost <= remaining:
+            items[i] = row
+            remaining -= cost
     out["items"].extend(added)
 
 
