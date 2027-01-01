@@ -1,0 +1,50 @@
+[
+  {
+    "id": "superseded",
+    "question": "After maintenance acquires the lock, when does a refresh skip a superseded worktree commit?",
+    "pattern": "superseded|lock",
+    "pins": {"maintenance.py": [235, 238, 239]}
+  },
+  {
+    "id": "idle",
+    "question": "How recent must workspace use be to avoid deferring navigation during an idle refresh?",
+    "pattern": "recent|defer",
+    "pins": {"maintenance.py": [271, 272], "retention.py": [20, 45]}
+  },
+  {
+    "id": "space",
+    "question": "Before index preparation, where does maintenance check free disk space and reject a profile over budget?",
+    "pattern": "free|profile.budget|disk",
+    "pins": {"maintenance.py": [250], "retention.py": [142, 143, 146, 147]}
+  },
+  {
+    "id": "headings",
+    "question": "When Markdown passages contain a code fence, how are headings inside the fence ignored and normal parsing resumed?",
+    "pattern": "fence|heading",
+    "pins": {"markdown.py": [19, 36, 42]}
+  },
+  {
+    "id": "ownership",
+    "question": "Which project documents are rejected for missing or ambiguous ownership?",
+    "pattern": "owner|ambiguous",
+    "pins": {"collection.py": [58, 59, 61]}
+  },
+  {
+    "id": "deadline",
+    "question": "How does the memory rerank deadline limit the search timeout and prevent late results?",
+    "pattern": "deadline|rerank|timeout",
+    "pins": {"intent.py": [104, 105, 107, 118, 119]}
+  },
+  {
+    "id": "citations",
+    "question": "How does citation checking withhold an unread proposal and report missing lines separately from support status?",
+    "pattern": "citation|support.status|unread",
+    "pins": {"citation_ranges.py": [78, 79, 80, 95, 96]}
+  },
+  {
+    "id": "registration",
+    "question": "How does registry routing detect an ambiguous repository name or the same Git store through different checkouts?",
+    "pattern": "ambiguous|git.store|registry",
+    "pins": {"registry_router.py": [51, 54, 55, 56]}
+  }
+]

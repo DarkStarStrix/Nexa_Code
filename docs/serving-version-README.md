@@ -16,7 +16,7 @@ Use `~/.config/nexa-code/config.toml` (or `NEXA_CODE_CONFIG`):
 ```toml
 default_repo = "nexa"
 [repositories.nexa]
-path = "/absolute/path/to/Nexa_compute"
+path = "/absolute/path/to/checkout"
 ```
 
 Run `nexa-code-mcp` as a stdio MCP server. Only `question` is required. Optional

@@ -1,0 +1,14 @@
+{
+  "fresh01": "row_?id[[:space:]]+(between|[<>])|row_?id.*(batch|chunk)|(batch|chunk).*row_?id|(rank|publish|snapshot|fts).*(batch|pause|sleep)|(^|[^[:alnum:]_])sleep\\(",
+  "fresh02": "(stale|invalidat|out.of.date|expired|current).*(packet|citation)|(packet|citation).*(stale|invalidat|out.of.date|expired|current|revision|version|!=|clear\\()|packet(_id|_hash)?[[:space:]]*=[[:space:]]*(None|\"\"|\\{)|citation_labels",
+  "fresh03": "(alias|import).*(caller|callee|test_path|path[[:space:]]*=|candidate)|(caller|callee|test_path|candidate).*alias|def .*test.*(call|resolv|import|alias)|(resolved|target)\\.(path|symbol)[[:space:]]*(!=|==)|for .*alias.* in ",
+  "fresh04": "archive(d|s)?[\"']|[\"']archive|def .*(doc|passage|recall|note|decision|record).*status|status.*(accept|archiv)|[\"']accepted[\"']",
+  "fresh05": "duplicate[ _-]*(json|key|field|object|member)|object_pairs_hook|JSONDecodeError|[ -]32(700|600|602)|if (request_id|message_id|rpc_id|[\"']id[\"'] (not )?in )",
+  "fresh06": "(context|catalog|lookup|discover).*(callback|background|pending|running|future|thread|ready|missing|warm|kick|refresh|schedule)|(callback|background|pending|running|future|thread|ready|warm|kick|refresh|schedule).*(context|catalog|lookup)|\\.is_alive\\(\\)|if (not )?.*catalog.*(is None|is not None|\\.exists\\(\\))",
+  "fresh07": "[\"'](src/?|src\\.)[\"']|def .*(module|import).*(alias|spell|name|variant|candidate)|def .*source_root",
+  "fresh08": "companion|def .*(error|raise|exception|message).*(test|match|suggest|candidate|term)|def .*test.*(error|raise|exception|message)|(message|error|raise).*(overlap|query_terms|inspect)|(query_terms|overlap|inspect).*(message|error|raise)|len\\(.*(overlap|terms *&|& .*terms)",
+  "fresh09": "def .*(assert|producer|assignment).*(call|assign|producer|test|assert)|def .*call.*(assert|assign)|ast\\.(Assert|AnnAssign|Assign)([^[:alnum:]_]|$)|len\\([[:alnum:]_]*calls\\)[[:space:]]*(!=|==|>)|for .* in .*assert",
+  "fresh10": "(require|managed|missing|stale|mismatch|unavailable).*(snapshot|published|stamp)|(snapshot|published|stamp).*(required|missing|stale|mismatch|unavailable)|expected_stamp|stamp[[:space:]]*(!=|==)|(!=|==)[[:space:]]*[^ ]*stamp",
+  "fresh11": "(definition|def)_(span|range|start|end|lines)|def .*(reverse|caller).*(match|target|resolve|candidate)|\\.(span|start_line|end_line)[[:space:]]*(!=|==)|(resolved|target)\\.path[[:space:]]*!=",
+  "fresh12": "\\.orelse|ast\\.Return|def .*(guard|early_exit|terminat|fallthrough)|guard.*(return|exit|prior|preced|branch)|(return|exit|prior|preced|branch).*guard"
+}

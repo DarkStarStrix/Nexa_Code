@@ -3,6 +3,7 @@
 import os
 import sqlite3
 import time
+from collections import Counter
 from copy import copy
 
 from nexa_code.evidence import result_size
@@ -11,8 +12,10 @@ from nexa_code.retrieval import _symbol_matches, open_revision_index, scoped_ind
 from experimental.decision_context import _runs
 
 from . import directed, intent
+from .assertion_links import _owner
 from .search import words, Location
 from .corpus import require_publication
+from .statement_index import lookup
 
 
 def source_range(s, path, first, last=None, literal=None, *, allow_short=False):
@@ -148,6 +151,96 @@ def add_rows(s, out, rows, room):
         out["items"].append(row)
 
 
+def _supplements(trial, shown):
+    """Prefer short hits, then finish the code they refer to if it fits."""
+
+    def touches(loc):
+        return any(
+            path == loc.path and a <= loc.end + 1 and loc.start <= b + 1
+            for path, a, b in shown
+        )
+
+    leads = sorted(trial.text_leads, key=touches, reverse=True)
+    owners = {}
+    for loc in leads:
+        if loc.path.endswith(".py"):
+            owner = _owner(trial.catalog, loc.path, loc.start)
+            if owner and loc.end <= owner.end:
+                owners[owner] = None
+                if owner.end - owner.start < 16:
+                    yield owner, owner.start, owner.end
+                if loc.end - loc.start < 16:
+                    yield (
+                        loc,
+                        max(owner.start, loc.start - 1),
+                        min(owner.end, loc.end + 1),
+                    )
+        if loc.end - loc.start < 16:
+            yield loc, loc.start, loc.end
+
+    if owners and trial.catalog.prepared:
+        index = lookup(trial.catalog.prepared, owners)
+        for loc in owners:
+            facts = index.get((loc.blob, loc.start), ())
+            reads = {
+                v
+                for row in facts
+                if any(p == loc.path and a <= row.start <= b for p, a, b in shown)
+                for v in row.reads
+                if v.isupper()
+            }
+            reads.difference_update(v for row in facts for v in row.writes)
+            if reads:
+                module = index.get((loc.blob, 0), ())
+                counts = Counter(v for row in module for v in row.writes)
+                for row in module:
+                    if row.kind == "bind" and any(
+                        v in reads and counts[v] == 1 for v in row.writes
+                    ):
+                        yield loc, row.start, row.end
+    for loc in owners:
+        if loc.end - loc.start >= 16 and (loc.end - loc.start < 32 or loc in leads):
+            yield loc, loc.start, loc.end
+
+
+def _complete(trial, out, room, previous, *, visible_only=False):
+    """Spend spare bytes only. Never replace opened rows or renumber their handles."""
+    rows = out["items"]
+    left = room - result_size(out)
+    if not rows or left < 128:
+        return
+    shown = previous + [(p, a, b) for p, a, b, _ in rows]
+    allowed = {row[0] for row in rows}
+    trial.seed_lines = {}
+    with trial.q.batch_blobs():
+        for loc, start, end in _supplements(trial, shown):
+            if visible_only and loc.path not in allowed:
+                continue
+            trial.check_time()
+            if end - start >= 200:
+                continue
+            target = Location(loc.path, loc.blob, "", start, end)
+            gaps = list(directed._unread(target, shown))
+            if not gaps:
+                continue
+            raw = trial._lines(target)
+            # Fit a whole gap or skip it. A large match must not starve later hits.
+            extra = []
+            for a, b in gaps:
+                text = trial._excerpt(raw, a, b)
+                if text.get("encoding"):
+                    break
+                extra.append([loc.path, a, b, text["text"]])
+            else:
+                cost = sum(result_size(row) + 1 for row in extra)
+                if cost <= left:
+                    rows.extend(extra)
+                    shown.extend(tuple(row[:3]) for row in extra)
+                    left -= cost
+                    if left < 64:
+                        break
+
+
 def _range_rows(s, requests):
     rows = []
     for request in requests:
@@ -247,6 +340,28 @@ def _offer_windows(s, trial, out, args):
     return result_size(follow) + 128
 
 
+def _finish_seed(s, trial, out, args, cap):
+    """Keep the original preview and declarations reachable before adding context."""
+    preview = "initial_windows" in args or "initial_files" in args
+    head = dict(out) if preview else out
+    reserve = _offer_windows(s, trial, head, args) if preview else None
+    room = cap - (1024 if s.calls_left > 1 else 0)
+    if args.get("declarations") == "python":
+        room = min(room, s.remaining - (reserve or 0))
+        _add_declarations(s, head, room)
+        if trial.text_leads:
+            deferred = [tuple(row[:3]) for row in head.get("deferred", ())]
+            _complete(trial, head, room, s.read_spans + deferred, visible_only=preview)
+        return head
+    if not trial.text_leads or (preview and s.calls_left > 1 and not reserve):
+        return head
+    # Keep the original grouping when the longer tail cannot be reopened.
+    _complete(trial, out, room, s.read_spans)
+    if reserve and not _offer_windows(s, trial, out, args):
+        return head
+    return out
+
+
 def _add_declarations(s, out, room):
     """Spend only spare bytes after the original reads and reopening reserve."""
     from .declarations import declarations
@@ -321,6 +436,7 @@ def _answer(s, sid, args, server, *, initial):
         return _ranges(s, out, args["ranges"], cap)
     relation = args.get("relation")
     source = None
+    trial = None
     if not initial and not args.keys() & {"path", "symbols", "at"} and s.anchor:
         if not relation and words(question).intersection(
             {"test", "tests", "assertion", "assertions"}
@@ -383,6 +499,7 @@ def _answer(s, sid, args, server, *, initial):
             # The seed already accounts for its own metadata and suggestions.
             # Repack unique source into the managed response independently.
             trial.remaining = s.remaining
+            trial.text_leads = []
             page = directed.discover(trial, sid, True, question=question, read="seed")
         elif cap >= 1024:
             trial.read_spans = s.read_spans.copy()
@@ -479,13 +596,8 @@ def _answer(s, sid, args, server, *, initial):
     out["gaps"] = list(dict.fromkeys(out["gaps"]))
     if out["gaps"]:
         out["state"] = "partial"
-    reserve = 0
-    if initial and ("initial_windows" in args or "initial_files" in args):
-        reserve = _offer_windows(s, trial, out, args) or 0
-    if initial and args.get("declarations") == "python":
-        # Even without deferred files, preserve room for a targeted read.
-        room = cap - 1024 if s.calls_left > 1 else cap
-        _add_declarations(s, out, min(room, s.remaining - reserve))
+    if initial and trial is not None:
+        out = _finish_seed(s, trial, out, args, cap)
     # A miss can mean an incomplete module prefix. Never spend a source
     # window on a suggestion or silently resolve a different owner.
     for name, match in out.get("symbols", {}).items():

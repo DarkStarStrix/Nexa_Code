@@ -9,6 +9,7 @@ from nexa_code.evidence import result_size
 from experimental.decision_view import DecisionView
 from experimental.navigator.managed import ManagedServer
 from experimental.navigator.managed_read import _add_declarations
+from experimental.navigator.search import Location
 from experimental.tests import test_connect
 
 OWNER = """class Loader:
@@ -128,8 +129,11 @@ class Declarations(unittest.TestCase):
         self.server = ManagedServer(self.fixture.base, self.fixture.cfg, route=True)
         self.addCleanup(self.server.close)
 
-    def seed(self, items, **options):
+    def seed(self, items, *, leads=(), **options):
         def discover(trial, *args, **kwargs):
+            for path, a, b in leads:
+                src = trial.q.origin(path, a)
+                trial.text_leads.append(Location(path, src.entry.oid, "", a, b))
             for path, a, b, text in items:
                 source = trial.q.origin(path, a)
                 self.assertEqual(b"\n".join(source.lines[a - 1 : b]).decode(), text)
@@ -222,6 +226,18 @@ class Declarations(unittest.TestCase):
         unrelated = ["other/encode.py", *consumer[1:]]
         other = self.seed([first, unrelated], initial_files=1, declarations="python")
         self.assertEqual(other["items"], [first])
+
+    def test_text_matches_do_not_hide_the_guard_or_open_the_consumer(self):
+        impl = ["formats/wire.py", 1, 2, "def encode(value):\n    return 'old'"]
+        consumer = [BOUND, 1, 7, BOUND_BODY.rstrip()]
+        page = self.seed(
+            [impl, consumer],
+            initial_files=1,
+            declarations="python",
+            leads=[(INIT, 1, 1), (BOUND, 1, 7), (CHECK, 1, 2)],
+        )
+        self.assertEqual(page["items"], [impl, [INIT, 1, 4, REQUIREMENT.rstrip()]])
+        self.assertEqual([lead[:3] for lead in page["deferred"]], [consumer[:3]])
 
     def test_only_an_actual_blank_between_visible_windows_can_join_a_citation(self):
         # Deliberately reverse rank and source order. The checkout is dirty.

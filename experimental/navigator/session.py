@@ -45,6 +45,7 @@ class Session:
         reserve_bytes=0,
         seconds=30,
         catalog=None,
+        _revision=None,
     ):
         if type(max_calls) is not int or not 1 <= max_calls <= 64:
             raise ValueError("Invalid call cap")
@@ -56,19 +57,29 @@ class Session:
             raise ValueError("Expected a repository name")
         if sha is not None and not sha:
             raise ValueError("Expected a full SHA")
-        if workspace is not None or repo is None or sha is None:
-            repo, head = workspace_revision(config, repo, workspace)
-            sha = head if sha is None else sha
-        if repo is None:
-            repo = config.default_repo
-        self.rev = (
-            Revision.at_head(config, repo)
-            if sha is None
-            else Revision(config, repo, sha)
-        )
+        if _revision is not None:
+            # Managed investigation already verified this request's entire pin.
+            if (
+                not isinstance(_revision, Revision)
+                or _revision.config is not config
+                or any(v is not None for v in (workspace, repo, sha))
+            ):
+                raise ValueError("Cannot override a resolved revision")
+            self.rev = _revision
+        else:
+            if workspace is not None or repo is None or sha is None:
+                repo, head = workspace_revision(config, repo, workspace)
+                sha = head if sha is None else sha
+            if repo is None:
+                repo = config.default_repo
+            self.rev = (
+                Revision.at_head(config, repo)
+                if sha is None
+                else Revision(config, repo, sha)
+            )
         self.scope = valid_scope(scope)
         self.q = PreparedQuery(
-            config, repo, self.rev.sha, scope, max_bytes, revision=self.rev
+            config, self.rev.repo, self.rev.sha, scope, max_bytes, revision=self.rev
         )
         self.key = identity(self.rev)
         self.snapshot = digest([str(v) for v in self.key] + [self.scope])
@@ -81,6 +92,7 @@ class Session:
         self.deadline = time.monotonic() + seconds
         self.read_spans = None
         self.seed_lines = None
+        self.text_leads = None
         self.locations = {}
         self.terms = {}
         self.alternatives = {}
@@ -459,6 +471,7 @@ class Session:
                             self.catalog,
                             text,
                             focus=compact,
+                            text_leads=self.text_leads,
                         )
                     if (
                         compact

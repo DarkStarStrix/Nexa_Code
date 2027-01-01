@@ -277,8 +277,10 @@ def search(rev, scope, question, symbols, limit, catalog=None, text=False):
     return matches
 
 
-def candidates(rev, scope, question, symbols, limit, catalog, text, *, focus):
-    """Keep exact lookups and alternatives. Use FTS for text and cold sessions."""
+def candidates(
+    rev, scope, question, symbols, limit, catalog, text, *, focus, text_leads=None
+):
+    """Keep the primary ranking stable and optionally retain independent text matches."""
     if not isinstance(question, str) or not question.strip() or len(question) > 4096:
         raise ValueError("Expected a nonempty question of at most 4096 characters")
     if (
@@ -328,7 +330,8 @@ def candidates(rev, scope, question, symbols, limit, catalog, text, *, focus):
             locations = catalog.match(rev, scope, terms, limit)
         for loc in locations:
             hits.setdefault((loc.path, loc.start, loc.end), (loc, "definition"))
-    if terms and (text or not catalog or len(hits) < limit):
+    fallback = text or not catalog or len(hits) < limit
+    if terms and (fallback or text_leads is not None):
         # FTS retains unsplit identifiers even if Python parsing failed.
         literal = {
             s.lower()
@@ -341,8 +344,13 @@ def candidates(rev, scope, question, symbols, limit, catalog, text, *, focus):
             params,
             _,
         ):
-            rows = ranked_candidates(db, params, query, limit, include_body=False)
+            rows = ranked_candidates(
+                db, params, query, limit if fallback else 8, include_body=False
+            )
         for raw, oid, kind, name, start, end, _ in rows:
             loc = Location(os.fsdecode(raw), oid, name, start, end)
-            hits.setdefault((loc.path, start, end), (loc, kind))
+            if text_leads is not None and len(text_leads) < 8:
+                text_leads.append(loc)
+            if fallback:
+                hits.setdefault((loc.path, start, end), (loc, kind))
     return list(hits.values()), preferred or limit

@@ -23,12 +23,12 @@ For a new investigation, supply the absolute registered worktree and a question.
 
 ## Example · Can training survive a corrupt checkpoint?
 
-Separate the decision to **select** a previous checkpoint from the ability to **resume** using it. Find the actual workflow first. If the caller is the LLM adapter and the selector is known, try this request.
+Separate the decision to **select** a previous checkpoint from the ability to **resume** using it. Find the actual workflow first. This example assumes a repository with an LLM adapter under `training/adapters/llm`. Substitute the caller and scope from your checkout.
 
 ```json
 {
   "workspace": "/absolute/path/to/registered/worktree",
-  "scope": "nexa_train/adapters/llm",
+  "scope": "training/adapters/llm",
   "question": "In the LLM adapter, how does latest_checkpoint choose a step file and what if none qualify?",
   "context": [],
   "initial_files": 1,
@@ -38,7 +38,7 @@ Separate the decision to **select** a previous checkpoint from the ability to **
 
 Use `declarations` on initial natural-language Python discovery only. It can add class and import lines, a compact local constructor assignment or an adjacent package guard. These are source clues. Verify the selected runtime before concluding that a different signature would fail. Follow any reassignment through to the actual field read. Omit it for symbols, paths and relationship requests.
 
-On the tested revision, both this request and an exact lookup for `nexa_train.adapters.llm.recovery.latest_checkpoint` opened `recovery.py` lines 53–68. The selector chooses the highest eligible step and raises if there are no candidates. It does not deserialize the bytes. A broader question combining validation, fallback and the next optimizer update opened an unrelated utility first. Reject such a lead before following its dependencies.
+If you know the full name, try `symbols=["training.adapters.llm.recovery.latest_checkpoint"]`. Verify which files qualify, which one wins and what happens if no candidates remain. A selector that chooses the highest step may never deserialize the bytes. Trace the actual loader before claiming recovery.
 
 The scope above excludes the core loader. To continue into another module, start a **new** investigation with the same SHA and a scope covering both modules. Verify which loader the caller actually uses. Never change the scope of an existing session.
 
