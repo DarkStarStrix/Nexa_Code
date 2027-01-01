@@ -20,6 +20,37 @@ def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
+def show_call_limit(text, *, calls_left, spare_bytes):
+    """Label a mixed Git/MCP reply after charging this call, including failures.
+
+    The client owns the combined allowance. Charge any added display bytes to
+    that ledger. Never shorten a read or change the underlying server page.
+    """
+    if (
+        type(calls_left) is not int
+        or calls_left < 0
+        or type(spare_bytes) is not int
+        or spare_bytes < 0
+    ):
+        raise ValueError("Invalid shared allowance")
+    header, sep, body = text.partition("\n")
+    try:
+        meta = json.loads(header)
+    except json.JSONDecodeError:
+        # The last bytes of the display budget may contain a clipped error.
+        return text
+    if not isinstance(meta, dict):
+        return text
+    server = meta.get("calls_left")
+    if calls_left > 2 and (server is None or server == calls_left):
+        return text
+    meta["shared_calls_left"] = calls_left
+    labeled = _json(meta)
+    if len(labeled.encode()) - len(header.encode()) > spare_bytes:
+        return text
+    return labeled + sep + body
+
+
 def _display(marked):
     """Keep line labels outside source. A tab after > represents four spaces."""
     tag, body = marked.split("|", 1)
@@ -64,6 +95,11 @@ class DecisionView:
         "Include constraints that change the interpretation of a result, and "
         "distinguish what was configured from what was checked. Do not substitute "
         "a related fact for the requested one."
+    )
+    shared_instructions = decision_instructions + (
+        "\nWhen present, shared_calls_left counts remaining reads across all "
+        "tools, including Git. At zero, submit now. Describe the final result "
+        "separately from intermediate processing when the distinction matters."
     )
 
     def __init__(self, *, repo, sha, scope="", max_bytes=16384):

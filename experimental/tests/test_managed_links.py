@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from nexa_code.evidence import result_size
+from experimental.navigator.connect_source import TraceQuery
 from experimental.navigator.managed_links import exact_lookup, linked
 from experimental.navigator.session import Session
 from experimental.tests import test_connect
@@ -24,6 +25,22 @@ class ManagedLinks(unittest.TestCase):
         s = Session(self.cfg, repo="demo", sha=self.sha, scope=scope)
         s.catalog = self.server.catalog_for(s.rev)
         return s
+
+    def test_runtime_loader_enforces_distinct_file_limit_even_after_eviction(self):
+        paths = {f"pkg/unit_{i}.py": f"VALUE = {i}\n" for i in range(65)}
+        self.setup_repo(**paths, **{"pkg/test_skip.py": "pass\n"})
+        query = TraceQuery(self.pinned("pkg"), tests=False)
+        with query.batch_blobs():
+            for path in ("app.py", "pkg/missing.py", "pkg/test_skip.py"):
+                self.assertIsNone(query.load(path))
+            self.assertFalse(query.opened)
+            for path in list(paths)[:64]:
+                self.assertIsNotNone(query.load(path))
+            self.assertFalse(query.capped)
+            self.assertIsNone(query.load("pkg/unit_64.py"))
+            self.assertTrue(query.capped)
+            self.assertEqual(query.load("pkg/unit_0.py").lines[0], b"VALUE = 0")
+            self.assertEqual(query.opened, set(list(paths)[:64]))
 
     def test_exact_resolution_is_scoped_and_never_falls_back(self):
         self.setup_repo(

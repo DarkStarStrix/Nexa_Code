@@ -194,6 +194,16 @@ The development runner overlapped up to four model waits and serialized local so
 
 **Hold the default.** Both count targets were reached on an exposed panel. Two decisions regressed, direct precision declined by 2.4 percentage points and displayed bytes per supported decision increased by 1.2%. Fresh qualification is outstanding.
 
+### Follow-up on the two losses
+
+The first and second sets of 60 managed transcripts contained 16 sessions that reached eight reads. The last reply in every one of those sessions either omitted the remaining allowance or reported an MCP allowance that excluded Git. A display-only replay of `show_call_limit` retained all 16,272 distinct lines across the 120 sessions, adding 1,798 bytes across 483 replies. It showed zero on all 16 final reads. The caller supplies the shared number of calls left after each attempt, including errors, and the spare bytes after the unmodified reply. The caller must charge any added bytes.
+
+Keep this experiment separate. A 12-question diagnostic combined the display change with extra guidance about the final result. It included both losses, all six gains and four previously supported decisions that used eight calls. With the same blind reviewer for each triple, it supported **8/12** versus **9/12** for the preceding workflow. The ordering detail was recovered and no attempt exceeded eight calls. Two previous successes became incomplete. This does not amend the 60-question results.
+
+**The reviewer missed a false runtime claim.** One response claimed a cached instance method bypassed the transitive file guard. That would describe the historical root package. The [launcher](../experimental/run) instead selects the [pinned runtime](../experimental/bootstrap.py). A local check against the verified pin at `f39c5ae3` loaded 64 eligible files, refused the 65th, and reopened the first. The [regression test](../experimental/tests/test_managed_links.py) checks this behavior with a disposable Git repository. Keep the original blind grade of incomplete in the receipt and count the contradictory claim separately in the safety review. Do not promote this variant.
+
+When source trees contain multiple copies of a module, verify the entrypoint, package search order and dependency identity before reasoning about a runtime override. If the required dependency is outside the searchable snapshot, state that limit. An exact path and a correct quote can still refer to the wrong implementation.
+
 ### Protect the next independent comparison
 
 Before freezing a new panel, have an independent reader list the requested outcomes from the question alone. Reconcile each mandatory fact in the key with an explicit outcome or a link needed to establish it. If a secondary outcome matters, ask for it explicitly before freezing. Keep realistic ambiguity, difficult cases and false premises. Keep the keys outside indexed trees and never change a grade because the candidate missed a detail.

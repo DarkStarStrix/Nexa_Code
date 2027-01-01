@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import Mock
 
-from experimental.decision_view import DecisionView
+from experimental.decision_view import DecisionView, show_call_limit
 
 PIN = dict(repo="demo", sha="a" * 40, scope="pkg")
 PATH = "pkg/train.py"
@@ -18,6 +18,36 @@ def page(rows, **fields):
 class Display(unittest.TestCase):
     def setUp(self):
         self.view = DecisionView(**PIN)
+
+    def test_shared_allowance_counts_git_and_error_replies(self):
+        for header in ("{}", '{"calls_left":6}', '{"error":"bad path"}'):
+            text = header + "\nA7|λ = 1"
+            expected = show_call_limit(text, calls_left=0, spare_bytes=50)
+            meta, body = expected.split("\n")
+            self.assertEqual(
+                json.loads(meta), dict(json.loads(header), shared_calls_left=0)
+            )
+            self.assertEqual(body, "A7|λ = 1")
+            extra = len(expected.encode()) - len(text.encode())
+            self.assertEqual(
+                show_call_limit(text, calls_left=0, spare_bytes=extra), expected
+            )
+            self.assertEqual(
+                show_call_limit(text, calls_left=0, spare_bytes=extra - 1), text
+            )
+        self.assertEqual(
+            show_call_limit('{"error"', calls_left=0, spare_bytes=0), '{"error"'
+        )
+
+    def test_ordinary_reads_stay_compact_and_mixed_ledgers_are_distinct(self):
+        text = '{"calls_left":5}'
+        self.assertEqual(show_call_limit(text, calls_left=5, spare_bytes=64), text)
+        self.assertEqual(
+            json.loads(show_call_limit(text, calls_left=3, spare_bytes=64)),
+            dict(calls_left=5, shared_calls_left=3),
+        )
+        with self.assertRaises(ValueError):
+            show_call_limit(text, calls_left=-1, spare_bytes=64)
 
     def test_show_the_decisive_last_line_and_preserve_literal_content(self):
         rows = [
