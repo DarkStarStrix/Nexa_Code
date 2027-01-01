@@ -129,6 +129,14 @@ investigation owns its ledger, session, tools and stamp of the pinned revision.
    `reserve` function that persists the key to thread mapping before dispatch.
    Fail closed on an uncertain dispatch. Keep partial receipts. Never replace
    a completed attempt or resubmit a partial wave for a better time.
+   If the protocol counts answer timeouts, supply `on_timeout` to preserve
+   the last outstanding attempt. It runs only when the read deadline has
+   elapsed, all six turns were acknowledged and every tool reply on the
+   final turn was confirmed. Save its actual start, end and request ledger,
+   mark the answer timed out, withhold any draft and close the client.
+   Start the next wave with a fresh client. Earlier transport errors, a
+   missing acknowledgement or multiple pending answers still stop the run.
+   Blind reviews have no such fallback.
 2. Seal all answers before separate tool-free grading. Compare every displayed
    control row with [check_control_display](audit/view_replay.py) and replay
    the managed labels. Check the same rows against the pinned Git blobs.

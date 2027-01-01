@@ -54,6 +54,90 @@ class FakeClient:
 
 
 class ReviewBatchTest(unittest.TestCase):
+    def test_only_acknowledged_last_answer_can_be_charged_as_timeout(self):
+        jobs = {(q, a): q for q in ("one", "two") for a in ("managed", "git", "stable")}
+        for mode in ("expired", "early", "pending", "inflight", "multiple", "eof"):
+            client, completed, expired, calls = FakeClient(), [], [], []
+            for i in range(4 if mode == "multiple" else 5):
+                client.reply(i)
+            if mode == "pending":
+                client.send = lambda message: None
+                client.inbox.clear()
+            else:
+                call = self.call(5)
+                client.inbox.append(call)
+                if mode != "inflight":
+                    client.inbox.append(
+                        dict(
+                            method="item/completed",
+                            params=dict(
+                                **call["params"],
+                                item=dict(
+                                    type="dynamicToolCall", tool="source", id="query-5"
+                                ),
+                            ),
+                        )
+                    )
+            clock = 100
+
+            def read():
+                nonlocal clock
+                if client.inbox:
+                    return client.inbox.popleft()
+                if mode == "eof":
+                    raise EOFError
+                if mode != "early":
+                    clock += 10**9
+                raise TimeoutError
+
+            def invoke(name, args):
+                calls.append(args["n"])
+                return True, "evidence"
+
+            def run():
+                matched_wave(
+                    client,
+                    jobs,
+                    "model",
+                    set(),
+                    lambda *r: completed.append(r[0]),
+                    routes={k: ([dict(name="source")], invoke) for k in jobs},
+                    reserve=lambda ids: None,
+                    first_request=100,
+                    seconds=1,
+                    on_timeout=lambda *r: expired.append(r),
+                )
+
+            client.read = read
+            with (
+                self.subTest(mode=mode),
+                patch(
+                    "benchmarks.audit.blind_batch.monotonic_ns",
+                    side_effect=lambda: clock,
+                ),
+            ):
+                if mode == "expired":
+                    run()
+                    self.assertEqual(completed, list(jobs)[:-1])
+                    self.assertEqual(calls, [5])
+                    self.assertEqual(
+                        expired,
+                        [
+                            (
+                                ("two", "stable"),
+                                "thread-5",
+                                "turn-thread-5",
+                                None,
+                                100,
+                                1000000100,
+                            )
+                        ],
+                    )
+                else:
+                    with self.assertRaises(EOFError if mode == "eof" else TimeoutError):
+                        run()
+                    self.assertEqual(expired, [])
+
     def test_matched_wave_reserves_all_six_before_sending(self):
         client, booked, results = FakeClient(), {}, []
         jobs = {(q, a): q for q in ("one", "two") for a in ("managed", "git", "stable")}

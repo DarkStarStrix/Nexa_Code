@@ -51,15 +51,21 @@ def matched_wave(
     reserve,
     first_request,
     seconds=120,
+    on_timeout=None,
 ):
     """Dispatch two complete triples. Persist identities before the first send.
 
     Jobs are keyed by (question ID, arm) in frozen dispatch order. A failed
     reservation must raise. A partial wave cannot be retried for qualification.
     All tool callbacks still run serially on this thread.
+
+    Optional on_timeout(key, thread, turn, usage, start_ns, end_ns) must
+    persist a failed attempt with the existing read ledger and retire the
+    client before starting another wave. Never accept a provisional answer.
     """
     keys = list(jobs)
     require(len(keys) == 6 and callable(reserve), "Need two triples and a receipt")
+    require(on_timeout is None or callable(on_timeout), "Bad timeout recorder")
     for key in keys:
         require(
             isinstance(key, tuple)
@@ -85,6 +91,7 @@ def matched_wave(
         seconds,
         routes,
         reserve,
+        on_timeout,
     )
 
 
@@ -98,6 +105,7 @@ def _wave(
     seconds,
     routes,
     reserve=None,
+    on_timeout=None,
 ):
     """Start fresh threads while idle. Route by thread and checked turn identity."""
     if reserve is None:
@@ -149,7 +157,21 @@ def _wave(
     while threads:
         deadline = min(row["started_ns"] for row in threads.values()) + seconds * 10**9
         client.until = deadline / 1e9
-        msg = client.read()
+        try:
+            msg = client.read()
+        except TimeoutError:
+            # Only the last confirmed turn may expire without compromising
+            # another attempt. Never convert a transport error to a result.
+            now = monotonic_ns()
+            if on_timeout is None or now < deadline or pending or len(threads) != 1:
+                raise
+            tid, row = next(iter(threads.items()))
+            if not row["turn"] or row["calls"].keys() != row["completed"]:
+                raise
+            on_timeout(
+                row["key"], tid, row["turn"], row["usage"], row["started_ns"], now
+            )
+            return
         now = monotonic_ns()
         if now > deadline:
             raise TimeoutError("Blind review exceeded its deadline")
