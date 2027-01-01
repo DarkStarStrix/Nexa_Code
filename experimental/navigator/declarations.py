@@ -1,6 +1,7 @@
 """Optional Python declarations for already selected discovery excerpts."""
 
 import ast
+from itertools import pairwise
 
 from nexa_code.navigation import FUNCTION, Stop, imported
 from nexa_code.pairing import dotted, local_nodes
@@ -60,8 +61,56 @@ def _owners(src, visible):
             yield cls.lineno, cls.lineno
 
 
+def _dependency(stmt):
+    if isinstance(stmt, ast.ImportFrom) and not stmt.level and stmt.module:
+        return stmt.module.partition(".")[0]
+    return None
+
+
+def _package_guard(session, path, dependencies, paths):
+    """Quote an import and its adjacent gate, never infer the installed version."""
+    directory, _, _ = path.rpartition("/")
+    init = directory + "/__init__.py"
+    if not directory or not dependencies or init in paths:
+        return
+    if session.scope and not init.startswith(session.scope + "/"):
+        return
+    catalog = session.catalog
+    if init not in catalog.modules_only and init not in catalog.by_path:
+        return
+    session.check_time()
+    session.q.locate(init)
+    entry = session.q.entries.get(init)
+    if not entry or entry.size > 32768:
+        return
+    src = session.q.load(init)
+    if src is None or src.tree is None:
+        return
+    for stmt, guard in pairwise(src.tree.body):
+        if (
+            _dependency(stmt) not in dependencies
+            or not isinstance(guard, ast.If)
+            or guard.end_lineno - stmt.lineno >= 10
+            or not isinstance(guard.body[0], ast.Raise)
+        ):
+            continue
+        aliases = {n.asname or n.name for n in stmt.names}
+        if not any(
+            isinstance(n, ast.Name) and n.id in aliases for n in ast.walk(guard.test)
+        ):
+            continue
+        a, b = stmt.lineno, guard.end_lineno
+        text = b"\n".join(src.lines[a - 1 : b])
+        if len(text) <= 384:
+            try:
+                yield [init, a, b, text.decode("utf-8")]
+            except UnicodeDecodeError:
+                return
+            return
+
+
 def declarations(session, page):
-    """Quote visible files only. Deferred paths narrow imports and stay unread."""
+    """Prefer visible declarations. Never auto-open a deferred path."""
     shown = {}
     for path, a, b, _ in page["items"]:
         if path.endswith(".py"):
@@ -72,6 +121,7 @@ def declarations(session, page):
         for path in paths
         if path.endswith(".py") and not is_test_path(path)
     }
+    owner = None
     for path, visible in list(shown.items())[:4]:
         session.check_time()
         test = is_test_path(path)
@@ -80,6 +130,8 @@ def declarations(session, page):
         src = session.q.origin(path, min(visible), python=False)
         if src.tree is None:
             continue
+        if not test and owner is None:
+            owner = path, src
         spans = _imports(src, visible, modules) if test else _owners(src, visible)
         for a, b in spans:
             if visible.isdisjoint(range(a, b + 1)):
@@ -91,3 +143,9 @@ def declarations(session, page):
                         continue
                     yield [path, a, b, text]
                     visible.update(range(a, b + 1))
+    if owner:
+        # Only the first implementation's sibling initializer. The normal
+        # class and test rows have first claim on the existing spare budget.
+        path, src = owner
+        dependencies = {name for stmt in src.tree.body if (name := _dependency(stmt))}
+        yield from _package_guard(session, path, dependencies, paths)

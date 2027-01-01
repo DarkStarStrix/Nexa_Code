@@ -39,6 +39,16 @@ def test_inner():
 """
 CODE = "pkg/worker.py"
 CHECK = "tests/test_worker.py"
+BOUND = "client/encode.py"
+INIT = "client/__init__.py"
+BOUND_BODY = (
+    "from formats.wire import encode\n\ndef emit(value):\n    return encode(value)\n"
+)
+REQUIREMENT = """from formats.version import release as api
+
+if api != 'v2':
+    raise ImportError("v2 required")
+"""
 LARGE = "pkg/large.py"
 LONG_OWNER = (
     "class Loader"
@@ -62,8 +72,21 @@ class Declarations(unittest.TestCase):
         cls.enterClassContext(
             patch.dict(os.environ, NEXA_CODE_NAVIGATION_ROOT=str(f.base / "nav"))
         )
-        f.setup_repo(**{CODE: OWNER, CHECK: TEST, LARGE: LONG_OWNER})
-        for path in (CODE, CHECK):
+        f.setup_repo(
+            **{
+                CODE: OWNER,
+                CHECK: TEST,
+                LARGE: LONG_OWNER,
+                BOUND: BOUND_BODY,
+                INIT: REQUIREMENT,
+                "formats/wire.py": "def encode(value):\n    return 'old'\n",
+                "other/encode.py": BOUND_BODY,
+                "other/__init__.py": REQUIREMENT.replace(
+                    "formats.version", "unrelated.version"
+                ),
+            }
+        )
+        for path in (CODE, CHECK, INIT):
             (f.root / path).write_text("dirty")
 
     def setUp(self):
@@ -100,6 +123,39 @@ class Declarations(unittest.TestCase):
         self.assertEqual(
             self.seed(with_header, declarations="python")["items"], with_header
         )
+
+    def test_matching_package_requirement_is_source_not_runtime_proof(self):
+        seed = [[BOUND, 3, 4, "def emit(value):\n    return encode(value)"]]
+        self.assertEqual(self.seed(seed)["items"], seed)
+        page = self.seed(seed, declarations="python")
+        self.assertEqual(page["items"], seed + [[INIT, 1, 4, REQUIREMENT.rstrip()]])
+        self.assertEqual(
+            page["items"], self.server.sessions[page["session"]].opened_rows
+        )
+        self.assertFalse(page.get("links"))
+        self.assertEqual(
+            self.seed(page["items"], declarations="python")["items"], page["items"]
+        )
+
+    def test_skip_unrelated_package_requirement(self):
+        seed = [["other/encode.py", 3, 4, "def emit(value):\n    return encode(value)"]]
+        self.assertEqual(self.seed(seed, declarations="python")["items"], seed)
+
+    def test_deferred_package_check_stays_unread(self):
+        first = [BOUND, 3, 4, "def emit(value):\n    return encode(value)"]
+        check = [INIT, 1, 4, REQUIREMENT.rstrip()]
+        page = self.seed([first, check], initial_files=1, declarations="python")
+        self.assertEqual(page["items"], [first])
+        self.assertEqual(page["deferred"][0][:3], check[:3])
+        self.assertEqual(self.server.sessions[page["session"]].opened_rows, [first])
+
+    def test_package_check_cannot_displace_a_followup(self):
+        first = [BOUND, 3, 4, "def emit(value):\n    return encode(value)"]
+        page = self.seed([first])
+        s = self.server.sessions[page["session"]]
+        copy = deepcopy(page)
+        _add_declarations(s, copy, result_size(page) + 8)
+        self.assertEqual(copy, page)
 
     def test_only_bound_import_preserves_unread_lead_and_reopening_budget(self):
         first = [CHECK, 5, 5, "    assert Run() == 2"]
