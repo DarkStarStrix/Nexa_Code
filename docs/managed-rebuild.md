@@ -1,9 +1,9 @@
 # Managed investigations · 0.6.3
 
-This local build adds `investigate` and `review_change` to the seven interactive tools.
+This release adds `investigate` and `review_change` to the seven tools published in 0.6.1.
 Use the [focused workflow](focused-workflow.md) when both tools are visible. Keep the
 [0.6.1 launcher](0.6.1.md) and its data separate for rollback.
-No hook, app configuration or existing installation changes when you check out this branch.
+Checking out the release leaves existing installations, hooks and app settings alone.
 
 [Decision evidence and measured trade-offs](decision-evidence.md) covers the optional
 line labels, the latest three-way study and the criteria for changing the default.
@@ -283,6 +283,32 @@ Pin the same Python minor version, registry and profile for both callers. Instal
 in the shared Git hooks directory of the registered repository. Preserve any unrelated
 hook logic. The tracked Markdown and file inventories have a separate lifecycle.
 
+The quick start works without hooks. For automatic maintenance, first check for an
+existing `active/start` and reuse it if it already serves this profile. On a fresh
+installation, create a private executable at that path with the following contents.
+Replace the two example paths. Use the directory containing your chosen `python3`
+binary so a minimal Git hook environment resolves the same interpreter.
+
+```sh
+#!/bin/sh
+set -eu
+umask 077
+export PATH="/absolute/path/to/python/bin:/usr/bin:/bin"
+export NEXA_CODE_CONFIG="$HOME/.config/nexa-code/config.toml"
+profile="$HOME/.local/share/nexa-code/managed/v1"
+if [ "$#" -eq 0 ]; then set -- serve; fi
+exec /absolute/path/to/Nexa_Code/experimental/run -m experimental.managed --home "$profile" "$@"
+```
+
+Set the MCP `command` to the absolute path of this launcher and remove the previous
+`args`. Verify `"$HOME/.local/share/nexa-code/managed/active/start" health --workspace "$workspace"`
+before installing hooks. Resolve `git -C "$workspace" config --get core.hooksPath`
+first. If unset, use `git -C "$workspace" rev-parse --path-format=absolute --git-path hooks`.
+Install executable copies of `experimental/refresh-hook` named `post-checkout`,
+`post-commit` and `post-merge` only in a repository-specific hooks directory.
+For an existing hook, chain a separate executable with the matching basename
+and forward its original arguments. Never replace unrelated hooks.
+
 | Trigger | Work performed |
 |---|---|
 | Restart or return to a prepared SHA | Verify the pin and reuse the published catalog. No startup sweep. |
@@ -338,7 +364,7 @@ newly available callers. No tests run as part of a review.
 ## Qualification and rollback
 
 Run the [local checks](../benchmarks/README.md#managed-candidate) before any independent study.
-Keep the study, its answer keys and all private receipts outside searchable roots. The [local release](decision-evidence.md#final-local-release) is approved for daily engineering. Two independent passing panels on one build remain outstanding.
+Keep the study, its answer keys and all private receipts outside searchable roots. See the [release results](0.6.3.md) for operational checks and the [earlier decision study](decision-evidence.md#final-local-release) for known limits. Two independent passing panels on one build remain outstanding.
 
 For rollback, point the client and hooks back to the original launcher, registry and data paths
 together. Restart the client, verify the seven-tool inventory and confirm a pinned source read.
@@ -383,7 +409,7 @@ the caller by 136.5 ms. Those are single observations after initialization, with
 immediate blocking collection on a dedicated connection. They exclude the Python
 client's retry delay and cannot predict index build times for large repositories.
 
-**Release remains on hold.** In the subsequent 60-task blind comparison, the
+**That early candidate was held back.** In the subsequent 60-task blind comparison, the
 first managed candidate supported 41 decisions, stable supported 46 and Git
 supported 36. Managed opened every reference line on 55 tasks. Having those
 lines available did not ensure the answer used them correctly. Replaying those

@@ -371,11 +371,11 @@ For a repeatability claim, use two fresh 60-task panels with matched revisions, 
 - Require at least 15% less elapsed time and 25% fewer returned bytes per supported decision than Git, with a median of at most four calls to sufficient evidence. Report model tokens separately. Byte savings alone do not establish token savings.
 - Aim for 100 ms on routine reads. Spend up to 350 ms on a named unresolved dependency only when the additional work saves a follow-up. Report cold preparation separately. Keep the original scores under their original rules.
 
-[Managed operating guide](managed-rebuild.md) · [Stable release](0.6.1.md) · [Benchmark methodology](../benchmarks/README.md)
+[Managed operating guide](managed-rebuild.md) · [0.6.3 results](0.6.3.md) · [Benchmark methodology](../benchmarks/README.md)
 
 ## Final local release
 
-Nexa_Code 0.6.2 is the local daily workflow. The final repeat was a recovery test on panel I, with a stopping threshold of 54 supported decisions. The earlier independent result remains 52/60. This repeat cannot establish generalization.
+Nexa_Code 0.6.2 introduced the local daily workflow. The final repeat was a recovery test on panel I, with a stopping threshold of 54 supported decisions. The earlier independent result remains 52/60. This repeat cannot establish generalization. See the [0.6.3 release checks](0.6.3.md#worktree-verification) for the separate worktree and cache measurements.
 
 The frozen revision `91cfa22` recognized Python imports from an unambiguous `src/` layout and gave the client more explicit guidance on early exits, stored fields, positional arguments and runtime selection. With `declarations="python"`, a visible construction and field read can add the short assignment that connects them. A package check on a deferred consumer can surface its version requirement without opening its implementation. These optional rows share the existing 512-byte allowance. The release uses the same retrieval logic and exposes the guidance in the server instructions. The evaluation ran the focused client with Git fallback. The local MCP gives agents the instructions. The Python client provides the optional recheck. The server does not invoke a model.
 

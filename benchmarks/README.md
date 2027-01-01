@@ -1,9 +1,21 @@
 # Nexa_Code benchmark suite
 
-Use the cheapest check that can disprove the change. The suite runs locally and
-serially. It never starts agents, rebuilds an index, deploys a version or sends
-source to a provider. Run commands from this checkout using the prepared
-[development launcher](../experimental/README.md).
+Use the cheapest check that can disprove the change. The commands below run
+locally and serially. They never start agents, rebuild an index, deploy a
+version or send source to a provider. Run them from a source checkout using
+the prepared [development launcher](../experimental/README.md).
+
+## Start without private data
+
+Run `experimental/run -m unittest discover -s benchmarks -t .` to test the suite
+on fixtures. Run `experimental/run -m unittest discover -s experimental/tests`
+to exercise the server. The source repository retains both suites. The packaged
+server excludes private inputs and development trials.
+
+The following plan, smoke and replay commands require a private profile and
+the original local inputs. Stop on a missing pin. Keep the published
+[0.6.3 checks](../docs/0.6.3.md#worktree-verification) separate from a fresh
+qualification on unseen questions.
 
 ```sh
 experimental/run -m benchmarks plan
@@ -24,6 +36,20 @@ Exit 0 means the requested stage succeeded, 1 means a measured gate failed,
 and 2 means an invalid input or execution error. Progress and plan commands
 never certify a result. Add `--json` **before** the command for machine-readable
 counts, changed cases and missing pins. Keep those outputs private.
+
+## Finish a benchmark without losing evidence
+
+Keep the suite, frozen profiles, pinned indexes, case inputs, compressed
+responses, selection logs, grades, result seals and reports. Use a dedicated
+temporary directory for each worker's private app-server SQLite state and
+diagnostic logs. Keep those paths separate from the results and the user's
+normal Codex home. After the worker exits, verify the trial seal and confirm
+that nothing still holds the scratch files open before removing them. Retain
+failed runs for diagnosis when the recorded evidence is incomplete.
+
+Run `plan` before the next replay. A matching sealed result may save a rerun.
+Choose a new timing series for a new measurement. Never delete or rewrite an
+old series to make a run look fresh.
 
 ## Fast feedback for engineering decisions
 
@@ -372,10 +398,10 @@ response that lost a prerequisite fails the comparison.
 
 ## Managed candidate
 
-Use a private profile with a separate candidate checkout, version `0.6.2.dev3`, prepared
+Use a private profile with a separate candidate checkout, version `0.6.3`, prepared
 catalogs built against the exact source databases and no archived response override.
-Keep the stable checkout and its pinned runtime separate. Commands below run serially.
-The full replay also accepts pinned `0.6.2.dev1` and `0.6.2.dev2` checkouts. The smoke comparison
+Keep the 0.6.1 comparison checkout and its pinned runtime separate. Commands below run serially.
+The full replay also accepts pinned 0.6.2 development builds and 0.6.2. The smoke comparison
 uses the current checkout. Keep prior version receipts under their original fingerprints.
 
 ```sh

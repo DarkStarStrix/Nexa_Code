@@ -2,6 +2,13 @@
 
 Start with **one engineering decision**. The next call should answer a specific missing fact. Stop when the answer is supported, even if more files are available.
 
+## Working across worktrees
+
+1. **Pin the decision.** Start `investigate` with the absolute checkout, a question and `context=[]`. Compare the returned SHA with `git -C "$workspace" rev-parse HEAD`. For a historical question compare with the requested pin instead. If you change checkouts or need a newer commit, start a new session.
+2. **Choose the cheapest useful read.** For a lookup, stop when the owner and requested statement are clear. For a change, trace the caller, binding, condition and downstream effect. For a high-impact change, also trace an adverse path and the assertion that would catch it.
+3. **Handle gaps deliberately.** A deferred row is an alternative you can open. If a response has a `resume` token, keep the first evidence, wait for `retry_ms` and send the token alone. If preparation fails, check `health` for that checkout. Read the missing lines from Git at the same SHA when permitted. Never silently use another checkout's index.
+4. **Return a decision the developer can check.** State what happens, the smallest set of citations that connects the cause to the effect, what you ran and any remaining risk. Keep intended behavior, source behavior and observed results separate. Recheck HEAD and the local diff before editing.
+
 ## Choose a starting point
 
 | What you know | Best first read | What to check |
@@ -81,6 +88,6 @@ The client validates coordinates and keeps gaps explicit. The agent must check t
 - If two reads circle the same gap, change the query or use targeted Git at that SHA within the allowed scope. Count fallback against the same investigation budget. Never switch silently to another branch or guess an owner from its name.
 - For a routine lookup, stop at the decisive statement. For a risky change, check one credible failure path, run the smallest meaningful test, then verify the changed checkout. Mention what was read, what ran and what is still unknown.
 
-The comparison used a Python client that adds compact line labels. Raw MCP clients should use the returned references and source coordinates. If only the seven stable tools are visible, use `discover` with `read="seed"` and `context=[]`, then follow the [stable workflow](developer-workflow.md).
+The comparison used a Python client that adds compact line labels. Raw MCP clients should use the returned references and source coordinates. If only the seven 0.6.1 tools are visible, use `discover` with `read="seed"` and `context=[]`, then follow the [earlier workflow](developer-workflow.md).
 
 [Server setup and limits](managed-rebuild.md) · [Results and trade-offs](decision-evidence.md)

@@ -12,7 +12,9 @@
 
 Nexa_Code helps a coding agent find the implementation behind a behavior, follow calls across files and cite the exact Git lines that support its answer. Each investigation stays on one commit. You can switch worktrees while the agent reads without mixing revisions.
 
-**0.6.3 adds [worktree-aware maintenance](docs/managed-rebuild.md#keep-active-worktrees-ready).** Start with `investigate` for one engineering decision. Select the missing evidence, check the result against the active worktree and stop when you can support the decision. Use `review_change` for a committed change or PR.
+**[Download 0.6.3](https://github.com/DarkStarStrix/Nexa_Code/releases/tag/interactive-v0.6.3)** · [Release notes and verified results](docs/0.6.3.md) · [Automatic worktree maintenance](docs/managed-rebuild.md#keep-active-worktrees-ready)
+
+Start with `investigate` for one engineering decision. Follow the missing link, check the effect and cite the opened lines. Use `review_change` for a committed change or PR. Version 0.6.3 reuses prepared worktrees across restarts, shares unchanged source and defers navigation work for idle checkouts.
 
 [Focused workflow](docs/focused-workflow.md) · [Setup and rollback](docs/managed-rebuild.md) · [Evidence and limitations](docs/decision-evidence.md)
 
@@ -29,7 +31,7 @@ Nexa_Code helps a coding agent find the implementation behind a behavior, follow
 
 ## Quick start
 
-Use Git, a POSIX shell and Python 3.11+ with SQLite FTS5. The server runs on a pinned Python runtime. Use the launcher from the source checkout.
+Use Git, a POSIX shell and Python 3.11+ with SQLite FTS5. The [server archive](docs/0.6.3.md#install) includes the pinned dependency. In a source checkout, run the first command to prepare it. The historical root Python package has a different entry point.
 
 ```sh
 python3 -I -B experimental/bootstrap.py
@@ -80,7 +82,9 @@ The default navigation budget is **16 KiB per investigation**. Reuse the session
 
 ## What we measured
 
-These results measure **agent decisions with source citations** across three repositories. The last row revisits known questions after targeted changes. It measures recovery on those questions. Use the independent row to judge how well the workflow handled unseen work.
+**0.6.3 after reopening Codex.** All five prepared worktrees returned the right Git commit. The live client made 18 calls, including a return to the original checkout. Every returned line matched Git, with 170 distinct revision/path/line combinations. No index rebuilt. First visits took 140–233 ms and immediate repeats took 48–87 ms. [See the test conditions, cold preparation cost and storage limits](docs/0.6.3.md#worktree-verification).
+
+**Earlier decision studies.** These measured agent decisions with source citations across three repositories during development of the 0.6.2 workflow. The independent row measures unseen questions. The repeats measure recovery on known questions. We have no new independent accuracy score for 0.6.3.
 
 | Study | Supported | Multi-hop | Direct citations |
 |---|---:|---:|---:|

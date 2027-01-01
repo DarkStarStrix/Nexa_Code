@@ -12,6 +12,8 @@ For evaluations, keep the original task fixed. Compare broad, workflow-specific 
 
 ## Start with focused investigation
 
+On 0.6.3, use the [agent workflow](docs/focused-workflow.md#working-across-worktrees). Resolve the intended checkout once per decision. When a branch moves, start a fresh session for its new HEAD. An old session stays pinned. A partial response with only `deferred_source` needs a targeted read if the evidence is incomplete. A `resume` token indicates pending work. Avoid launching duplicate refreshes.
+
 If the server offers `investigate`, follow the [focused workflow](docs/focused-workflow.md). Start with the absolute registered `workspace`, your question and `context=[]`. On natural-language discovery use `initial_files=1` for a clear owner and `declarations="python"` for Python. Omit the file limit when several implementations compete. Read known locations directly. Check the returned repo, SHA and scope.
 
 Cover early returns and error branches within the requested scope. Trace any decisive stored field to its assignment and positional argument to its parameter. Verify the launcher and selected package before claiming two signatures conflict. If runtime identity is unavailable, separate what the local code does from what remains unknown.
@@ -82,6 +84,8 @@ experimental/run -m experimental.dependencies --repo "$repo" --workspace "$works
 ## Maintaining this repository
 
 The interactive implementation lives in `experimental/navigator/`. The root package is historical. Bootstrap and test using the [quick start](README.md#quick-start). Keep raw prompts, source reads, local indexes, credentials and participant records out of Git. Preserve frozen receipts. After runtime changes, stale results cannot qualify a new build.
+
+Use the GitHub CLI for authorized releases. Verify the signed-in account with `gh api user --jq .login` and the destination with `gh repo view DarkStarStrix/Nexa_Code` before publishing. Tag the verified main commit as `interactive-vX.Y.Z`. Package the pinned runtime from a clean bootstrap, check the archive in a fresh directory, and publish it with its SHA-256 file. Keep developer tests in Git and private benchmark state outside the package.
 
 ## Trace an effect or a failure path
 

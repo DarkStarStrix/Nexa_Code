@@ -38,6 +38,8 @@ The practical saving comes from carrying file references, scope and commit ident
 | [dev7](dev7/README.md) | Opening a cold code catalog left too little time for documentation. | Overlap both reads while preserving the deadline and source budget. |
 | [dev18](dev18/README.md) | Fixed preview windows missed downstream behavior. | Start with source and request the specific missing effect or test. |
 | [0.6.1](0.6.1.md) | A plausible answer could cite unopened lines. | Bind each outcome to inspected source and flag gaps before answering. |
+| [0.6.2 workflow](focused-workflow.md) | Agents had to assemble a decision across several low-level calls. | Start with `investigate`, request specific missing evidence and review committed changes with `review_change`. |
+| [0.6.3](0.6.3.md) | A restart could invalidate a valid catalog and hooks could refresh another profile. | Use one launcher for hooks and the client. Reuse unchanged blobs and prepare idle navigation on demand. |
 
 ### Why we stopped asking the ranker to decide everything
 
