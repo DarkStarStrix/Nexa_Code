@@ -6,6 +6,7 @@ a list of serial attempts on one monotonic clock and a reviews/controls object.
 See test_trial_receipts.panel for the wire format. Count every request, including
 retries, errors and fallback. The two evidence ordinals are one-based or null.
 Hash the exact answer bytes even for an empty timeout. Cold controls run separately.
+Plans require max_calls. If seconds is specified, it covers dispatch to submission.
 
 This checks consistency. Keep the original freeze, transcripts, labels, control
 logs and blind assignment receipts for independent review. Summaries alone cannot
@@ -23,7 +24,7 @@ import sys
 
 from benchmarks.inputs import dump, load
 from benchmarks.metrics import require
-from benchmarks.qualification import ARMS, _unique, score
+from benchmarks.qualification import ARMS, RELEASE_BUDGET, _duration, _unique, score
 from experimental.local_storage import check_path, local_only
 
 QUESTION = "id repo sha multihop question_sha256"
@@ -72,11 +73,13 @@ def _manifest(profile, plan):
     require(
         isinstance(limits, dict)
         and _count(limits.get("budget_bytes"))
-        and limits["budget_bytes"] == 16384,
+        and limits["budget_bytes"] == RELEASE_BUDGET,
         "Expected 16 KiB study",
     )
-    if "max_calls" in limits:
-        require(_count(limits["max_calls"]) and limits["max_calls"], "Invalid call cap")
+    require(_count(limits.get("max_calls")) and limits["max_calls"], "Invalid call cap")
+    if "seconds" in limits:
+        seconds = limits["seconds"]
+        require(_duration(seconds) and seconds > 0, "Invalid deadline in seconds")
     require(
         isinstance(plan["questions"], list) and len(plan["questions"]) == 60,
         "Expected 60 questions",
@@ -107,9 +110,11 @@ def _manifest(profile, plan):
 def _measure(event, review):
     start, end, calls = event["started_ns"], event["ended_ns"], event["requests"]
     require(_count(start) and _count(end) and start < end, "Invalid attempt clock")
+    limits = event["limits"]
+    if "seconds" in limits and (end - start) / 1_000_000_000 > limits["seconds"]:
+        require(review["status"] == "timeout", "Late attempt must be a timeout")
     require(
-        isinstance(calls, list)
-        and len(calls) <= event["limits"].get("max_calls", len(calls)),
+        isinstance(calls, list) and len(calls) <= limits["max_calls"],
         "Invalid request count",
     )
     last, times, size = start, [], 0
@@ -146,9 +151,6 @@ def _measure(event, review):
         "Reversed evidence points",
     )
     require(not review["direct"] or first is not None, "Missing first relevant call")
-    require(
-        review["status"] != "supported" or review["direct"], "Missing direct support"
-    )
     return dict(
         warm_ms=times, returned_bytes=size, elapsed_ms=(end - start) / 1e6
     ), detail
@@ -206,7 +208,7 @@ def validate(profile, plan, events, grades):
                 repo=q["repo"],
                 sha=q["sha"],
                 multihop=q["multihop"],
-                budget_bytes=16384,
+                budget_bytes=event["limits"]["budget_bytes"],
                 **costs,
                 **{
                     k: review[k]

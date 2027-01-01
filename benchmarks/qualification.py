@@ -1,4 +1,4 @@
-"""Score a single matched budget offline. This cannot authenticate a blind study.
+"""Score the 16 KiB release study offline. This cannot authenticate a blind study.
 
 Run experimental/run -m benchmarks.qualification FILE. The JSON object contains
 attempts (one row per id and arm, with the exact fields below) and controls
@@ -23,6 +23,7 @@ from experimental.local_storage import check_path
 from .metrics import quantile, require
 
 ARMS = ("git", "stable", "managed")
+RELEASE_BUDGET = 16 * 1024
 STATUSES = ("supported", "incomplete", "wrong", "timeout", "abstained")
 FIELDS = set(
     "id repo sha arm multihop budget_bytes status direct cited elapsed_ms "
@@ -63,10 +64,8 @@ def _validate(row):
     for field in ("budget_bytes", "returned_bytes", "direct", "cited"):
         require(type(row[field]) is int and row[field] >= 0, "Invalid count")
     require(row["direct"] <= row["cited"], "Invalid direct citation count")
-    require(
-        row["budget_bytes"] > 0 and row["returned_bytes"] <= row["budget_bytes"],
-        "Invalid byte budget",
-    )
+    require(row["budget_bytes"] == RELEASE_BUDGET, "Expected 16 KiB study")
+    require(row["returned_bytes"] <= RELEASE_BUDGET, "Invalid byte budget")
     elapsed, times, calls = row["elapsed_ms"], row["warm_ms"], row["calls_to_evidence"]
     require(
         _duration(elapsed)
@@ -82,28 +81,26 @@ def _validate(row):
     )
     if row["status"] == "supported":
         require(
-            calls and row["returned_bytes"] and row["cited"],
-            "Supported decision requires evidence",
+            calls and row["returned_bytes"] and row["direct"],
+            "Supported decision requires direct evidence",
         )
 
 
 def _paired(rows):
     require(isinstance(rows, list) and len(rows) == 180, "Expected 180 paired attempts")
     by_arm = {arm: {} for arm in ARMS}
-    pins, questions, budgets = {}, {}, set()
+    pins, questions = {}, {}
     for row in rows:
         _validate(row)
         key, repo, sha = row["id"], row["repo"], row["sha"]
         group = by_arm[row["arm"]]
         require(key not in group, "Duplicate attempt")
         group[key] = row
-        budgets.add(row["budget_bytes"])
         require(pins.setdefault(repo, sha) == sha, "Different repository pin")
         identity = (repo, row["multihop"])
         require(
             questions.setdefault(key, identity) == identity, "Unmatched case metadata"
         )
-    require(len(budgets) == 1, "Mixed budgets")
     require(
         len(questions) == 60
         and all(group.keys() == questions.keys() for group in by_arm.values()),
@@ -118,7 +115,7 @@ def _paired(rows):
         sum(multi for _, multi in questions.values()) == 36,
         "Expected 36 multihop cases",
     )
-    return by_arm, pins, budgets.pop()
+    return by_arm, pins
 
 
 def _citations(rows):
@@ -217,14 +214,14 @@ def score(payload):
             and 0 <= control["failures"] <= control["trials"],
             "Expected positive control trial count and valid failure count",
         )
-    groups, pins, budget = _paired(payload["attempts"])
+    groups, pins = _paired(payload["attempts"])
     arms = {a: _summary(group.values(), pins) for a, group in groups.items()}
     gates = _gates(arms)
     for summary in arms.values():
         summary["elapsed_ms"] = float(summary["elapsed_ms"])
     control_gates = {k: v["failures"] == 0 for k, v in controls.items()}
     return dict(
-        budget_bytes=budget,
+        budget_bytes=RELEASE_BUDGET,
         pins=pins,
         arms=arms,
         gates=gates,

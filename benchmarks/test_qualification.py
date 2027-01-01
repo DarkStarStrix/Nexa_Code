@@ -56,6 +56,13 @@ class QualificationTests(unittest.TestCase):
         payload["attempts"][2]["elapsed_ms"] = 852.211
         self.assertFalse(score(payload)["gates"]["time_savings"])
 
+    def test_uniform_stress_budget_cannot_qualify_for_release(self):
+        payload = panel()
+        for row in payload["attempts"]:
+            row["budget_bytes"] = 8192
+        with self.assertRaises(ValueError):
+            score(payload)
+
     def test_missing_duplicate_unmatched_or_mixed_budget(self):
         for change in (
             dict(id="extra"),
@@ -68,6 +75,7 @@ class QualificationTests(unittest.TestCase):
             dict(returned_bytes=20000),
             dict(status="unknown"),
             dict(direct=21),
+            dict(direct=0),
             dict(cited=True),
             dict(warm_ms=[]),
             dict(elapsed_ms=float("nan")),

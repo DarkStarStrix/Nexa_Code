@@ -145,6 +145,9 @@ class TrialTest(unittest.TestCase):
     def test_invalid_limits_or_serial_order(self):
         for damage in (
             lambda q, e: q.update(budget_bytes=8192),
+            lambda q, e: q.pop("max_calls"),
+            lambda q, e: q.update(max_calls=0),
+            lambda q, e: q.update(max_calls=4.0),
             lambda q, e: q.update(max_calls=3),
             lambda q, e: e.update(started_ns=0),
             lambda q, e: e.update(ended_ns=e["started_ns"] + 100),
@@ -159,6 +162,35 @@ class TrialTest(unittest.TestCase):
                 e["limits"] = plan["limits"]
             with self.assertRaises(ValueError):
                 validate(profile, plan, events, grades)
+
+    def test_optional_deadline_requires_positive_finite_seconds(self):
+        profile, plan, events, grades = panel()
+        for event in events:
+            event["limits"] = plan["limits"]
+        for value in (None, True, 0, -1, "120", float("inf"), float("nan")):
+            plan["limits"]["seconds"] = value
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(ValueError, "seconds"),
+            ):
+                validate(profile, plan, events, grades)
+
+    def test_deadline_includes_entire_attempt_and_charges_late_timeout(self):
+        profile, plan, events, grades = panel()
+        plan["limits"]["seconds"] = 120
+        for event in events:
+            event["limits"] = plan["limits"]
+        last = events[-1]
+        last["ended_ns"] = last["started_ns"] + 120_000_000_000
+        validate(profile, plan, events, grades)
+        last["ended_ns"] += 1
+        with self.assertRaisesRegex(ValueError, "timeout"):
+            validate(profile, plan, events, grades)
+        grades["reviews"][-1].update(status="timeout", cited=0, direct=0)
+        report = validate(profile, plan, events, grades)
+        managed = report["arms"]["managed"]
+        self.assertEqual(managed["supported"], 59)
+        self.assertEqual(managed["elapsed_ms"], 59 * 750 + 120000.000001)
 
     def test_invalid_grade_points(self):
         for change in (
