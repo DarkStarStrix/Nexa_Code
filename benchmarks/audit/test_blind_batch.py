@@ -4,7 +4,7 @@ from collections import deque
 import unittest
 from unittest.mock import patch
 
-from benchmarks.audit.blind_batch import review_wave
+from benchmarks.audit.blind_batch import answer_wave, review_wave
 
 
 class FakeClient:
@@ -20,6 +20,8 @@ class FakeClient:
 
     def send(self, message):
         self.sent.append(message)
+        if "result" in message:
+            return
         tid = message["params"]["threadId"]
         turn = "turn-" + tid
         self.inbox.appendleft(dict(id=message["id"], result=dict(turn=dict(id=turn))))
@@ -52,6 +54,157 @@ class FakeClient:
 
 
 class ReviewBatchTest(unittest.TestCase):
+    @staticmethod
+    def call(i, name="source"):
+        return dict(
+            id=i + 20,
+            method="item/tool/call",
+            params=dict(
+                threadId=f"thread-{i}",
+                turnId=f"turn-thread-{i}",
+                tool=name,
+                callId=f"query-{i}",
+                arguments=dict(n=i),
+            ),
+        )
+
+    def test_tool_calls_go_only_to_their_investigation(self):
+        client, records, reads = FakeClient(), [], []
+        routes = {}
+        for i in (1, 0):
+
+            def invoke(name, args, owner=i):
+                reads.append((owner, name, args["n"]))
+                return True, str(owner)
+
+            routes[i] = ([dict(name="source")], invoke)
+            call = self.call(i)
+            client.inbox.append(call)
+            client.inbox.append(
+                dict(
+                    method="item/completed",
+                    params=dict(
+                        **call["params"],
+                        item=dict(
+                            type="dynamicToolCall", tool="source", id=f"query-{i}"
+                        ),
+                    ),
+                )
+            )
+            client.reply(i)
+        answer_wave(
+            client,
+            {0: "one", 1: "two"},
+            "model",
+            set(),
+            lambda *row: records.append(row[0]),
+            routes=routes,
+            first_request=10,
+        )
+        self.assertEqual(reads, [(1, "source", 1), (0, "source", 0)])
+        self.assertEqual(records, [1, 0])
+        self.assertEqual(
+            [
+                (m["id"], m["result"]["contentItems"][0]["text"])
+                for m in client.sent
+                if "result" in m
+            ],
+            [(21, "1"), (20, "0")],
+        )
+
+    def test_unbound_calls_never_dispatch(self):
+        for args in [
+            dict(tool="external"),
+            dict(turnId="stale"),
+            dict(threadId="other"),
+            dict(callId=""),
+        ]:
+            client = FakeClient()
+            call = self.call(0)
+            call["params"].update(args)
+            client.inbox.append(call)
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                answer_wave(
+                    client,
+                    {0: "one"},
+                    "model",
+                    set(),
+                    self.fail,
+                    routes={0: ([dict(name="source")], lambda *_: self.fail())},
+                    first_request=10,
+                )
+
+    def test_duplicate_tool_requests_do_not_repeat_the_read(self):
+        client, reads = FakeClient(), []
+        client.inbox.extend([self.call(0), self.call(0)])
+
+        def read(name, args):
+            reads.append(name)
+            return True, "text"
+
+        with self.assertRaises(ValueError):
+            answer_wave(
+                client,
+                {0: "one"},
+                "model",
+                set(),
+                self.fail,
+                routes={0: ([dict(name="source")], read)},
+                first_request=10,
+            )
+        self.assertEqual(reads, ["source"])
+
+    def test_tool_response_id_is_valid_and_unique_across_threads(self):
+        for ident in (None, True, "", 20):
+            client, reads = FakeClient(), []
+            client.inbox.extend([self.call(0), dict(self.call(1), id=ident)])
+
+            def read(name, args):
+                reads.append(args["n"])
+                return True, "text"
+
+            with self.subTest(ident=ident), self.assertRaises(ValueError):
+                answer_wave(
+                    client,
+                    {0: "one", 1: "two"},
+                    "model",
+                    set(),
+                    self.fail,
+                    routes={i: ([dict(name="source")], read) for i in (0, 1)},
+                    first_request=10,
+                )
+            self.assertEqual(reads, [0])
+
+    def test_exactly_one_completion_per_delivered_read(self):
+        for count in (0, 2):
+            client, results = FakeClient(), []
+            call = self.call(0)
+            client.inbox.append(call)
+            for _ in range(count):
+                client.inbox.append(
+                    dict(
+                        method="item/completed",
+                        params=dict(
+                            **call["params"],
+                            item=dict(
+                                type="dynamicToolCall", tool="source", id="query-0"
+                            ),
+                        ),
+                    )
+                )
+            client.reply(0)
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                answer_wave(
+                    client,
+                    {0: "one"},
+                    "model",
+                    set(),
+                    lambda *x: results.append(x),
+                    routes={0: ([dict(name="source")], lambda *_: (True, "text"))},
+                    first_request=10,
+                )
+            self.assertFalse(results)
+
     def test_out_of_order_and_separate_waves(self):
         client, seen, results = FakeClient(), set(), []
         for first in (0, 4):

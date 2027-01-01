@@ -81,6 +81,23 @@ blobs by repository, full SHA and path. Keep model-visible results, status,
 byte accounting and continuation handles private to each attempt. Never reuse
 answers, grades or model history on fresh questions.
 
+For a **development retest**, [answer_wave](audit/blind_batch.py) runs up to
+four isolated answer threads through one client. Each job supplies its own
+tool definitions and callback. Only model waits overlap. A callback runs to
+completion before the next source read. Bind every call to the job's thread
+and turn, reject duplicate requests, and require a matching completion before
+accepting a response. A transport failure cannot turn into a successful trial.
+Keep the failed packet and the cost of any explicitly allowed retry.
+
+On the exposed 60-question retest, a single client took 211 seconds to produce
+60 live attempts and 290 seconds through 60 initial blind reviews. This timed
+diagnostic used fresh tool-free review threads in the same process after sealing
+the answers. One malformed review required a separate validation and retry
+step of 7.34 seconds. Stricter checks for duplicate IDs and missing completions
+were added after this run. The two comparison answers per question were
+archived. These clocks cannot establish full three-arm throughput or isolated
+request latency. Keep the independent comparison protocol below.
+
 1. Freeze the shuffled assignment, build, model, limits, prompts and source pins.
    Send only the question and authorized tools to an answer worker.
 2. Wait for all answers. Verify the Git lines and citations, preserve failures,

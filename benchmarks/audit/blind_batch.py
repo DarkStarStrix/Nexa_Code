@@ -1,4 +1,4 @@
-"""Run isolated, tool-free blind reviews in small waves on one warm client.
+"""Run isolated development attempts or tool-free reviews on a warm client.
 
 The caller must seal all answers and blind packets first. The client implements
 start([], model=...), send(dict), read(), and a monotonic read deadline.
@@ -14,15 +14,38 @@ from benchmarks.metrics import require
 def review_wave(
     client, jobs, model, used_threads, record, *, first_request, seconds=120
 ):
+    """Blind reviews cannot register or invoke tools."""
+    _wave(client, jobs, model, used_threads, record, first_request, seconds, None)
+
+
+def answer_wave(
+    client, jobs, model, used_threads, record, *, routes, first_request, seconds=120
+):
+    """Overlap model waits. Run local reads serially through each job's own callback.
+
+    Each route is (tool definitions, invoke(name, arguments)). The callback
+    enforces that investigation's revision, budget, and evidence ledger.
+    """
+    require(routes.keys() == jobs.keys(), "Missing or extra tool route")
+    for tools, invoke in routes.values():
+        names = {tool["name"] for tool in tools}
+        require(
+            tools and len(names) == len(tools) and callable(invoke), "Bad tool route"
+        )
+    _wave(client, jobs, model, used_threads, record, first_request, seconds, routes)
+
+
+def _wave(client, jobs, model, used_threads, record, first_request, seconds, routes):
     """Start fresh threads while idle. Route by thread and checked turn identity."""
     require(1 <= len(jobs) <= 4, "Expected one to four reviews")
     require(type(first_request) is int and first_request > 3, "Reserved request ID")
     require(type(seconds) is int and seconds > 0, "Bad review timeout")
-    threads, pending = {}, {}
+    threads, pending, requests = {}, {}, set()
     for offset, (key, prompt) in enumerate(jobs.items()):
         require(isinstance(prompt, str) and prompt, "Empty blind packet")
         client.until = monotonic_ns() / 1e9 + seconds
-        client.start([], model=model)
+        tools = routes[key][0] if routes else []
+        client.start(tools, model=model)
         tid = client.tid
         require(
             isinstance(tid, str)
@@ -33,7 +56,15 @@ def review_wave(
         )
         used_threads.add(tid)
         pending[first_request + offset] = tid
-        threads[tid] = dict(key=key, prompt=prompt, turn=None, text="", usage=None)
+        threads[tid] = dict(
+            key=key,
+            prompt=prompt,
+            turn=None,
+            text="",
+            usage=None,
+            calls={},
+            completed=set(),
+        )
 
     for request, tid in pending.items():
         row = threads[tid]
@@ -67,7 +98,43 @@ def review_wave(
             require(isinstance(turn, str) and turn, "Missing turn ID")
             threads[tid]["turn"] = turn
             continue
-        require("id" not in msg, "Blind reviewer requested a tool or approval")
+        if routes and method == "item/tool/call":
+            params = msg["params"]
+            tid = params["threadId"]
+            require(tid in threads, "Tool request outside this wave")
+            row = threads[tid]
+            tools, invoke = routes[row["key"]]
+            name, call_id = params["tool"], params["callId"]
+            require(
+                row["turn"]
+                and row["turn"] == params["turnId"]
+                and (
+                    type(msg.get("id")) is int
+                    or isinstance(msg.get("id"), str)
+                    and msg["id"]
+                )
+                and msg["id"] not in requests
+                and isinstance(call_id, str)
+                and call_id
+                and call_id not in row["calls"]
+                and name in {tool["name"] for tool in tools}
+                and isinstance(params["arguments"], dict),
+                "Invalid investigation tool request",
+            )
+            requests.add(msg["id"])
+            row["calls"][call_id] = name
+            ok, text = invoke(name, params["arguments"])
+            require(type(ok) is bool and isinstance(text, str), "Invalid tool result")
+            client.send(
+                dict(
+                    id=msg["id"],
+                    result=dict(
+                        success=ok, contentItems=[dict(type="inputText", text=text)]
+                    ),
+                )
+            )
+            continue
+        require("id" not in msg, "Unexpected tool or approval request")
         if method not in {
             "item/completed",
             "turn/completed",
@@ -89,6 +156,15 @@ def review_wave(
             row["usage"] = params["tokenUsage"]["total"]
         elif method == "item/completed":
             item = params["item"]
+            if routes and item["type"] == "dynamicToolCall":
+                require(
+                    item["id"] in row["calls"]
+                    and item["id"] not in row["completed"]
+                    and row["calls"][item["id"]] == item["tool"],
+                    "Unrecognized tool completion",
+                )
+                row["completed"].add(item["id"])
+                continue
             require(
                 item["type"] in {"agentMessage", "reasoning"},
                 "Unexpected reviewer action",
@@ -97,6 +173,7 @@ def review_wave(
                 row["text"] = item["text"]
         else:
             require(params["turn"]["status"] == "completed", "Incomplete blind review")
+            require(row["calls"].keys() == row["completed"], "Missing tool completion")
             record(
                 row["key"],
                 tid,
