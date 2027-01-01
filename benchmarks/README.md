@@ -25,6 +25,76 @@ and 2 means an invalid input or execution error. Progress and plan commands
 never certify a result. Add `--json` **before** the command for machine-readable
 counts, changed cases and missing pins. Keep those outputs private.
 
+## Fast feedback for engineering decisions
+
+Run the cheapest check that exercises the change. Keep fresh questions, keys,
+answers and transcripts outside searchable checkouts. Keep an independent copy of
+the SHA-256 of each completed trial's `decision-seal.json`.
+
+| What changed | What to run | What it can tell us |
+|---|---|---|
+| Scoring or cost accounting | Recheck all archived events and reviews | Whether the same submissions now score differently and where the time went |
+| Display or citation addresses | Decode all managed transcripts from sealed responses | Every line retained, address binding, visible bytes and display changes |
+| Candidate discovery, index or traversal | Run local MCP smoke and replay at both budgets | Which evidence appeared or disappeared at the same Git revision |
+| Answer prompt, tools or interpretation | Exercise the 12 exposed tasks, then the full development set as needed | Whether the change warrants independent testing |
+| Release candidate | Freeze two new panels separately, each with 60 questions, 180 isolated answers and 60 blind reviews | Generalization, quality and cost under the preregistered conditions |
+
+### Offline commands
+
+```sh
+experimental/run -m benchmarks.audit.trial_costs "$profile" "$trial/plan.json" "$trial/events.json" "$trial/unblinded.json"
+experimental/run -m benchmarks.audit.schedule_replay "$profile" "$trial" --seal "$sha256"
+experimental/run -m benchmarks.audit.view_replay "$trial" --seal "$sha256"
+experimental/run -m benchmarks.audit.dev_panel "$profile" "$trial" --seal "$sha256"
+```
+
+The first command returns the original numeric gate status. It partitions elapsed
+answer time into the wait for the first request, local requests, the gaps between
+requests, the wait after the last request and attempts with no requests. Model
+work, transport and scheduling share the gaps. The schedule simulator replays
+the same clocks and recorded grade durations, including invalid attempts, using
+one local tool queue and one to four remote workers. It assumes fixed service time.
+Only a live run can measure contention, rate limits and grading overhead.
+
+The display replay accepts both legacy responses and labeled views. In Python,
+`replay(trial, seal, compare_display=True, same_invocation=True)` also checks
+the exact displayed strings per slot. Set the second flag only after separately
+verifying the prompt, tools, policy and invocation contract. Treat any error,
+missing response, unhandled operation or changed page as unresolved. Exact equality
+says nothing about a new search, a new agent decision or the truth of a claim.
+
+The development selector chooses four questions per repo by prior managed
+outcomes. It covers misses with unopened lines, misses with every line opened,
+and successes with and without a Git attempt. It then balances successes and
+multi-hop cases, breaking ties by question hash. Missing categories stay visible.
+The selector ignores speed. Use `--out "$new_private_file"` only for a new file
+under active storage outside the trial. It contains just question, repo and SHA.
+Never substitute this exposed sample for a held-out panel.
+
+### Parallel timing
+
+[run_phase](audit/parallel.py) takes opaque job IDs and a per-worker context
+manager. Keep one fresh model thread per job, separate working directories and
+logs per worker, and a single queue for local tool access. A worker owns its
+deadlines, budget, session, failure receipt and transcript. Cache immutable Git
+blobs by repository, full SHA and path. Keep model-visible results, status,
+byte accounting and continuation handles private to each attempt. Never reuse
+answers, grades or model history on fresh questions.
+
+1. Freeze the shuffled assignment, build, model, limits, prompts and source pins.
+   Send only the question and authorized tools to an answer worker.
+2. Wait for all answers. Verify the Git lines and citations, preserve failures,
+   seal the transcripts and remove tool access. Generate randomized blind triples.
+3. Start a separate worker pool for reviews. Provide one question, its evidence
+   key and three anonymous submissions per reviewer. Recheck every grade against
+   its sealed packet. Charge every retry.
+4. Pass the original events and outer job clocks to
+   [validate_throughput](audit/throughput.py). Measure wall time from preparation
+   through final validation separately. The validator preserves every per-answer
+   duration and request offset for scoring. It rejects within-worker overlap,
+   missing jobs and premature reviews. A concurrent diagnostic cannot satisfy a
+   frozen serial protocol. Keep the original receipts and serial validator intact.
+
 ## What to do with a failure
 
 1. Check the per-question lost lines before looking at aggregate gains. A

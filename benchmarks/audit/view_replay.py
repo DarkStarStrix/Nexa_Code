@@ -1,8 +1,10 @@
 """Replay only sealed managed replies, offline. No new grades or accuracy estimates.
 
 experimental/run -m benchmarks.audit.view_replay TRIAL --seal SHA256
-Bytes cover reply text including metadata and errors. The 16 KiB comparison is
-observational. The larger local rendering limit avoids dropping recorded lines.
+Display bytes include metadata, errors and claim reviews. Wire bytes count
+recorded source replies before formatting, even if display failed. Legacy
+errors have no recorded source response. The 16 KiB comparison is observational.
+Use replay(..., view_factory=...) to measure another display on the same reads.
 """
 
 import argparse
@@ -13,12 +15,14 @@ from pathlib import Path
 import re
 from time import perf_counter_ns
 
-from benchmarks.inputs import digest
+from benchmarks.audit.completed import CompletedTrial
+from benchmarks.inputs import dump
 from benchmarks.metrics import quantile, require
 from benchmarks.qualification import ARMS, RELEASE_BUDGET, _unique
-from benchmarks.store import restore
 from experimental.decision_view import DecisionView
-from experimental.local_storage import check_path, local_only
+from experimental.source_refs import SourceRefs
+
+SOURCE_CALLS = {"start_source", "investigate", "inspect", "git_search", "git_read"}
 
 
 def _decode(rendered, files, displayed):
@@ -38,22 +42,146 @@ def _decode(rendered, files, displayed):
         elif mode == ">":
             tail = text.lstrip("\t")
             text = "    " * (len(text) - len(tail)) + tail
+        require(label in files, "Unknown displayed file label")
         key = files[label], int(number)
         require(key not in displayed, "Repeated displayed line")
         displayed[key] = text
 
 
-def _citations(raw, view, lines):
+class _RecordedDisplay:
+    """Verify the original labeled protocol without invoking the candidate."""
+
+    def __init__(self, pin):
+        self.pin = pin
+        self.session = None
+        self.started = False
+        self.at = 0
+        self.files, self.lines, self.leads = {}, {}, {}
+        self.refs = SourceRefs()
+
+    def _inspection(self, call, page, meta):
+        labels = call["args"]["labels"]
+        require(isinstance(labels, list) and 1 <= len(labels) <= 16, "Invalid labels")
+        paths, refs = [], []
+        for choice in labels:
+            label, a, b = (choice, None, None) if isinstance(choice, str) else choice
+            require(label in self.leads, "Unknown recorded inspection lead")
+            path, first, last, ref = self.leads[label]
+            if a is None and b is None:
+                a, b = first, last
+            require(
+                type(a) is type(b) is int and first <= a <= b <= last,
+                "Inspection outside recorded lead",
+            )
+            paths.append(path)
+            refs.append(dict(ref=ref, start=a, end=b))
+        expected = dict(session=self.session, compact=True, refs=refs)
+        require(
+            self.session
+            and page.get("operation") == "inspect"
+            and page.get("session") == self.session
+            and dump(call["trace"].get("inspection")) == dump(expected),
+            "Different recorded inspection request",
+        )
+        stop = page.get("next_offset", len(labels))
+        require(
+            type(stop) is int and 0 <= stop <= len(labels), "Stale inspection offset"
+        )
+        seen = set()
+        for item, row in zip(page["items"], call["rows"], strict=True):
+            i, a, b, *_ = item
+            require(0 <= i < stop and i not in seen, "Stale inspection index")
+            seen.add(i)
+            require(
+                row[0] == paths[i] and (a, b) == (refs[i]["start"], refs[i]["end"]),
+                "Different inspection binding",
+            )
+        missing = sorted(set(range(stop)) - seen)
+        require(
+            page.get("omitted_indices", []) == missing
+            and meta.pop("omitted", []) == [refs[i]["ref"] for i in missing],
+            "Different recorded omissions",
+        )
+        if len(seen) < len(labels):
+            meta["unread"] = [label for i, label in enumerate(labels) if i not in seen]
+
+    def check(self, call, page, lines):
+        rows = call["rows"]
+        if call["name"] in ("start_source", "investigate", "inspect"):
+            require(page.get("session"), "Missing recorded session")
+        if "session" in page:
+            require(
+                isinstance(page["session"], str)
+                and page["session"]
+                and self.session in (None, page["session"]),
+                "Stale recorded session",
+            )
+            self.session = page["session"]
+        if call["name"] == "investigate" and "at" in call["args"]:
+            at = call["args"]["at"]
+            require(type(at) is int and 0 <= at < self.at, "Stale MCP index")
+        hidden = {"session", "items", "deferred", "suggestions", "columns", "resume"}
+        meta = {k: v for k, v in page.items() if k not in hidden and k not in self.pin}
+        if call["name"] == "inspect":
+            self._inspection(call, page, meta)
+        if not self.started:
+            meta.update(self.pin)
+            self.started = True
+        if rows and len(lines) == len(self.lines):
+            meta["already_opened"] = True
+        for row in self.refs.mark(rows):
+            self.refs.accept(row)
+        if "session" in page and rows:
+            labels = [f"{self.refs.files[p]}{a}-{b}" for p, a, b, _ in rows]
+            meta["at"] = [self.at, labels]
+            self.at += len(rows)
+        leads = list(page.get("deferred", []))
+        for suggestion in page.get("suggestions", []):
+            r = suggestion["request"]
+            leads.append(
+                [
+                    suggestion["path"],
+                    r["start"],
+                    r["end"],
+                    suggestion["match"],
+                    r["ref"],
+                ]
+            )
+        for path, a, b, name, ref in leads:
+            tag = f"@{len(self.leads) + 1}"
+            self.leads[tag] = path, a, b, ref
+            meta.setdefault("inspect", []).append([tag, path, a, b, name])
+        text = call["result"]
+        actual = json.loads(text.partition("\n")[0], object_pairs_hook=_unique)
+        require(dump(meta) == dump(actual), "Different recorded metadata")
+        _decode(text, self.files, self.lines)
+        require(
+            self.lines == lines
+            and self.files == {v: k for k, v in self.refs.files.items()},
+            "Different recorded source",
+        )
+
+
+def _citations(raw, view, lines, original):
     if not raw.strip():
         return dict(empty_answers=1)
+    raw = raw.strip()
+    if raw.startswith("```"):
+        raw = raw.removeprefix("```").removeprefix("json").removesuffix("```")
     try:
         obj = json.loads(raw, object_pairs_hook=_unique)
     except ValueError:
         return dict(invalid_answers=1)
     if not isinstance(obj, dict) or not isinstance(obj.get("citations"), list):
         return dict(invalid_answers=1)
+    if original and (
+        not isinstance(obj.get("answer"), str)
+        or type(obj.get("abstain", False)) is not bool
+    ):
+        return dict(invalid_answers=1)
     hits = 0
-    for row in obj["citations"]:
+    for ref in obj["citations"]:
+        row = original.refs.resolve(ref) if original else ref
         if not isinstance(row, list) or len(row) != 3:
             continue
         path, a, b = row
@@ -64,6 +192,10 @@ def _citations(raw, view, lines):
             and all((path, n) in lines for n in range(a, b + 1))
         ):
             continue
+        if original:
+            if b - a >= 200 or not any(lines[path, n].strip() for n in range(a, b + 1)):
+                continue
+            require(view.citations([ref]) == [row], "Different citation binding")
         label = view.refs.files.get(path)
         require(
             label and view.refs.resolve(f"{label}{a}-{b}") == row,
@@ -74,7 +206,56 @@ def _citations(raw, view, lines):
     return dict(citations=count, citation_hits=hits, invalid_citations=count - hits)
 
 
-def _task(record, key, times):
+def _page(call, pin, wire):
+    require(isinstance(wire, str), "Missing source wire")
+    page = json.loads(wire, object_pairs_hook=_unique)
+    require(all(page.get(k, v) == v for k, v in pin.items()), "Wrong page pin")
+    if "trace" in call and call["name"] in ("start_source", "inspect"):
+        require(pin.keys() <= page.keys(), "Missing recorded page pin")
+    rows = call["rows"]
+    if call["name"] == "inspect":
+        # Legacy inspection requests trust the sealed index-to-path mapping.
+        # Labeled attempts verify it against the displayed leads separately.
+        require(len(page["items"]) == len(rows), "Different inspection count")
+        for (index, a, b, text, enc), row in zip(page["items"], rows, strict=True):
+            require(
+                type(index) is int
+                and index >= 0
+                and ("trace" in call or "ref" not in call.get("args", {}) or index == 0)
+                and type(a) is type(b) is int
+                and enc == "utf-8"
+                and [a, b, text] == row[1:],
+                "Different inspection range, text or encoding",
+            )
+        if "trace" in call:
+            return page
+        page["items"] = rows
+    else:
+        require(page["items"] == rows, "Different rows")
+    return {**pin, **page}
+
+
+def _render(view, call, page):
+    if call["name"] != "inspect" or "trace" not in call:
+        return view.deliver(page)
+
+    requested = False
+
+    def recorded(op, **kwargs):
+        nonlocal requested
+        require(
+            not requested and op == "inspect" and kwargs == call["trace"]["inspection"],
+            "Different candidate inspection request",
+        )
+        requested = True
+        return page
+
+    rendered = view.inspect(recorded, call["args"]["labels"])
+    require(requested, "Missing candidate inspection request")
+    return rendered
+
+
+def _task(record, key, times, view_factory=DecisionView, matches=None):
     event, calls, raw = record["event"], record["events"], record["raw_answer"]
     require(
         (event["id"], event["arm"]) == (key, "managed")
@@ -84,8 +265,13 @@ def _task(record, key, times):
         "Attempt does not match schedule, limits or transcript",
     )
     pin = dict(repo=event["repo"], sha=event["sha"], scope="")
-    view = DecisionView(**pin, max_bytes=65536)
+    labeled = any("trace" in c for c in calls)
+    require(not labeled or all("trace" in c for c in calls), "Mixed transcript formats")
+    original = _RecordedDisplay(pin) if labeled else None
+    view = view_factory(**pin, max_bytes=65536)
     lines, files, displayed = {}, {}, {}
+    inspection_sizes = []
+    wire_bytes = wire_calls = reviewed = 0
     old = new = failed = failed_bytes = delivered = 0
     for call in calls:
         request = call["request"]
@@ -97,48 +283,65 @@ def _task(record, key, times):
             "Wrong recorded charge",
         )
         old += size
+        trace = call.get("trace", {})
+        wire = trace.get("wire")
+        if not labeled and request["ok"]:
+            wire = call["result"]
+        review = call.get("name") == "review_claim"
+        if wire is not None and not review:
+            require(isinstance(wire, str), "Invalid recorded wire")
+            cost = len(wire.encode())
+            wire_bytes += cost
+            wire_calls += 1
+            if labeled and call["name"] == "inspect":
+                inspection_sizes.append(cost)
         if not request["ok"]:
             require(not call["rows"], "Failed reply contains source")
             failed += 1
             failed_bytes += size
             new += size
             continue
-        page = json.loads(call["result"], object_pairs_hook=_unique)
-        require(all(page.get(k, v) == v for k, v in pin.items()), "Wrong page pin")
-        rows = call["rows"]
-        if call["name"] == "inspect":
-            # Only the index-to-path mapping is trusted from the sealed rows.
-            items = page["items"]
-            require(len(items) == len(rows), "Different inspection count")
-            for (index, a, b, text, enc), row in zip(items, rows, strict=True):
-                require(
-                    type(index) is int
-                    and index >= 0
-                    and type(a) is type(b) is int
-                    and enc == "utf-8"
-                    and [a, b, text] == row[1:],
-                    "Different inspection range, text or encoding",
-                )
-        else:
-            require(page["items"] == rows, "Different rows")
-        page.update(**pin, items=rows)
-        for path, a, b, text in rows:
+        if review:
+            require(not call["rows"] and not trace, "Claim review contains source")
+            reviewed += 1
+            new += size
+            continue
+        if labeled and (call.get("name") not in SOURCE_CALLS or not wire):
+            if matches is not None:
+                # No way to reconstruct this page or the state for later reads.
+                return None
+            raise ValueError("Unsupported call or missing source wire")
+        page = _page(call, pin, wire)
+        for path, a, b, text in call["rows"]:
             require(text.count("\n") == b - a, "Invalid recorded range")
             delivered += b - a + 1
             for n, line in enumerate(text.split("\n"), a):
                 require(lines.setdefault((path, n), line) == line, "Conflicting lines")
+        if original:
+            original.check(call, page, lines)
         start = perf_counter_ns()
-        rendered = view.deliver(page)
+        rendered = _render(view, call, page)
         times.append((perf_counter_ns() - start) / 1e6)
+        if labeled and matches is not None:
+            matches.append(rendered == call["result"])
         new += len(rendered.encode())
         _decode(rendered, files, displayed)
         require(displayed == lines == view.lines, "Source coverage changed")
         require(
             files == {t: p for p, t in view.refs.files.items()}, "Wrong file labels"
         )
+    if labeled:
+        require(
+            inspection_sizes == record.get("raw_group_inspect_bytes", inspection_sizes),
+            "Wrong inspection wire sizes",
+        )
     return dict(
         tasks=1,
+        labeled_tasks=int(labeled),
         calls=len(calls),
+        wire_calls=wire_calls,
+        wire_bytes=wire_bytes,
+        review_calls=reviewed,
         failed_calls=failed,
         failed_bytes=failed_bytes,
         original_bytes=old,
@@ -149,27 +352,53 @@ def _task(record, key, times):
         delivered_lines=delivered,
         unique_lines=len(lines),
         retained_lines=len(view.lines),
-        **_citations(raw, view, lines),
+        **_citations(raw, view, lines, original),
     )
 
 
-def replay(trial, seal):
-    local_only()
-    root = check_path(trial)
+def _comparison(calls, matches, same_invocation):
+    reasons = set()
+    if not calls:
+        reasons.add("no_calls")
+    if same_invocation is not True:
+        reasons.add("invocation_unconfirmed")
+    for i, call in enumerate(calls):
+        if not call["request"]["ok"]:
+            reasons.add("error")
+        if not call["trace"].get("wire"):
+            reasons.add("missing_wire")
+        if call.get("name") not in SOURCE_CALLS:
+            reasons.add("unhandled_call")
+        if (call.get("name") == "start_source") != (i == 0) or not isinstance(
+            call.get("args"), dict
+        ):
+            reasons.add("different_invocation")
+    if not all(matches):
+        reasons.add("changed_display")
+    return dict(
+        equal_pages=matches.count(True),
+        changed_pages=matches.count(False),
+        identical_display=not reasons and len(matches) == len(calls),
+        reasons=sorted(reasons),
+    )
 
-    def checked(name, expected):
-        path = root / name
-        require(check_path(path) == path, f"Redirected input: {name}")
-        require(digest(path) == expected, f"Digest mismatch: {name}")
-        return path
 
-    def document(name, expected):
-        return json.loads(
-            checked(name, expected).read_bytes(), object_pairs_hook=_unique
-        )
+def replay(
+    trial,
+    seal,
+    *,
+    view_factory=DecisionView,
+    compare_display=False,
+    same_invocation=False,
+):
+    """Optionally compare full displayed strings by zero-padded scheduled slot.
 
-    files = document("decision-seal.json", seal)["sha256"]
-    schedule = document("schedule.json", files["schedule.json"])
+    Set same_invocation only when the caller has independently checked the tool
+    and prompt contract. Equality concerns recorded pages only, never reuse of
+    decisions, grades, model behavior or timing.
+    """
+    archive = CompletedTrial(trial, seal)
+    schedule = archive.read("schedule.json")
     slots = {}
     for i, (key, arm) in enumerate(schedule):
         require(arm in ARMS, "Unknown arm")
@@ -184,17 +413,31 @@ def replay(trial, seal):
         citations=0,
         citation_hits=0,
     )
-    times = []
+    times, comparisons = [], {}
+    incomplete = False
     for key, name in slots.items():
-        totals.update(_task(restore(checked(name, files[name])), key, times))
-    # Never follow arbitrary manifest entries into keys, grades or sibling trials.
-    for name in ("schedule.json", *slots.values()):
-        checked(name, files[name])
-    checked("decision-seal.json", seal)
-    return dict(
+        record = archive.read(name)
+        matches = [] if compare_display else None
+        stats = _task(record, key, times, view_factory, matches)
+        if stats is None:
+            incomplete = True
+        else:
+            totals.update(stats)
+        calls = record["events"]
+        if compare_display and (not calls or "trace" in calls[0]):
+            comparisons[Path(name).stem] = _comparison(calls, matches, same_invocation)
+    archive.recheck()
+    report = dict(
         measurement="Offline reply replay only. No new grades or accuracy estimates.",
         seal=seal,
         model_calls=0,
+    )
+    if comparisons:
+        report["display_comparison"] = comparisons
+    if incomplete:
+        return dict(report, incomplete=True)
+    return dict(
+        report,
         rendered_calls=len(times),
         render_p95_ms=quantile(times) if times else None,
         **totals,
