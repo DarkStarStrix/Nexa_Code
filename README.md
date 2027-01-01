@@ -14,7 +14,7 @@ Nexa_Code helps a coding agent find the implementation behind a behavior, follow
 
 **Stable 0.6.1** brings the checked-decision workflow from dev19 to the interactive MCP server. The agent can now check an answer against the lines it actually opened, report gaps and correct a missing outcome without rewriting supported findings.
 
-The [managed investigation study](docs/decision-evidence.md) describes the opt-in development client, how it compares with Git and stable, and the evidence still needed before rollout.
+**Managed 0.6.2.dev4** adds `investigate` and `review_change` for local use. The [focused workflow](docs/focused-workflow.md) explains how to start with a single likely owner, open missing evidence together and verify a decision. See [setup and rollback](docs/managed-rebuild.md) and [measured results](docs/decision-evidence.md) for the distinction between the installed server and the evaluated agent workflow. The seven-tool launcher remains available.
 
 ## What that looks like
 

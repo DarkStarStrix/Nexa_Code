@@ -1,6 +1,6 @@
 # What does a supported decision cost?
 
-**Keep 0.6.1 active.** The [latest fresh comparison](#panel-h-and-the-citation-limit) supported 58/60 decisions. A shorter reading strategy reached 59/60 on repeat questions. The [line display](../experimental/decision_view.py) and its instructions are opt-in Python client features for the [managed server](managed-rebuild.md). A raw MCP request does not automatically use them.
+**Use the [focused workflow](focused-workflow.md) for day-to-day investigations.** Keep the seven-tool 0.6.1 installation for rollback. Local use and formal qualification are separate decisions. The comparison measures agent workflows with targeted Git access. The Python client uses a [compact line display](../experimental/decision_view.py). A direct MCP request returns structured source and handles instead.
 
 ## How to use it
 
@@ -321,7 +321,41 @@ On the same 60 questions, 60 new attempts with blind reviews supported **59/60 a
 
 The repeat used 233 calls, a median of three, and 455,285 displayed bytes, down 14.2% in total. It averaged 7,717 bytes and 11.93 seconds per supported decision. Warm p95 reached 97.01 ms and first-read p95 reached 115.03 ms. No agent used a subrange of an offered lead. The change combined several instructions with a client fix. The pilot cannot isolate the cause or establish performance on unseen work.
 
-### What would qualify the next build?
+### Panel I · Fresh test of focused reading
+
+**52/60 supported, 33/36 multi-hop, 399/414 direct citations.** This cleared the context target and missed overall support by two. Stable retained a 0.56 percentage point lead on citation precision. The 59/60 focused repeat on panel H remains a development result.
+
+Three authors wrote 20 questions each. Reviewers checked the scope, required facts and overlap before freezing. Each repository contributed twelve multi-hop questions and two false premises. All 60 cases required some new reference lines. In 46 cases every reference line was new. Of 1,466 reference positions, 1,218 were new. One repository contributed most of the overlap. Treat this as evidence about new decisions in familiar projects.
+
+The comparison froze the focused client and retrieval code at `c798d8e`. The harness at `fd40279` checks separate historical and fresh revision pins. Each question ran once per method on identical source with eight calls, 16 KiB of displayed tool responses and 120 seconds per attempt. Prepared indexes, code only, no memory service. The runner overlapped two triples at a time and handled local reads serially. From launch to final verification, answers took 620 seconds and grading took 104 seconds. These times exclude question writing, screening, preparation, replay and additional safety review.
+
+| Measure | Git | Stable 0.6.1 + Git | Focused + Git |
+|---|---:|---:|---:|
+| Supported decisions | 30/60 | 46/60 | **52/60** |
+| Supported multi-hop | 13/36 | 24/36 | **33/36** |
+| Citation precision | 213/226 (94.25%) | 253/261 (96.93%) | 399/414 (96.38%) |
+| Confidently wrong | 2 | 0 | 0 |
+| All required lines opened | 49/60 | 47/60 | 54/60 |
+| Calls across all attempts | 353 | 253 | 255 |
+| Warm request p95 | 48.77 ms | 72.25 ms | 85.18 ms |
+| Seconds per supported decision | 30.38 | 16.53 | 15.49 |
+| Displayed bytes per supported decision | 16,429 | 14,834 | 9,552 |
+
+**Where the savings came from.** Charging every attempt, focused used 49.0% less time and 41.9% fewer displayed bytes per supported decision than Git. Total displayed bytes increased from 492,862 to 496,693. On the 27 questions both supported, the savings were 19.9% in time and 9.0% in bytes. The underlying focused responses before compact display used 588,716 bytes, or 11,321 per supported decision. These are byte counts, not billed tokens. On the 42 decisions also supported by stable, focused used 30.4% fewer displayed bytes and took 3.2% longer.
+
+**Scope of the result.** Focused supported 20/20 in Compute, 17/20 in Inference and 15/20 in Code. It supported 25/28 cross-file questions. It used Git on 27 tasks. Its median was four calls, with a 111.57 ms first-read p95. Four answers abstained and four lacked necessary evidence. Six of these eight had opened all reference lines. Against stable it gained ten decisions and lost four. Against Git it gained 25 and lost three. No accepted false premise was found. One abstaining draft wrongly predicted a runtime error after reading an inactive package. The blind score counts that as an abstention. Check the launcher and package identity even when the signature looks conclusive.
+
+### Local deployment checks
+
+The separately installed `0.6.2.dev4` build at `639689b` adds registry routing, focused instructions and a hint for incomplete dotted names. It preserves the retrieval ranking. The fresh comparison above evaluates the frozen client workflow, not a second independent certification of this installation.
+
+- All 415 offline runtime tests and 136 benchmark tests passed. The historical replay retained 27,310 prior lines at 8 KiB and 31,692 at 16 KiB across 300 sessions per budget. It checks preservation when replaying earlier selections, not which choices an agent will make.
+- All nine tools ran over one stdio connection spanning three repositories. A separate fresh Codex app-server client using the activated MCP entry exposed nine tools and returned exact source verified against Git. The seven-tool fallback initialized separately.
+- In a local spot check, an unscoped training question opened an unrelated utility first. Adding the verified adapter scope and asking about the selector returned the exact 16 lines in 1,305 bytes. Reopening deferred methods does not guarantee the class declaration was included. Check ownership explicitly.
+- A selected caller query took 467 ms and a committed comparison took 568 ms in individual checks. These are examples of slow operations, not percentiles. Check the reported gaps before relying on static links.
+- The local installation is an engineering aid. Two full independent passes on the same build remain outstanding. The [agent workflow](focused-workflow.md) explains how to handle uncertainty and decide when to stop.
+
+### Finding genuinely new problems
 
 One repository has little independent production behavior left on this snapshot. An audit of 149 functions found only 14 with no prior reference line in their body or declaration. Three of those had a branch, loop or exception handler. This is a warning about coverage, not a limit on possible questions. Rephrasing old cases would measure familiarity. Reserve future comparisons for substantial new committed behavior in the three repositories. Check new cases for overlap in both references and decisions before freezing them. Use the exposed cases only for development.
 
@@ -329,9 +363,9 @@ One repository has little independent production behavior left on this snapshot.
 
 The serial comparison took 1,789 seconds. The next took 525 seconds including grading and validation, with two triples in flight per wave and one local reader. The dispatch order was balanced across methods. This overlaps model waits. The timing includes queueing, and different questions prevent a controlled estimate of scheduling speedup. Preparation, question authoring, independent source checks and historical replay are separate. All comparisons use prepared indexes and allow targeted Git fallback. They measure new questions on known snapshots. They do not establish runtime behavior, cold setup cost or results on an unfamiliar repository.
 
-## When can the default change?
+## Formal qualification
 
-Use two fresh 60-task panels with matched revisions, budgets and blind reviews. Freeze the build, prompts, cases and protocol before each comparison. Require the same build to pass both. Record every loss and keep the fallback installed. Activation is a separate decision.
+For a repeatability claim, use two fresh 60-task panels with matched revisions, budgets and blind reviews. Freeze the build, prompts, cases and protocol before each comparison. Require the same build to pass both. Record every loss and keep the fallback installed. Local adoption does not change the historical thresholds.
 
 - Require at least 54 supported decisions and 31 of 36 multi-hop decisions, 85% direct citations overall and 80% per repository. Match or beat both comparison workflows on support and citation precision. Accept zero confidently wrong answers, false premises or historical evidence losses.
 - Require at least 15% less elapsed time and 25% fewer returned bytes per supported decision than Git, with a median of at most four calls to sufficient evidence. Report model tokens separately. Byte savings alone do not establish token savings.

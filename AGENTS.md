@@ -10,7 +10,15 @@ For a consequential decision, try to disprove the proposed answer once. For exam
 
 For evaluations, keep the original task fixed. Compare broad, workflow-specific and condition-plus-effect wording at the same SHA and budget. Keep answers, target lines and grading keys out of discovery. Record wrong confident conclusions separately from explicit gaps. Count time and calls through the verified decision, including Git fallback.
 
-## Choose the shortest useful route
+## Prefer focused investigation when available
+
+If the server offers `investigate`, follow the [focused workflow](docs/focused-workflow.md). Start with the absolute registered `workspace`, your question and `context=[]`. On natural-language discovery use `initial_files=1` for a clear owner and `declarations="python"` for Python. Omit the file limit when several implementations compete. Read known locations directly. Check the returned repo, SHA and scope.
+
+Before another call, name one missing fact. Select deferred refs together with compact `inspect`, use a single `investigate` continuation for known ranges or ask for a specific relationship. Keep the same session. Only follow `resume` if issued. Preserve necessary setup, bindings, effects and exceptions even if that takes more than the suggested 6 KiB.
+
+For a consequential decision, check the adverse path and use `check_decision` on uncertain citations. Keep approved intent from `recall`, observations from `evidence` and implementation claims distinct. Use `review_change` for committed comparisons. Stop when you can support the requested decision or name the remaining gap. Run relevant tests separately.
+
+## Browse candidates or use the stable fallback
 
 - For a known Python definition, call `nexa_code.read_evidence` with the qualified name in `symbols`. Use this reader for explicit test-relationship requests. Run tests separately.
 - For an unfamiliar feature or behavior, start with `nexa_code_interactive.discover`. Name the caller, condition and observable outcome. Ask one engineering question at a time.

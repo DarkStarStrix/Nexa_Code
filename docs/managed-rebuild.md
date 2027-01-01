@@ -1,13 +1,14 @@
-# Managed investigations · 0.6.2.dev3
+# Managed investigations · 0.6.2.dev4
 
-This candidate adds `investigate` and `review_change` to the seven interactive tools.
-The default launcher remains [0.6.1](0.6.1.md). Use a separate profile for trials.
+This local build adds `investigate` and `review_change` to the seven interactive tools.
+Use the [focused workflow](focused-workflow.md) when both tools are visible. Keep the
+[0.6.1 launcher](0.6.1.md) and its data separate for rollback.
 No hook, app configuration or existing installation changes when you check out this branch.
 
 [Decision evidence and measured trade-offs](decision-evidence.md) covers the optional
 line labels, the latest three-way study and the criteria for changing the default.
 
-## Try the candidate
+## Start the managed server
 
 Use the [development launcher](../experimental/README.md) after bootstrapping the pinned runtime. Set
 `NEXA_CODE_CONFIG` to a local registry. Use an absolute, private, unsynced directory for the profile.
@@ -23,6 +24,16 @@ Use the second command as the stdio launcher. Health reports the resolved commit
 source, navigation, approved context, storage sizes and last preparation result without
 initializing a new profile. Source size includes the shared database and its WAL across all
 commits and repositories. Navigation and context sizes apply to the selected revision.
+
+To serve two independent local policies from one process, append
+`--additional-registry /absolute/path/to/other.toml` to `serve`. Each registry keeps its own exclusions.
+Use distinct repository names and Git stores with valid commits. Pass the actual worktree on the first request.
+The server routes subsequent calls by session or resume handle. Restart after changing either
+registry. Run `health` and `refresh` with `NEXA_CODE_CONFIG` set to the registry that owns the checkout.
+
+If the client filters tools, include `investigate` and `review_change` alongside the original
+seven. Check the initialized server version and the client's visible tool list. An older
+session may need a client restart. Roll back both the command and the allowed tool list together.
 
 The candidate ignores inherited index and ranking paths. Git is authoritative for every source
 range. A workspace must belong to the registered repository. An explicit full SHA overrides
