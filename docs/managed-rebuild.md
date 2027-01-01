@@ -48,6 +48,9 @@ with a checkpoint loader, an agent could send the following arguments to `invest
    It gives no assurance that either outcome is true.
 2. If the file is known, use `path` and `start`/`end` (at most 200 lines), or `path` and
    `literal` for one fixed-string occurrence. Use `symbols` for exact Python definitions.
+   For a top-level function, try its bare name or the full dotted path from the repository
+   root, including a leading `src` directory when present. An abbreviated module prefix
+   can produce `symbol_absent`. Check the path before applying a result to a particular caller.
    Ambiguous and truncated matches are choices. Select the file and definition line deliberately.
 3. Ask about one missing link with the returned `session`, a new `question`, `at` and
    `relation` set to `callers`, `callees` or `test`. The row index `at` is zero-based across

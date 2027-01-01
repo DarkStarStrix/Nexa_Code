@@ -1,6 +1,6 @@
 # What does a supported decision cost?
 
-**Keep 0.6.1 active.** The [line display](../experimental/decision_view.py) is an opt-in Python client for the [managed server](managed-rebuild.md). The initial client at `15eb95b` supported 50 of 60 decisions. [Later comparisons](#fresh-comparisons) show why a higher count alone cannot qualify a replacement.
+**Keep 0.6.1 active.** The [latest fresh comparison](#panel-h-and-the-citation-limit) supported 58/60 decisions. A shorter reading strategy reached 59/60 on repeat questions. The [line display](../experimental/decision_view.py) and its instructions are opt-in Python client features for the [managed server](managed-rebuild.md). A raw MCP request does not automatically use them.
 
 ## How to use it
 
@@ -224,6 +224,7 @@ Each row uses a separate panel of 60 decisions across the same three pinned Pyth
 | `1781003` D | 38 / 50 / 55 | 17 / 29 / 32 | 95.88% / 95.58% / 96.13% | 42.9% / 34.6% |
 | `d7a480a` E | 33 / 39 / 54 | 14 / 18 / 33 | 89.90% / 93.90% / 94.99% | 47.1% / 36.5% |
 | `1bbd6d9` G | 37 / 44 / 58 | 16 / 21 / 34 | 94.44% / 95.31% / 93.96% | 52.5% / 37.2% |
+| `541e240` H | 46 / 52 / 58 | 24 / 29 / 34 | 95.81% / 95.55% / 94.12% | 28.3% / 10.0% |
 
 The savings charge every attempt, including failures. They include the benefit of answering more questions. For example, on the 40 decisions Git and `02eaa23` both supported, the candidate saved 24.3% of elapsed time and 18.3% of displayed bytes. It supplied 156 direct citations out of 166 on those decisions, compared with 129 out of 133 for Git. On the 19 additional supported decisions it supplied 125 out of 126. The [offline scorer](../benchmarks/qualification.py) reports these subsets separately.
 
@@ -291,6 +292,38 @@ The development client also accepts a proof list for each public fact. Supply `v
 Every original label must resolve to nonblank opened source. Overlapping intervals share a citation, with original subranges in the audit. Separate ranges stay separate. Gaps set `abstain` even when some facts are supported. An invalid proof raises an error. Report the failure. The client verifies coordinates. The reader must still verify the claim.
 
 The first development trial of this format on panel G supported 59/60 including 35/36 multi-hop, with 378/399 direct citations. Both prior misses recovered. One previously supported decision failed because a range crossed an unread docstring and blank line. The repeated answers used 508,669 displayed bytes versus 480,753 originally. The answer on the registry case identified a conditional adapter path but did not check the registry. The same limited grading key still accepted it. This trial explains the added emphasis on entry points in the subsequent instructions. It cannot establish generalization.
+
+### Panel H and the citation limit
+
+Independent authors and reviewers checked the question scope against earlier decisions, including gates that can prevent a caller from reaching an implementation. Of 1,396 reference lines, 1,301 were new. All workflows used prepared indexes where applicable, a 16 KiB limit, up to eight calls and the same commits. The 180 isolated attempts took 484 seconds. Sixty blind reviews and validation took 100 more. This excludes question writing, screening, index preparation, historical replay and the separate source audit.
+
+| Measure | Git | Stable + Git | Managed + Git |
+|---|---:|---:|---:|
+| Supported | 46/60 | 52/60 | 58/60 |
+| Multi-hop | 24/36 | 29/36 | 34/36 |
+| Direct citations | 206/215 | 236/247 | 352/374 |
+| Median calls | 6 | 3 | 4 |
+| Warm request p95 | 60.70 ms | 81.74 ms | 78.60 ms |
+| Seconds per supported decision | 15.92 | 10.32 | 11.42 |
+| Displayed bytes per supported decision | 10,160 | 12,593 | 9,144 |
+
+The candidate used Git on 27 questions and opened all required lines on 59. Readers checked all 374 cited excerpts against Git. They found no confidently wrong answer or accepted false premise in the six challenges. All 600 historical sessions retained every prior line at 8 and 16 KiB. Eleven additional controls passed.
+
+**Why two answers failed.** Both had every required line open. Separate facts each used at most 13 citations, but their combined lists contained 17 and 22. The client applied a 16-citation request limit to the entire answer. At `7dbc747`, each fact keeps its own limit. Every original label must resolve, and a merged excerpt still cannot exceed 200 lines. The standalone MCP check still accepts at most 16 ranges per request. On replay, 58 submissions were unchanged. The two newly accepted drafts passed separate blind review with 38/39 direct citations. Keep the original 58/60 score.
+
+**Where time went.** Serving the requests took 5.74 of 662.36 summed seconds. The first lookup took 99.08 ms at p95. Time per supported decision fell 28.27% versus Git and rose 10.70% versus stable. On the 45 tasks supported by both Git and managed, managed saved 13.87% of time and used 14.59% more bytes. Across all attempts, matching the 25% byte reduction target required cutting about 88,400 bytes. Reply metadata accounted for only 45,612. Changes to source selection therefore matter more than trimming headers alone.
+
+### Optional focused reading
+
+At `c798d8e`, a client can choose `view.focused_instructions` and expose `view.inspection_schema()` for its own label selection field. This schema describes inputs to `view.inspect`. The MCP server still takes refs. Start with the decision boundary, read the smallest useful range, then spend more of the original budget if a necessary link is missing. The 6 KiB suggestion is a preference. The 16 KiB limit stays in force.
+
+On the same 60 questions, 60 new attempts with blind reviews supported **59/60 and 35/36 multi-hop**. Both blocked decisions recovered. One previously supported answer abstained after eight calls. Reviewers marked 344/355 citations direct (96.90%). They scored the unchanged managed answers at 57/60 and stable at 48/60 in this round. Keep the fresh grades separate.
+
+The repeat used 233 calls, a median of three, and 455,285 displayed bytes, down 14.2% in total. It averaged 7,717 bytes and 11.93 seconds per supported decision. Warm p95 reached 97.01 ms and first-read p95 reached 115.03 ms. No agent used a subrange of an offered lead. The change combined several instructions with a client fix. The pilot cannot isolate the cause or establish performance on unseen work.
+
+### What would qualify the next build?
+
+One repository has little independent production behavior left on this snapshot. An audit of 149 functions found only 14 with no prior reference line in their body or declaration. Three of those had a branch, loop or exception handler. This is a warning about coverage, not a limit on possible questions. Rephrasing old cases would measure familiarity. Reserve future comparisons for substantial new committed behavior in the three repositories. Check new cases for overlap in both references and decisions before freezing them. Use the exposed cases only for development.
 
 ### How to read the timings
 
