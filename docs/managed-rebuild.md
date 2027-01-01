@@ -1,4 +1,4 @@
-# Managed investigations · 0.6.2.dev2
+# Managed investigations · 0.6.2.dev3
 
 This candidate adds `investigate` and `review_change` to the seven interactive tools.
 The default launcher remains [0.6.1](0.6.1.md). Use a separate profile for trials.
@@ -60,6 +60,29 @@ with a checkpoint loader, an agent could send the following arguments to `invest
 5. Omit `context` for intent routing. Request `["recall"]` for approved intent or `["evidence"]`
    for recorded observations. Check revision, backend and limitations. The managed launcher
    uses only local collections. It makes no hosted memory requests.
+
+### Spend less context when the alternatives are easy to distinguish
+
+Use the full first read for questions that depend on several implementations.
+For a narrower question with an unknown location, you can include
+`"initial_windows": 2` on the first `investigate` request. This preference
+accepts 1–16 and cannot be combined with a path, symbols or a relation.
+It leaves ranking unchanged. If you already know the path, read it directly.
+
+When the first read is shortened, `state` is `partial`, `gaps` includes
+`deferred_source`, and `deferred` lists `[path, first, last, name, ref]`.
+Names are hints. Only `items` contain opened source. Pick the refs needed for
+the decision and send them together in the next call to `inspect`.
+
+```json
+{"session":"<session>","compact":true,"refs":["<ref one>","<ref two>"]}
+```
+
+The first column of each compact row indexes the refs in this request.
+The server keeps the full response if deferring would save no bytes or if a
+single immediate compact read of every deferred ref could exceed the remaining
+calls or bytes. Later requests spend that allowance. Opening everything adds
+overhead, so measure the complete investigation before changing defaults.
 6. For uncertain or consequential claims, call `check_decision` with the session alone.
    Then send its packet and a JSON draft using the returned labels and outcome names.
    Omitted outcomes stay visible. New evidence or obligations invalidate old labels.

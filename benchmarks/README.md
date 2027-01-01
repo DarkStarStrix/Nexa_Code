@@ -203,10 +203,10 @@ response that lost a prerequisite fails the comparison.
 
 ## Managed candidate
 
-Use a private profile with a separate candidate checkout, version `0.6.2.dev2`, prepared
+Use a private profile with a separate candidate checkout, version `0.6.2.dev3`, prepared
 catalogs built against the exact source databases and no archived response override.
 Keep the stable checkout and its pinned runtime separate. Commands below run serially.
-The full replay also accepts a pinned `0.6.2.dev1` checkout. The smoke comparison
+The full replay also accepts pinned `0.6.2.dev1` and `0.6.2.dev2` checkouts. The smoke comparison
 uses the current checkout. Keep prior version receipts under their original fingerprints.
 
 ```sh
@@ -255,6 +255,15 @@ source, sufficient evidence and submission separately. Include retries, fallback
 failures and transport in attempt cost. Record cold repair and internal reads separately
 from warm tool latency. Grade decisions and individual citations blind.
 
+Compare total elapsed time and returned bytes divided by supported decisions,
+including the costs of every failed attempt. Also count paired wins where the
+answer was supported, faster and smaller than Git on the same question. Report
+the subset where both methods succeeded and show results by repository.
+Separate time inside requests from the intervals before, between and after them.
+Intervals can include model work, transport and scheduling. A lower first-response
+size only helps if later reads preserve the evidence and the total cost improves.
+Keep hindsight selections across answers out of release scores.
+
 Run `experimental/run -m benchmarks.qualification "$report"` on a private JSON file.
 The [schema and checks](qualification.py) require 180 matched attempts and seven control
 results. The scorer checks thresholds only. It cannot authenticate authorship, labels,
@@ -289,7 +298,9 @@ The [synthetic fixture](audit/test_trial_receipts.py) shows the JSON format.
 Include every attempt and every request, including errors, fallback and retries.
 Record dispatch and submission in nanoseconds. Number requests from one. Use null
 for the first relevant or sufficient source when never reached. A supported answer
-requires at least one direct citation. The adapter checks 16 KiB, repository pins,
+requires at least one direct citation. Include a positive integer `max_calls` in
+the plan limits. If `seconds` is specified, a submission after that deadline must
+be recorded as a timeout. The adapter checks 16 KiB, repository pins,
 matched methods, serial timing, answer identities and evidence order. Review every
 ID in `lost_decisions` even if the aggregate score improves.
 

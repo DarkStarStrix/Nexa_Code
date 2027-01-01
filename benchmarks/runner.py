@@ -11,7 +11,7 @@ import json
 
 from .metrics import CAPS, require
 
-MANAGED_VERSIONS = ("0.6.2.dev1", "0.6.2.dev2")
+MANAGED_VERSIONS = ("0.6.2.dev1", "0.6.2.dev2", "0.6.2.dev3")
 
 
 def wire(data):

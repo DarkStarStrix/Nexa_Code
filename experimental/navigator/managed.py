@@ -21,7 +21,7 @@ from .search import Catalog
 from .server import DISCOVERY, SESSION
 from .session import Session
 
-VERSION = "0.6.2.dev2"
+VERSION = "0.6.2.dev3"
 
 
 def _managed_tool(tool):
@@ -96,6 +96,12 @@ READ = dict(
 FIELDS = dict(
     **PIN,
     **READ,
+    initial_windows=dict(
+        type="integer",
+        minimum=1,
+        maximum=16,
+        description="Preferred number of full source windows for initial discovery. Remaining [path, start, end, name, ref] rows are leads. Open several with compact inspect in one call.",
+    ),
     session=SESSION,
     resume=SESSION,
     collect=dict(
@@ -211,6 +217,8 @@ def validate_read(args):
         raise ValueError("Use required_outcomes on the first call")
     if "shared_bytes_left" in args and "session" not in args:
         raise ValueError("Use max_bytes on the first call")
+    if "initial_windows" in args and keys & {"path", "symbols", "relation"}:
+        raise ValueError("Use initial_windows only for unanchored discovery")
     if "offset" in args and (
         "session" not in args or not ("at" in args or len(args.get("symbols", [])) == 1)
     ):
@@ -547,6 +555,10 @@ class ManagedServer(InteractiveServer):
             6, s.calls_left - 1, max(0, (s.remaining - max(1024, reserve)) // poll_cost)
         )
         trial.remaining -= polls * poll_cost
+        # A cold discovery must remain readable even if the caller uses every
+        # allowed poll. Only the live session charges actual calls at collection.
+        if "initial_windows" in args:
+            trial.calls_left -= polls
 
         def resume():
             job.result()

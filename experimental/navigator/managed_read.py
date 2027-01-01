@@ -143,6 +143,58 @@ def add_rows(s, out, rows, room):
         out["items"].append(row)
 
 
+def _offer_windows(s, trial, out, count):
+    """Defer whole source windows only if one compact inspection can reopen all."""
+    tail = out["items"][count:]
+    if not 1 <= len(tail) <= 16 or s.calls_left < 2:
+        return
+    locations = {}
+    deferred = []
+    for path, start, end, _ in tail:
+        entry = s.q.entries.get(path)
+        if not entry:
+            return
+        # Name the most specific overlapping discovery result. Coordinates are
+        # authoritative and never grant a wider read than the original window.
+        matches = (
+            loc
+            for loc in trial.locations.values()
+            if loc.path == path and loc.start <= end and start <= loc.end
+        )
+        match = min(matches, key=lambda loc: loc.end - loc.start, default=None)
+        name = match.name if match else ""
+        loc = Location(path, entry.oid, name, start, end)
+        ref = s._handle(loc)
+        locations[ref] = loc
+        deferred.append([path, start, end, name, ref])
+    head = dict(
+        out,
+        items=out["items"][:count],
+        deferred=deferred,
+        state="partial",
+        gaps=[*out["gaps"], "deferred_source"],
+    )
+    # The second reply repeats the pin and includes compact column names.
+    # Leave room for both ledgers and the inspect packing reserve.
+    follow = dict(
+        repo=s.rev.repo,
+        sha=s.rev.sha,
+        scope=s.scope,
+        session=out["session"],
+        operation="inspect",
+        omitted=[],
+        columns=["input", "start", "end", "text", "encoding"],
+        items=[[i, a, b, t, "utf-8"] for i, (_, a, b, t) in enumerate(tail)],
+    )
+    if (
+        result_size(head) >= result_size(out)
+        or result_size(head) + result_size(follow) + 128 > s.remaining
+    ):
+        return
+    s.locations.update(locations)
+    out.update(head)
+
+
 def answer(s, sid, args, server, *, initial):
     guard = require_publication.set(True)
     try:
@@ -327,6 +379,8 @@ def _answer(s, sid, args, server, *, initial):
     out["gaps"] = list(dict.fromkeys(out["gaps"]))
     if out["gaps"]:
         out["state"] = "partial"
+    if initial and "initial_windows" in args:
+        _offer_windows(s, trial, out, args["initial_windows"])
     s.catalog.validate(s.rev)
     s.check_time()
     return out
