@@ -9,11 +9,15 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import json
 import re
+from typing import TYPE_CHECKING
 
 from nexa_code.repository import valid_scope
 from .contract_search import valid_path
 from .decision_context import _merge, _runs
 from .source_refs import SourceRefs
+
+if TYPE_CHECKING:
+    from .required_facts import RequiredFacts
 
 
 def _json(value):
@@ -198,6 +202,7 @@ class DecisionView:
         ):
             raise ValueError("Invalid decision view")
         self.pin = dict(repo=repo, sha=sha, scope=valid_scope(scope))
+        self._max_bytes = max_bytes
         self.remaining = max_bytes
         self.session = None
         self.refs = SourceRefs()
@@ -426,6 +431,46 @@ class DecisionView:
             ]
         return self.deliver(normalized)
 
+    def recheck(self, question, raw, *, stopped=False):
+        """Offer one independent read of the same lines for an unusable draft.
+
+        The caller owns time and call limits. A stopped attempt stays stopped.
+        No grade, answer key, proposed claim or additional source enters the packet.
+        """
+        from .decision_context import prepare
+
+        if stopped or self._pending or self._interrupted or not self.lines:
+            return None
+        if not isinstance(raw, str) or not raw.strip():
+            return None
+        try:
+            decision, audit = self.submit(raw)
+        except ValueError:
+            reason, gaps = "invalid_draft", ()
+        else:
+            if not decision["abstain"]:
+                return None
+            reason, gaps = "unresolved", tuple(audit["gaps"])
+        # The planner stores a lossless JSON copy internally. The actual
+        # review packet uses the same compact labels and cap as discovery.
+        rows = list(_runs(self.lines))
+        snapshot = DecisionView(**self.pin, max_bytes=self._max_bytes)
+        packet = snapshot.deliver(dict(**self.pin, items=rows))
+        context = prepare(
+            question,
+            rows,
+            **self.pin,
+            root=None,
+            opened_only=True,
+            max_bytes=65536,
+        )
+        if (
+            snapshot.refs.files != context.refs.files
+            or snapshot.refs.visible != context.refs.visible
+        ):
+            raise ValueError("Recheck labels differ from delivered source")
+        return DecisionRecheck(context.required_facts(), question, packet, reason, gaps)
+
     def submit(self, raw):
         """Resolve a draft against this view. The agent still judges entailment."""
         from .decision_answer import normalize
@@ -460,3 +505,32 @@ class DecisionView:
                 raise ValueError("Expected nonblank proof of at most 200 lines")
             citations.append(row)
         return citations
+
+
+@dataclass(frozen=True)
+class DecisionRecheck:
+    """Use the frozen fact planner, with the same limits as the first answer."""
+
+    planner: "RequiredFacts"
+    question: str
+    packet: str
+    reason: str
+    prior_gaps: tuple[str, ...]
+
+    @property
+    def prompt(self):
+        from .required_facts import FORMAT
+
+        return "\n".join(
+            (FORMAT, DecisionView.instructions, _json(self.question), self.packet)
+        )
+
+    def submit(self, raw):
+        decision, audit = self.planner.submit(raw)
+        if any(len(links) > 16 for _, links in audit["links"]) or any(
+            b - a >= 200 for _, a, b in decision["citations"]
+        ):
+            raise ValueError("Review exceeds the original citation limits")
+        decision["abstain"] = bool(audit["gaps"])
+        audit.update(reason=self.reason, prior_gaps=self.prior_gaps)
+        return decision, audit

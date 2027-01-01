@@ -19,6 +19,58 @@ class Display(unittest.TestCase):
     def setUp(self):
         self.view = DecisionView(**PIN)
 
+    def test_recheck_is_triggered_by_invalid_or_incomplete_proof_only(self):
+        self.view.deliver(page([[PATH, 8, 9, "if ok:\n    save()"]]))
+        raw = json.dumps(
+            dict(claims=[dict(fact="Saves when ready.", proof=["A8-9"])], gaps=[])
+        )
+        self.assertIsNone(self.view.recheck("When?", raw))
+        invalid = raw.replace("A8-9", "A8-10")
+        self.assertIsNone(self.view.recheck("When?", invalid, stopped=True))
+        remaining = self.view.remaining
+        retry = self.view.recheck("When?", invalid)
+        self.assertLessEqual(len(retry.packet.encode()), 16384)
+        self.assertIn("A8|if ok:", retry.packet)
+        self.assertNotIn("Saves when ready.", retry.prompt)
+        self.assertEqual(self.view.remaining, remaining)
+        self.view.deliver(page([[PATH, 10, 10, "return"]]))
+        with self.assertRaises(ValueError):
+            retry.submit('{"needs":["effect"],"answers":[["Returns",["A10"]]]}')
+        result, audit = retry.submit(
+            '{"needs":["effect"],"answers":[["Saves when ready.",["A8-9"]]]}'
+        )
+        self.assertEqual(result, self.view.submit(raw)[0])
+        self.assertEqual(audit["reason"], "invalid_draft")
+
+    def test_review_reuses_compact_source_without_new_reads(self):
+        view = DecisionView(**PIN, max_bytes=200)
+        text = "\n".join([" " * 40 + "run()"] * 4)
+        view.deliver(page([[PATH, 1, 4, text]]))
+        retry = view.recheck("Does it run?", '{"claims":[],"gaps":["run"]}')
+        self.assertLessEqual(len(retry.packet.encode()), 200)
+        self.assertIn("A4>", retry.packet)
+        self.assertNotIn("A5", retry.packet)
+
+    def test_recheck_preserves_unresolved_outcome_and_original_gap_in_audit(self):
+        self.view.deliver(page([[PATH, 2, 2, "save()"]]))
+        review = self.view.recheck(
+            "Did this run?", '{"claims":[],"gaps":["runtime proof"]}'
+        )
+        self.assertNotIn("runtime proof", review.prompt)
+        answer, audit = review.submit('{"needs":["execution"],"answers":[null]}')
+        self.assertTrue(answer["abstain"])
+        self.assertEqual(audit["gaps"], ["execution"])
+        self.assertEqual(audit["prior_gaps"], ("runtime proof",))
+
+    def test_recheck_cannot_bypass_the_per_fact_limit(self):
+        self.view.deliver(page([[PATH, 1, 18, "call()\n" * 17 + "call()"]]))
+        review = self.view.recheck("Results?", '{"claims":[],"gaps":["calls"]}')
+        raw = json.dumps(
+            dict(needs=["calls"], answers=[["Runs", [f"A{i}" for i in range(1, 18)]]])
+        )
+        with self.assertRaisesRegex(ValueError, "citation limits"):
+            review.submit(raw)
+
     def test_outcomes_preserve_the_link_and_report_an_unresolved_boundary(self):
         self.view.deliver(page([[PATH, 8, 10, "if ok:\n    save()\n    return True"]]))
         body = dict(
